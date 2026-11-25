@@ -1,6 +1,6 @@
 # clojure-skills
 
-Agent skills for Clojure — style first.
+Agent skills for Clojure and related dialects.
 
 ## Install
 
@@ -18,9 +18,9 @@ Code, OpenCode, Codex, Cursor, and the other agents supported by the
 
 ## Skills
 
-| Skill | Use it when |
-| --- | --- |
-| [`clojure-style`](skills/clojure-style/SKILL.md) | Writing, reviewing, formatting, or refactoring Clojure/ClojureScript code; choosing idiomatic forms; setting up cljfmt and clj-kondo. |
+| Skill                                            | Use it when                                                                                                                            |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| [`clojure-style`](skills/clojure-style/SKILL.md) | Writing, reviewing, formatting, or refactoring Clojure code in any dialect; choosing idiomatic forms; setting up cljfmt and clj-kondo. |
 
 `clojure-style` is a condensed, agent-oriented version of
 [The Clojure Style Guide](https://guide.clojure.style). The entry point is
@@ -34,7 +34,13 @@ short; the per-topic detail lives in
 - idioms, collections, interop, records, mutation, macros
 - docstrings, comments, metadata
 - testing
+- dialects and file extensions
 - cljfmt and clj-kondo
+
+The skill recognizes `.clj`, `.cljs`, `.cljc`, `.cljx`, `.cljr`, `.bb`,
+`.cljd`, `.clje`, `.jank`, `.lg`, and `.lpy`. The
+[dialect reference](skills/clojure-style/references/dialects.md) maps each
+extension to its runtime and marks where JVM-specific rules stop applying.
 
 A baseline [`.cljfmt.edn`](skills/clojure-style/assets/cljfmt.edn) is included
 as an asset.

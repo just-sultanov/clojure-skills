@@ -21,8 +21,8 @@ The guide was condensed and reorganised for coding agents:
   `skills/clojure-style/references/`.
 - Prose was rewritten as imperative instructions; examples were shortened.
 - A workflow, review checklist, and replacement table were added.
-- New material covers running cljfmt and clj-kondo and a baseline
-  `.cljfmt.edn` asset.
+- New material covers running cljfmt and clj-kondo, a baseline
+  `.cljfmt.edn` asset, and dialect file-extension guidance.
 
 No rules were intentionally changed. Where this repository adds guidance that
 is not in the guide (tooling setup), the reference says so.

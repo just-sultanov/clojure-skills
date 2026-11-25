@@ -1,6 +1,8 @@
-# Java interop and errors
+# JVM interop and errors
 
-Interop and error-handling rules from <https://guide.clojure.style>.
+Java interop and error-handling rules from <https://guide.clojure.style>.
+This is JVM guidance; for host interop in other dialects, see
+[dialects.md](dialects.md).
 
 ## Java interop
 
@@ -14,9 +16,10 @@ Integer/MAX_VALUE           ; not (. Integer MAX_VALUE)
 (.someField some-object)    ; not (. some-object someField)
 ```
 
-Prefer `clojure.string` over `String` methods, and `clojure.math` over
-`java.lang.Math`. Both are portable across Clojure dialects and avoid
-reflection.
+Prefer `clojure.string` over `String` methods. On the JVM, prefer
+`clojure.math` over `java.lang.Math`; both avoid reflection. ClojureScript
+uses `cljs.math` or `js/Math`, and other dialects expose their host's math
+library.
 
 ```clojure
 (str/join ", " ["apple" "banana"])
@@ -32,15 +35,17 @@ Reuse standard exception types. Use `ex-info` when the error carries data.
 (throw (IllegalArgumentException. "x must be positive"))
 ```
 
-Prefer `with-open` over `try`/`finally` for resources.
+On the JVM, prefer `with-open` over `try`/`finally` for resources.
 
 ```clojure
 (with-open [rdr (clojure.java.io/reader "file.txt")]
   (slurp rdr))
 ```
 
-Never catch `Throwable`; catch the specific exception class. Catch a specific
-`Error` only when the situation genuinely requires it.
+On the JVM, never catch `Throwable`; catch the specific exception class. Catch
+a specific `Error` only when the situation genuinely requires it. ClojureScript
+catches `js/Error` or `:default`; other dialects catch their host's error
+type.
 
 ```clojure
 (try

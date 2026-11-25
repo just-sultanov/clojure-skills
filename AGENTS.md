@@ -27,7 +27,7 @@ Frontmatter:
 ```yaml
 ---
 name: clojure-style
-description: Clojure style and idiom checks — use when writing, reviewing, formatting, or refactoring Clojure/ClojureScript code (.clj, .cljs, .cljc), choosing between idiomatic forms, or configuring cljfmt and clj-kondo.
+description: Clojure style and idiom checks — use when writing, reviewing, formatting, or refactoring Clojure code in any dialect (.clj, .cljs, .cljc, .cljx, .cljr, .bb, .cljd, .clje, .jank, .lg, .lpy), choosing between idiomatic forms, or configuring cljfmt and clj-kondo.
 ---
 ```
 
@@ -47,6 +47,7 @@ description: Clojure style and idiom checks — use when writing, reviewing, for
 - Start with the source and the scope in one sentence.
 - Rules first, then a short example. Do not paste whole source sections.
 - Keep every rule in exactly one file. Link instead of repeating.
+- Mark host-specific rules as such; do not present JVM interop as universal.
 - Reference files may be longer than `SKILL.md`, but split by branch once a
   file passes roughly 250 lines.
 

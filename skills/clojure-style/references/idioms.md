@@ -150,8 +150,8 @@ argument, `->>` when it is the last.
 - Collections are functions of their elements: `(filter #{:a :e} coll)`.
 - Use `vec` to turn a sequence into a vector, not `(into [] xs)`.
 - Avoid transients outside benchmarked hot paths.
-- Avoid Java collections and Java arrays except at interop or primitive
-  performance boundaries.
+- Avoid host collections and arrays except at interop or performance
+  boundaries.
 - Use `list*` instead of nested `cons`.
 
 ```clojure

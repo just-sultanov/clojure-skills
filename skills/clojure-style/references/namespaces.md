@@ -1,7 +1,8 @@
 # Namespaces
 
 Rules for the `ns` form and namespace aliases, from
-<https://guide.clojure.style>.
+<https://guide.clojure.style>. The `:import` clause and Java class names are
+JVM-specific; for other dialects, see [dialects.md](dialects.md).
 
 ## Names
 
@@ -64,33 +65,33 @@ Treat `:use` as deprecated for new code.
 Use the established alias when one exists. Do not spell out the full namespace
 segment.
 
-| Namespace | Alias |
-| --- | --- |
-| `clojure.datafy` | `datafy` |
-| `clojure.edn` | `edn` |
-| `clojure.java.io` | `io` |
-| `clojure.math` | `math` |
-| `clojure.set` | `set` |
-| `clojure.walk` | `walk` |
-| `clojure.zip` | `zip` |
-| `clojure.core.async` | `async` |
-| `clojure.data.csv` | `csv` |
-| `clojure.data.xml` | `xml` |
-| `clojure.tools.cli` | `cli` |
-| `clojure.java.shell` | `sh` |
-| `clojure.pprint` | `pp` |
-| `clojure.spec.alpha` | `s` |
-| `clojure.string` | `str` |
-| `clojure.core.matrix` | `mat` |
-| `clojure.tools.logging` | `log` |
-| `clojure.core.protocols` | `p` |
-| `clojure.core.reducers` | `r` |
-| `cheshire.core` | `json` |
-| `clj-yaml.core` | `yaml` |
-| `clj-http.client` | `http` |
-| `hugsql.core` | `sql` |
-| `java-time` | `time` |
-| `next.jdbc` | `jdbc` |
+| Namespace                | Alias    |
+| ------------------------ | -------- |
+| `clojure.datafy`         | `datafy` |
+| `clojure.edn`            | `edn`    |
+| `clojure.java.io`        | `io`     |
+| `clojure.math`           | `math`   |
+| `clojure.set`            | `set`    |
+| `clojure.walk`           | `walk`   |
+| `clojure.zip`            | `zip`    |
+| `clojure.core.async`     | `async`  |
+| `clojure.data.csv`       | `csv`    |
+| `clojure.data.xml`       | `xml`    |
+| `clojure.tools.cli`      | `cli`    |
+| `clojure.java.shell`     | `sh`     |
+| `clojure.pprint`         | `pp`     |
+| `clojure.spec.alpha`     | `s`      |
+| `clojure.string`         | `str`    |
+| `clojure.core.matrix`    | `mat`    |
+| `clojure.tools.logging`  | `log`    |
+| `clojure.core.protocols` | `p`      |
+| `clojure.core.reducers`  | `r`      |
+| `cheshire.core`          | `json`   |
+| `clj-yaml.core`          | `yaml`   |
+| `clj-http.client`        | `http`   |
+| `hugsql.core`            | `sql`    |
+| `java-time`              | `time`   |
+| `next.jdbc`              | `jdbc`   |
 
 `clojure.string` may coexist with `clojure.core/str`; the alias `str` does not
 shadow the function.
