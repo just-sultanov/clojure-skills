@@ -74,6 +74,9 @@ run `hk install --mise` once to wire the pre-commit hook; it runs `mise run
 check` before each commit. The hook configuration lives in
 [hk.pkl](hk.pkl).
 
+Editor defaults live in [.editorconfig](.editorconfig), mirroring the skill's
+[tooling](skills/clojure-style/references/tooling.md) recommendation.
+
 ## Sources and license
 
 The style rules are adapted from
