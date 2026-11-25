@@ -1,0 +1,157 @@
+---
+name: clojure-style
+description: Clojure style and idiom checks — use when writing, reviewing, formatting, or refactoring Clojure/ClojureScript code (.clj, .cljs, .cljc), choosing between idiomatic forms, or configuring cljfmt and clj-kondo.
+license: CC-BY-3.0
+---
+
+# Clojure Style
+
+Apply the community Clojure style guide to code you write or review. The
+canonical guide is <https://guide.clojure.style>; this skill turns it into a
+pass over a file or diff.
+
+## Ground rules
+
+- **Match the code around you first.** Project convention beats this guide;
+  when neither applies, use this guide. When a file already deviates
+  consistently, follow the file and mention the deviation rather than
+  reformatting it.
+- **Touch only what the task needs.** Reformatting an unrelated region hides
+  the real change. A whole-file format belongs in its own commit.
+- **Replace the old form.** Do not keep the previous version commented out
+  beside the new one.
+
+## Workflow
+
+1. **Read the project conventions.** Check `.cljfmt.edn`, `.clj-kondo/config.edn`,
+   `.editorconfig`, and a neighbouring namespace. Note the line width, alias
+   style, and whether the project uses semantic indentation.
+   Done when you can state the project's width, indent, and alias conventions.
+
+2. **Shape the code.** Apply the layout rules below to every form you add or
+   change. Let `cljfmt` settle mechanical details when the project has it.
+   Done when new forms are indistinguishable in layout from their neighbours.
+
+3. **Name by role.** Classify every new public name with the naming table.
+   Done when each name follows its row in the table and each `?`, `!`, `*`,
+   `->`, or `_` carries its documented meaning.
+
+4. **Choose the idiomatic form.** Scan the replacement table and apply every
+   matching row. Open the linked reference when a rule needs its rationale or
+   an edge case.
+   Done when no row of the table applies to the changed code.
+
+5. **Verify.** Run the project's formatter and linter when available, then walk
+   the review checklist.
+   Done when both tools report nothing new and every checklist item is
+   accounted for.
+
+## Layout essentials
+
+- 80 columns where feasible, never beyond 120.
+- Two spaces indent the body of a form. Arguments align with the first
+  argument; use a single space when the first line has no arguments.
+
+```clojure
+;; good
+(filter even?
+        (range 1 10))
+
+(filter
+ even?
+ (range 1 10))
+
+(when something
+  (something-else))
+```
+
+- Align `let` bindings and map keys vertically; single space between key and
+  value is also acceptable.
+- Gather trailing parentheses on the last line. A rich `(comment ...)` block
+  may keep its closing paren on its own line.
+- One blank line between top-level forms; group related `def`s without blank
+  lines. No blank lines inside a definition, except to separate `cond` pairs.
+- Spaces, never tabs. Unix newlines. Final newline. No trailing whitespace.
+- One namespace per file.
+- `defn`: docstring after the name, then the argument vector, then the body.
+  Multi-arity functions align each arity and order them from fewest to most
+  arguments.
+- Comments use `;;;;` for headings, `;;;` for top-level notes, `;;` for a code
+  fragment, and `;` for a margin note. Put one space after the semicolons.
+- Public vars get docstrings; the first line is a complete, capitalised
+  sentence.
+
+## Naming
+
+| Construct | Rule | Example |
+| --- | --- | --- |
+| Vars, functions, arguments, constants | `lisp-case`, no sigils for constants | `max-size`, `save-user` |
+| Protocols, records, types | `CapitalCase`; keep acronyms uppercase | `XMLParser`, `LdapURIConnection` |
+| Predicate returning a boolean | trailing `?` | `palindrome?` |
+| Side-effecting or STM-unsafe function | trailing `!` | `save-user!` |
+| Dynamic var | `*earmuffs*` | `*out*` |
+| Conversion function | `->` | `f->c` |
+| Unused binding | `_` or `_name` | `[_ _ c]` |
+| Namespace | `project.module`; `lisp-case` segments | `my.app.http-server` |
+
+## Replacement table
+
+| Instead of | Write |
+| --- | --- |
+| `(if p (do a b))` | `(when p a b)` |
+| `(if-not p (do a b))` | `(when-not p a b)` |
+| `(if (not p) a b)` | `(if-not p a b)` |
+| `(when (not p) a)` | `(when-not p a)` |
+| `(let [x e] (if x a b))` | `(if-let [x e] a b)` |
+| `(let [x e] (when x a))` | `(when-let [x e] a)` |
+| `(if p true false)` | `(boolean p)` |
+| `(not (= a b))` | `(not= a b)` |
+| `(+ x 1)`, `(- x 1)` | `(inc x)`, `(dec x)` |
+| `(> x 0)`, `(< x 0)`, `(= x 0)` | `(pos? x)`, `(neg? x)`, `(zero? x)` |
+| `(and (> x lo) (< x hi))` | `(< lo x hi)` |
+| `(into [] xs)` | `(vec xs)` |
+| `(get m :k)` | `(:k m)`; never `(m :k)` |
+| `(filter #(pred? %) xs)` | `(filter pred? xs)` |
+| `(cons a (cons b xs))` | `(list* a b xs)` |
+| `(vector 1 2 3)`, `(hash-set 1 2 3)` | `[1 2 3]`, `#{1 2 3}` |
+| `'(1 2 3)` used as data | `[1 2 3]` |
+| `(nth xs 0)` for destructuring | `(let [[x] xs] ...)` |
+| `(cond ... true default)` | `(cond ... :else default)` |
+| repeated `(= x c)` in `cond` | `condp`, or `case` for constants |
+| `(-> x (f) (:k))` | `(-> x f :k)` |
+| `(. obj method a)` | `(.method obj a)` |
+| `(new Foo a)` | `(Foo. a)` |
+| `(. Math pow a b)` | `(Math/pow a b)` |
+| `(String/join ...)` | `(str/join ...)` |
+| `(Math/pow ...)` | `(clojure.math/pow ...)` |
+| `(Foo. a b)` for a record | `(->Foo a b)` |
+| `try`/`finally` to close a resource | `with-open` |
+| `(catch Throwable t ...)` | catch the specific exception class |
+
+## Review checklist
+
+- [ ] No tabs, trailing whitespace, or missing final newline.
+- [ ] Lines fit the project limit; long forms wrap at argument boundaries.
+- [ ] Bodies indent two spaces; arguments align; trailing parens gathered.
+- [ ] `ns` uses sorted `:require`s, idiomatic aliases, and no `:use`.
+- [ ] Names follow the suffix and sigil rules; unused bindings use `_`.
+- [ ] Single-branch conditionals use `when`, `when-not`, `if-let`, or `when-let`.
+- [ ] Collections use literals and the right type; vectors hold sequences.
+- [ ] No `def` inside a function, no shadowing of `clojure.core`, no `(m :k)`.
+- [ ] Public vars are documented; docstrings are placed and indented correctly.
+- [ ] `cljfmt` and `clj-kondo` report nothing new.
+
+## References
+
+| File | Read when |
+| --- | --- |
+| [layout.md](references/layout.md) | indentation, wrapping, whitespace, file layout |
+| [namespaces.md](references/namespaces.md) | writing an `ns` form, choosing aliases |
+| [naming.md](references/naming.md) | naming a var, protocol, record, or argument |
+| [functions.md](references/functions.md) | shaping a `defn`, arities, parameter lists |
+| [idioms.md](references/idioms.md) | conditionals, threading, collections, records, mutation, vars |
+| [interop.md](references/interop.md) | Java interop, strings, math, exceptions |
+| [macros.md](references/macros.md) | writing or reviewing a macro |
+| [documentation.md](references/documentation.md) | docstrings, metadata, comment annotations |
+| [testing.md](references/testing.md) | writing or reviewing `clojure.test` tests |
+| [tooling.md](references/tooling.md) | setting up or running cljfmt and clj-kondo |

@@ -1,0 +1,34 @@
+# NOTICE
+
+This repository contains agent skills adapted from **The Clojure Style Guide**.
+
+- Source: https://github.com/bbatsov/clojure-style-guide
+- Canonical: https://guide.clojure.style
+- Author: Bozhidar Batsov and contributors
+- License: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+- Pinned revision: 2a09c49fa5b1c29918f6f668ec0b07c13560ac0c (2026-11-24)
+
+## Adaptation
+
+Copyright © 2026-present Ilshat Sultanov. The adapted text, the workflow, the
+checklist, and the tooling notes are licensed under CC BY 3.0.
+
+## Changes
+
+The guide was condensed and reorganised for coding agents:
+
+- Rules were grouped into topic references under
+  `skills/clojure-style/references/`.
+- Prose was rewritten as imperative instructions; examples were shortened.
+- A workflow, review checklist, and replacement table were added.
+- New material covers running cljfmt and clj-kondo and a baseline
+  `.cljfmt.edn` asset.
+
+No rules were intentionally changed. Where this repository adds guidance that
+is not in the guide (tooling setup), the reference says so.
+
+## Status
+
+This is a community project. It is not affiliated with, endorsed by, or
+maintained by the Clojure core team, Cognitect, or the editors of the style
+guide. “Clojure” is used descriptively to refer to the programming language.
