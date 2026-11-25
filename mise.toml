@@ -1,0 +1,35 @@
+# Repository toolchain. Run `mise install` after cloning.
+
+[tools]
+node = "lts"
+"npm:prettier" = "latest"
+"npm:markdownlint-cli2" = "latest"
+typos = "latest"
+taplo = "latest"
+"github:weavejester/cljfmt" = "latest"
+# Keep in sync with the package version in hk.pkl.
+hk = "2.14.0"
+
+[tasks.fmt]
+description = "Format Markdown, TOML, and the cljfmt asset"
+run = [
+  "prettier --write .",
+  "taplo fmt mise.toml typos.toml",
+  "cljfmt fix skills/clojure-style/assets",
+]
+
+[tasks."fmt:check"]
+description = "Verify formatting without writing"
+run = [
+  "prettier --check .",
+  "taplo fmt --check mise.toml typos.toml",
+  "cljfmt check skills/clojure-style/assets",
+]
+
+[tasks.lint]
+description = "Lint Markdown and spelling"
+run = ["markdownlint-cli2 '**/*.md'", "typos"]
+
+[tasks.check]
+description = "Run all format and lint checks"
+depends = ["fmt:check", "lint"]

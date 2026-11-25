@@ -1,0 +1,9 @@
+# markdownlint-cli2 configuration.
+#
+# MD013 stays enabled for prose, but tables and code blocks cannot be wrapped
+# without breaking their meaning, so they are exempt.
+config:
+  MD013:
+    line_length: 80
+    code_blocks: false
+    tables: false

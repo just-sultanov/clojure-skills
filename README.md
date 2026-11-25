@@ -58,6 +58,22 @@ skills/
 Each skill is a self-contained directory. More skills will follow the same
 layout.
 
+## Development
+
+Tools and tasks come from [mise](https://mise.jdx.dev); run `mise install`
+after cloning. Tool versions are pinned in [mise.lock](mise.lock).
+
+```bash
+mise run fmt     # format Markdown, TOML, and the cljfmt asset
+mise run lint    # markdownlint and typos
+mise run check   # verify without writing anything
+```
+
+Git hooks are managed by [hk](https://github.com/jdx/hk). After `mise install`,
+run `hk install --mise` once to wire the pre-commit hook; it runs `mise run
+check` before each commit. The hook configuration lives in
+[hk.pkl](hk.pkl).
+
 ## Sources and license
 
 The style rules are adapted from

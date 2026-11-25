@@ -1,0 +1,10 @@
+.git/
+.clj-kondo/
+.lsp/
+.cpcache/
+.mise/
+target/
+node_modules/
+
+LICENSE
+NOTICE

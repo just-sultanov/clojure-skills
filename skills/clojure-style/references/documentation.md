@@ -66,16 +66,16 @@ argument vector.
 
 ## Comments
 
-Make code self-explanatory first. A comment explains *why*, not *what*.
+Make code self-explanatory first. A comment explains _why_, not _what_.
 
 ### Semicolon levels
 
-| Semicolons | Use |
-| --- | --- |
-| `;;;;` | heading or major section |
-| `;;;` | top-level note outside a definition |
-| `;;` | comment on a code fragment, on the line above it |
-| `;` | margin note at the end of a line |
+| Semicolons | Use                                              |
+| ---------- | ------------------------------------------------ |
+| `;;;;`     | heading or major section                         |
+| `;;;`      | top-level note outside a definition              |
+| `;;`       | comment on a code fragment, on the line above it |
+| `;`        | margin note at the end of a line                 |
 
 Always put at least one space after the semicolons. Write comments as English
 sentences: capitalised, punctuated, one space between sentences.
@@ -138,13 +138,13 @@ relevant code, followed by a colon, a space, and a note.
   obvious, e.g. `(sleep 100)) ; OPTIMIZE`.
 - Document any custom annotation keyword in the project README.
 
-| Keyword | Meaning |
-| --- | --- |
-| `TODO` | Missing feature or functionality. |
-| `FIXME` | Broken code that needs fixing. |
-| `OPTIMIZE` | Slow or inefficient code. |
-| `HACK` | Questionable practice to refactor away. |
-| `REVIEW` | Needs confirmation that behaviour is intended. |
+| Keyword    | Meaning                                        |
+| ---------- | ---------------------------------------------- |
+| `TODO`     | Missing feature or functionality.              |
+| `FIXME`    | Broken code that needs fixing.                 |
+| `OPTIMIZE` | Slow or inefficient code.                      |
+| `HACK`     | Questionable practice to refactor away.        |
+| `REVIEW`   | Needs confirmation that behaviour is intended. |
 
 ## Library metadata
 

@@ -72,7 +72,12 @@ official status, endorsement, or maintenance by the Clojure core team.
 ## Before committing
 
 - `name` matches the directory.
+- `mise run check` passes.
 - Every link in `SKILL.md` resolves.
 - Every reference appears in the reference map.
 - No skill restates another skill's rules.
 - The guide revision in `NOTICE` is still the one the rules come from.
+
+The [hk](https://github.com/jdx/hk) pre-commit hook (see [hk.pkl](hk.pkl)) runs
+`mise run check` automatically before each commit; install it with
+`hk install --mise`.

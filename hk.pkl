@@ -1,0 +1,16 @@
+amends "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Config.pkl"
+
+steps {
+  ["lint"] = new Step {
+    check = "mise run check"
+  }
+}
+
+hooks {
+  ["pre-commit"] {
+    // The check is repo-wide (mise run check), so there is no need to isolate
+    // staged files. Leaving unstaged work in place also keeps the mise toolchain
+    // available while the hook runs.
+    stash = "none"
+  }
+}

@@ -1,0 +1,10 @@
+# typos configuration.
+
+[default.extend-words]
+# Clojure's extensible data notation, not the word "end".
+edn = "edn"
+
+[files]
+# The CC BY 3.0 legal text is reproduced verbatim and contains the historical
+# "MERCHANTIBILITY" spelling.
+extend-exclude = ["LICENSE"]
