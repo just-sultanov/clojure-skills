@@ -45,8 +45,10 @@ install it by tag. Keep these rules:
 - Any change under `.apm/skills/` changes the lockfile hashes: run
   `mise run apm:check` and commit the regenerated `apm.lock.yaml` with the
   skill change.
-- Releasing means bumping `version:` in `apm.yml` and tagging `v<version>` on
-  the same commit; never move a published tag.
+- Releasing is `mise run release <version>`: it sets `version:` in `apm.yml`,
+  updates the README install line, regenerates the lockfile, commits the
+  release files, and tags `v<version>` on the same commit. Never move a
+  published tag.
 
 ## SKILL.md
 

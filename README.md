@@ -101,17 +101,17 @@ Editor defaults live in [.editorconfig](.editorconfig), mirroring the skill's
 
 ## Releasing
 
-A release is a git tag. Bump `version:` in [apm.yml](apm.yml), run
-`mise run apm:check` to regenerate [apm.lock.yaml](apm.lock.yaml), then commit
-both and tag the same commit:
+A release is a git tag. `mise run release <version>` sets `version:` in
+[apm.yml](apm.yml), updates the `apm install` line in the Install section,
+regenerates [apm.lock.yaml](apm.lock.yaml) through `mise run check`, commits
+the release files, and tags the commit `v<version>`:
 
 ```bash
-git tag -a v0.1.0 -m "v0.1.0"
+mise run release 0.2.0
 git push --follow-tags
 ```
 
-Keep `version:` equal to the tag; consumers see it in their lockfile. Update the
-`apm install` line at the top of this README to the new tag.
+Keep `version:` equal to the tag; consumers see it in their lockfile.
 
 ## Sources and license
 
