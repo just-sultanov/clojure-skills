@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+#USAGE arg "<version>" help="Version to release, e.g. 0.2.0"
+set -euo pipefail
+
+version="${usage_version#v}"
+if ! printf '%s\n' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+  echo "release: version must be MAJOR.MINOR.PATCH, got ${version}" >&2
+  exit 1
+fi
+
+if [ -n "$(git status --porcelain)" ]; then
+  echo "release: working tree is not clean; commit or stash changes first" >&2
+  exit 1
+fi
+
+sed -i.bak "s/^version: .*/version: ${version}/" apm.yml && rm apm.yml.bak
+sed -i.bak "s|clojure-skills#v[0-9][0-9.]*|clojure-skills#v${version}|" README.md && rm README.md.bak
+
+mise run check
+
+git add apm.yml apm.lock.yaml README.md
+if git diff --cached --quiet; then
+  echo "release: version and lockfile unchanged; tagging HEAD as-is"
+else
+  git commit -m "release: v${version}"
+fi
+git tag -a "v${version}" -m "v${version}"
+
+echo "Released v${version}. Push with: git push --follow-tags"
