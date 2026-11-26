@@ -108,7 +108,7 @@ the release files, and tags the commit `v<version>`:
 
 ```bash
 mise run release 0.2.0
-git push --follow-tags
+mise run publish
 ```
 
 Keep `version:` equal to the tag; consumers see it in their lockfile.

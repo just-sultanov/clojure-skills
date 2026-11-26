@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Push the current branch and release tags to origin"
+set -euo pipefail
+
+# -u origin HEAD also sets the upstream on the first push to an empty remote.
+git push -u origin HEAD --follow-tags

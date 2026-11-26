@@ -27,4 +27,4 @@ else
 fi
 git tag -a "v${version}" -m "v${version}"
 
-echo "Released v${version}. Push with: git push --follow-tags"
+echo "Released v${version}. Push with: mise run publish"

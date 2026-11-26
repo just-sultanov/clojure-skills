@@ -47,8 +47,8 @@ install it by tag. Keep these rules:
   skill change.
 - Releasing is `mise run release <version>`: it sets `version:` in `apm.yml`,
   updates the README install line, regenerates the lockfile, commits the
-  release files, and tags `v<version>` on the same commit. Never move a
-  published tag.
+  release files, and tags `v<version>` on the same commit. Push with
+  `mise run publish`. Never move a published tag.
 
 ## SKILL.md
 
