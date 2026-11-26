@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+#MISE description="Validate the APM package: deploy, audit, and dry-run the bundle"
+set -euo pipefail
+
+# `apm pack` validates the bundle in the agent-plugin format: the documented
+# format that carries the root LICENSE and README.md into the package (the
+# default claude-plugin format ships neither, and `includes:` refuses root
+# files as "not a packable primitive").
+apm install --target agent-skills,claude
+apm audit --ci
+apm pack --format agent-plugin --dry-run

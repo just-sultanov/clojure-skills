@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+#MISE description="Deploy the skills into this repository for local use"
+set -euo pipefail
+
+# `apm install` without --target exits 2 when no harness is detected, and
+# pinning targets: in apm.yml would restrict consumers. So every local and CI
+# run names the same two targets: the shared .agents/skills/ directory that
+# OpenCode, Codex, Copilot, Cursor, Gemini CLI and Windsurf read, plus
+# .claude/skills/ for Claude Code. Keep the list in sync with apm.lock.yaml:
+# a different list makes `apm install --frozen` fail.
+apm install --target agent-skills,claude

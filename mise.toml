@@ -13,81 +13,8 @@ taplo = "latest"
 # Keep in sync with the package version in hk.pkl.
 hk = "2.14.0"
 
-[tasks.fmt]
-description = "Format Markdown, TOML, and the cljfmt asset"
-run = [
-  "prettier --write .",
-  "taplo fmt mise.toml typos.toml",
-  "cljfmt fix .apm/skills/clojure-style/assets",
-]
-
-[tasks."fmt:check"]
-description = "Verify formatting without writing"
-run = [
-  "prettier --check .",
-  "taplo fmt --check mise.toml typos.toml",
-  "cljfmt check .apm/skills/clojure-style/assets",
-]
-
-[tasks.lint]
-description = "Lint Markdown and spelling"
-run = ["markdownlint-cli2 '**/*.md'", "typos"]
-
-[tasks.check]
-description = "Run all format, lint, and APM checks"
-depends = ["fmt:check", "lint", "apm:check"]
-
-# `apm install` without --target exits 2 when no harness is detected, and
-# pinning targets: in apm.yml would restrict consumers. So every local and CI
-# run names the same two targets: the shared .agents/skills/ directory that
-# OpenCode, Codex, Copilot, Cursor, Gemini CLI and Windsurf read, plus
-# .claude/skills/ for Claude Code. Keep the list in sync with apm.lock.yaml:
-# a different list makes `apm install --frozen` fail.
-[tasks."apm:install"]
-description = "Deploy the skills into this repository for local use"
-run = "apm install --target agent-skills,claude"
-
-# `apm pack` validates the bundle in the agent-plugin format: the documented
-# format that carries the root LICENSE and README.md into the package (the
-# default claude-plugin format ships neither, and `includes:` refuses root
-# files as "not a packable primitive").
-[tasks."apm:check"]
-description = "Validate the APM package: deploy, audit, and dry-run the bundle"
-run = [
-  "apm install --target agent-skills,claude",
-  "apm audit --ci",
-  "apm pack --format agent-plugin --dry-run",
-]
-
-# Publishing a release: `mise run release <version>` sets the version in
-# apm.yml, updates the README install line, runs `mise run check` (which
-# regenerates apm.lock.yaml), commits the release files, and tags v<version>
-# on the commit. Push afterwards with `git push --follow-tags`.
-[tasks.release]
-description = "Publish a release: set the version, commit, and tag"
-file = "bin/release"
-
-# Upstream drift check for the clojure-style source guide; the
-# clojure-style-sync workflow in .github/workflows/ does the same thing on a
-# schedule and opens an issue when the guide moves.
-[tasks."clojure-style:diff"]
-description = "Show clojure-style-guide commits and files changed since the pinned revision"
-run = '''
-  set -euo pipefail
-  pinned=$(sed -n 's/.*Pinned revision: \([0-9a-f]\{40\}\).*/\1/p' NOTICE)
-  body=$(mktemp)
-  trap 'rm -f "$body"' EXIT
-  curl -fsSL "https://api.github.com/repos/bbatsov/clojure-style-guide/compare/${pinned}...master" -o "$body"
-  python3 - "$body" <<'PYEOF'
-import json
-import sys
-
-d = json.load(open(sys.argv[1]))
-print(f"{d['total_commits']} new commit(s) since {d['base_commit']['sha'][:10]}:")
-for c in d["commits"]:
-    print(f"  {c['sha'][:10]} {c['commit']['message'].splitlines()[0]}")
-print("files:")
-for f in d["files"]:
-    print(f"  {f['status']:10} +{f['additions']} -{f['deletions']} {f['filename']}")
-PYEOF
-'''
+# Task scripts live in bin/. The path below bin/ is the task name with `/`
+# mapped to `:` (bin/apm/check is `apm:check`); a file named `_default` takes
+# its directory's name (bin/fmt/_default is `fmt`).
+[task_config]
+includes = ["bin"]

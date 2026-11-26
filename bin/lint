@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Lint Markdown and spelling"
+set -euo pipefail
+
+markdownlint-cli2 '**/*.md'
+typos

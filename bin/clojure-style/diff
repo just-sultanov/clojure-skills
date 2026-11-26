@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+#MISE description="Show clojure-style-guide commits and files changed since the pinned revision"
+set -euo pipefail
+pinned=$(sed -n 's/.*Pinned revision: \([0-9a-f]\{40\}\).*/\1/p' NOTICE)
+body=$(mktemp)
+trap 'rm -f "$body"' EXIT
+curl -fsSL "https://api.github.com/repos/bbatsov/clojure-style-guide/compare/${pinned}...master" -o "$body"
+python3 - "$body" <<'PYEOF'
+import json
+import sys
+
+d = json.load(open(sys.argv[1]))
+print(f"{d['total_commits']} new commit(s) since {d['base_commit']['sha'][:10]}:")
+for c in d["commits"]:
+    print(f"  {c['sha'][:10]} {c['commit']['message'].splitlines()[0]}")
+print("files:")
+for f in d["files"]:
+    print(f"  {f['status']:10} +{f['additions']} -{f['deletions']} {f['filename']}")
+PYEOF

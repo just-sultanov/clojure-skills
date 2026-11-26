@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Verify formatting without writing"
+set -euo pipefail
+
+prettier --check .
+taplo fmt --check mise.toml typos.toml
+cljfmt check .apm/skills/clojure-style/assets
