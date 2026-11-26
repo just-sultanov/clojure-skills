@@ -95,7 +95,7 @@ Rules adapted from The Clojure Style Guide must stay attributable:
 - License: CC BY 3.0
 
 The [clojure-style-sync workflow](.github/workflows/clojure-style-sync.yml)
-runs weekly and opens a `clojure-style-sync` issue when the guide moves past
+runs monthly and opens a `clojure-style-sync` issue when the guide moves past
 the pinned revision in [NOTICE](NOTICE); `mise run clojure-style:diff` shows
 the same drift locally. When applying a sync: update the affected rules, bump
 the pinned commit and date in NOTICE, and note rules added, removed, or
