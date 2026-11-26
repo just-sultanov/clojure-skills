@@ -17,3 +17,6 @@ dependencies:
 # Consent to publish everything under .apm/ when this repository is installed
 # or packed.
 includes: auto
+devDependencies:
+  apm:
+    - microsoft/apm/packages/apm-guide#v0.39.1
