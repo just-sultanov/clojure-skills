@@ -40,9 +40,8 @@ install it by tag. Keep these rules:
   `mise run apm:check` pass `--target agent-skills,claude`. Keep that list in
   sync with `apm.lock.yaml`; a different list makes `apm install --frozen`
   fail.
-- `.agents/skills/` and `.claude/skills/` are build output. Edit
-  `.apm/skills/`, re-run `mise run apm:install`, and never edit or commit the
-  deployed copies.
+- `.agents/` and `.claude/` are build output. Edit `.apm/skills/`, re-run
+  `mise run apm:install`, and never edit or commit the deployed copies.
 - Any change under `.apm/skills/` changes the lockfile hashes: run
   `mise run apm:check` and commit the regenerated `apm.lock.yaml` with the
   skill change.

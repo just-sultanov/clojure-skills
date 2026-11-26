@@ -4,9 +4,9 @@
 .cpcache/
 target/
 
-# APM. The deployed skill copies are build output: regenerate them with
+# APM. The deployed copies are build output: regenerate them with
 # `mise run apm:install` instead of editing or committing them.
-.agents/skills/
-.claude/skills/
+.agents/
+.claude/
 apm_modules/
 build/
