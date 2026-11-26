@@ -2,6 +2,40 @@
 
 lockfile_version = 4
 
+[[tools."github:clj-kondo/clj-kondo"]]
+version = "2026.10.26"
+backend = "github:clj-kondo/clj-kondo"
+specifiers = ["latest"]
+
+[tools."github:clj-kondo/clj-kondo"."platforms.linux-x64"]
+checksum = "sha256:22696257b98c34fe305f478a255e67573a9e1482ecfcef8e3c3412e60a946a35"
+checksum_source = "mise-versions"
+url = "https://github.com/clj-kondo/clj-kondo/releases/download/v2026.10.26/clj-kondo-2026.10.26-linux-amd64.zip"
+url_api = "https://api.github.com/repos/clj-kondo/clj-kondo/releases/assets/678348025"
+
+[tools."github:clj-kondo/clj-kondo"."platforms.macos-arm64"]
+checksum = "sha256:167c9fa6cb7e2b50370e05d9a2dd536fdcec9aa207c94ae82813738894f9580a"
+checksum_source = "mise-versions"
+url = "https://github.com/clj-kondo/clj-kondo/releases/download/v2026.10.26/clj-kondo-2026.10.26-macos-aarch64.zip"
+url_api = "https://api.github.com/repos/clj-kondo/clj-kondo/releases/assets/678336524"
+
+[[tools."github:clojure-lsp/clojure-lsp"]]
+version = "2026.10.15-11.42.38"
+backend = "github:clojure-lsp/clojure-lsp"
+specifiers = ["latest"]
+
+[tools."github:clojure-lsp/clojure-lsp"."platforms.linux-x64"]
+checksum = "sha256:d68acf630465cec9d3685fd958f914d9228d90a07222edd301f1a4740b8e8b76"
+checksum_source = "mise-versions"
+url = "https://github.com/clojure-lsp/clojure-lsp/releases/download/2026.10.15-11.42.38/clojure-lsp-native-linux-amd64.zip"
+url_api = "https://api.github.com/repos/clojure-lsp/clojure-lsp/releases/assets/643802704"
+
+[tools."github:clojure-lsp/clojure-lsp"."platforms.macos-arm64"]
+checksum = "sha256:84df57e51e27f4ecf20d0cd65aab3296e2ebf28dbaacca4fe216b6cf20485716"
+checksum_source = "mise-versions"
+url = "https://github.com/clojure-lsp/clojure-lsp/releases/download/2026.10.15-11.42.38/clojure-lsp-native-macos-aarch64.zip"
+url_api = "https://api.github.com/repos/clojure-lsp/clojure-lsp/releases/assets/643803560"
+
 [[tools."github:microsoft/apm"]]
 version = "0.39.0"
 backend = "github:microsoft/apm"

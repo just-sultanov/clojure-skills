@@ -7,6 +7,8 @@ node = "lts"
 typos = "latest"
 taplo = "latest"
 "github:weavejester/cljfmt" = "latest"
+"github:clj-kondo/clj-kondo" = "latest"
+"github:clojure-lsp/clojure-lsp" = "latest"
 "github:microsoft/apm" = "latest"
 # Keep in sync with the package version in hk.pkl.
 hk = "2.14.0"
