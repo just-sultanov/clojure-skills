@@ -1,0 +1,21 @@
+# Validate the APM package: reproduce apm.lock.yaml, audit it, and dry-run the
+# bundle. The commands live in `mise run apm:check` so CI and a local run use
+# the same definition. GitHub Actions sets CI=true, which makes `apm install`
+# refuse to rewrite a stale apm.lock.yaml instead of silently fixing it.
+name: apm
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  apm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v5
+      - run: mise run apm:check

@@ -2,6 +2,23 @@
 
 lockfile_version = 4
 
+[[tools."github:microsoft/apm"]]
+version = "0.39.0"
+backend = "github:microsoft/apm"
+specifiers = ["latest"]
+
+[tools."github:microsoft/apm"."platforms.linux-x64"]
+checksum = "sha256:3a84e9c14ab594c22e97f6ccc9be41bed14199fe4f4aa24a206d23b65919592d"
+checksum_source = "mise-versions"
+url = "https://github.com/microsoft/apm/releases/download/v0.39.0/apm-linux-x86_64.tar.gz"
+url_api = "https://api.github.com/repos/microsoft/apm/releases/assets/791560959"
+
+[tools."github:microsoft/apm"."platforms.macos-arm64"]
+checksum = "sha256:8e91449c7a179292afdccfc1cbd00893297377191ec56693d65d91b563a9e9d6"
+checksum_source = "mise-versions"
+url = "https://github.com/microsoft/apm/releases/download/v0.39.0/apm-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/microsoft/apm/releases/assets/791560961"
+
 [[tools."github:weavejester/cljfmt"]]
 version = "0.16.6"
 backend = "github:weavejester/cljfmt"

@@ -11,14 +11,36 @@ the reference an agent consults while running it.
 ## Layout
 
 ```text
-skills/<skill-name>/
-  SKILL.md          required
-  references/*.md   topic detail, linked from SKILL.md
-  assets/*          configs or templates meant to be copied
+apm.yml                  manifest: name, version, license, dependencies
+apm.lock.yaml            generated package state, committed
+.apm/skills/<skill-name>/
+  SKILL.md               required
+  references/*.md        topic detail, linked from SKILL.md
+  assets/*               configs or templates meant to be copied
 ```
 
 The directory name and the `name` in frontmatter must match. Use lowercase
 letters, digits, and hyphens.
+
+## APM package
+
+The repository is an [APM](https://github.com/microsoft/apm) package; consumers
+install it by tag. Keep these rules:
+
+- Do not set `targets:` in `apm.yml`. A published package that pins targets
+  limits which harnesses its consumers receive it for.
+- Local runs name targets explicitly: `mise run apm:install` and
+  `mise run apm:check` pass `--target agent-skills,claude`. Keep that list in
+  sync with `apm.lock.yaml`; a different list makes `apm install --frozen`
+  fail.
+- `.agents/skills/` and `.claude/skills/` are build output. Edit
+  `.apm/skills/`, re-run `mise run apm:install`, and never edit or commit the
+  deployed copies.
+- Any change under `.apm/skills/` changes the lockfile hashes: run
+  `mise run apm:check` and commit the regenerated `apm.lock.yaml` with the
+  skill change.
+- Releasing means bumping `version:` in `apm.yml` and tagging `v<version>` on
+  the same commit; never move a published tag.
 
 ## SKILL.md
 
@@ -73,6 +95,8 @@ official status, endorsement, or maintenance by the Clojure core team.
 
 - `name` matches the directory.
 - `mise run check` passes.
+- `mise run apm:check` passes, and `apm.lock.yaml` is committed with any change
+  under `.apm/skills/`.
 - Every link in `SKILL.md` resolves.
 - Every reference appears in the reference map.
 - No skill restates another skill's rules.

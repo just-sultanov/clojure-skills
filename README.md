@@ -4,28 +4,39 @@ Agent skills for Clojure and related dialects.
 
 ## Install
 
+With [APM](https://github.com/microsoft/apm), the package manager for agent
+skills, instructions and MCP servers:
+
 ```bash
-npx skills add just-sultanov/clojure-skills
+apm install just-sultanov/clojure-skills#v0.1.0
 ```
 
-Pick `clojure-style`, then the agents you use. To install without the CLI, copy
-`skills/clojure-style/` into `.agents/skills/`, `.claude/skills/`, or the
-equivalent directory for your agent.
+APM writes the skill where each harness you target reads it: `.agents/skills/`
+for OpenCode, Codex, Copilot, Cursor and Gemini CLI, `.claude/skills/` for
+Claude Code. The tag pins the release; `apm.lock.yaml` records its commit.
+
+With the [`skills` CLI](https://github.com/vercel-labs/skills):
+
+```bash
+npx skills add https://github.com/just-sultanov/clojure-skills/tree/main/.apm/skills/clojure-style
+```
+
+To install by hand, copy `.apm/skills/clojure-style/` into `.agents/skills/`,
+`.claude/skills/`, or the equivalent directory for your agent.
 
 The skills are plain Markdown with YAML frontmatter, so they work with Claude
-Code, OpenCode, Codex, Cursor, and the other agents supported by the
-[`skills` CLI](https://github.com/vercel-labs/skills).
+Code, OpenCode, Codex, Cursor, and any other agent that reads `SKILL.md`.
 
 ## Skills
 
-| Skill                                            | Use it when                                                                                                                            |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| [`clojure-style`](skills/clojure-style/SKILL.md) | Writing, reviewing, formatting, or refactoring Clojure code in any dialect; choosing idiomatic forms; setting up cljfmt and clj-kondo. |
+| Skill                                                 | Use it when                                                                                                                            |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| [`clojure-style`](.apm/skills/clojure-style/SKILL.md) | Writing, reviewing, formatting, or refactoring Clojure code in any dialect; choosing idiomatic forms; setting up cljfmt and clj-kondo. |
 
 `clojure-style` is a condensed, agent-oriented version of
 [The Clojure Style Guide](https://guide.clojure.style). The entry point is
 short; the per-topic detail lives in
-[`references/`](skills/clojure-style/references):
+[`references/`](.apm/skills/clojure-style/references):
 
 - layout and whitespace
 - namespace declarations and aliases
@@ -39,24 +50,29 @@ short; the per-topic detail lives in
 
 The skill recognizes `.clj`, `.cljs`, `.cljc`, `.cljx`, `.cljr`, `.bb`,
 `.cljd`, `.clje`, `.jank`, `.lg`, and `.lpy`. The
-[dialect reference](skills/clojure-style/references/dialects.md) maps each
+[dialect reference](.apm/skills/clojure-style/references/dialects.md) maps each
 extension to its runtime and marks where JVM-specific rules stop applying.
 
-A baseline [`.cljfmt.edn`](skills/clojure-style/assets/cljfmt.edn) is included
-as an asset.
+A baseline [`.cljfmt.edn`](.apm/skills/clojure-style/assets/cljfmt.edn) is
+included as an asset.
 
 ## Repository layout
 
 ```text
-skills/
-  clojure-style/
-    SKILL.md
-    references/
-    assets/
+apm.yml                 APM manifest: name, version, license, dependencies
+apm.lock.yaml           resolved package state (generated, committed)
+.apm/
+  skills/
+    clojure-style/
+      SKILL.md
+      references/
+      assets/
 ```
 
-Each skill is a self-contained directory. More skills will follow the same
-layout.
+Each skill is a self-contained directory under `.apm/skills/`; more skills will
+follow the same layout. APM reads that directory when a consumer installs the
+package. The copies under `.agents/skills/` and `.claude/skills/` are generated
+by `mise run apm:install` for local use and are not committed.
 
 ## Development
 
@@ -64,10 +80,16 @@ Tools and tasks come from [mise](https://mise.jdx.dev); run `mise install`
 after cloning. Tool versions are pinned in [mise.lock](mise.lock).
 
 ```bash
-mise run fmt     # format Markdown, TOML, and the cljfmt asset
-mise run lint    # markdownlint and typos
-mise run check   # verify without writing anything
+mise run fmt          # format Markdown, TOML, and the cljfmt asset
+mise run lint         # markdownlint and typos
+mise run check        # verify without writing anything
+mise run apm:install  # deploy the skills into this repo for local use
+mise run apm:check    # deploy, audit the lockfile, dry-run the bundle
 ```
+
+`apm:check` is what CI runs. It rewrites `apm.lock.yaml` when a skill changed,
+so run it before committing; CI then reproduces the lockfile with
+`apm install --frozen` and fails when it is stale.
 
 Git hooks are managed by [hk](https://github.com/jdx/hk). After `mise install`,
 run `hk install --mise` once to wire the pre-commit hook; it runs `mise run
@@ -75,7 +97,21 @@ check` before each commit. The hook configuration lives in
 [hk.pkl](hk.pkl).
 
 Editor defaults live in [.editorconfig](.editorconfig), mirroring the skill's
-[tooling](skills/clojure-style/references/tooling.md) recommendation.
+[tooling](.apm/skills/clojure-style/references/tooling.md) recommendation.
+
+## Releasing
+
+A release is a git tag. Bump `version:` in [apm.yml](apm.yml), run
+`mise run apm:check` to regenerate [apm.lock.yaml](apm.lock.yaml), then commit
+both and tag the same commit:
+
+```bash
+git tag -a v0.1.0 -m "v0.1.0"
+git push --follow-tags
+```
+
+Keep `version:` equal to the tag; consumers see it in their lockfile. Update the
+`apm install` line at the top of this README to the new tag.
 
 ## Sources and license
 

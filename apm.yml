@@ -1,0 +1,19 @@
+# APM package manifest.
+# Schema: https://microsoft.github.io/apm/reference/manifest-schema/
+name: clojure-skills
+version: 0.1.0
+description: Agent skills for Clojure and related dialects
+author: Ilshat Sultanov
+license: CC-BY-3.0
+
+# targets: is deliberately omitted. Pinning targets in a published package
+# limits which harnesses its consumers receive it for, so consumers pick them
+# with `apm install ... --target <harness>`. Local runs pass --target too; see
+# the apm:install task in mise.toml.
+
+dependencies:
+  apm: []
+
+# Consent to publish everything under .apm/ when this repository is installed
+# or packed.
+includes: auto

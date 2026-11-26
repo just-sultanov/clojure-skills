@@ -6,5 +6,12 @@
 target/
 node_modules/
 
+# APM build output and the generated lockfile.
+.agents/
+.claude/
+apm_modules/
+build/
+apm.lock.yaml
+
 LICENSE
 NOTICE
