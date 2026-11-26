@@ -1,0 +1,23 @@
+# Repository CI: format and lint checks, then APM package validation.
+# The steps mirror the local mise tasks, so a green run means `mise run
+# check` and `mise run apm:check` both pass. GitHub Actions sets CI=true,
+# which makes `apm install` refuse to rewrite a stale apm.lock.yaml instead
+# of silently fixing it.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v5
+      - run: mise run check
+      - run: mise run apm:check
