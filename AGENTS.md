@@ -22,6 +22,13 @@ apm.lock.yaml            generated package state, committed
 The directory name and the `name` in frontmatter must match. Use lowercase
 letters, digits, and hyphens.
 
+## Licensing
+
+The package is Apache-2.0 (see `LICENSE`). A new skill is Apache-2.0 unless its
+`SKILL.md` frontmatter declares another license; in that case place the
+license text next to `SKILL.md` (as `clojure-style/LICENSE` does for
+CC BY 3.0) and record the source in `NOTICE`.
+
 ## APM package
 
 The repository is an [APM](https://github.com/microsoft/apm) package; consumers

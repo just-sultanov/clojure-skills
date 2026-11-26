@@ -115,13 +115,16 @@ Keep `version:` equal to the tag; consumers see it in their lockfile. Update the
 
 ## Sources and license
 
-The style rules are adapted from
-[bbatsov/clojure-style-guide](https://github.com/bbatsov/clojure-style-guide)
-by Bozhidar Batsov and contributors, licensed under
-[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The pinned revision
-and a description of changes are in [NOTICE](NOTICE).
+The repository is licensed under the
+[Apache License 2.0](LICENSE). New skills are Apache-2.0 unless their
+`SKILL.md` frontmatter declares another license.
 
-This repository is licensed under CC BY 3.0; see [LICENSE](LICENSE).
+The `clojure-style` skill is the exception: it is licensed under
+[CC BY 3.0](.apm/skills/clojure-style/LICENSE) because its rules are adapted
+from
+[bbatsov/clojure-style-guide](https://github.com/bbatsov/clojure-style-guide)
+by Bozhidar Batsov and contributors. The pinned revision and a description of
+changes are in [NOTICE](NOTICE).
 
 ## Disclaimer
 
