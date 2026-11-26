@@ -94,9 +94,14 @@ Rules adapted from The Clojure Style Guide must stay attributable:
 - Canonical: <https://guide.clojure.style>
 - License: CC BY 3.0
 
-When syncing a new revision, update the commit and date in [NOTICE](NOTICE),
-and note any rules added, removed, or changed. Do not add text that implies
-official status, endorsement, or maintenance by the Clojure core team.
+The [clojure-style-sync workflow](.github/workflows/clojure-style-sync.yml)
+runs weekly and opens a `clojure-style-sync` issue when the guide moves past
+the pinned revision in [NOTICE](NOTICE); `mise run clojure-style:diff` shows
+the same drift locally. When applying a sync: update the affected rules, bump
+the pinned commit and date in NOTICE, and note rules added, removed, or
+changed. Infra-only upstream changes (site, CI) need just the pin bump. Do not
+add text that implies official status, endorsement, or maintenance by the
+Clojure core team.
 
 ## Before committing
 
