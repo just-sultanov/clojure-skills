@@ -1,0 +1,26 @@
+# Publish a release when a v* tag is pushed. The tag is created locally by
+# `mise run release`; this workflow gates the pack (version alignment, clean
+# tree), packs the package with a .sha256 sidecar, and creates the GitHub
+# release for the tag. Follows the APM release guide:
+# https://microsoft.github.io/apm/producer/release-a-version/
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/apm-action@v1
+        with:
+          mode: release
+          # Match the APM CLI that wrote apm.lock.yaml (see mise.lock).
+          apm-version: "0.39.0"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

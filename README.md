@@ -111,6 +111,10 @@ mise run release 0.2.0
 mise run publish
 ```
 
+Pushing a `v*` tag runs the
+[release workflow](.github/workflows/release.yml), which gates and packs the
+package and creates the GitHub release for the tag.
+
 Keep `version:` equal to the tag; consumers see it in their lockfile.
 
 ## Sources and license
