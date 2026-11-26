@@ -101,9 +101,8 @@ official status, endorsement, or maintenance by the Clojure core team.
 ## Before committing
 
 - `name` matches the directory.
-- `mise run check` passes.
-- `mise run apm:check` passes, and `apm.lock.yaml` is committed with any change
-  under `.apm/skills/`.
+- `mise run check` passes, and `apm.lock.yaml` is committed with any change
+  under `.apm/skills/` (the check regenerates it via `apm:check`).
 - Every link in `SKILL.md` resolves.
 - Every reference appears in the reference map.
 - No skill restates another skill's rules.

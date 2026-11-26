@@ -2,7 +2,10 @@ amends "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Config.
 
 steps {
   ["lint"] = new Step {
-    check = "mise run check"
+    // `mise run check` includes `apm:check`, which rewrites apm.lock.yaml
+    // when a skill changed. Re-stage it so the commit cannot ship a stale
+    // lockfile that `apm install --frozen` would reject in CI.
+    check = "mise run check && git add apm.lock.yaml"
   }
 }
 

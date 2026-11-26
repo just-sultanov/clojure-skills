@@ -82,14 +82,14 @@ after cloning. Tool versions are pinned in [mise.lock](mise.lock).
 ```bash
 mise run fmt          # format Markdown, TOML, and the cljfmt asset
 mise run lint         # markdownlint and typos
-mise run check        # verify without writing anything
+mise run check        # all checks: format, lint, APM audit and pack
 mise run apm:install  # deploy the skills into this repo for local use
-mise run apm:check    # deploy, audit the lockfile, dry-run the bundle
 ```
 
-`apm:check` is what CI runs. It rewrites `apm.lock.yaml` when a skill changed,
-so run it before committing; CI then reproduces the lockfile with
-`apm install --frozen` and fails when it is stale.
+`mise run check` includes `apm:check`, which rewrites `apm.lock.yaml` when a
+skill changed: run it before committing and stage the updated lockfile. CI
+does the same, and there `CI=true` makes `apm install` refuse to rewrite a
+stale lockfile, so a stale one fails the build.
 
 Git hooks are managed by [hk](https://github.com/jdx/hk). After `mise install`,
 run `hk install --mise` once to wire the pre-commit hook; it runs `mise run

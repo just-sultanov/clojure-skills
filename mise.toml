@@ -32,8 +32,8 @@ description = "Lint Markdown and spelling"
 run = ["markdownlint-cli2 '**/*.md'", "typos"]
 
 [tasks.check]
-description = "Run all format and lint checks"
-depends = ["fmt:check", "lint"]
+description = "Run all format, lint, and APM checks"
+depends = ["fmt:check", "lint", "apm:check"]
 
 # `apm install` without --target exits 2 when no harness is detected, and
 # pinning targets: in apm.yml would restrict consumers. So every local and CI
