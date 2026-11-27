@@ -14,14 +14,14 @@ if [ -n "$(git status --porcelain)" ]; then
   exit 1
 fi
 
-sed -i.bak "s/^version: .*/version: ${version}/" apm.yml && rm apm.yml.bak
-sed -i.bak "s|clojure-skills#v[0-9][0-9.]*|clojure-skills#v${version}|" README.md && rm README.md.bak
-sed -i.bak "s|clojure-skills/tree/v[0-9][0-9.]*/|clojure-skills/tree/v${version}/|" README.md && rm README.md.bak
-
 if ! grep -q "^## \[${version}\]" CHANGELOG.md; then
   echo "release: CHANGELOG.md has no section for ${version}" >&2
   exit 1
 fi
+
+sed -i.bak "s/^version: .*/version: ${version}/" apm.yml && rm apm.yml.bak
+sed -i.bak "s|clojure-skills#v[0-9][0-9.]*|clojure-skills#v${version}|" README.md && rm README.md.bak
+sed -i.bak "s|clojure-skills/tree/v[0-9][0-9.]*/|clojure-skills/tree/v${version}/|" README.md && rm README.md.bak
 
 mise run check
 
