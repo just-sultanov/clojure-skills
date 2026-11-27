@@ -1,27 +1,25 @@
 # Edit loop
 
 How to run the tool in an agent session: locate it, choose an address, preview,
-edit, and read each failure. The full contract is in
-[form-cli.md](form-cli.md).
+edit, and read each failure. The command surface is in
+[form-cli.md](form-cli.md); how an address matches in
+[addressing.md](addressing.md); payloads and refusals in
+[payloads.md](payloads.md); pair sides in [pairs.md](pairs.md).
 
 ## 1. Locate the script
 
 Calling the script by path is the only supported invocation; a bare `form` is
-not on `PATH` and the bit is not executable on purpose.
-
-| harness       | skill directory                                           |
-| ------------- | --------------------------------------------------------- |
-| Claude Code   | `${CLAUDE_SKILL_DIR}`                                     |
-| OpenCode      | the `Base directory for this skill:` line printed on load |
-| Pi            | the directory of `location="<abs>/SKILL.md"`              |
-| anything else | the parent of the `SKILL.md` you just read                |
-
-Keep the invocation in one variable per session:
+not on `PATH` and the bit is not executable on purpose. Resolve the skill
+directory once per session — the `Locate the script` list in `SKILL.md` maps
+each harness to it — and write the literal path into every command:
 
 ```bash
-SKILL_DIR=/absolute/path/to/clojure-editing
-bb "$SKILL_DIR/scripts/form.clj" check src/app/core.clj
+bb /absolute/path/to/clojure-editing/scripts/form.clj check src/app/core.clj
 ```
+
+Claude Code pre-approves exactly `bb ${CLAUDE_SKILL_DIR}/scripts/form.clj …`
+through the `allowed-tools` frontmatter; an `SKILL_DIR=…` prefix on the line
+would not match that rule.
 
 Never `cd` into the skill: a relative file argument is resolved against the
 caller's directory, and the diff path is printed as given.
@@ -122,7 +120,8 @@ to wrap a form:
 `%%` is a literal percent. There is no `%1`, no template language, and no
 placeholder outside `replace`. `%0` inside a string, a comment, or `#_` does
 not keep the anchor alive, so the tool refuses (`5`); put `%0` where it is code
-or omit it.
+or omit it. The full placeholder, payload, and guard rules are in
+[payloads.md](payloads.md).
 
 ## 8. Read a refusal
 

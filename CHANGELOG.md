@@ -15,15 +15,35 @@ that addresses a form as text and owns brackets, layout, and validity.
   `replace`, `insert`, `append`, and `remove`; `--at`, `--line`, `--var`, and
   repeatable `--in` addressing; `%0`/`%%` in `replace`; pair-aware layout and
   parity; and a preservation guard for comments and `#_`.
+- Payload and addressing rules: `--at` is tree equality over the written
+  form; `--line` picks a wrapper ahead of its target; a digit-led `--in`
+  level parses as an address; a live `%0` or `%%` token is a usage error in
+  `insert`/`append`; and a comment or `#_` outside the payload forms warns
+  instead of dropping silently.
 - `form` as one self-contained `scripts/form.clj` with no `:deps`, plus
-  `clojure.test` primitives and a 50-case golden fixture runner.
+  `clojure.test` primitives and a 54-case golden fixture runner.
 - Pins for babashka 1.13.230 and cljfmt 0.16.6, a `clojure-editing` CI job,
   and `clojure-editing:test` in `mise run check`.
 
 ### Changed
 
+- The `form` reference splits by branch: `form-cli.md` keeps the command
+  surface, and `addressing.md`, `payloads.md`, `pairs.md`, and `layout.md`
+  each carry one branch. `SKILL.md` links all six, puts `Related skills`
+  before the map, and tells the agent to call the script by its literal
+  absolute path, which matches the pre-approved `allowed-tools` form in
+  Claude Code.
 - `bin/lint` lints skill `scripts/*.clj`; `bin/release` bumps the script's
   `VERSION` with `apm.yml`; `AGENTS.md` records the `scripts/` convention.
+- The README Why list and a `clojure-editing` section describe the skill.
+
+### Fixed
+
+- An edit no longer fails over a pair violation that predates it: parity
+  compares violation counts before and after, so an unrelated edit above a
+  pre-existing violation lands and a shifted violation does not read as new;
+  an edit that adds a violation is still refused.
+- `FORM_DEBUG=1` prints the stack of a failed refusal, as documented.
 
 ## [0.6.0] - 2026-11-27
 

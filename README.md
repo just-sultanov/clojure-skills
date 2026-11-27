@@ -23,6 +23,8 @@ per source of truth:
   editor.
 - `clojure-deps` — `deps.edn`, the CLI, tools, and `tools.build`.
 - `clojure-repl` — starting, driving, and debugging a REPL session.
+- `clojure-editing` — whole-form structural edits through the bundled `form`
+  CLI: replace, insert, append, remove, and a parse/parity check.
 
 Each skill is a short procedure, a review checklist, and topic references, so
 an agent loads detail only when it needs it.
@@ -133,6 +135,25 @@ It also covers `clojure.main` options, socket servers, `doc`, `dir`,
 `source`, `apropos`, `tap>`, `*e`, the launcher error report, and clean
 shutdown. The per-topic detail lives in its
 [references](.apm/skills/clojure-repl/references).
+
+### clojure-editing
+
+`clojure-editing` owns whole-form edits: the agent copies a form from Read,
+sends the new text, and the `form` CLI owns brackets, layout, and validity.
+One command addresses exactly one form; `%0` reinserts the addressed form
+verbatim, so a wrap does not retype it:
+
+```bash
+bb <skill>/scripts/form.clj replace src/app/core.clj \
+  --in handler --at '(send-email (:user req) (:msg req))' \
+  --with '(retry 3 %0)'
+```
+
+`check` proves a file parses and keeps pair parity after a token edit;
+`insert`, `append`, and `remove` place forms by the surrounding layout, and a
+preservation guard refuses any edit that would drop a comment or `#_`. The
+per-branch detail lives in its
+[references](.apm/skills/clojure-editing/references).
 
 ## Install
 

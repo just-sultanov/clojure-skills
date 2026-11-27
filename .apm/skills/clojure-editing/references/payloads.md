@@ -1,0 +1,43 @@
+# Payloads and the guard
+
+What `--with` may carry, `%0` and `%%`, and when the tool refuses to write.
+The command surface is in [form-cli.md](form-cli.md); pair sides in
+[pairs.md](pairs.md); the agent loop in [workflow.md](workflow.md).
+
+## `%0` and `%%`
+
+`replace` expands the payload before parsing: `%0` becomes a sentinel and
+`%%` a literal `%`, matched left to right (`%%0` is the literal `%0`).
+Nothing else expands: `%`, `%1`, `%2`, and `%&` inside `#(…)` are untouched.
+
+After parsing, a live sentinel token becomes the anchor's text verbatim,
+comments and `#_` included. A sentinel that survived inside a string, comment,
+or `#_` is restored to `%0`.
+
+`insert` and `append` reject `%0` and `%%` only as live tokens: inside a
+string, a regex, or `#_` they are plain text.
+
+## What a payload carries
+
+A payload writes its forms, verbatim: a comment or `#_` inside a written form
+travels with it, and anything outside the forms is dropped with one
+`dropped … from the payload` warning. Move the comment inside the payload
+form, or add it with Edit and re-check. `replace` writes its one form, so a
+second form is exit 1 and a trailing comment warns.
+
+## The guard
+
+| operation                     | guard fires when                            | `--force`                  |
+| ----------------------------- | ------------------------------------------- | -------------------------- |
+| `replace` without live `%0`   | the anchor contains a comment or `#_`       | drop them, warn once       |
+| `replace` with only dead `%0` | always: the anchor would vanish             | drop the anchor, warn once |
+| `replace` with live `%0`      | never                                       | n/a                        |
+| `remove`                      | the removal unit contains a comment or `#_` | drop them, warn once       |
+| `insert`, `append`            | never: they add                             | n/a                        |
+
+The refusal is one line with the counts, the first location, and
+`; pass --force to drop them`. A forced drop prints one
+`form: warning: dropped … (--force)`.
+
+`--force` never turns an ambiguous address into a match and never changes a
+pair side ([pairs.md](pairs.md)).

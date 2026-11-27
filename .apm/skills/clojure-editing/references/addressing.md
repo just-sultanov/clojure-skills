@@ -1,0 +1,61 @@
+# Addressing
+
+How `--at`, `--line`, `--var`, and `--in` resolve to exactly one form. The
+command surface is in [form-cli.md](form-cli.md); the agent loop in
+[workflow.md](workflow.md).
+
+## `--at`
+
+Parse the value as exactly one form; zero or several is usage. The matcher is
+tree equality over the written form. Whitespace, commas, and comments are
+never significant; `#_` is skipped unless `--include-uneval`.
+
+| tag               | written as                                   | comparison                         | notes                                             |
+| ----------------- | -------------------------------------------- | ---------------------------------- | ------------------------------------------------- |
+| token             | `foo`, `:k`, `1`, `"s"`, `nil`               | text equal                         | `1`, `01`, `1N`, `1.0` differ                     |
+| regex             | `#"re"`                                      | text equal                         |                                                   |
+| list, vector, set | `(…)`, `[…]`, `#{…}`                         | same tag, children in source order | sets are ordered, not multisets                   |
+| map               | `{…}`                                        | same tag, children in source order | `{:a 1 :b 2}` ≠ `{:b 2 :a 1}`                     |
+| namespaced map    | `#:a{…}`, `#::{…}`                           | qualifier text plus the inner map  | `#:a{:b 1}` ≠ `{:a/b 1}`                          |
+| meta              | `^:private foo`                              | metadata and target                | the wrapper and its target are candidates         |
+| quote family      | `'x`, `` `x ``, `~x`, `~@x`, `@x`, `#'x`     | wrapper plus child                 | `'x` is not `(quote x)`                           |
+| reader macro      | `#js {}`, `#inst "…"`, `#t/x 1`, `#?`, `#?@` | tag plus children as written       | `#t/x` alone does not parse                       |
+| fn                | `#(…)`                                       | as written; `%`, `%1` are tokens   | copy the whole `#(…)`; the body has no inner list |
+| eval              | `#=(…)`                                      | wrapper plus child                 | never evaluated                                   |
+| uneval            | `#_x`                                        | skipped by default                 | with the flag, its child is addressable           |
+
+Zero matches is exit 2; when the text is a decimal integer and that line starts
+a form, the message adds `; hint: did you mean --line N?`. Two or more matches
+is exit 2 and lists every `file:row:col <preview>`; the tool never takes the
+first.
+
+## `--line`
+
+1-based. Candidates are forms starting on that line; comments and whitespace
+are not candidates. Wrapper forms are candidates too: a quote, syntax-quote,
+unquote, unquote-splicing, deref, var, eval, or meta wrapper starting on the
+line wins over its target, because it is the shallower form. The shallowest
+depth wins; a tie is exit 2 with both columns. No form on the line is exit 2,
+with a `--include-uneval` hint when the only forms there are inside `#_`.
+
+## `--var`
+
+Matches top-level forms whose head is one of `def`, `defn`, `defn-`,
+`defmacro`, `defmulti`, `defonce`, `defprotocol`, `deftype`, `defrecord`,
+`definterface`, `definline`, plus `ns`. The name is the second significant
+child; `:meta` is unwrapped on the form and on the name. Duplicate names are
+exit 2. `defmethod` is not a var; address it with `--at`.
+
+A `defn` inside `(do …)`, `(comment …)`, or any other form is not a var. A
+top-level `#?` branch is a top-level scope, so in `.cljc` the same name in two
+branches is ambiguous with both locations.
+
+## `--in`
+
+Each level is a name or an address. A name starts with a letter or one of
+`_ * + ! - < > = ? $ % & .` and resolves like `--var`; anything else — a
+digit, a quote, a bracket — parses as one address and matches like `--at`.
+The first level searches the file; each later level searches the descendants
+of the previous match, excluding it. Every level must match once: zero is
+exit 2 and says when the form exists outside the scope; several list the
+matches.

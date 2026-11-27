@@ -40,8 +40,10 @@ The skill directory is:
 - the parent of the `SKILL.md` path in Pi's `location="…"`;
 - otherwise the directory two levels above `scripts/form.clj`.
 
-Call it as `bb "$SKILL_DIR/scripts/form.clj" …`. The bit is not executable and
-must not be: APM hashes bytes, not modes.
+Call it as `bb "$SKILL_DIR/scripts/form.clj" …`, with `$SKILL_DIR` the resolved
+absolute directory written literally into every command — not an `SKILL_DIR=`
+prefix on the line, which would miss the pre-approved form in Claude Code.
+The bit is not executable and must not be: APM hashes bytes, not modes.
 
 ## Workflow
 
@@ -81,8 +83,9 @@ bb "$SKILL_DIR/scripts/form.clj" replace src/app/core.clj \
 
 `replace` takes exactly one form; `%0` reinserts the anchor's text verbatim,
 `%%` is a literal `%`. `insert` and `append` take one or more forms and reject
-both placeholders. `remove` takes no payload. Done when the command exits 0,
-`matched:` names the intended form, and the diff is the intended change.
+a live `%0` or `%%` token. A comment or `#_` outside the payload forms is
+dropped with a warning. `remove` takes no payload. Done when the command exits
+0, `matched:` names the intended form, and the diff is the intended change.
 
 ### 5. Re-check
 
@@ -108,14 +111,15 @@ want to grow (`--at '[a 1 b 2]'`, `--at '(:require …)'`), not its parent.
   `1.0` differ; `{:a 1 :b 2}` does not match `{:b 2 :a 1}`; `'x` is not
   `(quote x)`. Copy the whole form, including `#(...)` and reader macros.
 - `#_` is skipped unless `--include-uneval` is passed.
-- `--line` picks the shallowest form starting on the line; a tie is exit 2.
+- `--line` picks the shallowest form starting on the line, a wrapper ahead of
+  its target; a tie is exit 2.
 - `--var` accepts only the fixed head set (`def`, `defn`, `defn-`, `defmacro`,
   `defmulti`, `defonce`, `defprotocol`, `deftype`, `defrecord`,
   `definterface`, `definline`) and `ns`; a duplicate name is exit 2.
 - In a map or a binding vector, `insert --before` anchors the key, and
   `insert --after` anchors the value; `remove` anchors the key. The wrong side
   is exit 5 with the hint naming the right one.
-- A new odd number of forms in a pair collection is exit 1 and is not written;
+- An edit that increases the pair violations is exit 1 and is not written;
   pre-existing violations are warnings.
 
 ## Placeholder and guard
@@ -145,15 +149,22 @@ those nodes and prints one warning; it does not clear a pair-side refusal. Use
 - No `--force` was used to get past an ambiguity or a pair side.
 - The file kept its EOL, BOM, final newline, mode, and any symlink.
 
-## Reference map
-
-- [form-cli.md](references/form-cli.md) — commands, flags, exit codes,
-  addressing and matching, placeholders, guard, pairs, layout, pipeline.
-- [workflow.md](references/workflow.md) — locating the skill, the edit loop,
-  interpreting each error, `--force`, verification, project embedding.
-
 ## Related skills
 
 `clojure-style` decides whether the new form is idiomatic; `clojure-tooling`
 owns cljfmt and clj-kondo configuration; `clojure-repl` reloads the edited
 namespace.
+
+## Reference map
+
+- [form-cli.md](references/form-cli.md) — invocation, commands, flags, exit
+  codes, pipeline, output, files, cljfmt.
+- [addressing.md](references/addressing.md) — `--at` matching, `--line`,
+  `--var`, `--in`.
+- [payloads.md](references/payloads.md) — `%0` and `%%`, what a payload
+  carries, the preservation guard, `--force`.
+- [pairs.md](references/pairs.md) — pair collections, sides, parity.
+- [layout.md](references/layout.md) — the indent formula, placement, removal
+  units.
+- [workflow.md](references/workflow.md) — locating the skill, the edit loop,
+  interpreting each error, `--force`, verification, project embedding.
