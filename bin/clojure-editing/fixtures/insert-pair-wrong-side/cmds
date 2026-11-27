@@ -1,0 +1,8 @@
+insert
+map.clj
+--at
+:a
+--after
+--with
+:b 2
+--no-format

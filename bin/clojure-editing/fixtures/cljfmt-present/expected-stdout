@@ -1,0 +1,7 @@
+matched: fmt.clj:2:8 1
+--- a/fmt.clj
++++ b/fmt.clj
+@@ -1,2 +1,2 @@
+ (defn f [x]
+-  (+ x 1))
++  (+ x (let [y 1] (+ x y))))

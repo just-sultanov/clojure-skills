@@ -1,0 +1,9 @@
+matched: tc.clj:2:3 [a b ; keep ]
+--- a/tc.clj
++++ b/tc.clj
+@@ -1,4 +1,5 @@
+ (defn f []
+   [a
+    b ; keep
++   c
+    ])

@@ -1,0 +1,7 @@
+matched: dry.clj:1:12 1
+--- a/dry.clj
++++ b/dry.clj
+@@ -1,1 +1,1 @@
+-(defn f [] 1)
++(defn f [])
+dry-run: not written

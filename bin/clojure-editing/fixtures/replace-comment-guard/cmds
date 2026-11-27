@@ -1,0 +1,7 @@
+replace
+guard.clj
+--var
+f
+--with
+(defn f [] (bar 2))
+--no-format

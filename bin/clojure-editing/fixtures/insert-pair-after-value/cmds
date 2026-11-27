@@ -1,0 +1,8 @@
+insert
+pair.clj
+--at
+1
+--after
+--with
+c 3
+--no-format

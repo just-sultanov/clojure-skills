@@ -1,0 +1,7 @@
+append
+pairs.clj
+--at
+[a 1 b 2]
+--with
+c 3
+--no-format

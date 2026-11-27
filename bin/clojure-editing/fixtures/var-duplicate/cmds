@@ -1,0 +1,7 @@
+replace
+dup.clj
+--var
+f
+--with
+(defn g [] 3)
+--no-format

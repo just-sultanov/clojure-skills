@@ -1,0 +1,4 @@
+ok good.clj
+broken.clj:2:1: Unexpected EOF.
+missing.clj: cannot read missing.clj: no such file
+check: 3 files, 2 findings

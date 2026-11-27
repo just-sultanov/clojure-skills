@@ -1,0 +1,9 @@
+matched: pair.clj:2:11 1
+--- a/pair.clj
++++ b/pair.clj
+@@ -1,4 +1,5 @@
+ (defn f []
+   (let [a 1
++        c 3
+         b 2]
+     a))

@@ -1,0 +1,8 @@
+remove
+only.clj
+--at
+(defn only [] 1)
+--no-format
+
+check
+only.clj

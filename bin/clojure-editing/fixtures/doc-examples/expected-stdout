@@ -1,0 +1,41 @@
+ok src/app.clj
+check: 1 files, 0 findings
+matched: src/app.clj:11:3 (send-email (:user req) (:msg req))
+--- a/src/app.clj
++++ b/src/app.clj
+@@ -8,4 +8,4 @@
+     (+ a c (count xs))))
+ 
+ (defn handler [req]
+-  (send-email (:user req) (:msg req)))
++  (retry 3 (send-email (:user req) (:msg req))))
+matched: src/app.clj:10:1 (defn handler [req] (retry 3 (send-email (:user req) (:msg r…
+--- a/src/app.clj
++++ b/src/app.clj
+@@ -9,3 +9,5 @@
+ 
+ (defn handler [req]
+   (retry 3 (send-email (:user req) (:msg req))))
++
++(defn health [] :ok)
+matched: src/app.clj:2:3 (:require [clojure.string :as str])
+--- a/src/app.clj
++++ b/src/app.clj
+@@ -1,5 +1,5 @@
+ (ns app.core
+-  (:require [clojure.string :as str]))
++  (:require [clojure.string :as str] [clojure.set :as set]))
+ 
+ (defn process [xs]
+   (let [a 1
+matched: src/app.clj:6:9 b
+--- a/src/app.clj
++++ b/src/app.clj
+@@ -3,7 +3,6 @@
+ 
+ (defn process [xs]
+   (let [a 1
+-        b 2
+         c 3]
+     (+ a c (count xs))))
+ 

@@ -1,0 +1,7 @@
+replace
+tie.clj
+--line
+1
+--with
+(c)
+--no-format

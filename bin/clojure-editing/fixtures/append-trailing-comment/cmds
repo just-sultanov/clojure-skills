@@ -1,0 +1,7 @@
+append
+tc.clj
+--line
+2
+--with
+c
+--no-format

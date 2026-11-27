@@ -1,0 +1,39 @@
+check
+src/app.clj
+
+replace
+src/app.clj
+--in
+handler
+--at
+(send-email (:user req) (:msg req))
+--with
+(retry 3 %0)
+--no-format
+
+insert
+src/app.clj
+--var
+handler
+--after
+--with
+(defn health [] :ok)
+--no-format
+
+append
+src/app.clj
+--in
+ns
+--at
+(:require [clojure.string :as str])
+--with
+[clojure.set :as set]
+--no-format
+
+remove
+src/app.clj
+--in
+process
+--at
+b
+--no-format

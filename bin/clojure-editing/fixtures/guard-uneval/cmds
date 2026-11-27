@@ -1,0 +1,7 @@
+replace
+app.clj
+--at
+1
+--with
+#_%0 (bar 2)
+--no-format

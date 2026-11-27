@@ -1,0 +1,7 @@
+matched: ph.clj:2:8 (foo 1)
+--- a/ph.clj
++++ b/ph.clj
+@@ -1,2 +1,2 @@
+ (defn f []
+-  (dbl (foo 1)))
++  (dbl [(foo 1) (foo 1) %0 %1]))

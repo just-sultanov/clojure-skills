@@ -1,0 +1,7 @@
+replace
+line.clj
+--line
+2
+--with
+(bar 2)
+--no-format

@@ -1,0 +1,238 @@
+#!/bin/sh
+#MISE description="Run the clojure-editing unit tests and golden fixtures"
+#MISE timeout="90s"
+#
+# A fixture lives in fixtures/<case>/:
+#   cmds            one block per command; each block is one token per line,
+#                   blocks separated by a blank line; bb and the script are
+#                   prepended by this runner
+#   input/          tree copied into a temp root before the run
+#   setup.sh        optional; runs in the temp root with FORM_CASE set
+#   check.sh        optional; runs after the blocks, asserts bytes the
+#                   repository cannot store (CRLF, BOM, invalid UTF-8,
+#                   symlinks); a case with check.sh has no expected/ tree
+#   env             optional KEY=VALUE lines for the blocks (FORM_TEST_HOOK)
+#   path            optional PATH entries, one per line; relative entries
+#                   resolve against the case directory, and the bb directory
+#                   is always prepended
+#   stdin           optional bytes fed to every block
+#   expected/       tree after the run, compared byte for byte and by entry type
+#   expected-exit   one exit code per block
+#   expected-stdout, expected-stderr
+#                   optional; compared when present
+set -eu
+
+self=$0
+case $self in
+  */*) script_dir=$(cd "$(dirname "$self")" && pwd) ;;
+  *) script_dir=$(pwd) ;;
+esac
+SKILL_DIR=$(cd "$script_dir/../../.apm/skills/clojure-editing" && pwd)
+FIXTURES=$script_dir/fixtures
+FORM=$SKILL_DIR/scripts/form.clj
+
+if ! BB=$(command -v bb); then
+  echo "clojure-editing:test: bb is not on PATH" >&2
+  exit 1
+fi
+BB_DIR=$(dirname "$BB")
+
+update=0
+selected=
+for arg in "$@"; do
+  case $arg in
+    --update) update=1 ;;
+    -*) echo "clojure-editing:test: unknown option $arg" >&2; exit 2 ;;
+    *) selected="${selected:-} $arg" ;;
+  esac
+done
+
+bb --config "$SKILL_DIR/scripts/bb.edn" run test
+
+work=$(mktemp -d "${TMPDIR:-/tmp}/form-fixtures.XXXXXX")
+trap 'rm -rf "$work"' EXIT INT TERM
+
+compare_tree() {
+  expected=$1
+  actual=$2
+  (cd "$expected" && find . -mindepth 1 -print | LC_ALL=C sort) > "$work/expected.list"
+  (cd "$actual" && find . -mindepth 1 -print | LC_ALL=C sort) > "$work/actual.list"
+  if ! diff -u "$work/expected.list" "$work/actual.list" > "$work/tree.diff"; then
+    echo "  tree differs (entry list):"
+    sed 's/^/    /' "$work/tree.diff"
+    return 1
+  fi
+  while IFS= read -r entry; do
+    relative=${entry#./}
+    if [ -L "$expected/$relative" ]; then
+      if [ ! -L "$actual/$relative" ]; then
+        echo "  $relative: expected a symlink"
+        return 1
+      fi
+      if [ "$(readlink "$expected/$relative")" != "$(readlink "$actual/$relative")" ]; then
+        echo "  $relative: symlink target differs"
+        return 1
+      fi
+    elif [ -d "$expected/$relative" ]; then
+      if [ ! -d "$actual/$relative" ]; then
+        echo "  $relative: expected a directory"
+        return 1
+      fi
+    elif [ -f "$expected/$relative" ]; then
+      if [ ! -f "$actual/$relative" ]; then
+        echo "  $relative: expected a regular file"
+        return 1
+      fi
+      if ! cmp -s "$expected/$relative" "$actual/$relative"; then
+        echo "  $relative: bytes differ"
+        return 1
+      fi
+    fi
+  done < "$work/expected.list"
+  return 0
+}
+
+run_case() {
+  case_dir=$1
+  name=$(basename "$case_dir")
+  root=$work/$name
+  blocks=$work/$name.cmds
+  mkdir -p "$root" "$blocks"
+
+  if [ -d "$case_dir/input" ]; then
+    cp -R "$case_dir/input/." "$root/"
+  fi
+  if [ -f "$case_dir/setup.sh" ]; then
+    (cd "$root" && FORM_CASE=$case_dir sh "$case_dir/setup.sh")
+  fi
+
+  awk -v dir="$blocks" '
+    BEGIN { n = 1; seen = 0 }
+    /^[ \t]*$/ { if (seen) { n++; seen = 0 } ; next }
+    { print > (dir "/" n); seen = 1 }
+  ' "$case_dir/cmds"
+
+  empty_output=$work/$name.out
+  empty_error=$work/$name.err
+  : > "$empty_output"
+  : > "$empty_error"
+
+  if [ -f "$case_dir/path" ]; then
+    case_path=
+    while IFS= read -r entry; do
+      [ -z "$entry" ] && continue
+      case $entry in
+        /*) ;;
+        *) entry=$case_dir/$entry ;;
+      esac
+      case_path=${case_path:+$case_path:}$entry
+    done < "$case_dir/path"
+    run_path=$BB_DIR${case_path:+:$case_path}
+  else
+    run_path=$PATH
+  fi
+
+  : > "$work/$name.exits"
+  : > "$work/$name.stdout"
+  : > "$work/$name.stderr"
+  for block in "$blocks"/*; do
+    set --
+    while IFS= read -r token || [ -n "$token" ]; do
+      set -- "$@" "$token"
+    done < "$block"
+    if [ -f "$case_dir/stdin" ]; then
+      input=$case_dir/stdin
+    else
+      input=/dev/null
+    fi
+    out=$work/$name.block.out
+    err=$work/$name.block.err
+    code=0
+    (
+      cd "$root"
+      unset FORM_TEST_HOOK FORM_LOG FORM_DEBUG || true
+      if [ -f "$case_dir/env" ]; then
+        while IFS= read -r assignment; do
+          [ -z "$assignment" ] && continue
+          export "$assignment"
+        done < "$case_dir/env"
+      fi
+      LC_ALL=C PATH=$run_path "$BB" "$FORM" "$@" < "$input"
+    ) > "$out" 2> "$err" || code=$?
+    printf '%s\n' "$code" >> "$work/$name.exits"
+    sed -e "s|$root|<TMP>|g" -e "s|$SKILL_DIR|<SKILL>|g" "$out" >> "$work/$name.stdout"
+    sed -e "s|$root|<TMP>|g" -e "s|$SKILL_DIR|<SKILL>|g" "$err" >> "$work/$name.stderr"
+  done
+
+  expected_exit=$case_dir/expected-exit
+  exits_match=1
+  if [ -f "$expected_exit" ]; then
+    if ! diff -u "$expected_exit" "$work/$name.exits" > "$work/$name.exit.diff"; then
+      exits_match=0
+    fi
+  fi
+
+  if [ "$update" -eq 1 ]; then
+    if [ -f "$case_dir/check.sh" ]; then
+      echo "update $name (self-verified, nothing written)"
+      return 0
+    fi
+    if [ "$exits_match" -eq 0 ]; then
+      echo "refused $name: exit codes differ" >&2
+      sed 's/^/  /' "$work/$name.exit.diff" >&2
+      return 1
+    fi
+    cp "$work/$name.exits" "$case_dir/expected-exit"
+    rm -rf "$case_dir/expected"
+    mkdir -p "$case_dir/expected"
+    cp -R "$root/." "$case_dir/expected/"
+    cp "$work/$name.stdout" "$case_dir/expected-stdout"
+    cp "$work/$name.stderr" "$case_dir/expected-stderr"
+    echo "update $name"
+    return 0
+  fi
+
+  status=0
+  [ "$exits_match" -eq 1 ] || status=1
+  if [ "$status" -eq 0 ] && [ -f "$case_dir/expected" ]; then
+    compare_tree "$case_dir/expected" "$root" || status=1
+  fi
+  if [ "$status" -eq 0 ] && [ -f "$case_dir/expected-stdout" ]; then
+    diff -u "$case_dir/expected-stdout" "$work/$name.stdout" > "$work/$name.stdout.diff" || status=1
+  fi
+  if [ "$status" -eq 0 ] && [ -f "$case_dir/expected-stderr" ]; then
+    diff -u "$case_dir/expected-stderr" "$work/$name.stderr" > "$work/$name.stderr.diff" || status=1
+  fi
+  if [ "$status" -eq 0 ] && [ -f "$case_dir/check.sh" ]; then
+    (cd "$root" && FORM_CASE=$case_dir sh "$case_dir/check.sh") || status=1
+  fi
+
+  if [ "$status" -ne 0 ]; then
+    echo "FAIL $name"
+    [ -s "$work/$name.exit.diff" ] && sed 's/^/  /' "$work/$name.exit.diff"
+    [ -s "$work/$name.stdout.diff" ] && sed 's/^/  /' "$work/$name.stdout.diff"
+    [ -s "$work/$name.stderr.diff" ] && sed 's/^/  /' "$work/$name.stderr.diff"
+    return 1
+  fi
+  echo "ok $name"
+  return 0
+}
+
+count=0
+for case_dir in "$FIXTURES"/*/; do
+  case_dir=${case_dir%/}
+  name=$(basename "$case_dir")
+  if [ -n "$selected" ]; then
+    case " $selected " in
+      *" $name "*) ;;
+      *) continue ;;
+    esac
+  fi
+  count=$((count + 1))
+  if ! run_case "$case_dir"; then
+    echo "clojure-editing:test: $name failed" >&2
+    exit 1
+  fi
+done
+
+echo "clojure-editing:test: $count fixture case(s) passed"

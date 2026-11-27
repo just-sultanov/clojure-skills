@@ -1,0 +1,7 @@
+replace
+amb.clj
+--at
+(foo 1)
+--with
+(bar 2)
+--no-format

@@ -1,0 +1,7 @@
+replace
+ph.clj
+--at
+(foo 1)
+--with
+[(foo 1) %0 %%0 %1]
+--no-format

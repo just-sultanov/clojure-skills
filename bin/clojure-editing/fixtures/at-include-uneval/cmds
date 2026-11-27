@@ -1,0 +1,8 @@
+replace
+u.clj
+--at
+(foo 1)
+--include-uneval
+--with
+(bar 2)
+--no-format

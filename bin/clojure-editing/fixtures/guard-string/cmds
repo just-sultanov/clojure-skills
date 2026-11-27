@@ -1,0 +1,7 @@
+replace
+app.clj
+--at
+1
+--with
+"%0"
+--no-format

@@ -1,0 +1,7 @@
+matched: only.clj:1:1 (defn only [] 1)
+--- a/only.clj
++++ b/only.clj
+@@ -1,1 +1,0 @@
+-(defn only [] 1)
+ok only.clj
+check: 1 files, 0 findings

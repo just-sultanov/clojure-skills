@@ -1,0 +1,7 @@
+replace
+mixed.clj
+--at
+1
+--with
+2
+--no-format

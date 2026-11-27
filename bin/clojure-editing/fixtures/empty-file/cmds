@@ -1,0 +1,11 @@
+check
+empty.clj
+comment.clj
+
+replace
+empty.clj
+--at
+1
+--with
+2
+--no-format

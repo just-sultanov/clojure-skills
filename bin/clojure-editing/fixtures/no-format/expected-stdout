@@ -1,0 +1,7 @@
+matched: nf.clj:2:3 (+ x 1)
+--- a/nf.clj
++++ b/nf.clj
+@@ -1,2 +1,2 @@
+ (defn f [x]
+-  (+ x 1))
++  (+ x  2))

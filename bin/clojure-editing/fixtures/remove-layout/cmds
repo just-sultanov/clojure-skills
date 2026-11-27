@@ -1,0 +1,29 @@
+remove
+first.clj
+--at
+(a 1)
+--no-format
+
+remove
+last.clj
+--at
+(c 3)
+--no-format
+
+remove
+middle.clj
+--at
+(b 2)
+--no-format
+
+remove
+pair.clj
+--at
+:b
+--no-format
+
+remove
+top.clj
+--at
+(defn b [] 2)
+--no-format

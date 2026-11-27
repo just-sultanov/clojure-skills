@@ -1,0 +1,7 @@
+replace
+nf.clj
+--at
+(+ x 1)
+--with
+(+ x  2)
+--no-format

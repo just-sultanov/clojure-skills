@@ -1,0 +1,8 @@
+insert
+first.clj
+--at
+(a 1)
+--before
+--with
+(z 0)
+--no-format

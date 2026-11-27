@@ -1,0 +1,7 @@
+matched: fn.clj:2:3 [a]
+--- a/fn.clj
++++ b/fn.clj
+@@ -1,2 +1,2 @@
+ (defn f []
+-  [a])
++  [a b])

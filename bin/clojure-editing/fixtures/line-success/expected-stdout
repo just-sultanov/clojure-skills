@@ -1,0 +1,7 @@
+matched: line.clj:2:3 (foo 1)
+--- a/line.clj
++++ b/line.clj
+@@ -1,2 +1,2 @@
+ (defn f []
+-  (foo 1))
++  (bar 2))

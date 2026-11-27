@@ -1,0 +1,4 @@
+#!/bin/sh
+while IFS= read -r _line; do :; done
+echo "cljfmt: injected failure" >&2
+exit 2

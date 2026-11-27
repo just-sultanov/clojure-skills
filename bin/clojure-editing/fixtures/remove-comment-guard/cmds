@@ -1,0 +1,5 @@
+remove
+tail.clj
+--at
+(defn f [] (a 1))
+--no-format

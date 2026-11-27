@@ -1,0 +1,6 @@
+remove
+dry.clj
+--at
+1
+--no-format
+--dry-run

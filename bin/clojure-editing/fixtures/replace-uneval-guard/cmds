@@ -1,0 +1,7 @@
+replace
+ug.clj
+--var
+f
+--with
+(defn f [x] x)
+--no-format

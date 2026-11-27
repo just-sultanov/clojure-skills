@@ -1,0 +1,8 @@
+insert
+app.clj
+--at
+(defn f [] 1)
+--before
+--with
+%0
+--no-format

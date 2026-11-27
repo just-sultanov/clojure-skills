@@ -1,0 +1,6 @@
+replace
+fmt.clj
+--at
+1
+--with
+(let [y 1](+ x y))

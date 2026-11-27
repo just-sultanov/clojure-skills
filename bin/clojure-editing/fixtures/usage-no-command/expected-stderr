@@ -1,0 +1,2 @@
+usage: form (check <file>... | replace|insert|append|remove <file> ADDR ...)
+form: no command given; run form --help

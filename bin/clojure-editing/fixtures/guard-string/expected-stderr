@@ -1,0 +1,1 @@
+form: refused: %0 is not live code in the payload; the anchor would be dropped; put %0 outside a string, comment, or #_; pass --force to drop the anchor
