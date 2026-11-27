@@ -4,6 +4,34 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.3] - 2026-11-27
+
+Release hygiene. No skill content changed.
+
+### Changed
+
+- `AGENTS.md` records the release rule: a phase's work lands first,
+  `mise run release` writes the `release: v<version>` commit, and the tag sits
+  on that commit. A published tag is never moved, so anything found after the
+  release commit ships in a new version.
+- `mise run release` refuses to tag when the chosen version is already set and
+  nothing else changed, instead of tagging the current tree as-is.
+
+### Fixed
+
+- `v0.2.2` was tagged on its follow-up commit rather than on its `release:`
+  commit; `v0.2.3` restores the pattern.
+
+### Install
+
+```bash
+apm install just-sultanov/clojure-skills#v0.2.3 --target agent-skills
+```
+
+**Full Changelog**: [v0.2.2...v0.2.3][0.2.2...0.2.3]
+
+[0.2.2...0.2.3]: https://github.com/just-sultanov/clojure-skills/compare/v0.2.2...v0.2.3
+
 ## [0.2.2] - 2026-11-27
 
 Multi-upstream NOTICE tooling. No skill rules changed.
