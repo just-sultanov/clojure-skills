@@ -1,0 +1,19 @@
+# Keep GitHub Actions and APM dependencies current.
+#
+# The `apm` ecosystem updates pins in apm.yml (tag pins move to the newest
+# semver tag) and regenerates apm.lock.yaml by running `apm lock`:
+# https://microsoft.github.io/apm/consumer/update-and-refresh/#dependabot
+# Security updates are not supported for apm.
+#
+# Tool versions (APM CLI, clj-kondo, ...) are not managed here: they live in
+# mise.lock and are bumped with `mise upgrade`.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "apm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
