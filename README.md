@@ -36,6 +36,7 @@ an agent loads detail only when it needs it.
 | [`clojure-tooling`](.apm/skills/clojure-tooling/SKILL.md)   | Setting up or repairing cljfmt, clj-kondo, clojure-lsp, EditorConfig, or the format and lint steps of CI.                                               |
 | [`clojure-deps`](.apm/skills/clojure-deps/SKILL.md)         | Changing `deps.edn` and the Clojure CLI; adding coordinates or aliases; choosing exec modes; inspecting the classpath; packaging jars and uberjars.     |
 | [`clojure-repl`](.apm/skills/clojure-repl/SKILL.md)         | Starting or connecting `clojure.main` or a socket REPL; reloading namespaces; inspecting state; adding a library interactively; debugging an exception. |
+| [`clojure-editing`](.apm/skills/clojure-editing/SKILL.md)   | Editing a whole form structurally; checking that a file parses and keeps pair parity; repairing brackets or layout after a hand edit.                   |
 
 Skills live in `.apm/skills/<skill-name>/`. `apm install --skill <skill-name>`
 installs one; without `--skill`, APM installs every skill in the package.
@@ -219,6 +220,7 @@ README.md               skill catalog and install/development guide
       NOTICE            attribution that ships with the skill
       LICENSE           skill-specific license, when not Apache-2.0
       references/       one topic per file, linked from SKILL.md
+      scripts/          a self-contained babashka CLI with bb.edn and tests
       assets/           configs or templates a user copies into a project
 bin/                    mise tasks; shared NOTICE tasks live in bin/notice/
 ```

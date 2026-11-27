@@ -22,6 +22,7 @@ NOTICE                   aggregate attribution and upstream change log
   NOTICE                 attribution, for skills adapted from another work
   LICENSE                only when the skill has its own license
   references/*.md        topic detail, linked from SKILL.md
+  scripts/*              a self-contained CLI with bb.edn and tests
   assets/*               configs or templates meant to be copied
 bin/<skill-name>/        per-skill tasks, e.g. diff for an upstream pin
 bin/notice/              shared NOTICE tasks: check, diff, test, and the
@@ -90,14 +91,19 @@ install it by tag. Keep these rules:
    unreferenced file.
 3. Add `assets/` only for files a user copies into a project, named after the
    file they produce, with the non-default keys explained in a reference.
-4. If the skill adapts third-party text, add `NOTICE` and, when the license is
+4. A skill that ships a CLI puts it in `scripts/`: one self-contained file, no
+   `:deps`, `bb.edn` with `:paths ["."]`, `clojure.test` tests next to it, and
+   invocation by absolute path. APM copies the tree verbatim and hashes bytes,
+   not modes, so nothing may depend on the executable bit. Repo-only fixtures
+   and the runner stay in `bin/<skill-name>/`.
+5. If the skill adapts third-party text, add `NOTICE` and, when the license is
    not Apache-2.0, `LICENSE`; see "Skills adapted from upstream".
-5. Add a row to the `## Skills` table in `README.md`, linking
+6. Add a row to the `## Skills` table in `README.md`, linking
    `.apm/skills/<skill-name>/SKILL.md`.
-6. If the skill tracks an upstream, add `bin/<skill-name>/diff` and a caller
+7. If the skill tracks an upstream, add `bin/<skill-name>/diff` and a caller
    of `.github/workflows/sync-skill.yml` that reads the pins from the skill's
    own `NOTICE`.
-7. Run `mise run check`; commit the regenerated `apm.lock.yaml` and a
+8. Run `mise run check`; commit the regenerated `apm.lock.yaml` and a
    `CHANGELOG.md` entry for a user-visible change.
 
 ## Changelog

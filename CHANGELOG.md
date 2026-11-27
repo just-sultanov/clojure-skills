@@ -4,6 +4,27 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+Structural editing. `clojure-editing` ships the `form` CLI: one babashka script
+that addresses a form as text and owns brackets, layout, and validity.
+
+### Added
+
+- `clojure-editing`, a skill for whole-form edits with `form check`,
+  `replace`, `insert`, `append`, and `remove`; `--at`, `--line`, `--var`, and
+  repeatable `--in` addressing; `%0`/`%%` in `replace`; pair-aware layout and
+  parity; and a preservation guard for comments and `#_`.
+- `form` as one self-contained `scripts/form.clj` with no `:deps`, plus
+  `clojure.test` primitives and a 50-case golden fixture runner.
+- Pins for babashka 1.13.230 and cljfmt 0.16.6, a `clojure-editing` CI job,
+  and `clojure-editing:test` in `mise run check`.
+
+### Changed
+
+- `bin/lint` lints skill `scripts/*.clj`; `bin/release` bumps the script's
+  `VERSION` with `apm.yml`; `AGENTS.md` records the `scripts/` convention.
+
 ## [0.6.0] - 2026-11-27
 
 REPL workflow. `clojure-repl` owns the interactive session: launch, reload,

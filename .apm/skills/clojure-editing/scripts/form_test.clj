@@ -1,0 +1,166 @@
+(ns form-test
+  (:require [babashka.fs :as fs]
+            [clojure.string :as str]
+            [clojure.test :refer [deftest is testing]]
+            [form :as f]))
+
+(defn index-of [text]
+  (let [doc (f/parse-all text)]
+    {:doc doc :index (f/build-index doc)}))
+
+(defn candidates-for [text address include-uneval?]
+  (let [{:keys [index]} (index-of text)
+        node (f/address-form address)]
+    (filterv #(f/matches? (:node %) node) (f/candidates index include-uneval?))))
+
+(defn entry-for [text address]
+  (first (candidates-for text address false)))
+
+(defn apply-span [text span]
+  (str (subs text 0 (:start span)) (:text span) (subs text (:end span))))
+
+(defn remove-with-span [text address]
+  (let [{:keys [doc index]} (index-of text)
+        entry (entry-for text address)]
+    (apply-span text (f/removal-span text doc index entry))))
+
+(defn binding-vector-of [text]
+  (let [{:keys [index]} (index-of text)]
+    (first (filter #(= :vector (f/tag (:node %))) (:entries index)))))
+
+(deftest matcher
+  (testing "written forms compare structurally"
+    (is (f/matches? (f/address-form "^:private foo") (f/address-form "^:private foo")))
+    (is (not (f/matches? (f/address-form "^:private foo") (f/address-form "^:public foo"))))
+    (is (f/matches? (f/address-form "#(foo %)") (f/address-form "#(foo %)")))
+    (is (not (f/matches? (f/address-form "#(foo %)") (f/address-form "(foo %)"))))
+    (is (f/matches? (f/address-form "#=(+ 1 2)") (f/address-form "#=(+ 1 2)")))
+    (is (f/matches? (f/address-form "~@x") (f/address-form "~@x"))))
+  (testing "the table's consequences"
+    (is (not (f/matches? (f/address-form "'x") (f/address-form "(quote x)"))))
+    (is (not (f/matches? (f/address-form "1") (f/address-form "01"))))
+    (is (not (f/matches? (f/address-form "{:a 1 :b 2}") (f/address-form "{:b 2 :a 1}"))))
+    (is (not (f/matches? (f/address-form "#:a{:b 1}") (f/address-form "{:a/b 1}"))))))
+
+(deftest uneval-visibility
+  (let [text "(defn f []\n  #_(foo 1))\n"]
+    (is (empty? (candidates-for text "(foo 1)" false)))
+    (is (= 1 (count (candidates-for text "(foo 1)" true))))))
+
+(deftest placeholder-scan
+  (is (= "x %0 y % z" (f/expand-placeholders "x %%0 y %% z" "SENTINEL")))
+  (is (= "SENTINEL" (f/expand-placeholders "%0" "SENTINEL")))
+  (is (= "%1 %&" (f/expand-placeholders "%1 %&" "SENTINEL"))))
+
+(deftest placeholder-expansion
+  (let [expanded (f/expand-payload "(retry 3 %0)" "(foo 1)")]
+    (is (:has-placeholder? expanded))
+    (is (:live? expanded))
+    (is (= ["(retry 3 (foo 1))"] (mapv f/preview (:forms expanded)))))
+  (is (not (:live? (f/expand-payload "\"%0\"" "(foo 1)"))))
+  (is (not (:live? (f/expand-payload "(bar 2) ; %0" "(foo 1)"))))
+  (is (not (:live? (f/expand-payload "#_%0 (bar 2)" "(foo 1)"))))
+  (is (= "(bar %)" (f/preview (first (:forms (f/expand-payload "(bar %%)" "(foo)")))))))
+
+(deftest dropped-counts
+  (is (= {:comments 1 :unevals 0 :first [2 8]}
+         (f/count-dropped "(defn f []\n  (foo ; c\n   1))\n" 0 40)))
+  (is (= 1 (:unevals (f/count-dropped "(defn f [] #_x)" 0 18))))
+  (is (zero? (f/total-dropped (f/count-dropped "(defn f [] 1)" 0 14)))))
+
+(deftest removal-unit
+  (testing "middle, last and first children"
+    (is (= "(defn f []\n  (a 1)\n  (c 3))\n"
+           (remove-with-span "(defn f []\n  (a 1)\n  (b 2)\n  (c 3))\n" "(b 2)")))
+    (is (= "(defn f []\n  (a 1)\n  (b 2))\n"
+           (remove-with-span "(defn f []\n  (a 1)\n  (b 2)\n  (c 3))\n" "(c 3)")))
+    (is (= "(defn f []\n  (b 2))\n"
+           (remove-with-span "(defn f []\n  (a 1)\n  (b 2))\n" "(a 1)"))))
+  (testing "a pair goes with its key and value"
+    (is (= "{:a 1\n :c 3}\n"
+           (remove-with-span "{:a 1\n :b 2\n :c 3}\n" ":b"))))
+  (testing "top level keeps one blank line and the final newline"
+    (is (= "(defn a [] 1)\n\n(defn c [] 3)\n"
+           (remove-with-span "(defn a [] 1)\n\n(defn b [] 2)\n\n(defn c [] 3)\n"
+                             "(defn b [] 2)")))
+    (is (= "(defn a [] 1)\n\n(defn b [] 2)\n"
+           (remove-with-span "(defn a [] 1)\n\n(defn b [] 2)\n\n(defn c [] 3)\n"
+                             "(defn c [] 3)"))))
+  (testing "the only form leaves 0 bytes"
+    (is (= "" (remove-with-span "(defn only [] 1)\n" "(defn only [] 1)")))))
+
+(deftest indentation
+  (is (= 2 (f/indent-column (f/address-form "(foo\n  bar)"))))
+  (is (= 3 (f/indent-column (f/address-form "(\n  foo)"))))
+  (is (= " " (f/indent-string (f/address-form "(foo\n  bar)")))))
+
+(deftest pair-detection
+  (let [let-text "(let [a 1] a)"
+        vector (binding-vector-of let-text)]
+    (is (:index (index-of let-text)))
+    (is (true? (let [{:keys [index]} (index-of let-text)]
+                 (f/pair-collection? (:node vector) index)))))
+  (doseq [text ["(fn [a] a)" "(for [a xs] a)" "(letfn [(f [] 1)] 1)"]]
+    (let [vector (binding-vector-of text)]
+      (is (false? (let [{:keys [index]} (index-of text)]
+                    (f/pair-collection? (:node vector) index)))
+          text))))
+
+(deftest parity
+  (let [violations (fn [text]
+                     (let [{:keys [index]} (index-of text)]
+                       (f/parity-violations index)))]
+    (is (= 1 (count (violations "(let [a 1 b] a)"))))
+    (is (empty? (violations "(let [a 1 #?@(:clj [b])] a)")))
+    (is (= 1 (count (violations "(let [a 1 #?(:clj b)] a)"))))
+    (is (empty? (violations "{:a 1 :b 2}")))))
+
+(deftest diff-ops-test
+  (is (= [[:equal "a"] [:delete "b"] [:insert "x"] [:equal "c"]]
+         (f/diff-ops ["a" "b" "c"] ["a" "x" "c"])))
+  (testing "the cell cap turns the middle into delete plus insert"
+    (let [old (mapv #(str "old " %) (range 600))
+          new (mapv #(str "new " %) (range 600))
+          ops (f/diff-ops old new)]
+      (is (= 1200 (count ops)))
+      (is (every? #(= :delete (first %)) (take 600 ops)))
+      (is (every? #(= :insert (first %)) (drop 600 ops)))))
+  (testing "unified diff keeps context and adds a hunk header"
+    (let [diff (f/unified-diff "a.clj" "a\nb\nc\n" "a\nx\nc\n")]
+      (is (= "--- a/a.clj" (first diff)))
+      (is (= "+++ b/a.clj" (second diff)))
+      (is (str/starts-with? (nth diff 2) "@@ -1,3 +1,3 @@")))))
+
+(deftest encoding
+  (is (= :lf (f/eol-kind "a\nb\n")))
+  (is (= :crlf (f/eol-kind "a\r\nb\r\n")))
+  (is (= :mixed (f/eol-kind "a\nb\r\n")))
+  (is (= "(defn f [] 1)\n" (f/settle-final-newline "(defn f [] 1)" true)))
+  (is (= "(defn f [] 1)" (f/settle-final-newline "(defn f [] 1)\n" false)))
+  (is (= "" (f/settle-final-newline "" true))))
+
+(deftest atomic-write
+  (let [dir (fs/create-temp-dir)]
+    (try
+      (let [file (fs/file dir "a.clj")
+            link (fs/file dir "link.clj")
+            target (fs/file dir "target.clj")]
+        (spit file "(defn f [] 1)\n")
+        (fs/set-posix-file-permissions file "rw-r-----")
+        (f/write-atomic! (str file) "(defn f [] 2)\n")
+        (is (= "(defn f [] 2)\n" (slurp file)))
+        (is (= "rw-r-----" (fs/posix->str (fs/posix-file-permissions file))))
+        (is (empty? (fs/glob dir ".form-*")))
+        (spit target "(defn f [] 1)\n")
+        (fs/create-sym-link link target)
+        (f/write-atomic! (str link) "(defn f [] 3)\n")
+        (is (fs/sym-link? link))
+        (is (= "(defn f [] 3)\n" (slurp target))))
+      (finally
+        (fs/delete-tree dir)))))
+
+(deftest version-matches-manifest
+  (let [manifest (fs/file (fs/cwd) "apm.yml")]
+    (when (fs/exists? manifest)
+      (is (= f/VERSION
+             (second (re-find #"(?m)^version:\s*(\S+)" (slurp manifest))))))))
