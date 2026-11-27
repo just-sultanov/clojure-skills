@@ -64,11 +64,19 @@ install it by tag. Keep these rules:
 - Any change under `.apm/skills/` changes the lockfile hashes: run
   `mise run apm:check` and commit the regenerated `apm.lock.yaml` with the
   skill change.
-- Releasing is `mise run release <version>`: it sets `version:` in `apm.yml`,
-  updates the README install lines, regenerates the lockfile, commits the
-  release files, and tags `v<version>` on the same commit. It refuses to run
-  until `CHANGELOG.md` has a section for that version. Push with
+- Releasing is `mise run release <version>`: it sets `version:` in
+  `apm.yml`, updates the README install lines, regenerates the lockfile,
+  commits the release files, and tags `v<version>` on the same commit. It
+  refuses to run until `CHANGELOG.md` has a section for that version. Push with
   `mise run publish`. Never move a published tag.
+- **The tag sits on the release commit.** Commit every change of the phase
+  first; `mise run release` then writes the `release: v<version>` commit and
+  that commit, as the tip, is the one tagged. Never tag a later commit, never
+  append work after the release commit and re-tag, and never recreate the tag
+  to absorb a follow-up fix: whatever is discovered after the release commit
+  ships in the next version. The release task refuses to tag when the version
+  is already set and nothing else changed, so a rerun cannot silently move a
+  tag forward.
 
 ## Adding a skill
 
