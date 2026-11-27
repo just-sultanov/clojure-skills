@@ -1,7 +1,8 @@
 # Strings, math, and numbers
 
 Use `clojure.string` and `clojure.math` instead of host interop, and the
-dedicated numeric helpers instead of arithmetic expressions.
+dedicated numeric helpers instead of arithmetic expressions. Examples use the
+aliases from [namespaces.md](namespaces.md): `str` and `math`.
 
 ## Strings
 
@@ -24,7 +25,7 @@ Prefer `clojure.math` over `java.lang.Math`. It is available since Clojure
 1.11 and avoids reflection.
 
 ```clojure
-(clojure.math/pow 2 5)
+(math/pow 2 5)
 
 ;; ok, but not preferred
 (Math/pow 2 5)

@@ -51,8 +51,8 @@ macro bodies cannot.
 Syntax-quote qualifies symbols and makes the generated shape obvious.
 
 ```clojure
-(defmacro when-not [test & body]
-  `(when (not ~test)
+(defmacro unless [test & body]
+  `(when-not ~test
      ~@body))
 ```
 
@@ -60,7 +60,7 @@ For a macro with body forms, set an indentation hint so editors indent it as a
 body macro:
 
 ```clojure
-(defmacro with-in-str
+(defmacro with-input
   "Runs `body` with `s` as standard input."
   {:style/indent 1}
   [s & body]

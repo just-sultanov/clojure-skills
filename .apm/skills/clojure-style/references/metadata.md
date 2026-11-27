@@ -31,6 +31,7 @@ Use metadata so tools and users can see API history.
 (defn ^{:deprecated "0.5"
         :superseded-by "bar"} foo
   "Use `bar` instead."
+  []
   (bar))
 ```
 
