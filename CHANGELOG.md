@@ -4,7 +4,7 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.7.0] - Unreleased
 
 Structural editing. `clojure-editing` ships the `form` CLI: one babashka script
 that addresses a form as text and owns brackets, layout, and validity.
@@ -24,35 +24,6 @@ that addresses a form as text and owns brackets, layout, and validity.
   `clojure.test` primitives and a 54-case golden fixture runner.
 - Pins for babashka 1.13.230 and cljfmt 0.16.6, a `clojure-editing` CI job,
   and `clojure-editing:test` in `mise run check`.
-
-### Changed
-
-- The `form` reference splits by branch so an agent loads only what the
-  operation needs: `commands.md` builds a call (invocation, dialects,
-  synopsis, flags, examples) and `results.md` reads one (output, exit codes,
-  recovery, the pipeline, file guarantees, cljfmt); `addressing.md`,
-  `payloads.md`, `pairs.md`, and `layout.md` each carry one branch, and
-  `project.md` carries the product-repo embedding. `SKILL.md` owns the edit
-  loop and a compact failure table, puts `Related skills` before the map, and
-  tells the agent to call the script by its literal absolute path, which
-  matches the pre-approved `allowed-tools` form in Claude Code.
-- `commands.md` carries an Examples section with one invocation per command
-  plus `--line`, a stdin payload, and `--include-uneval`, shortened by a
-  per-session `form()` shell function (an `alias` does not expand in a
-  non-interactive bash); the `doc-examples` golden fixture runs exactly the
-  documented commands, without `--no-format`, so every published example is
-  pinned by a real run.
-- `bin/lint` lints skill `scripts/*.clj`; `bin/release` bumps the script's
-  `VERSION` with `apm.yml`; `AGENTS.md` records the `scripts/` convention.
-- The README Why list and a `clojure-editing` section describe the skill.
-
-### Fixed
-
-- An edit no longer fails over a pair violation that predates it: parity
-  compares violation counts before and after, so an unrelated edit above a
-  pre-existing violation lands and a shifted violation does not read as new;
-  an edit that adds a violation is still refused.
-- `FORM_DEBUG=1` prints the stack of a failed refusal, as documented.
 
 ## [0.6.0] - 2026-11-27
 
