@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
-#MISE description="Lint Markdown, spelling, and every skill's Clojure assets"
+#MISE description="Lint Markdown and spelling; cljfmt and clj-kondo on skill sources"
 set -euo pipefail
 
 markdownlint-cli2 '**/*.md'
 typos
 
-find .apm/skills \( -path '*/assets/*' -o -path '*/scripts/*' \) -type f \( \
+# Format before lint: a formatting failure makes the lint output unreadable.
+# Sources only: the fixture trees and the deployed copies are not sources.
+sources=$(find .apm/skills \( -path '*/assets/*' -o -path '*/scripts/*' \) -type f \( \
   -name '*.clj' -o -name '*.cljs' -o -name '*.cljc' -o -name '*.cljx' \
   -o -name '*.cljr' -o -name '*.bb' -o -name '*.cljd' -o -name '*.clje' \
   -o -name '*.jank' -o -name '*.lg' -o -name '*.lpy' -o -name '*.edn' \
-  \) -exec clj-kondo --lint {} +
+  \))
+cljfmt check $sources
+clj-kondo --lint $sources

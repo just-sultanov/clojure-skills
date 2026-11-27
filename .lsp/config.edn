@@ -1,0 +1,8 @@
+;; clojure-lsp project settings. The editor reads the same config files as
+;; the command line: formatting rules come from the root .cljfmt.edn and
+;; diagnostics from .clj-kondo/config.edn; do not restate their contents
+;; here.
+{:cljfmt-config-path ".cljfmt.edn"
+ :cljfmt {}
+ :linters {:clj-kondo {:level :on}}
+ :copy-kondo-configs? true}

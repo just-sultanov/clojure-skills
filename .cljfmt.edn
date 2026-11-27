@@ -1,0 +1,8 @@
+;; Baseline cljfmt configuration for a Clojure project.
+;; Copy to the project root as .cljfmt.edn.
+;;
+;; cljfmt's defaults already follow the community style guide. These keys pin
+;; the rules worth enforcing in a project.
+{:function-arguments-indentation :community
+ :sort-ns-references? true
+ :normalize-newlines-at-file-end? true}

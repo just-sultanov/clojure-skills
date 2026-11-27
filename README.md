@@ -270,7 +270,7 @@ Then use the tasks directly:
 
 ```bash
 mise run fmt          # format Markdown and TOML
-mise run lint         # markdownlint, typos, and every skill's Clojure assets
+mise run lint         # markdownlint, typos, cljfmt, clj-kondo on skill sources
 mise run check        # all checks: format, lint, docs, APM audit and pack
 mise run apm:install  # redeploy the skills into this repo
 ```
@@ -306,6 +306,15 @@ each commit.
 Editor defaults live in [.editorconfig](.editorconfig), mirroring the tooling
 recommendation in the
 [`clojure-tooling` references](.apm/skills/clojure-tooling/references).
+
+The repository dogfoods its own
+[`clojure-tooling`](.apm/skills/clojure-tooling/SKILL.md) skill: the root
+[.cljfmt.edn](.cljfmt.edn) is the shipped asset copied in place, `mise run
+lint` runs `cljfmt check` before `clj-kondo --lint` on every skill's Clojure
+sources, [.clj-kondo/config.edn](.clj-kondo/config.edn) is committed while
+its cache is ignored, and [.lsp/config.edn](.lsp/config.edn) points
+clojure-lsp at the same config files — so the editor, the command line, and
+CI lint one source.
 
 ## Releasing
 

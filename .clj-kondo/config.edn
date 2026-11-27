@@ -1,0 +1,8 @@
+;; Project clj-kondo configuration. clj-kondo merges this map over its
+;; defaults; the analysis cache lives in .clj-kondo/.cache, which is
+;; gitignored.
+;;
+;; The repo keeps the default linters on: enable an optional linter here
+;; only when the project asks for it, and scope every suppression to the
+;; narrowest namespace, call, or expression that needs it.
+{}

@@ -39,6 +39,11 @@ form as text and owns brackets, layout, and validity.
 - `clojure-style` names `clojure-editing` in Related skills.
 - `clojure-editing` uses the `## References` heading and `- [ ]` checklist
   items like the rest of the package.
+- The repository dogfoods `clojure-tooling`: the root `.cljfmt.edn` is the
+  shipped asset copied in place, `mise run lint` runs `cljfmt check` before
+  `clj-kondo --lint` on every skill's Clojure sources, `.clj-kondo/config.edn`
+  is committed with the cache ignored, and `.lsp/config.edn` points
+  clojure-lsp at the same config files.
 
 ### Install
 
