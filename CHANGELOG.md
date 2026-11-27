@@ -4,6 +4,42 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.2] - 2026-11-27
+
+Multi-upstream NOTICE tooling. No skill rules changed.
+
+### Added
+
+- One `NOTICE` block per adapted upstream: a `## <owner>/<repo>` heading with
+  `Upstream`, `Source`, `Author`, `License` (one SPDX id), and
+  `Pinned revision: <40-hex sha> (<YYYY-MM-DD>)`.
+- `lib/notice.js`, one parser for those blocks, shared by `docs:check`,
+  `mise run clojure-style:diff`, and the sync workflow, with unit tests and a
+  two-pin fixture.
+- `.github/workflows/sync-skill.yml`, a reusable check that opens one issue
+  per moved upstream of a skill.
+- `mise run clojure-style:diff` now reports every pinned upstream instead of
+  a single repository.
+
+### Changed
+
+- The root `NOTICE` repeats each upstream block at `###` level inside the
+  skill's `## <skill>` section, so a pin cannot drift into another skill's
+  section.
+- `docs:check` validates every block field and requires an adapted skill's
+  `license:` to equal the licenses of its upstreams.
+- `clojure-style-sync.yml` is now a thin caller of the shared sync workflow.
+
+### Install
+
+```bash
+apm install just-sultanov/clojure-skills#v0.2.2 --target agent-skills
+```
+
+**Full Changelog**: [v0.2.1...v0.2.2][0.2.1...0.2.2]
+
+[0.2.1...0.2.2]: https://github.com/just-sultanov/clojure-skills/compare/v0.2.1...v0.2.2
+
 ## [0.2.1] - 2026-11-27
 
 Documentation, packaging, and CI fixes; no style rules changed.
