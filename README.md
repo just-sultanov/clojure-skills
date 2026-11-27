@@ -138,10 +138,10 @@ shutdown. The per-topic detail lives in its
 
 ### clojure-editing
 
-`clojure-editing` owns whole-form edits: the agent copies a form from Read,
-sends the new text, and the `form` CLI owns brackets, layout, and validity.
-One command addresses exactly one form; `%0` reinserts the addressed form
-verbatim, so a wrap does not retype it:
+`clojure-editing` owns whole-form edits: the agent sends the text of one
+form, and the `form` CLI owns brackets, layout, and validity. One command
+addresses exactly one form; `%0` reinserts the addressed form verbatim, so a
+wrap does not retype it:
 
 ```bash
 bb <skill>/scripts/form.clj replace src/app/core.clj \
@@ -286,18 +286,10 @@ skill changed: run it before committing and stage the updated lockfile. CI
 does the same, and there `CI=true` makes `apm install` refuse to rewrite a
 stale lockfile, so a stale one fails the build.
 
-`docs:check` verifies that every relative link resolves, that each skill
-directory has a `SKILL.md` with a matching name and a unique description, that
-every reference appears in the reference map, that a non-Apache `license:` has
-a `LICENSE` next to `SKILL.md`, that every skill appears in the README Skills
-table, and that `CHANGELOG.md` has a section for the version in `apm.yml`. It
-depends on `notice:check`, which requires a `license:` line in an adapted
-skill's `SKILL.md` and one block per upstream, headed `## <owner>/<repo>` and
-carrying `Upstream`, `Source`, `Author`, `License` (one SPDX id), and
-`Pinned revision: <40-hex sha> (<YYYY-MM-DD>)`; each pin must appear inside
-that skill's `## <skill>` section of the root [NOTICE](NOTICE), whose blocks
-repeat the same fields at `###` level. It also depends on `notice:test`, which
-runs the parser's unit tests and the two-pin fixture.
+`docs:check` verifies every relative link, the skill structure, the README
+catalog, and the NOTICE blocks, all through the shared parser in
+`bin/notice/`. The full list of what it enforces is in
+[CONTRIBUTING.md](CONTRIBUTING.md#checks).
 
 Git hooks are managed by [hk](https://github.com/jdx/hk); `mise run setup`
 installs the hook and the toolchain. The hook runs `mise run check` before
