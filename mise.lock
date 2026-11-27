@@ -2,6 +2,23 @@
 
 lockfile_version = 4
 
+[[tools.babashka]]
+version = "1.13.230"
+backend = "github:babashka/babashka"
+specifiers = ["1.13.230"]
+
+[tools.babashka."platforms.linux-x64"]
+checksum = "sha256:590a131ec3456c2313ebcb5ae2ee6836ca1f01f481da08320cd8c8f46d3644f9"
+checksum_source = "mise-versions"
+url = "https://github.com/babashka/babashka/releases/download/v1.13.230/babashka-1.13.230-linux-amd64.tar.gz"
+url_api = "https://api.github.com/repos/babashka/babashka/releases/assets/768848362"
+
+[tools.babashka."platforms.macos-arm64"]
+checksum = "sha256:3adcd97eeb3ebe324cf3a0be6d969a5626a14783596d3cad911b2f4b95809cea"
+checksum_source = "mise-versions"
+url = "https://github.com/babashka/babashka/releases/download/v1.13.230/babashka-1.13.230-macos-aarch64.tar.gz"
+url_api = "https://api.github.com/repos/babashka/babashka/releases/assets/768852416"
+
 [[tools."github:clj-kondo/clj-kondo"]]
 version = "2026.10.26"
 backend = "github:clj-kondo/clj-kondo"
@@ -56,7 +73,7 @@ url_api = "https://api.github.com/repos/microsoft/apm/releases/assets/791560961"
 [[tools."github:weavejester/cljfmt"]]
 version = "0.16.6"
 backend = "github:weavejester/cljfmt"
-specifiers = ["latest"]
+specifiers = ["0.16.6"]
 
 [tools."github:weavejester/cljfmt"."platforms.linux-x64"]
 checksum = "sha256:39db2aaa1eacdbae6a555d29df9b499727717c9e000c12403d70c5d8b3f34237"
