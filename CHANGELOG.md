@@ -4,7 +4,9 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.8.1] - 2026-11-28
+
+The README and the notice files, rendered.
 
 ### Changed
 
@@ -23,6 +25,16 @@ All notable changes to this package are documented here. The format follows
   links to `AGENTS.md`, `CONTRIBUTING.md`, and `NOTICE.md`, which own that
   detail. `CONTRIBUTING.md` links the release rules in `AGENTS.md` instead of
   the cut README anchor.
+
+### Install
+
+```bash
+apm install just-sultanov/clojure-skills#v0.8.1 --target agent-skills
+```
+
+**Full Changelog**: [v0.8.0...v0.8.1][0.8.0...0.8.1]
+
+[0.8.0...0.8.1]: https://github.com/just-sultanov/clojure-skills/compare/v0.8.0...v0.8.1
 
 ## [0.8.0] - 2026-11-28
 
