@@ -1,6 +1,6 @@
 # Roadmap: version-aware and workflow skills
 
-- **Package:** `clojure-skills` 0.3.0
+- **Package:** `clojure-skills` 0.5.0
 - **Date:** 2026-11-27
 
 ## Summary
@@ -387,13 +387,13 @@ from an exception, and shutdown using only this skill.
 Each phase is independently shippable, passes `mise run check`, commits the
 lockfile, and ends with a tag.
 
-| Phase | Version | Deliverable                                  | Exit criteria                                                                                                                                                                                                                  |
-| ----- | ------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1     | 0.2.2   | Multi-pin notices and check tooling          | NOTICE format and `docs:check` rules enforced; one parser shared by `bin/<skill>/diff` and the sync workflow; two-pin fixture passes; `clojure-style` still syncs; README and CONTRIBUTING describe the checks; tag published. |
-| 2     | 0.3.0   | `clojure-versions` plus the style scope note | New skill passes all checks with two pins; every appendix row names its source; both dry runs replay; style still syncs; README and changelog updated; tag published.                                                          |
-| 3     | 0.4.0   | Tooling split                                | Tooling reference and `cljfmt.edn` moved with the header updated; README row and `.editorconfig` sentence updated; relicense recorded; both NOTICE summaries updated; style no longer claims tool setup; tag published.        |
-| 4     | 0.5.0   | `clojure-deps`                               | Dependency, alias, `invoke-tool`, and `tools.build` flows use current CLI modes; no overlap with tooling or REPL; tag published.                                                                                               |
-| 5     | 0.6.0   | `clojure-repl`                               | REPL workflow owns launch, reload, inspect, `add-lib`, and debugging; all self-contained; tag published.                                                                                                                       |
+| Phase | Version | Status  | Deliverable                                  | Exit criteria                                                                                                                                                                                                                  |
+| ----- | ------- | ------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1     | 0.2.2   | shipped | Multi-pin notices and check tooling          | NOTICE format and `docs:check` rules enforced; one parser shared by `bin/<skill>/diff` and the sync workflow; two-pin fixture passes; `clojure-style` still syncs; README and CONTRIBUTING describe the checks; tag published. |
+| 2     | 0.3.0   | shipped | `clojure-versions` plus the style scope note | New skill passes all checks with two pins; every appendix row names its source; both dry runs replay; style still syncs; README and changelog updated; tag published.                                                          |
+| 3     | 0.4.0   | shipped | Tooling split                                | Tooling reference and `cljfmt.edn` moved with the header updated; README row and `.editorconfig` sentence updated; relicense recorded; both NOTICE summaries updated; style no longer claims tool setup; tag published.        |
+| 4     | 0.5.0   | shipped | `clojure-deps`                               | Dependency, alias, `invoke-tool`, and `tools.build` flows use current CLI modes; no overlap with tooling or REPL; tag published.                                                                                               |
+| 5     | 0.6.0   | next    | `clojure-repl`                               | REPL workflow owns launch, reload, inspect, `add-lib`, and debugging; all self-contained; tag published.                                                                                                                       |
 
 Infra ships first because the first adapted skill needs two pins; versions
 next because it closes the largest gap; tooling, deps, and repl follow.
