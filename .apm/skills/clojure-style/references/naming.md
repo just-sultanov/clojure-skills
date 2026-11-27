@@ -1,7 +1,8 @@
 # Naming
 
-Rules from <https://guide.clojure.style>. For namespaces specifically, see
-[namespaces.md](namespaces.md).
+Names for vars, protocols, records, arguments, and unused bindings.
+Namespaces are in [namespaces.md](namespaces.md); metadata placement is in
+[metadata.md](metadata.md).
 
 ## The basic split
 
@@ -17,8 +18,8 @@ Rules from <https://guide.clojure.style>. For namespaces specifically, see
 (deftype XMLParser ...)
 ```
 
-Keep well-known acronyms uppercase (`HTTP`, `RFC`, `XML`), unless two acronyms
-collide and make the word hard to read (`LdapURIConnection`).
+Keep well-known acronyms uppercase (`HTTP`, `RFC`, `XML`), unless successive
+acronyms make the word hard to read (`LdapURIConnection`).
 
 ## Suffixes and sigils
 
@@ -43,8 +44,9 @@ warns callers not to use it inside `dosync`.
 (defn is-palindrome ...)
 ```
 
-Do not mark constants with Java `MAX_SIZE` or Common Lisp `+max-size+` /
-`*max-size*` notation. Everything is a constant unless stated otherwise.
+Do not mark constants with Java `MAX_SIZE` or Common Lisp `+max-size+`
+notation. Everything is a constant unless stated otherwise. `*max-size*`
+means a dynamic var, not a constant.
 
 ## Unused bindings
 
@@ -105,15 +107,3 @@ Denote private code:
 
 To reach a private var from a test, use `@#'some.ns/var` rather than making the
 var public.
-
-## Metadata placement
-
-Metadata binds to the form that follows it. Put it where you mean it.
-
-```clojure
-(def ^:private a {})   ; metadata on the var
-(meta #'a)             ;=> {:private true}
-
-(def a ^:private {})   ; metadata on the map value
-(meta a)               ;=> {:private true}
-```

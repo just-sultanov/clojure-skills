@@ -1,10 +1,11 @@
 # Testing
 
-`clojure.test` conventions from <https://guide.clojure.style>.
+`clojure.test` conventions: file layout, `deftest` shape, and assertions.
 
 ## Layout and names
 
-- Tests live under `test/`, mirroring `src/`: `test/yourproject/something_test.clj`.
+- Tests live under `test/`, mirroring `src/`:
+  `test/yourproject/something_test.clj`.
 - Test namespaces are `yourproject.something-test`.
 - Test vars use `deftest` and end in `-test`.
 
@@ -63,7 +64,8 @@ passing dependencies as arguments.
          (fetch-users (constantly [{:name "Bruce"}])))))
 ```
 
-Assert exceptions with `thrown?` or `thrown-with-msg?`.
+Assert exceptions with `thrown?` or `thrown-with-msg?`. Prior to Clojure
+1.13, assume `(:import clojure.lang.ExceptionInfo)`.
 
 ```clojure
 (is (thrown? ArithmeticException (/ 1 0)))
@@ -75,6 +77,14 @@ Assert exceptions with `thrown?` or `thrown-with-msg?`.
 For maps with generated or dynamic fields (IDs, timestamps), use `match?` from
 [matcher-combinators](https://github.com/nubank/matcher-combinators). It checks
 structure and types without over-specifying and gives clear diffs.
+
+`match?` and `thrown-match?` come from the library's test namespace, so
+require it next to `clojure.test`:
+
+```clojure
+(require '[matcher-combinators.test])
+(require '[matcher-combinators.matchers :as m]) ; for explicit matchers
+```
 
 ```clojure
 (is (match? {:id uuid?

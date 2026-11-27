@@ -1,7 +1,8 @@
 # Layout
 
-Formatting rules from <https://guide.clojure.style>. Apply them to changed
-forms; run `cljfmt` for the mechanical parts.
+Line width, indentation, and alignment. Whitespace, blank lines, and file
+hygiene live in [whitespace.md](whitespace.md); run `cljfmt` for the
+mechanical parts (see [tooling.md](tooling.md)).
 
 ## Line width
 
@@ -106,67 +107,4 @@ Align the steps of `->` and `->>` under the first step.
      (take 5))
 ```
 
-Drop parentheses around threading steps that take no arguments.
-
-```clojure
-(-> x fizz :foo first frob)
-
-;; unnecessary clutter
-(-> x (fizz) (:foo) (first) (frob))
-```
-
-## Whitespace and punctuation
-
-- Spaces for indentation; no hard tabs.
-- One space separates text from an opening or closing bracket:
-  `(foo (bar baz) quux)`, not `(foo(bar baz)quux)` and not `(foo ( bar baz ) quux)`.
-- No commas between elements of sequential literals: `[1 2 3]`, `(1 2 3)`.
-- Commas are optional in maps; use them only to improve readability on one
-  line.
-- Unix line endings.
-- End every file with exactly one newline.
-- No trailing whitespace.
-
-## Trailing parentheses
-
-Gather closing parentheses onto the last line. A rich `(comment ...)` block is
-the exception: its closing paren may sit on its own line so the last form stays
-easy to evaluate.
-
-```clojure
-(when something
-  (something-else))
-
-(comment
-  (range 5)
-  (= *1 *2)
-  )
-```
-
-## Blank lines
-
-- One empty line between top-level forms.
-- Related `def`s may be grouped with no blank lines.
-- No blank lines inside a function or macro definition. An exception is
-  separating pairs in a long `cond` or `let`.
-
-```clojure
-;; good
-(def min-rows 10)
-(def max-rows 20)
-
-(defn fibo-iter
-  ([n] (fibo-iter 0 1 n))
-  ([curr nxt n]
-   (cond
-     (zero? n) curr
-     :else (recur nxt (+' curr nxt) (dec n)))))
-```
-
-A function long enough to want internal blank lines is usually a function that
-should be split.
-
-## Files and namespaces
-
-One file per namespace and one namespace per file. Do not use `in-ns` or a
-second `ns` form to host another namespace in the same file.
+Threading forms themselves are covered in [threading.md](threading.md).

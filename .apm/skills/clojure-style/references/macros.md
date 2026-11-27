@@ -1,8 +1,6 @@
 # Macros
 
-Macro rules from <https://guide.clojure.style>.
-
-## Function first
+When a function will not do, and how to keep the macro thin.
 
 Write a function unless you need control over evaluation. Macros cannot be
 passed to `map`, `filter`, or `comp`, and their internals are harder to test.

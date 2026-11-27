@@ -15,6 +15,8 @@ apm.yml                  manifest: name, version, license, dependencies
 apm.lock.yaml            generated package state, committed
 .apm/skills/<skill-name>/
   SKILL.md               required
+  NOTICE                 attribution, for skills adapted from another work
+  LICENSE                only when the skill has its own license
   references/*.md        topic detail, linked from SKILL.md
   assets/*               configs or templates meant to be copied
 ```
@@ -24,10 +26,14 @@ letters, digits, and hyphens.
 
 ## Licensing
 
-The package is Apache-2.0 (see `LICENSE`). A new skill is Apache-2.0 unless its
-`SKILL.md` frontmatter declares another license; in that case place the
-license text next to `SKILL.md` (as `clojure-style/LICENSE` does for
-CC BY 3.0) and record the source in `NOTICE`.
+The package is Apache-2.0 (see `LICENSE`); `clojure-style` is CC BY 3.0, so
+the manifest declares `Apache-2.0 AND CC-BY-3.0`. A new skill is Apache-2.0
+unless its `SKILL.md` frontmatter declares another license; in that case
+place the license text next to `SKILL.md` (as `clojure-style/LICENSE` does
+for CC BY 3.0) and an attribution in `.apm/skills/<skill-name>/NOTICE` that
+names the author, source, license, and changes. The attribution must ship
+with the skill: the repository `NOTICE` is not part of the bundle, the copy
+inside the skill directory is.
 
 ## APM package
 
@@ -73,8 +79,11 @@ description: Clojure style and idiom checks — use when writing, reviewing, for
 
 ## References
 
-- One topic per file, named after the branch that reaches it.
-- Start with the source and the scope in one sentence.
+- One topic per file, named after the branch that reaches it. Split when a
+  file covers more than one branch or passes roughly 150 lines; a focused
+  file is easier for an agent to load than a long one.
+- Start with the scope in one sentence. Do not repeat the guide URL; it lives
+  in `SKILL.md` only.
 - Rules first, then a short example. Do not paste whole source sections.
 - Keep every rule in exactly one file. Link instead of repeating.
 - Mark host-specific rules as such; do not present JVM interop as universal.
@@ -95,6 +104,11 @@ Rules adapted from The Clojure Style Guide must stay attributable:
 - Canonical: <https://guide.clojure.style>
 - License: CC BY 3.0
 
+The repository `NOTICE` holds the pinned revision and the change log; the
+skill's own `.apm/skills/clojure-style/NOTICE` carries the attribution that
+travels with installed copies. Update both when the source or the adaptation
+changes.
+
 The [clojure-style-sync workflow](.github/workflows/clojure-style-sync.yml)
 runs monthly and opens a `clojure-style-sync` issue when the guide moves past
 the pinned revision in [NOTICE](NOTICE); `mise run clojure-style:diff` shows
@@ -109,10 +123,11 @@ Clojure core team.
 - `name` matches the directory.
 - `mise run check` passes, and `apm.lock.yaml` is committed with any change
   under `.apm/skills/` (the check regenerates it via `apm:check`).
-- Every link in `SKILL.md` resolves.
+- Every link in `SKILL.md` and in `references/` resolves.
 - Every reference appears in the reference map.
 - No skill restates another skill's rules.
-- The guide revision in `NOTICE` is still the one the rules come from.
+- The guide revision in `NOTICE` is still the one the rules come from, and
+  `.apm/skills/clojure-style/NOTICE` still matches it.
 
 The [hk](https://github.com/jdx/hk) pre-commit hook (see [hk.pkl](hk.pkl)) runs
 `mise run check` automatically before each commit; install it with

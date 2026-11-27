@@ -1,8 +1,12 @@
 # Namespaces
 
-Rules for the `ns` form and namespace aliases, from
-<https://guide.clojure.style>. The `:import` clause and Java class names are
-JVM-specific; for other dialects, see [dialects.md](dialects.md).
+The `ns` form, aliases, and file layout. The `:import` clause and Java class
+names are JVM-specific; for other dialects, see [dialects.md](dialects.md).
+
+## One file per namespace
+
+Use one file per namespace and one namespace per file. Do not use `in-ns` or
+a second `ns` form to host another namespace in the same file.
 
 ## Names
 
@@ -11,7 +15,7 @@ JVM-specific; for other dialects, see [dialects.md](dialects.md).
 - Use `project.core` only when the project has a single implementation
   namespace.
 - Use `lisp-case` in compound segments: `bruce.project-euler`.
-- Stay at five segments or fewer.
+- Avoid more than five segments.
 
 ## Shape
 

@@ -72,15 +72,13 @@ Use the project's existing `.clj-kondo/config.edn`; do not add a config just to
 restate defaults. If a finding is a false positive, scope the exclusion to the
 form or path rather than lowering the linter for the whole project.
 
-Useful linters when a project wants a stricter baseline:
+Useful linters when a project wants a stricter baseline. Of these only
+`:shadowed-var` is off by default; the rest already warn, so do not restate
+them:
 
 ```clojure
 {:linters
- {:unused-binding {:level :warning}
-  :shadowed-var {:level :warning}
-  :redundant-do {:level :warning}
-  :redundant-let {:level :warning}
-  :misplaced-docstring {:level :warning}}}
+ {:shadowed-var {:level :warning}}}
 ```
 
 Duplicate imports, unused namespaces, and redefined vars are enabled by

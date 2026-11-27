@@ -1,0 +1,24 @@
+# NOTICE
+
+clojure-style
+
+This skill is adapted from The Clojure Style Guide and is licensed under
+Creative Commons Attribution 3.0 Unported (CC BY 3.0). The full license text
+is in [LICENSE](LICENSE) next to this file.
+
+- Source: <https://github.com/bbatsov/clojure-style-guide>
+- Canonical: <https://guide.clojure.style>
+- Author: Bozhidar Batsov and contributors
+- Adaptations: Copyright 2026 Ilshat Sultanov
+
+Changes: the rules were condensed and reorganised into topic references;
+prose was rewritten as imperative instructions for coding agents; examples
+were shortened; a workflow, a review checklist, a replacement table, and
+tooling notes were added.
+
+The pinned upstream revision and the full change log are in the repository
+[NOTICE](https://github.com/just-sultanov/clojure-skills/blob/main/NOTICE).
+
+This is a community project. It is not affiliated with, endorsed by, or
+maintained by the Clojure core team, Cognitect, or the editors of the style
+guide. "Clojure" is used descriptively to refer to the programming language.

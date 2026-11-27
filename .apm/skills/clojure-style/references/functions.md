@@ -1,7 +1,7 @@
 # Functions
 
-How to shape a function definition, from <https://guide.clojure.style>. For
-argument indentation see [layout.md](layout.md).
+How to shape a function definition. Argument indentation is in
+[layout.md](layout.md); records and types are in [records.md](records.md).
 
 ## Basic shape
 
@@ -24,7 +24,8 @@ share the name's line.
   [x] (bar x))
 ```
 
-A short body may share the argument vector's line.
+A short body may share the argument vector's line, as long as the name, the
+vector, and the body are on that one line.
 
 ```clojure
 (defn foo [x] (bar x))
@@ -67,6 +68,48 @@ Keep the dispatch value on the same line as the function name.
   (baz x))
 ```
 
+## Function literals
+
+- `%` for a one-parameter literal, `%1` and `%2` when there are several.
+- Do not wrap a function in an anonymous function: `(filter even? xs)`, not
+  `(filter #(even? %) xs)`.
+- Never put more than one form in `#(...)`; write `(fn [x] ...)` instead.
+- Prefer an anonymous function over `complement`, `comp`, and `partial` for
+  ordinary calls. `comp` earns its place in transducer chains.
+
+```clojure
+(filter even? (range 1 10))
+
+(filter #(not (some-pred? %)) coll)
+(map #(str/capitalize (str/trim %)) xs)
+
+;; okay, but an anonymous function is simpler
+(filter (complement some-pred?) coll)
+(map (partial + 5) (range 1 10))
+
+;; good: comp composes a transducer chain
+(def xf
+  (comp
+   (filter odd?)
+   (map inc)
+   (take 5)))
+```
+
+## Higher-order functions
+
+Prefer higher-order functions over hand-written `loop`/`recur` when the
+operation maps, filters, or reduces.
+
+```clojure
+(map inc [1 2 3 4 5])
+
+;; bad
+(loop [xs [1 2 3 4 5] result []]
+  (if (empty? xs)
+    result
+    (recur (rest xs) (conj result (inc (first xs))))))
+```
+
 ## Size
 
 - Avoid functions longer than 10 lines of code; aim for under 5.
@@ -99,6 +142,3 @@ branches inside the body.
     (bar x)
     (throw (IllegalArgumentException. "x must be positive!"))))
 ```
-
-Prefer higher-order functions over hand-written `loop`/`recur` when the
-operation maps, filters, or reduces.

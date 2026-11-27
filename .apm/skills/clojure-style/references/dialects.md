@@ -1,8 +1,7 @@
-# Dialects and file extensions
+# Dialects
 
-The style guide describes Clojure on the JVM. Most rules apply unchanged to
-other Clojure-like dialects; Java interop and JVM-only namespaces do not. This
-file maps dialects to extensions and marks where the rules stop transferring.
+Clojure-like languages and file extensions: what transfers from JVM Clojure
+and what does not.
 
 ## Extensions
 
@@ -10,7 +9,7 @@ file maps dialects to extensions and marks where the rules stop transferring.
 | ------------- | ------------------------ | -------------------- | --------------------------------------------------------------- |
 | Clojure       | `.clj`, `.cljc`          | JVM                  | `.cljc` is shared with other implementations                    |
 | ClojureScript | `.cljs`, `.cljc`         | JavaScript           | nbb runs `.cljs` on Node                                        |
-| ClojureCLR    | `.clj`, `.cljc`, `.cljr` | .NET CLR             | `.cljr` is the `cljr` tool's extension for .NET-specific code   |
+| ClojureCLR    | `.clj`, `.cljc`, `.cljr` | .NET CLR             | `.cljr` is ClojureCLR's extension for .NET-specific code        |
 | Babashka      | `.bb`, `.clj`            | GraalVM native image | `bb.edn` holds tasks and dependencies; `:bb` reader conditional |
 | ClojureDart   | `.cljd`                  | Dart and Flutter     |                                                                 |
 | Clojerl       | `.clje`                  | Erlang VM            | Experimental                                                    |
@@ -39,8 +38,8 @@ and `#?@` with the features the project declares — commonly `:clj`, `:cljs`,
 `:bb`, and `:lg`. Use the project's feature set; do not invent one.
 
 Keep one namespace per file and mirror the namespace in the path, as the
-project already does. A dialect's extension changes the suffix, not the
-mapping.
+project already does; see [namespaces.md](namespaces.md). A dialect's
+extension changes the suffix, not the mapping.
 
 ## What does not transfer
 
@@ -57,15 +56,15 @@ mapping.
   [namespaces.md](namespaces.md) is for JVM classes. ClojureScript,
   ClojureCLR, ClojureDart, jank, Clojerl, let-go, and Basilisp have their own
   module or host import forms.
+- **State and mutation.** Refs, agents, `io!`, and `alter-var-root` are JVM
+  Clojure; ClojureScript has atoms but no STM or agents, and other dialects
+  follow their host. The rules in [state.md](state.md) apply only where those
+  constructs exist.
 
 When a rule names a Java class, a JVM namespace, or `with-open`, treat it as
-JVM guidance. Do not rewrite a host call into Java syntax to satisfy the
-replacement table.
+JVM guidance. Do not rewrite a host call into Java syntax to satisfy a rule.
 
 ## Tooling
 
-Tools select a dialect by file extension. cljfmt's default pattern covers
-`.clj`, `.cljs`, `.cljc`, `.cljx`, and `.bb`; by default clj-kondo understands
-`.clj`, `.cljs`, `.cljc`, and `.edn` and lints other extensions in Clojure
-mode. See
-[tooling.md](tooling.md) for the pattern and the caveats.
+Tools select a dialect by file extension. Which pattern each tool uses by
+default, and how to widen it, is in [tooling.md](tooling.md).

@@ -8,7 +8,9 @@ license: CC-BY-3.0
 
 Apply the community Clojure style guide to code you write or review. The
 canonical guide is <https://guide.clojure.style>; this skill turns it into a
-pass over a file or diff.
+pass over a file or diff. The text is adapted from
+[bbatsov/clojure-style-guide](https://github.com/bbatsov/clojure-style-guide)
+under CC BY 3.0; see [NOTICE](NOTICE).
 
 ## Ground rules
 
@@ -27,14 +29,14 @@ These rules target Clojure on the JVM. They apply to Babashka,
 ClojureScript, ClojureCLR, ClojureDart, Clojerl, jank, let-go, Basilisp, and
 older cljx code, except where a rule names Java interop or a JVM-only
 namespace. Read [dialects.md](references/dialects.md) before applying the
-interop, math, or `ns` rules to a non-JVM file.
+interop, math, `ns`, or state rules to a non-JVM file.
 
 ## Workflow
 
-1. **Read the project conventions.** Check `.cljfmt.edn`, `.clj-kondo/config.edn`,
-   `.editorconfig`, and a neighbouring namespace. Identify the dialect from
-   the file extension, then note the line width, alias style, and whether the
-   project uses semantic indentation.
+1. **Read the project conventions.** Check `.cljfmt.edn`,
+   `.clj-kondo/config.edn`, `.editorconfig`, and a neighbouring namespace.
+   Identify the dialect from the file extension, then note the line width,
+   alias style, and whether the project uses semantic indentation.
    Done when you can state the project's dialect, width, indent, and alias
    conventions.
 
@@ -75,7 +77,7 @@ interop, math, or `ns` rules to a non-JVM file.
   (something-else))
 ```
 
-- Align `let` bindings and map keys vertically; single space between key and
+- Align `let` bindings and map keys vertically; a single space between key and
   value is also acceptable.
 - Gather trailing parentheses on the last line. A rich `(comment ...)` block
   may keep its closing paren on its own line.
@@ -119,6 +121,7 @@ interop, math, or `ns` rules to a non-JVM file.
 | `(+ x 1)`, `(- x 1)`                 | `(inc x)`, `(dec x)`                |
 | `(> x 0)`, `(< x 0)`, `(= x 0)`      | `(pos? x)`, `(neg? x)`, `(zero? x)` |
 | `(and (> x lo) (< x hi))`            | `(< lo x hi)`                       |
+| `(print (format ...))`               | `(printf ...)`                      |
 | `(into [] xs)`                       | `(vec xs)`                          |
 | `(get m :k)`                         | `(:k m)`; never `(m :k)`            |
 | `(filter #(pred? %) xs)`             | `(filter pred? xs)`                 |
@@ -149,26 +152,36 @@ other dialects, use the host's interop and error types; see
 - [ ] Bodies indent two spaces; arguments align; trailing parens gathered.
 - [ ] `ns` uses sorted `:require`s, idiomatic aliases, and no `:use`.
 - [ ] Names follow the suffix and sigil rules; unused bindings use `_`.
-- [ ] Single-branch conditionals use `when`, `when-not`, `if-let`, or `when-let`.
+- [ ] Single-branch conditionals use `when`, `when-not`, `if-let`, or
+      `when-let`.
 - [ ] Collections use literals and the right type; vectors hold sequences.
 - [ ] No `def` inside a function, no shadowing of `clojure.core`, no `(m :k)`.
 - [ ] Public vars are documented; docstrings are placed and indented correctly.
-- [ ] Host interop matches the dialect; JVM-only forms are not forced onto
-      non-JVM code.
+- [ ] Host interop and state constructs match the dialect; JVM-only forms are
+      not forced onto non-JVM code.
 - [ ] `cljfmt` and `clj-kondo` report nothing new.
 
 ## References
 
-| File                                            | Read when                                                     |
-| ----------------------------------------------- | ------------------------------------------------------------- |
-| [layout.md](references/layout.md)               | indentation, wrapping, whitespace, file layout                |
-| [namespaces.md](references/namespaces.md)       | writing an `ns` form, choosing aliases                        |
-| [naming.md](references/naming.md)               | naming a var, protocol, record, or argument                   |
-| [functions.md](references/functions.md)         | shaping a `defn`, arities, parameter lists                    |
-| [idioms.md](references/idioms.md)               | conditionals, threading, collections, records, mutation, vars |
-| [interop.md](references/interop.md)             | Java interop, strings, math, exceptions                       |
-| [dialects.md](references/dialects.md)           | non-JVM file, unfamiliar extension, host interop              |
-| [macros.md](references/macros.md)               | writing or reviewing a macro                                  |
-| [documentation.md](references/documentation.md) | docstrings, metadata, comment annotations                     |
-| [testing.md](references/testing.md)             | writing or reviewing `clojure.test` tests                     |
-| [tooling.md](references/tooling.md)             | setting up or running cljfmt and clj-kondo                    |
+| File                                          | Read when                                                    |
+| --------------------------------------------- | ------------------------------------------------------------ |
+| [layout.md](references/layout.md)             | line width, indentation, argument and binding alignment      |
+| [whitespace.md](references/whitespace.md)     | tabs, brackets, commas, line endings, blank lines, parens    |
+| [namespaces.md](references/namespaces.md)     | writing an `ns` form, aliases, one file per namespace        |
+| [naming.md](references/naming.md)             | naming a var, protocol, record, argument, or unused binding  |
+| [functions.md](references/functions.md)       | shaping a `defn`, arities, fn literals, composition          |
+| [conditionals.md](references/conditionals.md) | `when`/`if-let`, `cond`, `condp`, `case`, booleans           |
+| [collections.md](references/collections.md)   | vectors, maps, sets, destructuring, empty checks, transients |
+| [state.md](references/state.md)               | `def`/`declare`, vars, refs, agents, atoms                   |
+| [threading.md](references/threading.md)       | `->`/`->>` and optional parentheses                          |
+| [strings-math.md](references/strings-math.md) | `clojure.string`, `clojure.math`, `inc`/`dec`, comparisons   |
+| [interop.md](references/interop.md)           | Java interop: methods, fields, construction (JVM)            |
+| [exceptions.md](references/exceptions.md)     | `ex-info`, `with-open`, catching                             |
+| [records.md](references/records.md)           | constructing records and types, custom constructors          |
+| [macros.md](references/macros.md)             | writing or reviewing a macro                                 |
+| [docstrings.md](references/docstrings.md)     | docstring placement, content, and formatting                 |
+| [comments.md](references/comments.md)         | comment levels, `#_`, `TODO`/`FIXME` annotations             |
+| [metadata.md](references/metadata.md)         | metadata placement, `:added`, `:deprecated`, `:no-doc`       |
+| [testing.md](references/testing.md)           | writing or reviewing `clojure.test` tests                    |
+| [tooling.md](references/tooling.md)           | setting up or running cljfmt and clj-kondo                   |
+| [dialects.md](references/dialects.md)         | non-JVM file, unfamiliar extension, host interop or state    |
