@@ -8,12 +8,34 @@ Agent skills for working with Clojure.
 
 ## Why
 
-`cljfmt` and `clj-kondo` enforce the mechanical rules. This skill covers the
-judgement calls around them: which form is idiomatic, how to name a var, when
-a macro is warranted, what a docstring must contain. It turns
-[The Clojure Style Guide](https://guide.clojure.style) into a short workflow,
-a replacement table, and topic references that an agent opens only when it
-needs the rationale.
+`cljfmt` and `clj-kondo` catch mechanical formatting and lint errors. This
+skill covers the rules they do not enforce and the judgement calls around
+them: which form is idiomatic, how to name a var, when a macro is warranted,
+what a docstring must contain, and which rule changes on a non-JVM dialect.
+It turns [The Clojure Style Guide](https://guide.clojure.style) into a short
+workflow, a replacement table, and topic references that an agent opens only
+when it needs the rationale.
+
+## What it does
+
+An agent that loads the skill applies the guide's judgement calls to the code
+it writes or reviews. For example, it replaces a single-branch `if` that wraps
+`do` with `when`, and a manual empty check with `seq`:
+
+```clojure
+;; before
+(if (not (empty? xs))
+  (do (println (first xs))
+      (recur (rest xs))))
+
+;; after
+(when (seq xs)
+  (println (first xs))
+  (recur (rest xs)))
+```
+
+It also checks naming, docstrings, `ns` shape, threading, state, macros,
+tests, and the dialect-specific rules before returning the diff.
 
 ## Install
 
@@ -52,17 +74,34 @@ Requires APM 0.39 or newer. Add `-g` to install for your user account
 (`~/.agents/skills/`, `~/.claude/skills/`) instead of one project. The tag
 pins the release; `apm.lock.yaml` records its commit.
 
+APM is optional: the `skills` CLI and the release zip install the same files.
+
 With the [`skills` CLI](https://github.com/vercel-labs/skills):
 
 ```bash
-npx skills add https://github.com/just-sultanov/clojure-skills/tree/main/.apm/skills/clojure-style
+npx skills add https://github.com/just-sultanov/clojure-skills/tree/v0.2.0/.apm/skills/clojure-style
 ```
 
-To install by hand, copy `.apm/skills/<skill-name>/` into `.agents/skills/`,
-`.claude/skills/`, or the equivalent directory for your agent.
+To install by hand, copy the skill directory into the location your agent
+reads. From a clone, it is `.apm/skills/clojure-style/`; from the
+[latest release](https://github.com/just-sultanov/clojure-skills/releases/latest)
+zip, it is `skills/clojure-style/`. Copy it to `.agents/skills/clojure-style/`,
+`.claude/skills/clojure-style/`, or the equivalent directory.
 
 The skills are plain Markdown with YAML frontmatter, so they work with Claude
 Code, OpenCode, Codex, Cursor, and any other agent that reads `SKILL.md`.
+
+## What this is not
+
+- Not a formatter or linter: keep `cljfmt` and `clj-kondo`.
+- Not the official style guide: this is a CC BY 3.0 adaptation; see
+  [NOTICE](NOTICE).
+- Not a guarantee: review the agent's diff before merging.
+
+## Status
+
+The package is 0.x: skill content can change between minor versions, so pin a
+tag. It is tested with APM 0.39.0 and the `skills` CLI.
 
 ## Skills
 
@@ -80,6 +119,7 @@ lives in its [references](.apm/skills/clojure-style/references).
 apm.yml                 APM manifest: name, version, license, dependencies
 apm.lock.yaml           resolved package state (generated, committed)
 NOTICE                  package attribution and the pinned guide revision
+CHANGELOG.md            release notes, one section per version
 .apm/
   skills/
     <skill-name>/
@@ -114,7 +154,7 @@ Then use the tasks directly:
 ```bash
 mise run fmt          # format Markdown and TOML
 mise run lint         # markdownlint, typos, and the cljfmt asset
-mise run check        # all checks: format, lint, APM audit and pack
+mise run check        # all checks: format, lint, docs, APM audit and pack
 mise run apm:install  # redeploy the skills into this repo
 ```
 
@@ -122,6 +162,11 @@ mise run apm:install  # redeploy the skills into this repo
 skill changed: run it before committing and stage the updated lockfile. CI
 does the same, and there `CI=true` makes `apm install` refuse to rewrite a
 stale lockfile, so a stale one fails the build.
+
+`docs:check` verifies that every relative link resolves, that each `SKILL.md`
+name matches its directory, that every reference appears in the reference map,
+that the skill `NOTICE` carries the pinned revision, and that `CHANGELOG.md`
+has a section for the version in `apm.yml`.
 
 Git hooks are managed by [hk](https://github.com/jdx/hk); `mise run setup`
 installs the hook and the toolchain. The hook runs `mise run check` before
@@ -133,13 +178,15 @@ recommendation.
 
 ## Releasing
 
-A release is a git tag. `mise run release <version>` sets `version:` in
-[apm.yml](apm.yml), updates the `apm install` line in the Install section,
-regenerates [apm.lock.yaml](apm.lock.yaml) through `mise run check`, commits
-the release files, and tags the commit `v<version>`:
+A release is a git tag. Write the `## [<version>]` section in
+[CHANGELOG.md](CHANGELOG.md) first, then run `mise run release <version>`. The
+task sets `version:` in [apm.yml](apm.yml), updates the `apm install` and
+`skills` CLI lines in the Install section, regenerates
+[apm.lock.yaml](apm.lock.yaml) through `mise run check`, commits the release
+files, and tags the commit `v<version>`:
 
 ```bash
-mise run release 0.2.0
+mise run release 0.2.1
 mise run publish
 ```
 
@@ -147,7 +194,8 @@ Pushing a `v*` tag runs the
 [release workflow](.github/workflows/release.yml), which gates the version and
 the clean tree, packs an Agent Plugin bundle (`apm pack --format agent-plugin`,
 so the bundle carries `LICENSE` and `README.md`), writes a `.sha256` sidecar,
-and creates the GitHub release with generated notes.
+and creates the GitHub release with the matching changelog section as its
+notes.
 
 Keep `version:` equal to the tag; consumers see it in their lockfile.
 
@@ -163,15 +211,17 @@ The `clojure-style` skill is the exception: it is licensed under
 [CC BY 3.0](.apm/skills/clojure-style/LICENSE) because its rules are adapted
 from
 [bbatsov/clojure-style-guide](https://github.com/bbatsov/clojure-style-guide)
-by Bozhidar Batsov and contributors. The pinned revision and a description of
-changes are in [NOTICE](NOTICE); the attribution that travels with the
-installed skill is in
-[.apm/skills/clojure-style/NOTICE](.apm/skills/clojure-style/NOTICE).
+by Bozhidar Batsov and contributors. The pinned revision, attribution, and
+change summary travel with the installed skill in
+[.apm/skills/clojure-style/NOTICE](.apm/skills/clojure-style/NOTICE); the
+repository [NOTICE](NOTICE) holds the full change log.
 
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the checks and the release flow,
-and [AGENTS.md](AGENTS.md) for the conventions a new skill must follow.
+and [AGENTS.md](AGENTS.md) for the conventions a new skill must follow. Open an
+issue with the bug or rule-change template, and follow the
+[Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Disclaimer
 
