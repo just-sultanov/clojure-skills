@@ -1,0 +1,21 @@
+matched: wrap.clj:4:3 'quoted
+--- a/wrap.clj
++++ b/wrap.clj
+@@ -1,7 +1,7 @@
+ (ns wrap)
+ 
+ (defn h []
+-  'quoted)
++  (other))
+ 
+ (defn g []
+   ^:k hey)
+matched: wrap.clj:7:3 ^:k hey
+--- a/wrap.clj
++++ b/wrap.clj
+@@ -4,4 +4,4 @@
+   (other))
+ 
+ (defn g []
+-  ^:k hey)
++  (v))

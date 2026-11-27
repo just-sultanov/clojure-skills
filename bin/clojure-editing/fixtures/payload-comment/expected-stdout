@@ -1,0 +1,19 @@
+matched: pc.clj:4:3 (foo)
+--- a/pc.clj
++++ b/pc.clj
+@@ -1,4 +1,4 @@
+ (ns pc)
+ 
+ (defn f []
+-  (foo))
++  (bar 2))
+matched: pc.clj:4:3 (bar 2)
+--- a/pc.clj
++++ b/pc.clj
+@@ -1,4 +1,5 @@
+ (ns pc)
+ 
+ (defn f []
+-  (bar 2))
++  (bar 2)
++ (baz))

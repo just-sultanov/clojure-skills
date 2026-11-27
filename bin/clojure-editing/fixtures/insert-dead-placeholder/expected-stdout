@@ -1,0 +1,27 @@
+matched: prn.clj:4:3 (foo)
+--- a/prn.clj
++++ b/prn.clj
+@@ -1,4 +1,5 @@
+ (ns prn)
+ 
+ (defn report []
++ (prn "100%% done")
+   (foo))
+matched: prn.clj:4:2 (prn "100%% done")
+--- a/prn.clj
++++ b/prn.clj
+@@ -2,4 +2,5 @@
+ 
+ (defn report []
+  (prn "100%% done")
++ (tag "%0 done")
+   (foo))
+matched: prn.clj:6:3 (foo)
+--- a/prn.clj
++++ b/prn.clj
+@@ -3,4 +3,5 @@
+ (defn report []
+  (prn "100%% done")
+  (tag "%0 done")
++ (new)
+   (foo))

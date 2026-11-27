@@ -1,0 +1,16 @@
+replace
+pc.clj
+--at
+(foo)
+--with
+(bar 2) ; keep
+--no-format
+
+insert
+pc.clj
+--at
+(bar 2)
+--after
+--with
+(baz) ; note
+--no-format

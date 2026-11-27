@@ -1,0 +1,21 @@
+matched: shift.clj:3:1 (defn bump [xs] (mapv inc xs))
+--- a/shift.clj
++++ b/shift.clj
+@@ -1,7 +1,6 @@
+ (ns shift)
+ 
+-(defn bump [xs]
+-  (mapv inc xs))
++(defn bump [xs] (mapv (fn [x] (inc x)) xs))
+ 
+ (defn broken [x]
+   (let [a 1 b] a))
+matched: shift.clj:6:13 b
+--- a/shift.clj
++++ b/shift.clj
+@@ -3,4 +3,4 @@
+ (defn bump [xs] (mapv (fn [x] (inc x)) xs))
+ 
+ (defn broken [x]
+-  (let [a 1 b] a))
++  (let [a 1] a))

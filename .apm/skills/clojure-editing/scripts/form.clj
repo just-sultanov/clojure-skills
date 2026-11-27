@@ -24,17 +24,19 @@
 (def ^:private bracket-tags #{:list :vector :set :map})
 (def ^:private wrapper-tags #{:quote :syntax-quote :unquote :unquote-splicing
                               :deref :var :eval})
-(def ^:private line-tags #{:token :regex :list :vector :set :map
-                           :namespaced-map :reader-macro :fn})
+(def ^:private line-tags
+  #{:token :regex :list :vector :set :map :namespaced-map :reader-macro :fn
+    :meta :quote :syntax-quote :unquote :unquote-splicing :deref :var :eval})
 (def ^:private var-heads
   #{"def" "defn" "defn-" "defmacro" "defmulti" "defonce" "defprotocol"
     "deftype" "defrecord" "definterface" "definline"})
 (def ^:private binding-heads
   #{"let" "loop" "when-let" "if-let" "when-some" "if-some" "with-open"
     "binding" "with-redefs" "with-local-vars"})
+;; No digits: a leading digit cannot start a symbol, so a numeric --in level
+;; is an address, not a name.
 (def ^:private symbol-start
   (set (concat (map str "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
-               (map str "0123456789")
                (map str "_*+!-<>=?$%&."))))
 
 ;; ---------------------------------------------------------------------------
@@ -417,9 +419,29 @@
                                         occurrences))]
     (when (str/blank? final-text)
       (throw (ex-info "empty payload; pass a form with --with" {:exit 3})))
-    {:forms (payload-forms final-text)
+    {:text final-text
+     :forms (payload-forms final-text)
      :has-placeholder? (pos? (count occurrences))
      :live? (boolean (some :live? occurrences))}))
+
+(defn placeholder-token? [node]
+  (and (= :token (tag node))
+       (not (str/starts-with? (n/string node) "\""))
+       (contains? #{"%0" "%%"} (n/string node))))
+
+(defn placeholder-tokens
+  "Live %0 and %% tokens in parsed forms: not inside a string, a comment,
+  a regex, or #_."
+  [forms]
+  (let [found (atom [])]
+    (letfn [(walk [node dead]
+              (let [dead (or dead (= :uneval (tag node)))]
+                (when (and (not dead) (placeholder-token? node))
+                  (swap! found conj (n/string node)))
+                (doseq [child (form-children node)]
+                  (walk child dead))))]
+      (doseq [form forms] (walk form false)))
+    @found))
 
 (defn count-dropped
   "Count comment and #_ nodes inside [start,end)."
@@ -451,6 +473,20 @@
        (str/join " and ")))
 
 (defn total-dropped [{:keys [comments unevals]}] (+ comments unevals))
+
+(defn payload-dropped
+  "Comments and #_ the written payload forms will not carry: nodes outside
+  the form spans. The edit prints one warning per payload drop."
+  [text]
+  (let [doc (parse-all text)
+        remainder (apply-splices
+                   text
+                   (mapv (fn [form]
+                           {:start (node-start text form)
+                            :end (node-end text form)
+                            :replacement " "})
+                         (significant (n/children doc))))]
+    (count-dropped remainder 0 (count remainder))))
 
 ;; ---------------------------------------------------------------------------
 ;; Pairs and parity
@@ -491,6 +527,15 @@
                  {:row (:row (meta node)) :col (:col (meta node))})))
        (sort-by (juxt :row :col))
        vec))
+
+(defn new-violations
+  "The violations the edit introduced: the count grew. Names each after-scan
+  violation at a position the before-scan did not have, so a pre-existing
+  violation the edit shifted does not read as new."
+  [before after]
+  (when (pos? (- (count after) (count before)))
+    (let [known (set (map (juxt :row :col) before))]
+      (vec (remove #(known ((juxt :row :col) %)) after)))))
 
 ;; ---------------------------------------------------------------------------
 ;; Diff
@@ -884,7 +929,7 @@
     (cond
       (empty-collection? cnode)
       (let [{:keys [start end]} (inner-bounds text cnode)]
-        {:start start :end end :text (if single? block block)})
+        {:start start :end end :text block})
 
       append?
       (let [last-node (last (significant-siblings c-entry))]
@@ -937,9 +982,7 @@
       (insert-into-collection text index c-entry (:node entry) forms {:side side}))))
 
 (defn append-span [text index c-entry forms]
-  (insert-into-collection text index c-entry nil forms
-                          {:append? true
-                           :pair? (pair-collection? (:node c-entry) index)}))
+  (insert-into-collection text index c-entry nil forms {:append? true}))
 
 ;; ---------------------------------------------------------------------------
 ;; Removal
@@ -1410,10 +1453,9 @@
         edited (str (subs text 0 (:start span)) (:text span) (subs text (:end span)))
         edited-doc (parse-source (:file source) edited)
         after (if parity? (parity-violations (build-index edited-doc)) [])
-        before (if parity? (set (map (juxt :row :col) (parity-violations index))) #{})
-        new-violations (remove #(contains? before (juxt (:row %) (:col %))) after)]
-    (when (seq new-violations)
-      (let [{:keys [row col]} (first new-violations)]
+        added (new-violations (if parity? (parity-violations index) []) after)]
+    (when (seq added)
+      (let [{:keys [row col]} (first added)]
         (fail 1 (str "the edit adds a pair-position violation at "
                      (:file source) ":" row ":" col "; nothing was written"))))
     (let [dir (or (some-> (:file source) fs/absolutize fs/parent) (fs/cwd))
@@ -1498,6 +1540,10 @@
                          {:start (node-start (:text source) anchor)
                           :end (node-end (:text source) anchor)}
                          (assoc opts :file file)))
+          (let [dropped (payload-dropped (:text expanded))]
+            (when (pos? (total-dropped dropped))
+              (warn! (str "dropped " (describe-dropped dropped)
+                          " from the payload"))))
           (edit-and-report source index
                            {:start (node-start (:text source) anchor)
                             :end (node-end (:text source) anchor)
@@ -1516,9 +1562,10 @@
 
         (:insert :append)
         (let [payload (read-payload opts)
-              _ (when (re-find #"%0|%%" payload)
-                  (usage! "%0 and %% are only valid in replace"))
               forms (payload-forms payload)
+              _ (when (seq (placeholder-tokens forms))
+                  (usage! "%0 and %% are only valid in replace"))
+              dropped (payload-dropped payload)
               span
               (if (= :append command)
                 (do
@@ -1540,6 +1587,8 @@
                                      (name actual) " of a pair; hint: anchor the "
                                      (name wanted))))))
                   (insert-span (:text source) index entry forms side)))]
+          (when (pos? (total-dropped dropped))
+            (warn! (str "dropped " (describe-dropped dropped) " from the payload")))
           (edit-and-report source index span anchor opts parity?))))))
 
 ;; ---------------------------------------------------------------------------
@@ -1634,7 +1683,8 @@
             (log! :ambiguous (str/includes? (str message) "ambiguous")))
           (when (System/getenv "FORM_DEBUG")
             (binding [*out* *err*]
-              (println (str (.getName (class e)) ": " message))))
+              (println (str (.getName (class e)) ": " message)))
+            (.printStackTrace e))
           (write-log! code (quot (- (System/nanoTime) start) 1000000))
           code))
       (catch Exception e

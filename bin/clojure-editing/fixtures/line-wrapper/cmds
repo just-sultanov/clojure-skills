@@ -1,0 +1,15 @@
+replace
+wrap.clj
+--line
+4
+--with
+(other)
+--no-format
+
+replace
+wrap.clj
+--line
+7
+--with
+(v)
+--no-format

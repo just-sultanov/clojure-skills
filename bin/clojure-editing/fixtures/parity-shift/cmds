@@ -1,0 +1,13 @@
+replace
+shift.clj
+--var
+bump
+--with
+(defn bump [xs] (mapv (fn [x] (inc x)) xs))
+--no-format
+
+remove
+shift.clj
+--at
+b
+--no-format

@@ -1,0 +1,26 @@
+insert
+prn.clj
+--at
+(foo)
+--before
+--with
+(prn "100%% done")
+--no-format
+
+insert
+prn.clj
+--at
+(prn "100%% done")
+--after
+--with
+(tag "%0 done")
+--no-format
+
+insert
+prn.clj
+--at
+(foo)
+--before
+--with
+#_(old) (new)
+--no-format

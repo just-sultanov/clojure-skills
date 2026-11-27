@@ -164,3 +164,38 @@
     (when (fs/exists? manifest)
       (is (= f/VERSION
              (second (re-find #"(?m)^version:\s*(\S+)" (slurp manifest))))))))
+
+(deftest in-level-kind
+  (is (f/name-value? "handler"))
+  (is (f/name-value? "*foo*"))
+  (is (not (f/name-value? "123")))
+  (is (not (f/name-value? "'(foo)"))))
+
+(deftest line-wrapper
+  (let [text "(defn h []\n  'quoted)\n"
+        {:keys [index]} (index-of text)]
+    (is (= :quote (f/tag (:node (f/resolve-line index 2 false)))))))
+
+(deftest placeholder-tokens-test
+  (is (= ["%0"] (f/placeholder-tokens (f/forms-in "(foo %0)"))))
+  (is (= ["%%"] (f/placeholder-tokens (f/forms-in "%%"))))
+  (is (empty? (f/placeholder-tokens (f/forms-in "(prn \"100%% done\")"))))
+  (is (empty? (f/placeholder-tokens (f/forms-in "(bar 2) ; %0"))))
+  (is (empty? (f/placeholder-tokens (f/forms-in "#_%0 (bar 2)"))))
+  (is (empty? (f/placeholder-tokens (f/forms-in "#\"%0\" x")))))
+
+(deftest payload-dropped-test
+  (let [counts (fn [text] ((juxt :comments :unevals) (f/payload-dropped text)))]
+    (is (= [0 0] (counts "(a ; keep\n 1)")))
+    (is (= [1 0] (counts "(a) ; trailing")))
+    (is (= [0 1] (counts "#_(a) (b)")))
+    (is (= [1 1] (counts "(a) #_(c) ; d")))
+    (is (= [0 0] (counts "(a) (b)")))))
+
+(deftest new-violations-test
+  (let [before [{:row 2 :col 8}]
+        shift [{:row 3 :col 8}]]
+    (is (nil? (f/new-violations [] [])))
+    (is (nil? (f/new-violations before shift)))
+    (is (= shift (f/new-violations [] shift)))
+    (is (= 2 (count (f/new-violations before (conj shift {:row 5 :col 2})))))))
