@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-#MISE description="Format Markdown, TOML, and the cljfmt asset"
+#MISE description="Format Markdown and TOML"
 set -euo pipefail
 
 prettier --write .
 taplo fmt mise.toml typos.toml
-cljfmt fix .apm/skills/clojure-style/assets

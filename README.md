@@ -112,8 +112,8 @@ idempotent; run it again after pulling tool changes.
 Then use the tasks directly:
 
 ```bash
-mise run fmt          # format Markdown, TOML, and the cljfmt asset
-mise run lint         # markdownlint and typos
+mise run fmt          # format Markdown and TOML
+mise run lint         # markdownlint, typos, and the cljfmt asset
 mise run check        # all checks: format, lint, APM audit and pack
 mise run apm:install  # redeploy the skills into this repo
 ```

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-#MISE description="Lint Markdown and spelling"
+#MISE description="Lint Markdown, spelling, and the cljfmt asset"
 set -euo pipefail
 
 markdownlint-cli2 '**/*.md'
 typos
+clj-kondo --lint .apm/skills/clojure-style/assets/cljfmt.edn

@@ -10,3 +10,4 @@ target/
 .claude/
 apm_modules/
 build/
+dist/
