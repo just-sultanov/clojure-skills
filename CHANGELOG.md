@@ -4,6 +4,18 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- The `clojure-repl` and `clojure-deps` references carry one rules section
+  each: every file's trailing `Rules` section was folded into its `Ground
+rules`, dropping the items that restated a ground rule, so no rule is
+  stated twice in one file.
+- The README `clojure-editing` blurb no longer names a harness-specific Read
+  tool, and the Development section links `CONTRIBUTING.md` instead of
+  restating what `docs:check` enforces.
+
 ## [0.7.0] - 2026-11-28
 
 Structural editing, and one body shape for the whole package.
