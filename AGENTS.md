@@ -6,35 +6,45 @@ Conventions for adding or changing skills in this repository.
 
 Each skill teaches an agent a repeatable Clojure workflow. A skill is not a
 copy of a document and not a collection of facts: it is a short procedure plus
-the reference an agent consults while running it.
+the reference an agent consults while running it. The package holds independent
+skills; consumers select one with `--skill`.
 
 ## Layout
 
 ```text
 apm.yml                  manifest: name, version, license, dependencies
 apm.lock.yaml            generated package state, committed
+README.md                skill catalog: one table row per skill
 CHANGELOG.md             release notes, one section per version
+NOTICE                   aggregate attribution and upstream change log
 .apm/skills/<skill-name>/
   SKILL.md               required
   NOTICE                 attribution, for skills adapted from another work
   LICENSE                only when the skill has its own license
   references/*.md        topic detail, linked from SKILL.md
   assets/*               configs or templates meant to be copied
+bin/<skill-name>/        per-skill tasks, e.g. diff for an upstream pin
 ```
 
 The directory name and the `name` in frontmatter must match. Use lowercase
-letters, digits, and hyphens.
+letters, digits, and hyphens. Every skill also gets a row in the README
+Skills table.
 
 ## Licensing
 
-The package is Apache-2.0 (see `LICENSE`); `clojure-style` is CC BY 3.0, so
-the manifest declares `Apache-2.0 AND CC-BY-3.0`. A new skill is Apache-2.0
-unless its `SKILL.md` frontmatter declares another license; in that case
-place the license text next to `SKILL.md` (as `clojure-style/LICENSE` does
-for CC BY 3.0) and an attribution in `.apm/skills/<skill-name>/NOTICE` that
-names the author, source, license, and changes. The attribution must ship
-with the skill: the repository `NOTICE` is not part of the bundle, the copy
-inside the skill directory is.
+The repository is Apache-2.0 (see `LICENSE`). A skill declares its license in
+`SKILL.md`; without a `license:` line it is Apache-2.0. A skill that adapts
+third-party text keeps the upstream license: put the license text in
+`.apm/skills/<skill-name>/LICENSE` and an attribution in
+`.apm/skills/<skill-name>/NOTICE` naming the author, source, license, pinned
+revision, and changes. The attribution must ship with the skill: the
+repository `NOTICE` is not part of the bundle, the copy inside the skill
+directory is.
+
+The manifest's `license:` is the union of the skill licenses. It is currently
+`Apache-2.0 AND CC-BY-3.0` because `clojure-style` is CC BY 3.0. When a skill
+adds a license, update `apm.yml`, the README license section, and the README
+badge.
 
 ## APM package
 
@@ -58,6 +68,26 @@ install it by tag. Keep these rules:
   until `CHANGELOG.md` has a section for that version. Push with
   `mise run publish`. Never move a published tag.
 
+## Adding a skill
+
+1. Create `.apm/skills/<skill-name>/SKILL.md`. The directory name and the
+   frontmatter `name` must match; use lowercase letters, digits, and hyphens.
+   Done when the frontmatter has a `name` and a non-empty `description` that is
+   unique across the package.
+2. Put per-topic detail in `references/`, one topic per file, and link every
+   file from the reference map in `SKILL.md`. Done when `docs:check` reports no
+   unreferenced file.
+3. Add `assets/` only for files a user copies into a project, named after the
+   file they produce, with the non-default keys explained in a reference.
+4. If the skill adapts third-party text, add `NOTICE` and, when the license is
+   not Apache-2.0, `LICENSE`; see "Skills adapted from upstream".
+5. Add a row to the `## Skills` table in `README.md`, linking
+   `.apm/skills/<skill-name>/SKILL.md`.
+6. If the skill tracks an upstream, add `bin/<skill-name>/diff` and a sync
+   workflow that reads the pin from the skill's own `NOTICE`.
+7. Run `mise run check`; commit the regenerated `apm.lock.yaml` and a
+   `CHANGELOG.md` entry for a user-visible change.
+
 ## Changelog
 
 `CHANGELOG.md` is the source of the GitHub release notes. Before a release,
@@ -79,11 +109,13 @@ Frontmatter:
 
 ```yaml
 ---
-name: clojure-style
-description: Clojure style and idiom checks — use when writing, reviewing, formatting, or refactoring Clojure code in any dialect (.clj, .cljs, .cljc, .cljx, .cljr, .bb, .cljd, .clje, .jank, .lg, .lpy), choosing between idiomatic forms, or configuring cljfmt and clj-kondo.
+name: <skill-name>
+description: <domain> — use when <trigger branches>.
 ---
 ```
 
+- Add `license:` only when the skill is not Apache-2.0, and place the license
+  text in `LICENSE` next to `SKILL.md`.
 - The description is the only part loaded before the skill fires. Front-load
   the domain word and list the distinct branches that should trigger it.
 - One trigger per branch. Write the target behaviour, not a prohibition.
@@ -113,39 +145,48 @@ Include an asset only when an agent or user would copy it into a project.
 Name it after the file it produces (`cljfmt.edn`), and explain the non-default
 keys in the matching reference.
 
-## Provenance
+## Skills adapted from upstream
 
-Rules adapted from The Clojure Style Guide must stay attributable:
+- The skill's own `NOTICE` is the source of truth: it carries `Source:`,
+  `Author:`, `License:`, `Pinned revision: <sha> (<date>)`, and a short change
+  summary. A NOTICE for a skill without a pinned upstream still names the
+  source and the license.
+- Keep the root `NOTICE` as the aggregate change log: add a section per
+  adapted skill and mention every skill pin there. `docs:check` fails when a
+  skill pin is missing from the root `NOTICE`, or when an adapted `NOTICE`
+  lacks `Source:` or `License:`.
+- A sync workflow and `bin/<skill-name>/diff` read the pin from the skill's
+  own `NOTICE`, not from the root file. Adding another adapted skill must not
+  change which revision an existing one compares.
+- Update the affected rules, the skill `NOTICE` pin and date, and the root
+  `NOTICE` change log in one commit. Infra-only upstream changes need just the
+  pin bump.
+- Do not add text that implies official status, endorsement, or maintenance by
+  the upstream authors.
 
-- Source: <https://github.com/bbatsov/clojure-style-guide>
-- Canonical: <https://guide.clojure.style>
-- License: CC BY 3.0
+Current adaptations:
 
-The repository `NOTICE` holds the pinned revision and the change log; the
-skill's own `.apm/skills/clojure-style/NOTICE` carries the attribution and the
-pinned revision that travel with installed copies. Update both when the source
-or the adaptation changes.
+| Skill           | Upstream                                                                          | Sync                                                                      |
+| --------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `clojure-style` | <https://guide.clojure.style> ([bbatsov/clojure-style-guide][style-guide-source]) | `.github/workflows/clojure-style-sync.yml`, `mise run clojure-style:diff` |
 
-The [clojure-style-sync workflow](.github/workflows/clojure-style-sync.yml)
-runs monthly and opens a `clojure-style-sync` issue when the guide moves past
-the pinned revision in [NOTICE](NOTICE); `mise run clojure-style:diff` shows
-the same drift locally. When applying a sync: update the affected rules, bump
-the pinned commit and date in NOTICE, and note rules added, removed, or
-changed. Infra-only upstream changes (site, CI) need just the pin bump. Do not
-add text that implies official status, endorsement, or maintenance by the
-Clojure core team.
+[style-guide-source]: https://github.com/bbatsov/clojure-style-guide
 
 ## Before committing
 
-- `name` matches the directory.
+- `name` matches the directory; the description is present and unique.
 - `mise run check` passes, and `apm.lock.yaml` is committed with any change
   under `.apm/skills/` (the check regenerates it via `apm:check`).
 - Every link in `SKILL.md` and in `references/` resolves; `docs:check` enforces
-  this together with the reference map and the NOTICE pin.
+  this together with the reference map, frontmatter, README catalog, and
+  NOTICE pins.
 - Every reference appears in the reference map.
+- Every skill has a row in the README Skills table.
+- A non-Apache `license:` has a `LICENSE` next to `SKILL.md`.
+- Each skill's pinned revision appears in the root `NOTICE`; the skill's own
+  NOTICE still matches the revision the rules come from.
+- The root `NOTICE` has a section for every adapted skill.
 - No skill restates another skill's rules.
-- The guide revision in `NOTICE` is still the one the rules come from, and
-  `.apm/skills/clojure-style/NOTICE` still matches it.
 - `CHANGELOG.md` has a section for the version in `apm.yml`, with an entry for
   every user-visible change.
 

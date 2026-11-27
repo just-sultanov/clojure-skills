@@ -1,8 +1,8 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Upstream style guide
+  - name: clojure-style upstream guide
     url: https://guide.clojure.style
-    about: The canonical guide this skill is adapted from.
+    about: The canonical guide the clojure-style skill is adapted from.
   - name: APM documentation
     url: https://microsoft.github.io/apm/
     about: Installing the package and choosing harness targets.

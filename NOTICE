@@ -4,13 +4,17 @@ clojure-skills
 Copyright 2026 Ilshat Sultanov
 
 This repository is licensed under the Apache License 2.0; see [LICENSE](LICENSE).
-The exception is the `clojure-style` skill, licensed under CC BY 3.0; see
+A skill that is not Apache-2.0 carries its own license: `SKILL.md` declares it,
+and the license text sits in a `LICENSE` file next to that skill. Currently
+`clojure-style` is licensed under CC BY 3.0; see
 [.apm/skills/clojure-style/LICENSE](.apm/skills/clojure-style/LICENSE).
+
+This file is the aggregate change log. Each adapted skill also carries its own
+`NOTICE` with the pinned revision that travels with installed copies.
 
 ## clojure-style
 
-The `clojure-style` skill contains agent skills adapted from **The Clojure
-Style Guide**.
+The `clojure-style` skill is adapted from **The Clojure Style Guide**.
 
 - Source: https://github.com/bbatsov/clojure-style-guide
 - Canonical: https://guide.clojure.style
