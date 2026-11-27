@@ -18,21 +18,25 @@ Releases: 0.2.2 for multi-pin notice tooling, then 0.3.0
 `clojure-versions`, 0.4.0 `clojure-tooling`, 0.5.0 `clojure-deps`, and 0.6.0
 `clojure-repl`.
 
-Phases 1 to 3 shipped: v0.2.2 (multi-pin notices), v0.2.3 (release hygiene),
-v0.3.0 (`clojure-versions`), v0.4.0 (`clojure-tooling`). Phases 4 and 5
-remain.
+Phases 1 to 4 shipped: v0.2.2 (multi-pin notices), v0.2.3 (release hygiene),
+v0.3.0 (`clojure-versions`), v0.4.0 (`clojure-tooling`), v0.5.0
+(`clojure-deps`). Phase 5 remains.
 
 ## Package today
 
-- Three skills: `clojure-style` (a workflow, a replacement table, a review
+- Four skills: `clojure-style` (a workflow, a replacement table, a review
   checklist, and 19 topic references), `clojure-versions` (a version matrix,
-  seven references, and an upgrade procedure), and `clojure-tooling` (a
-  workflow, a checklist, four references, and the baseline `cljfmt.edn`).
+  seven references, and an upgrade procedure), `clojure-tooling` (a workflow,
+  a checklist, four references, and the baseline `cljfmt.edn`), and
+  `clojure-deps` (a workflow, a checklist, and five references for
+  `deps.edn`, the CLI, tools, builds, and troubleshooting).
 - `clojure-style` is CC-BY-3.0 and pinned to The Clojure Style Guide revision
   `4e097fe` (2026-11-27); `clojure-versions` is EPL-1.0 and pins
   `clojure/clojure-site` and `clojure/clojure`; `clojure-tooling` is
   EPL-1.0 AND MIT and pins `weavejester/cljfmt`, `clj-kondo/clj-kondo`, and
-  `clojure-lsp/clojure-lsp`. The pins travel in each skill `NOTICE`.
+  `clojure-lsp/clojure-lsp`; `clojure-deps` is EPL-1.0 and pins
+  `clojure/clojure-site`, `clojure/tools.deps`, `clojure/tools.build`, and
+  `clojure/clojure`. The pins travel in each skill `NOTICE`.
 - The package is Apache-2.0 except for the adapted skills; `apm.yml` declares
   `Apache-2.0 AND CC-BY-3.0 AND EPL-1.0 AND MIT`.
 - Latest stable Clojure is 1.12.7 (2026-11-18); latest dev release is
