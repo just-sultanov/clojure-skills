@@ -1,0 +1,8 @@
+# Keep line endings consistent with .editorconfig on every platform.
+* text=auto eol=lf
+
+# Binaries, if the repository ever gains them.
+*.png binary
+*.jpg binary
+*.zip binary
+*.gz binary

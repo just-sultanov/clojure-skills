@@ -1,6 +1,19 @@
 # clojure-skills
 
+[![ci](https://github.com/just-sultanov/clojure-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/just-sultanov/clojure-skills/actions/workflows/ci.yml)
+[![release](https://github.com/just-sultanov/clojure-skills/actions/workflows/release.yml/badge.svg)](https://github.com/just-sultanov/clojure-skills/actions/workflows/release.yml)
+[![license: Apache-2.0 AND CC-BY-3.0](https://img.shields.io/badge/license-Apache--2.0%20AND%20CC--BY--3.0-blue)](#sources-and-license)
+
 Agent skills for working with Clojure.
+
+## Why
+
+`cljfmt` and `clj-kondo` enforce the mechanical rules. This skill covers the
+judgement calls around them: which form is idiomatic, how to name a var, when
+a macro is warranted, what a docstring must contain. It turns
+[The Clojure Style Guide](https://guide.clojure.style) into a short workflow,
+a replacement table, and topic references that an agent opens only when it
+needs the rationale.
 
 ## Install
 
@@ -8,19 +21,36 @@ With [APM](https://github.com/microsoft/apm), the package manager for agent
 skills, instructions and MCP servers:
 
 ```bash
-apm install just-sultanov/clojure-skills#v0.1.0
+apm install just-sultanov/clojure-skills#v0.1.0 --target agent-skills
 ```
 
-To install one skill from the package, pass `--skill`:
+`--target` is required in a project that has no harness marker yet; without
+it APM stops with `No harness detected`. Target choices:
+
+- `agent-skills` writes the shared `.agents/skills/` that Copilot, Cursor,
+  Codex, OpenCode, Gemini CLI, Windsurf, and Antigravity read;
+- `claude` writes `.claude/skills/`;
+- any other APM target writes where that harness reads skills.
+
+Pass a comma-separated list to install for several harnesses, or record the
+choice in `apm.yml` so every install uses it:
+
+```yaml
+targets:
+  - agent-skills
+  - claude
+```
+
+The package ships one skill, `clojure-style`. `--skill` selects it by name,
+which matters once the package grows:
 
 ```bash
-apm install just-sultanov/clojure-skills#v0.1.0 --skill clojure-style
+apm install just-sultanov/clojure-skills#v0.1.0 --skill clojure-style --target agent-skills
 ```
 
-APM writes the skills where each harness you target reads them:
-`.agents/skills/` for OpenCode, Codex, Copilot, Cursor and Gemini CLI,
-`.claude/skills/` for Claude Code. The tag pins the release; `apm.lock.yaml`
-records its commit.
+Requires APM 0.39 or newer. Add `-g` to install for your user account
+(`~/.agents/skills/`, `~/.claude/skills/`) instead of one project. The tag
+pins the release; `apm.lock.yaml` records its commit.
 
 With the [`skills` CLI](https://github.com/vercel-labs/skills):
 
@@ -49,10 +79,12 @@ lives in its [references](.apm/skills/clojure-style/references).
 ```text
 apm.yml                 APM manifest: name, version, license, dependencies
 apm.lock.yaml           resolved package state (generated, committed)
+NOTICE                  package attribution and the pinned guide revision
 .apm/
   skills/
     <skill-name>/
       SKILL.md
+      NOTICE            attribution that ships with the skill
       references/
       assets/
 ```
@@ -101,8 +133,10 @@ mise run publish
 ```
 
 Pushing a `v*` tag runs the
-[release workflow](.github/workflows/release.yml), which gates and packs the
-package and creates the GitHub release for the tag.
+[release workflow](.github/workflows/release.yml), which gates the version and
+the clean tree, packs an Agent Plugin bundle (`apm pack --format agent-plugin`,
+so the bundle carries `LICENSE` and `README.md`), writes a `.sha256` sidecar,
+and creates the GitHub release with generated notes.
 
 Keep `version:` equal to the tag; consumers see it in their lockfile.
 
@@ -110,21 +144,26 @@ Keep `version:` equal to the tag; consumers see it in their lockfile.
 
 The repository is licensed under the
 [Apache License 2.0](LICENSE). New skills are Apache-2.0 unless their
-`SKILL.md` frontmatter declares another license.
+`SKILL.md` frontmatter declares another license. Because the package ships
+CC BY content, the manifest and the generated `plugin.json` declare
+`Apache-2.0 AND CC-BY-3.0`.
 
 The `clojure-style` skill is the exception: it is licensed under
 [CC BY 3.0](.apm/skills/clojure-style/LICENSE) because its rules are adapted
 from
 [bbatsov/clojure-style-guide](https://github.com/bbatsov/clojure-style-guide)
 by Bozhidar Batsov and contributors. The pinned revision and a description of
-changes are in [NOTICE](NOTICE).
+changes are in [NOTICE](NOTICE); the attribution that travels with the
+installed skill is in
+[.apm/skills/clojure-style/NOTICE](.apm/skills/clojure-style/NOTICE).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the checks and the release flow,
+and [AGENTS.md](AGENTS.md) for the conventions a new skill must follow.
 
 ## Disclaimer
 
 This is a community project. It is not affiliated with, endorsed by, or
 maintained by the Clojure core team, Cognitect, or the editors of the style
 guide. “Clojure” is used descriptively to refer to the programming language.
-
-## Contributing
-
-See [AGENTS.md](AGENTS.md) for the conventions a new skill must follow.
