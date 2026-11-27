@@ -16,7 +16,7 @@ Style Guide**.
 - Canonical: https://guide.clojure.style
 - Author: Bozhidar Batsov and contributors
 - License: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
-- Pinned revision: 2a09c49fa5b1c29918f6f668ec0b07c13560ac0c (2026-11-24)
+- Pinned revision: c4da4122ad97ba5f398e0e17f47a8ae38ac75cbd (2026-11-26)
 
 ### Adaptation
 
@@ -36,6 +36,13 @@ The guide was condensed and reorganised for coding agents:
 
 No rules were intentionally changed. Where this repository adds guidance that
 is not in the guide (tooling setup), the reference says so.
+
+The 6 upstream commits between the previous pin and this one touch only CI and
+the site workflow; `README.adoc` is unchanged.
+
+A copy of the attribution travels with the skill in
+[.apm/skills/clojure-style/NOTICE](.apm/skills/clojure-style/NOTICE), so
+installed and packed copies keep it.
 
 ### Status
 
