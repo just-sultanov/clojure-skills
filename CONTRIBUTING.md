@@ -7,9 +7,10 @@ short, and attributable.
 ## Setup
 
 ```bash
-mise install        # pinned toolchain from mise.lock
-hk install --mise   # optional: run `mise run check` before each commit
+mise run setup      # toolchain, deployed skills, pre-commit hook
 ```
+
+The task is idempotent; run it again after pulling tool changes.
 
 ## Checks
 

@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+#MISE description="Set up a fresh clone: toolchain, deployed skills, git hook"
+set -euo pipefail
+
+# The toolchain must exist before the other tasks run, so install it here
+# rather than as a task dependency.
+mise install
+
+# Re-resolve the tool environment so hk and apm are on PATH on the first run.
+mise exec -- hk install --mise
+mise run apm:install
+
+echo "Ready. Run 'mise run check' before committing."

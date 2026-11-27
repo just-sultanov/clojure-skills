@@ -96,14 +96,26 @@ apm:install` for local use and are not committed.
 
 ## Development
 
-Tools and tasks come from [mise](https://mise.jdx.dev); run `mise install`
-after cloning. Tool versions are pinned in [mise.lock](mise.lock).
+Tools and tasks come from [mise](https://mise.jdx.dev). Set up a fresh clone
+with one command:
+
+```bash
+mise run setup   # toolchain, deployed skills, pre-commit hook
+```
+
+It installs the pinned toolchain from [mise.lock](mise.lock), deploys the
+skills into `.agents/` and `.claude/`, and wires the
+[hk](https://github.com/jdx/hk) pre-commit hook (configuration in
+[hk.pkl](hk.pkl)), which runs `mise run check` before each commit. The task is
+idempotent; run it again after pulling tool changes.
+
+Then use the tasks directly:
 
 ```bash
 mise run fmt          # format Markdown, TOML, and the cljfmt asset
 mise run lint         # markdownlint and typos
 mise run check        # all checks: format, lint, APM audit and pack
-mise run apm:install  # deploy the skills into this repo for local use
+mise run apm:install  # redeploy the skills into this repo
 ```
 
 `mise run check` includes `apm:check`, which rewrites `apm.lock.yaml` when a
@@ -111,10 +123,9 @@ skill changed: run it before committing and stage the updated lockfile. CI
 does the same, and there `CI=true` makes `apm install` refuse to rewrite a
 stale lockfile, so a stale one fails the build.
 
-Git hooks are managed by [hk](https://github.com/jdx/hk). After `mise install`,
-run `hk install --mise` once to wire the pre-commit hook; it runs `mise run
-check` before each commit. The hook configuration lives in
-[hk.pkl](hk.pkl).
+Git hooks are managed by [hk](https://github.com/jdx/hk); `mise run setup`
+installs the hook and the toolchain. The hook runs `mise run check` before
+each commit.
 
 Editor defaults live in [.editorconfig](.editorconfig), mirroring the
 `clojure-style` [tooling](.apm/skills/clojure-style/references/tooling.md)
