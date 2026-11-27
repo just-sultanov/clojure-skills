@@ -4,7 +4,7 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.7.0] - Unreleased
+## [0.7.0] - 2026-11-28
 
 Structural editing, and one body shape for the whole package.
 `clojure-editing` ships the `form` CLI: one babashka script that addresses a
@@ -44,6 +44,33 @@ form as text and owns brackets, layout, and validity.
   `clj-kondo --lint` on every skill's Clojure sources, `.clj-kondo/config.edn`
   is committed with the cache ignored, and `.lsp/config.edn` points
   clojure-lsp at the same config files.
+
+### Verification
+
+Run with cljfmt 0.16.6, clj-kondo 2026.10.26, babashka 1.13.230, and
+OpenJDK 21.0.13.1:
+
+```text
+$ bb --config .apm/skills/clojure-editing/scripts/bb.edn run test
+Ran 18 tests containing 83 assertions.
+0 failures, 0 errors.
+$ bin/clojure-editing/test
+clojure-editing:test: 54 fixture case(s) passed
+```
+
+The `doc-examples` golden fixture runs every published example with `bb` and
+the script path prepended, so the commands in the `clojure-editing`
+references are pinned by a real run. Under the root `.cljfmt.edn`:
+
+```text
+$ cljfmt check <skill sources>
+All source files formatted correctly
+$ clj-kondo --lint <skill sources>
+linting took 238ms, errors: 0, warnings: 0
+```
+
+`mise run check` passes end to end: format, lint, docs, notices, the APM
+audit and pack, and both test suites.
 
 ### Install
 
