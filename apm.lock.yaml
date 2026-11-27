@@ -193,7 +193,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:d257f0f800eeba322b1398379edfb17ad31d34f95e3764a21aaa207c94cc8ce2
+  content_hash: sha256:ca875fb691f2403943a4c32b1b2b8923755df06815f1143e08eae65021ba3a7c
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/clojure-style/SKILL.md
@@ -526,7 +526,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:d257f0f800eeba322b1398379edfb17ad31d34f95e3764a21aaa207c94cc8ce2
+  content_hash: sha256:ca875fb691f2403943a4c32b1b2b8923755df06815f1143e08eae65021ba3a7c
 - kind: project-relative
   target: claude
   value: .claude/skills/clojure-style/SKILL.md
@@ -778,7 +778,7 @@ local_deployed_files:
 - .claude/skills/clojure-style/references/whitespace.md
 local_deployed_file_hashes:
   .agents/skills/clojure-style/LICENSE: sha256:e6bc9e9c474700b708f568bac9e5a8a9bcb2b1dad53442f5ba449fcb848b8e76
-  .agents/skills/clojure-style/NOTICE: sha256:d257f0f800eeba322b1398379edfb17ad31d34f95e3764a21aaa207c94cc8ce2
+  .agents/skills/clojure-style/NOTICE: sha256:ca875fb691f2403943a4c32b1b2b8923755df06815f1143e08eae65021ba3a7c
   .agents/skills/clojure-style/SKILL.md: sha256:4c638e49ec69d08f7f2aee50fdcea18c1a2d339b165bea304e9035fcb91c6194
   .agents/skills/clojure-style/assets/cljfmt.edn: sha256:24ce249dd6e3ab1f5b93f4c7b0ffacf7ab8b7c7766bfdf7bed06501e05095143
   .agents/skills/clojure-style/references/collections.md: sha256:215cdfcb0b568504407b3936c8ca9d300087ec18d1c9d8a76947486e4536a48a
@@ -802,7 +802,7 @@ local_deployed_file_hashes:
   .agents/skills/clojure-style/references/tooling.md: sha256:2313b7fc9b3d525a8a08ae39d467775bf2c5668456ee28fa1fede412dfa6d34c
   .agents/skills/clojure-style/references/whitespace.md: sha256:e4f8edc34a9a3d365424c5e8028a31e752d68ad42419d321b3c011a2eb2e85bb
   .claude/skills/clojure-style/LICENSE: sha256:e6bc9e9c474700b708f568bac9e5a8a9bcb2b1dad53442f5ba449fcb848b8e76
-  .claude/skills/clojure-style/NOTICE: sha256:d257f0f800eeba322b1398379edfb17ad31d34f95e3764a21aaa207c94cc8ce2
+  .claude/skills/clojure-style/NOTICE: sha256:ca875fb691f2403943a4c32b1b2b8923755df06815f1143e08eae65021ba3a7c
   .claude/skills/clojure-style/SKILL.md: sha256:4c638e49ec69d08f7f2aee50fdcea18c1a2d339b165bea304e9035fcb91c6194
   .claude/skills/clojure-style/assets/cljfmt.edn: sha256:24ce249dd6e3ab1f5b93f4c7b0ffacf7ab8b7c7766bfdf7bed06501e05095143
   .claude/skills/clojure-style/references/collections.md: sha256:215cdfcb0b568504407b3936c8ca9d300087ec18d1c9d8a76947486e4536a48a

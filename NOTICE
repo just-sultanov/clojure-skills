@@ -10,16 +10,19 @@ and the license text sits in a `LICENSE` file next to that skill. Currently
 [.apm/skills/clojure-style/LICENSE](.apm/skills/clojure-style/LICENSE).
 
 This file is the aggregate change log. Each adapted skill also carries its own
-`NOTICE` with the pinned revision that travels with installed copies.
+`NOTICE` with the pinned revisions that travel with installed copies.
 
 ## clojure-style
 
 The `clojure-style` skill is adapted from **The Clojure Style Guide**.
 
+### bbatsov/clojure-style-guide
+
+- Upstream: bbatsov/clojure-style-guide
 - Source: https://github.com/bbatsov/clojure-style-guide
 - Canonical: https://guide.clojure.style
 - Author: Bozhidar Batsov and contributors
-- License: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+- License: CC-BY-3.0
 - Pinned revision: c4da4122ad97ba5f398e0e17f47a8ae38ac75cbd (2026-11-26)
 
 ### Adaptation

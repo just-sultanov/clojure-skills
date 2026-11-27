@@ -6,12 +6,16 @@ This skill is adapted from The Clojure Style Guide and is licensed under
 Creative Commons Attribution 3.0 Unported (CC BY 3.0). The full license text
 is in [LICENSE](LICENSE) next to this file.
 
-- Source: <https://github.com/bbatsov/clojure-style-guide>
-- Canonical: <https://guide.clojure.style>
+## bbatsov/clojure-style-guide
+
+- Upstream: bbatsov/clojure-style-guide
+- Source: https://github.com/bbatsov/clojure-style-guide
+- Canonical: https://guide.clojure.style
 - Author: Bozhidar Batsov and contributors
-- License: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+- License: CC-BY-3.0
 - Pinned revision: c4da4122ad97ba5f398e0e17f47a8ae38ac75cbd (2026-11-26)
-- Adaptations: Copyright 2026 Ilshat Sultanov
+
+Adaptations: Copyright 2026 Ilshat Sultanov.
 
 Changes: the rules were condensed and reorganised into topic references;
 prose was rewritten as imperative instructions for coding agents; examples

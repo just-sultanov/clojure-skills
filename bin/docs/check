@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
-#MISE description="Validate links, skill structure, README catalog, NOTICE pins, and version consistency"
+#MISE description="Validate links, skill structure, README catalog, NOTICE blocks, and version consistency"
 set -euo pipefail
+
+# The parser behind the NOTICE rules is shared with bin/<skill>/diff and the
+# sync workflow; this task validates the tree, the unit tests and the two-pin
+# fixture validate the parser.
+node --test lib/notice.test.js
 
 node - <<'NODE'
 const fs = require("fs");
@@ -68,6 +73,7 @@ const skills = fs.existsSync(skillsDir)
   : [];
 
 const descriptions = new Map();
+const licenses = new Map();
 
 for (const skill of skills) {
   const directory = path.join(skillsDir, skill);
@@ -101,6 +107,7 @@ for (const skill of skills) {
   }
 
   const license = unquote(field("license"));
+  licenses.set(skill, license);
   if (
     license &&
     license.toLowerCase() !== "apache-2.0" &&
@@ -120,9 +127,15 @@ for (const skill of skills) {
   }
 }
 
-// Each adapted skill pins its own upstream revision. The root NOTICE is the
-// aggregate change log, so it must mention every skill pin; comparing against
-// the first root pin would break as soon as a second upstream is tracked.
+// Each adapted skill pins its own upstream revisions, one block per upstream.
+// The root NOTICE is the aggregate change log: every skill block sits in that
+// skill's own "## <skill>" section. lib/notice.js owns the format rules.
+const { validateSkillNotice, validateRootNotice } = require(path.join(
+  root,
+  "lib",
+  "notice.js",
+));
+
 const rootNoticePath = path.join(root, "NOTICE");
 const rootNotice = fs.existsSync(rootNoticePath)
   ? fs.readFileSync(rootNoticePath, "utf8")
@@ -130,27 +143,22 @@ const rootNotice = fs.existsSync(rootNoticePath)
 if (!rootNotice) {
   errors.push("NOTICE: missing");
 }
+
+const pinnedSkills = [];
 for (const skill of skills) {
   const noticePath = path.join(skillsDir, skill, "NOTICE");
   if (!fs.existsSync(noticePath)) continue;
-  const notice = fs.readFileSync(noticePath, "utf8");
-  const pins = [...notice.matchAll(/Pinned revision:\s*([0-9a-f]{40})/g)].map((match) => match[1]);
-  for (const pin of pins) {
-    if (!rootNotice.includes(pin)) {
-      errors.push(`${rel(noticePath)}: pinned revision ${pin} is not in the root NOTICE`);
-    }
-  }
-  if (pins.length) {
-    if (!rootNotice.split("\n").some((line) => line.trim() === `## ${skill}`)) {
-      errors.push(`${rel(noticePath)}: root NOTICE has no "## ${skill}" section`);
-    }
-    if (!/^- Source:/m.test(notice)) {
-      errors.push(`${rel(noticePath)}: adapted NOTICE needs a Source line`);
-    }
-    if (!/^- License:/m.test(notice)) {
-      errors.push(`${rel(noticePath)}: adapted NOTICE needs a License line`);
-    }
-  }
+  const { blocks, errors: noticeErrors } = validateSkillNotice(
+    fs.readFileSync(noticePath, "utf8"),
+    skill,
+    licenses.get(skill),
+  );
+  for (const error of noticeErrors) errors.push(`${rel(noticePath)}: ${error}`);
+  pinnedSkills.push({ name: skill, blocks });
+}
+
+for (const error of validateRootNotice(rootNotice, pinnedSkills)) {
+  errors.push(`NOTICE: ${error}`);
 }
 
 const manifest = fs.readFileSync(path.join(root, "apm.yml"), "utf8");
