@@ -2,7 +2,7 @@
 # Schema: https://microsoft.github.io/apm/reference/manifest-schema/
 name: clojure-skills
 version: 0.1.0
-description: Agent skills for Clojure and related dialects
+description: Agent skills for working with Clojure
 author: Ilshat Sultanov
 license: Apache-2.0
 

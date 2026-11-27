@@ -1,6 +1,6 @@
 # clojure-skills
 
-Agent skills for Clojure and related dialects.
+Agent skills for working with Clojure.
 
 ## Install
 
@@ -11,9 +11,16 @@ skills, instructions and MCP servers:
 apm install just-sultanov/clojure-skills#v0.1.0
 ```
 
-APM writes the skill where each harness you target reads it: `.agents/skills/`
-for OpenCode, Codex, Copilot, Cursor and Gemini CLI, `.claude/skills/` for
-Claude Code. The tag pins the release; `apm.lock.yaml` records its commit.
+To install one skill from the package, pass `--skill`:
+
+```bash
+apm install just-sultanov/clojure-skills#v0.1.0 --skill clojure-style
+```
+
+APM writes the skills where each harness you target reads them:
+`.agents/skills/` for OpenCode, Codex, Copilot, Cursor and Gemini CLI,
+`.claude/skills/` for Claude Code. The tag pins the release; `apm.lock.yaml`
+records its commit.
 
 With the [`skills` CLI](https://github.com/vercel-labs/skills):
 
@@ -21,7 +28,7 @@ With the [`skills` CLI](https://github.com/vercel-labs/skills):
 npx skills add https://github.com/just-sultanov/clojure-skills/tree/main/.apm/skills/clojure-style
 ```
 
-To install by hand, copy `.apm/skills/clojure-style/` into `.agents/skills/`,
+To install by hand, copy `.apm/skills/<skill-name>/` into `.agents/skills/`,
 `.claude/skills/`, or the equivalent directory for your agent.
 
 The skills are plain Markdown with YAML frontmatter, so they work with Claude
@@ -34,27 +41,8 @@ Code, OpenCode, Codex, Cursor, and any other agent that reads `SKILL.md`.
 | [`clojure-style`](.apm/skills/clojure-style/SKILL.md) | Writing, reviewing, formatting, or refactoring Clojure code in any dialect; choosing idiomatic forms; setting up cljfmt and clj-kondo. |
 
 `clojure-style` is a condensed, agent-oriented version of
-[The Clojure Style Guide](https://guide.clojure.style). The entry point is
-short; the per-topic detail lives in
-[`references/`](.apm/skills/clojure-style/references):
-
-- layout and whitespace
-- namespace declarations and aliases
-- naming
-- function shape
-- idioms, collections, interop, records, mutation, macros
-- docstrings, comments, metadata
-- testing
-- dialects and file extensions
-- cljfmt and clj-kondo
-
-The skill recognizes `.clj`, `.cljs`, `.cljc`, `.cljx`, `.cljr`, `.bb`,
-`.cljd`, `.clje`, `.jank`, `.lg`, and `.lpy`. The
-[dialect reference](.apm/skills/clojure-style/references/dialects.md) maps each
-extension to its runtime and marks where JVM-specific rules stop applying.
-
-A baseline [`.cljfmt.edn`](.apm/skills/clojure-style/assets/cljfmt.edn) is
-included as an asset.
+[The Clojure Style Guide](https://guide.clojure.style); the per-topic detail
+lives in its [references](.apm/skills/clojure-style/references).
 
 ## Repository layout
 
@@ -63,7 +51,7 @@ apm.yml                 APM manifest: name, version, license, dependencies
 apm.lock.yaml           resolved package state (generated, committed)
 .apm/
   skills/
-    clojure-style/
+    <skill-name>/
       SKILL.md
       references/
       assets/
@@ -96,8 +84,9 @@ run `hk install --mise` once to wire the pre-commit hook; it runs `mise run
 check` before each commit. The hook configuration lives in
 [hk.pkl](hk.pkl).
 
-Editor defaults live in [.editorconfig](.editorconfig), mirroring the skill's
-[tooling](.apm/skills/clojure-style/references/tooling.md) recommendation.
+Editor defaults live in [.editorconfig](.editorconfig), mirroring the
+`clojure-style` [tooling](.apm/skills/clojure-style/references/tooling.md)
+recommendation.
 
 ## Releasing
 
