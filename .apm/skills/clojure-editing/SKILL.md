@@ -41,9 +41,10 @@ The skill directory is:
 - otherwise the directory two levels above `scripts/form.clj`.
 
 Call it as `bb "$SKILL_DIR/scripts/form.clj" …`, with `$SKILL_DIR` the resolved
-absolute directory written literally into every command — not an `SKILL_DIR=`
-prefix on the line, which would miss the pre-approved form in Claude Code.
-The bit is not executable and must not be: APM hashes bytes, not modes.
+absolute directory written literally into every command. A wrapper — an
+`SKILL_DIR=` prefix on the line, or the `form()` shorthand from the Examples —
+misses the pre-approved form in Claude Code. The bit is not executable and
+must not be: APM hashes bytes, not modes.
 
 ## Workflow
 

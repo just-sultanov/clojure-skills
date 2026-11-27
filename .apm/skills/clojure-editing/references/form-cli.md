@@ -41,39 +41,47 @@ map, or `#(...)`; the address of its parent is a usage error (3).
 
 ## Examples
 
-`$SKILL_DIR` is the resolved skill directory; the commands run from the
-caller's directory. Each one is pinned by the `doc-examples` golden fixture.
+`$SKILL_DIR` is the resolved skill directory, exported in the same shell; the
+commands run from the caller's directory. Define the shorthand once per session
+and every call shortens to `form <command> …`:
 
 ```bash
+# once per session. A function, not an alias: an alias does not expand in a
+# non-interactive bash, and the tool's own help calls it `form` too.
+form() { bb "$SKILL_DIR/scripts/form.clj" "$@"; }
+
 # parse and pair parity
-bb "$SKILL_DIR/scripts/form.clj" check src/app.clj
+form check src/app.clj
 
 # the shallowest form starting on a line, when the text is hard to copy
-bb "$SKILL_DIR/scripts/form.clj" replace src/app.clj --line 19 --with '(other)'
+form replace src/app.clj --line 19 --with '(other)'
 
 # replace one exact form; %0 reinserts it verbatim
-bb "$SKILL_DIR/scripts/form.clj" replace src/app.clj \
+form replace src/app.clj \
   --in handler --at '(send-email (:user req) (:msg req))' --with '(retry 3 %0)'
 
 # insert a sibling after a top-level definition; --before mirrors it
-bb "$SKILL_DIR/scripts/form.clj" insert src/app.clj \
-  --var handler --after --with '(defn health [] :ok)'
+form insert src/app.clj --var handler --after --with '(defn health [] :ok)'
 
 # append to the collection the address names, here a pair into a map
-bb "$SKILL_DIR/scripts/form.clj" append src/app.clj \
-  --at '{:a 1 :b 2}' --with ':c 3'
+form append src/app.clj --at '{:a 1 :b 2}' --with ':c 3'
 
 # remove a definition by name, its blank line and trailing comment included
-bb "$SKILL_DIR/scripts/form.clj" remove src/app.clj --var old-helper
+form remove src/app.clj --var old-helper
 
 # a payload with quotes or backslashes reads from stdin
 echo '(prn "100%% done")' |
-  bb "$SKILL_DIR/scripts/form.clj" insert src/app.clj --at '(other)' --before --with -
+  form insert src/app.clj --at '(other)' --before --with -
 
 # a form inside #_ needs --include-uneval
-bb "$SKILL_DIR/scripts/form.clj" replace src/app.clj \
-  --at '(legacy 1)' --include-uneval --with '(modern 2)'
+form replace src/app.clj --at '(legacy 1)' --include-uneval --with '(modern 2)'
 ```
+
+The arguments are the full invocation's: the `doc-examples` golden fixture runs
+exactly these commands with `bb` and the script path prepended, so every
+published example is pinned by a real run. In Claude Code the `allowed-tools`
+pre-approval matches only the expanded `bb …` form — keep the literal call
+there, or answer one permission prompt per call.
 
 ## Flags by operation
 

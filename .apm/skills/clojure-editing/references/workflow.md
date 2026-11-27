@@ -18,8 +18,9 @@ bb /absolute/path/to/clojure-editing/scripts/form.clj check src/app/core.clj
 ```
 
 Claude Code pre-approves exactly `bb ${CLAUDE_SKILL_DIR}/scripts/form.clj …`
-through the `allowed-tools` frontmatter; an `SKILL_DIR=…` prefix on the line
-would not match that rule.
+through the `allowed-tools` frontmatter; an `SKILL_DIR=…` prefix or the
+`form()` shorthand from the Examples in [form-cli.md](form-cli.md) would not
+match that rule and falls back to the normal permission prompt.
 
 Never `cd` into the skill: a relative file argument is resolved against the
 caller's directory, and the diff path is printed as given.
