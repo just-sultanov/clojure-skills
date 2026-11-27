@@ -4,7 +4,9 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.8.0] - 2026-11-28
+
+One rules section per reference, and a tighter README.
 
 ### Changed
 
@@ -15,6 +17,16 @@ rules`, dropping the items that restated a ground rule, so no rule is
 - The README `clojure-editing` blurb no longer names a harness-specific Read
   tool, and the Development section links `CONTRIBUTING.md` instead of
   restating what `docs:check` enforces.
+
+### Install
+
+```bash
+apm install just-sultanov/clojure-skills#v0.8.0 --target agent-skills
+```
+
+**Full Changelog**: [v0.7.0...v0.8.0][0.7.0...0.8.0]
+
+[0.7.0...0.8.0]: https://github.com/just-sultanov/clojure-skills/compare/v0.7.0...v0.8.0
 
 ## [0.7.0] - 2026-11-28
 
