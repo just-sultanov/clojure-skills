@@ -1,0 +1,113 @@
+# Commands
+
+How to build a `form` call: invocation, dialects, the command synopsis, and
+flags, with one pinned example per command. What a run prints and how to
+recover is in [results.md](results.md); how an address matches in
+[addressing.md](addressing.md); what a payload may carry in
+[payloads.md](payloads.md); pair rules in [pairs.md](pairs.md).
+
+## Invocation
+
+```bash
+bb "$SKILL_DIR/scripts/form.clj" <command> <file> [ADDR] [flags]
+```
+
+One self-contained babashka file, no `:deps`, no network, no state. It never
+writes `.cpcache` or touches `~/.m2`. POSIX only: it copies POSIX modes,
+follows symlinks, and moves with `ATOMIC_MOVE`.
+
+The suffix selects the dialect: `.clj`, `.cljs`, and `.cljc` get `--var` and
+parity; `.edn` parses and takes every operation except `--var`; any other
+suffix is usage (3). `.bb` is not supported.
+
+## Commands
+
+```text
+form check   <file>...
+form replace <file> ADDR --with '<form>'
+form insert  <file> ADDR (--before|--after) --with '<form>...'
+form append  <file> ADDR --with '<form>...'
+form remove  <file> ADDR
+form --help
+```
+
+`ADDR` is exactly one of `--at`, `--line`, and `--var`; zero or two is usage
+(3). `form` with no command prints the synopsis to stderr and exits 3 with
+`run form --help`; `form --help` prints every command and flag to stdout and
+exits 0.
+
+`append` extends the addressed collection, which must be a list, vector, set,
+map, or `#(...)`; the address of its parent is a usage error (3).
+
+## Flags by operation
+
+`R` required, `A` allowed, `-` usage error (3).
+
+| operation | ADDR | `--in` (`--at` only) | `--with`      | `--before`/`--after` | `--dry-run` | `--no-format` | `--include-uneval` | `--force` |
+| --------- | ---- | -------------------- | ------------- | -------------------- | ----------- | ------------- | ------------------ | --------- |
+| `check`   | -    | -                    | -             | -                    | -           | -             | -                  | -         |
+| `replace` | R    | A                    | R (one form)  | -                    | A           | A             | A                  | A         |
+| `insert`  | R    | A                    | R (1+, no %0) | R (one)              | A           | A             | A                  | -         |
+| `append`  | R    | A                    | R (1+, no %0) | -                    | A           | A             | A                  | -         |
+| `remove`  | R    | A                    | -             | -                    | A           | A             | A                  | A         |
+
+- `--in` repeats and requires `--at`; with `--line` or `--var` it is usage.
+- `--with -` reads the payload from stdin; on a TTY that is usage with a hint.
+  Write `--with=-1` when a payload starts with `-`.
+- `%0` and `%%` exist only in `replace`; `insert` and `append` reject either
+  as a live token ([payloads.md](payloads.md)).
+- `--force` exists only for `replace` and `remove`, and clears only the
+  preservation half of the refusal ([payloads.md](payloads.md)).
+- `--include-uneval` lets `--at` and `--line` see inside `#_`; elsewhere it is
+  a no-op.
+
+## Examples
+
+`$SKILL_DIR` is the resolved skill directory, exported in the same shell; the
+commands run from the caller's directory. Define the shorthand once per session
+and every call shortens to `form <command> …`:
+
+```bash
+# once per session. A function, not an alias: an alias does not expand in a
+# non-interactive bash, and the tool's own help calls it `form` too.
+form() { bb "$SKILL_DIR/scripts/form.clj" "$@"; }
+
+# parse and pair parity
+form check src/app.clj
+
+# the shallowest form starting on a line, when the text is hard to copy
+form replace src/app.clj --line 19 --with '(other)'
+
+# replace one exact form; %0 reinserts it verbatim
+form replace src/app.clj \
+  --in handler --at '(send-email (:user req) (:msg req))' --with '(retry 3 %0)'
+
+# insert a sibling after a top-level definition; --before mirrors it
+form insert src/app.clj --var handler --after --with '(defn health [] :ok)'
+
+# append to the collection the address names, here a pair into a map
+form append src/app.clj --at '{:a 1 :b 2}' --with ':c 3'
+
+# remove a definition by name, its blank line and trailing comment included
+form remove src/app.clj --var old-helper
+
+# a payload with quotes or backslashes reads from stdin
+echo '(prn "100%% done")' |
+  form insert src/app.clj --at '(other)' --before --with -
+
+# a form inside #_ needs --include-uneval
+form replace src/app.clj --at '(legacy 1)' --include-uneval --with '(modern 2)'
+```
+
+The arguments are the full invocation's: the `doc-examples` golden fixture runs
+exactly these commands with `bb` and the script path prepended, so every
+published example is pinned by a real run. In Claude Code the `allowed-tools`
+pre-approval matches only the expanded `bb …` form — keep the literal call
+there, or answer one permission prompt per call.
+
+## Scope
+
+No lint, rename, multi-file edit, daemon, state, content hashes, or cache. No
+`wrap`, `raise`, `splice`, wildcard, `--count`, `--stdout`, `--edn`, `apply`,
+`parse`, or clj-kondo verification yet. A token edit inside a form is Edit's
+job, followed by `form check`.

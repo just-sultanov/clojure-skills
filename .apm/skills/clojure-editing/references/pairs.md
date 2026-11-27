@@ -2,8 +2,8 @@
 
 Which collections pair their children, which side an anchor must be on, and
 the parity scan. Placement of an inserted pair is in [layout.md](layout.md);
-payloads in [payloads.md](payloads.md); the command surface in
-[form-cli.md](form-cli.md).
+payloads in [payloads.md](payloads.md); how to build a call in
+[commands.md](commands.md).
 
 Pair collections are a map, a namespaced map's inner map, and the binding
 vector of `let`, `loop`, `when-let`, `if-let`, `when-some`, `if-some`,

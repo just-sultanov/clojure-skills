@@ -1,8 +1,8 @@
 # Addressing
 
-How `--at`, `--line`, `--var`, and `--in` resolve to exactly one form. The
-command surface is in [form-cli.md](form-cli.md); the agent loop in
-[workflow.md](workflow.md).
+How `--at`, `--line`, `--var`, and `--in` resolve to exactly one form. How
+to build a call is in [commands.md](commands.md); what a run prints and how
+to recover is in [results.md](results.md).
 
 ## `--at`
 
@@ -59,3 +59,9 @@ The first level searches the file; each later level searches the descendants
 of the previous match, excluding it. Every level must match once: zero is
 exit 2 and says when the form exists outside the scope; several list the
 matches.
+
+Start wide only when the scope is genuinely ambiguous: `--in process --at
+'[x 1]'` fails when `process` holds two identical binding vectors; add
+`--in '(let [x 1] (g x y))'` and the second level picks one. When a level
+lists several matches, read the list and narrow the address; never edit the
+file to break a tie.

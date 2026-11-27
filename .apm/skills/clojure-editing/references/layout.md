@@ -2,7 +2,7 @@
 
 Where the tool places inserted forms and what a removal takes with it. Pair
 sides are in [pairs.md](pairs.md); the guard in [payloads.md](payloads.md);
-the pipeline in [form-cli.md](form-cli.md).
+the pipeline in [results.md](results.md).
 
 One formula applies to the collection that holds the anchor; columns are
 1-based:

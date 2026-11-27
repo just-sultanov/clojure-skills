@@ -1,8 +1,8 @@
 # Payloads and the guard
 
 What `--with` may carry, `%0` and `%%`, and when the tool refuses to write.
-The command surface is in [form-cli.md](form-cli.md); pair sides in
-[pairs.md](pairs.md); the agent loop in [workflow.md](workflow.md).
+How to build a call is in [commands.md](commands.md); pair sides in
+[pairs.md](pairs.md); what a run prints in [results.md](results.md).
 
 ## `%0` and `%%`
 
@@ -12,7 +12,16 @@ Nothing else expands: `%`, `%1`, `%2`, and `%&` inside `#(…)` are untouched.
 
 After parsing, a live sentinel token becomes the anchor's text verbatim,
 comments and `#_` included. A sentinel that survived inside a string, comment,
-or `#_` is restored to `%0`.
+or `#_` is restored to `%0`. `%0` is the safe way to wrap the anchor without
+retyping it:
+
+```bash
+--with '(retry 3 %0)'    # (send-email …) becomes (retry 3 (send-email …))
+--with '(try %0 (catch Exception e (log e)))'
+```
+
+A no-op `replace --with '%0'` prints `unchanged` and writes nothing: a cheap
+way to prove that an address is exact without touching the file.
 
 `insert` and `append` reject `%0` and `%%` only as live tokens: inside a
 string, a regex, or `#_` they are plain text.

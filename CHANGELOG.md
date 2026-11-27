@@ -27,18 +27,21 @@ that addresses a form as text and owns brackets, layout, and validity.
 
 ### Changed
 
-- The `form` reference splits by branch: `form-cli.md` keeps the command
-  surface, and `addressing.md`, `payloads.md`, `pairs.md`, and `layout.md`
-  each carry one branch. `SKILL.md` links all six, puts `Related skills`
-  before the map, and tells the agent to call the script by its literal
-  absolute path, which matches the pre-approved `allowed-tools` form in
-  Claude Code.
-- `form-cli.md` gains an Examples section with one invocation per command plus
-  `--line`, a stdin payload, and `--include-uneval`, shortened by a per-session
-  `form()` shell function (an `alias` does not expand in a non-interactive
-  bash); the `doc-examples` golden fixture runs exactly the documented
-  commands, without `--no-format`, so every published example is pinned by a
-  real run.
+- The `form` reference splits by branch so an agent loads only what the
+  operation needs: `commands.md` builds a call (invocation, dialects,
+  synopsis, flags, examples) and `results.md` reads one (output, exit codes,
+  recovery, the pipeline, file guarantees, cljfmt); `addressing.md`,
+  `payloads.md`, `pairs.md`, and `layout.md` each carry one branch, and
+  `project.md` carries the product-repo embedding. `SKILL.md` owns the edit
+  loop and a compact failure table, puts `Related skills` before the map, and
+  tells the agent to call the script by its literal absolute path, which
+  matches the pre-approved `allowed-tools` form in Claude Code.
+- `commands.md` carries an Examples section with one invocation per command
+  plus `--line`, a stdin payload, and `--include-uneval`, shortened by a
+  per-session `form()` shell function (an `alias` does not expand in a
+  non-interactive bash); the `doc-examples` golden fixture runs exactly the
+  documented commands, without `--no-format`, so every published example is
+  pinned by a real run.
 - `bin/lint` lints skill `scripts/*.clj`; `bin/release` bumps the script's
   `VERSION` with `apm.yml`; `AGENTS.md` records the `scripts/` convention.
 - The README Why list and a `clojure-editing` section describe the skill.
