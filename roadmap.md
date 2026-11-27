@@ -1,6 +1,6 @@
 # Roadmap: version-aware and workflow skills
 
-- **Package:** `clojure-skills` 0.5.0
+- **Package:** `clojure-skills` 0.6.0
 - **Date:** 2026-11-27
 
 ## Summary
@@ -18,25 +18,29 @@ Releases: 0.2.2 for multi-pin notice tooling, then 0.3.0
 `clojure-versions`, 0.4.0 `clojure-tooling`, 0.5.0 `clojure-deps`, and 0.6.0
 `clojure-repl`.
 
-Phases 1 to 4 shipped: v0.2.2 (multi-pin notices), v0.2.3 (release hygiene),
+Phases 1 to 5 shipped: v0.2.2 (multi-pin notices), v0.2.3 (release hygiene),
 v0.3.0 (`clojure-versions`), v0.4.0 (`clojure-tooling`), v0.5.0
-(`clojure-deps`). Phase 5 remains.
+(`clojure-deps`), and v0.6.0 (`clojure-repl`).
 
 ## Package today
 
-- Four skills: `clojure-style` (a workflow, a replacement table, a review
+- Five skills: `clojure-style` (a workflow, a replacement table, a review
   checklist, and 19 topic references), `clojure-versions` (a version matrix,
   seven references, and an upgrade procedure), `clojure-tooling` (a workflow,
-  a checklist, four references, and the baseline `cljfmt.edn`), and
+  a checklist, four references, and the baseline `cljfmt.edn`),
   `clojure-deps` (a workflow, a checklist, and five references for
-  `deps.edn`, the CLI, tools, builds, and troubleshooting).
+  `deps.edn`, the CLI, tools, builds, and troubleshooting), and
+  `clojure-repl` (a workflow, a checklist, and five references for starting,
+  reloading, inspecting, adding a library, and debugging).
 - `clojure-style` is CC-BY-3.0 and pinned to The Clojure Style Guide revision
   `4e097fe` (2026-11-27); `clojure-versions` is EPL-1.0 and pins
   `clojure/clojure-site` and `clojure/clojure`; `clojure-tooling` is
   EPL-1.0 AND MIT and pins `weavejester/cljfmt`, `clj-kondo/clj-kondo`, and
   `clojure-lsp/clojure-lsp`; `clojure-deps` is EPL-1.0 and pins
   `clojure/clojure-site`, `clojure/tools.deps`, `clojure/tools.build`, and
-  `clojure/clojure`. The pins travel in each skill `NOTICE`.
+  `clojure/clojure`; `clojure-repl` is EPL-1.0 and pins
+  `clojure/clojure-site` and `clojure/clojure`. The pins travel in each skill
+  `NOTICE`.
 - The package is Apache-2.0 except for the adapted skills; `apm.yml` declares
   `Apache-2.0 AND CC-BY-3.0 AND EPL-1.0 AND MIT`.
 - Latest stable Clojure is 1.12.7 (2026-11-18); latest dev release is
@@ -393,7 +397,7 @@ lockfile, and ends with a tag.
 | 2     | 0.3.0   | shipped | `clojure-versions` plus the style scope note | New skill passes all checks with two pins; every appendix row names its source; both dry runs replay; style still syncs; README and changelog updated; tag published.                                                          |
 | 3     | 0.4.0   | shipped | Tooling split                                | Tooling reference and `cljfmt.edn` moved with the header updated; README row and `.editorconfig` sentence updated; relicense recorded; both NOTICE summaries updated; style no longer claims tool setup; tag published.        |
 | 4     | 0.5.0   | shipped | `clojure-deps`                               | Dependency, alias, `invoke-tool`, and `tools.build` flows use current CLI modes; no overlap with tooling or REPL; tag published.                                                                                               |
-| 5     | 0.6.0   | next    | `clojure-repl`                               | REPL workflow owns launch, reload, inspect, `add-lib`, and debugging; all self-contained; tag published.                                                                                                                       |
+| 5     | 0.6.0   | shipped | `clojure-repl`                               | REPL workflow owns launch, reload, inspect, `add-lib`, and debugging; all self-contained; tag published.                                                                                                                       |
 
 Infra ships first because the first adapted skill needs two pins; versions
 next because it closes the largest gap; tooling, deps, and repl follow.
