@@ -6,10 +6,12 @@ Copyright 2026 Ilshat Sultanov
 This repository is licensed under the Apache License 2.0; see [LICENSE](LICENSE).
 A skill that is not Apache-2.0 carries its own license: `SKILL.md` declares it,
 and the license text sits in a `LICENSE` file next to that skill. Currently
-`clojure-style` is licensed under CC BY 3.0 and `clojure-versions` under
-EPL-1.0; see [.apm/skills/clojure-style/LICENSE](.apm/skills/clojure-style/LICENSE)
+`clojure-style` is licensed under CC BY 3.0, `clojure-versions` under EPL-1.0,
+and `clojure-tooling` under EPL-1.0 AND MIT; see
+[.apm/skills/clojure-style/LICENSE](.apm/skills/clojure-style/LICENSE),
+[.apm/skills/clojure-versions/LICENSE](.apm/skills/clojure-versions/LICENSE),
 and
-[.apm/skills/clojure-versions/LICENSE](.apm/skills/clojure-versions/LICENSE).
+[.apm/skills/clojure-tooling/LICENSE](.apm/skills/clojure-tooling/LICENSE).
 
 This file is the aggregate change log. Each adapted skill also carries its own
 `NOTICE` with the pinned revisions that travel with installed copies.
@@ -29,8 +31,8 @@ The `clojure-style` skill is adapted from **The Clojure Style Guide**.
 
 ### Adaptation
 
-Copyright © 2026-present Ilshat Sultanov. The adapted text, the workflow, the
-checklist, and the tooling notes are licensed under CC BY 3.0.
+Copyright © 2026-present Ilshat Sultanov. The adapted text, the workflow, and
+the checklist are licensed under CC BY 3.0.
 
 ### Changes
 
@@ -40,16 +42,20 @@ The guide was condensed and reorganised for coding agents:
   `.apm/skills/clojure-style/references/`.
 - Prose was rewritten as imperative instructions; examples were shortened.
 - A workflow, review checklist, and replacement table were added.
-- New material covers running cljfmt and clj-kondo, a baseline
-  `.cljfmt.edn` asset, and dialect file-extension guidance.
+- New material covers dialect file-extension guidance.
 - A `Related skills` section and a scope note point at `clojure-versions` for
-  the 1.12 interop and 1.13 destructuring this skill does not cover.
+  the 1.12 interop and 1.13 destructuring this skill does not cover, and at
+  `clojure-tooling` for tool setup and execution.
 - The privacy guidance was removed when the upstream removed its two
   private-var sections in the pinned revision.
 
 No rule was changed except where the guide itself removed one. Where this
-repository adds guidance that is not in the guide (tooling setup), the
+repository adds guidance that is not in the guide (dialect handling), the
 reference says so.
+
+The tooling notes and the baseline `.cljfmt.edn` asset that this skill carried
+until 0.4.0 moved to `clojure-tooling` and are licensed there under EPL-1.0.
+Tags released before the move keep the CC BY 3.0 copies.
 
 The pinned revision removes the "Private" and "Access Private Var" sections
 from `README.adoc`; this skill's adapted privacy block was removed with them.
@@ -111,3 +117,57 @@ The upstream pages and posts were condensed into one skill for coding agents:
 This is a community project. It is not affiliated with, endorsed by, or
 maintained by the Clojure core team or Cognitect. "Clojure" is used
 descriptively to refer to the programming language.
+
+## clojure-tooling
+
+The `clojure-tooling` skill is adapted from the cljfmt, clj-kondo, and
+clojure-lsp documentation. It is licensed under EPL 1.0 and MIT. Its workflow,
+checklist, and baseline asset were original to this package and moved here
+from `clojure-style`.
+
+### weavejester/cljfmt
+
+- Upstream: weavejester/cljfmt
+- Source: https://github.com/weavejester/cljfmt
+- Author: James Reeves and contributors
+- License: EPL-1.0
+- Pinned revision: 3488ca7972b56f0ce12954a1fb589d404c56f011 (2026-10-22)
+
+### clj-kondo/clj-kondo
+
+- Upstream: clj-kondo/clj-kondo
+- Source: https://github.com/clj-kondo/clj-kondo
+- Author: Michiel Borkent and contributors
+- License: EPL-1.0
+- Pinned revision: f6e3584038ce0c5a69c82cf8b728161a03ba127a (2026-11-26)
+
+### clojure-lsp/clojure-lsp
+
+- Upstream: clojure-lsp/clojure-lsp
+- Source: https://github.com/clojure-lsp/clojure-lsp
+- Author: clojure-lsp maintainers
+- License: MIT
+- Pinned revision: dcb0577d2cac5970d8a50780074b3ecb6956a88e (2026-11-26)
+
+### Adaptation
+
+Copyright © 2026-present Ilshat Sultanov. The adapted text and the workflow are
+licensed under EPL-1.0 and MIT, matching the upstream of each section.
+
+### Changes
+
+The upstream documentation was condensed into one skill for coding agents:
+
+- cljfmt, clj-kondo, the editor and clojure-lsp, and CI each have one
+  reference file.
+- Prose was rewritten as imperative instructions; examples were shortened and
+  every command was checked against the pinned revision.
+- The `.cljfmt.edn` asset and the tooling notes moved from `clojure-style`
+  under CC BY 3.0 and are EPL-1.0 here; the move is recorded in the 0.4.0
+  changelog.
+
+### Status
+
+This is a community project. It is not affiliated with, endorsed by, or
+maintained by the maintainers of cljfmt, clj-kondo, clojure-lsp, or Clojure.
+"Clojure" is used descriptively to refer to the programming language.

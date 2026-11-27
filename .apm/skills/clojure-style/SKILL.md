@@ -1,6 +1,6 @@
 ---
 name: clojure-style
-description: Clojure style and idiom checks — use when writing, reviewing, formatting, or refactoring Clojure code in any dialect (.clj, .cljs, .cljc, .cljx, .cljr, .bb, .cljd, .clje, .jank, .lg, .lpy), choosing between idiomatic forms, or configuring cljfmt and clj-kondo.
+description: Clojure style and idiom checks — use when writing, reviewing, formatting, or refactoring Clojure code in any dialect (.clj, .cljs, .cljc, .cljx, .cljr, .bb, .cljd, .clje, .jank, .lg, .lpy), choosing between idiomatic forms, or applying the project's formatter and linter.
 license: CC-BY-3.0
 ---
 
@@ -171,6 +171,8 @@ other dialects, use the host's interop and error types; see
 - `clojure-versions` — version gates, the 1.12 Java interop and 1.13
   destructuring, and the upgrade procedure. Read it before applying a form
   that a release added.
+- `clojure-tooling` — installing and configuring cljfmt, clj-kondo,
+  clojure-lsp, and the format and lint steps of CI.
 
 ## References
 
@@ -194,5 +196,6 @@ other dialects, use the host's interop and error types; see
 | [comments.md](references/comments.md)         | comment levels, `#_`, `TODO`/`FIXME` annotations             |
 | [metadata.md](references/metadata.md)         | metadata placement, `:added`, `:deprecated`, `:no-doc`       |
 | [testing.md](references/testing.md)           | writing or reviewing `clojure.test` tests                    |
-| [tooling.md](references/tooling.md)           | setting up or running cljfmt and clj-kondo                   |
 | [dialects.md](references/dialects.md)         | non-JVM file, unfamiliar extension, host interop or state    |
+
+Tool installation and configuration live in the `clojure-tooling` skill.

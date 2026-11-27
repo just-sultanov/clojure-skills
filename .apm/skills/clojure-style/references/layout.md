@@ -1,8 +1,8 @@
 # Layout
 
 Line width, indentation, and alignment. Whitespace, blank lines, and file
-hygiene live in [whitespace.md](whitespace.md); run `cljfmt` for the
-mechanical parts (see [tooling.md](tooling.md)).
+hygiene live in [whitespace.md](whitespace.md); the project's formatter settles
+the mechanical parts, and its setup lives in `clojure-tooling`.
 
 ## Line width
 

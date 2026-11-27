@@ -4,6 +4,78 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-11-27
+
+Tooling split. `clojure-tooling` owns tool setup and execution, and
+`clojure-style` no longer claims it.
+
+### Added
+
+- `clojure-tooling`, a skill for installing and configuring cljfmt, clj-kondo,
+  clojure-lsp, EditorConfig, and the format and lint steps of CI: one
+  workflow, a review checklist, and four references for cljfmt, clj-kondo, the
+  editor, and CI.
+- The baseline `.cljfmt.edn` asset, with its header updated to describe a
+  project baseline rather than the style guide.
+- Three pinned upstreams, `weavejester/cljfmt`, `clj-kondo/clj-kondo`, and
+  `clojure-lsp/clojure-lsp`, with a `LICENSE` carrying EPL 1.0 and MIT, a
+  `NOTICE` that ships with the skill, a sync workflow, and
+  `mise run clojure-tooling:diff`.
+
+### Changed
+
+- `clojure-style` now ends its description with "applying the project's
+  formatter and linter" instead of "configuring cljfmt and clj-kondo"; the
+  README Skills row and the `.editorconfig` pointer follow it.
+- `references/tooling.md` and `assets/cljfmt.edn` moved out of
+  `clojure-style`; the reference map names `clojure-tooling`, and the layout
+  and dialect references point at it by skill name.
+- The package license is `Apache-2.0 AND CC-BY-3.0 AND EPL-1.0 AND MIT`;
+  `apm.yml`, the README badge and license section, the root `NOTICE`, and
+  `AGENTS.md` carry the union.
+
+### Relicensed
+
+- The tooling prose and the `.cljfmt.edn` asset were original to
+  `clojure-style` under CC BY 3.0 and are EPL-1.0 in `clojure-tooling`. Tags
+  released before the move, up to `v0.3.0`, keep the CC BY 3.0 copies. The
+  move commit and both `NOTICE` files record the change.
+
+### Verification
+
+Run in a scratch project with the moved asset copied as `.cljfmt.edn`:
+
+```text
+$ cljfmt check .
+src/verify/core.clj has incorrect formatting
+-      (mapv (fn [x] (+ x y)) xs)))
++    (mapv (fn [x] (+ x y)) xs)))
+1 file(s) formatted incorrectly
+exit=1
+$ cljfmt fix . && cljfmt check .
+Reformatted src/verify/core.clj
+All source files formatted correctly
+$ clj-kondo --lint src   # trimmed to the finding discussed here
+src/verify/core.clj:8:16: warning: Shadowed var: verify.core/x
+exit=2
+```
+
+`Shadowed var` appears only after `:shadowed-var` is enabled, because that
+optional linter is off by default; `:config-in-ns` removed it for the
+namespace. In the same tree, `clojure-lsp format --dry` printed
+`Nothing to format!` and `clojure-lsp diagnostics --fail-level error` exited 0
+with the unused-namespace warning.
+
+### Install
+
+```bash
+apm install just-sultanov/clojure-skills#v0.4.0 --target agent-skills
+```
+
+**Full Changelog**: [v0.3.0...v0.4.0][0.3.0...0.4.0]
+
+[0.3.0...0.4.0]: https://github.com/just-sultanov/clojure-skills/compare/v0.3.0...v0.4.0
+
 ## [0.3.0] - 2026-11-27
 
 Version-aware skill. `clojure-versions` joins the package and `clojure-style`

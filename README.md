@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/just-sultanov/clojure-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/just-sultanov/clojure-skills/actions/workflows/ci.yml)
 [![release](https://github.com/just-sultanov/clojure-skills/actions/workflows/release.yml/badge.svg)](https://github.com/just-sultanov/clojure-skills/actions/workflows/release.yml)
-[![license: Apache-2.0 AND CC-BY-3.0 AND EPL-1.0](https://img.shields.io/badge/license-Apache--2.0%20AND%20CC--BY--3.0%20AND%20EPL--1.0-blue)](#sources-and-license)
+[![license: Apache-2.0 AND CC-BY-3.0 AND EPL-1.0 AND MIT](https://img.shields.io/badge/license-Apache--2.0%20AND%20CC--BY--3.0%20AND%20EPL--1.0%20AND%20MIT-blue)](#sources-and-license)
 
 Agent skills for working with Clojure. Each skill is a self-contained workflow
 plus the topic references an agent opens only when it needs the rationale.
@@ -18,10 +18,11 @@ topic references, so an agent loads detail only when it needs it.
 
 ## Skills
 
-| Skill                                                       | Use it when                                                                                                                            |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| [`clojure-style`](.apm/skills/clojure-style/SKILL.md)       | Writing, reviewing, formatting, or refactoring Clojure code in any dialect; choosing idiomatic forms; setting up cljfmt and clj-kondo. |
-| [`clojure-versions`](.apm/skills/clojure-versions/SKILL.md) | A project targets 1.12+; code may use 1.13 destructuring or another version-gated form; a Clojure or JDK version bump is planned.      |
+| Skill                                                       | Use it when                                                                                                                                        |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`clojure-style`](.apm/skills/clojure-style/SKILL.md)       | Writing, reviewing, formatting, or refactoring Clojure code in any dialect; choosing idiomatic forms; applying the project's formatter and linter. |
+| [`clojure-versions`](.apm/skills/clojure-versions/SKILL.md) | A project targets 1.12+; code may use 1.13 destructuring or another version-gated form; a Clojure or JDK version bump is planned.                  |
+| [`clojure-tooling`](.apm/skills/clojure-tooling/SKILL.md)   | Setting up or repairing cljfmt, clj-kondo, clojure-lsp, EditorConfig, or the format and lint steps of CI.                                          |
 
 Skills live in `.apm/skills/<skill-name>/`. `apm install --skill <skill-name>`
 installs one; without `--skill`, APM installs every skill in the package.
@@ -65,6 +66,22 @@ introduced in the 1.13 alphas, and the upgrade procedure itself:
 
 The matrix lives in its [references](.apm/skills/clojure-versions/references);
 every row names the change log entry or release post it came from.
+
+### clojure-tooling
+
+`clojure-tooling` installs and configures the tools the other skills assume:
+cljfmt for formatting, clj-kondo for linting, clojure-lsp for the editor, and
+the `.editorconfig` baseline. It fixes a project that formats differently in
+the editor and in CI:
+
+```bash
+cljfmt check .                        # non-zero while findings remain
+clj-kondo --lint src test             # same findings as the editor
+clojure-lsp format --dry              # what the editor would change
+```
+
+The per-tool detail lives in its
+[references](.apm/skills/clojure-tooling/references).
 
 ## Install
 
@@ -215,7 +232,7 @@ each commit.
 
 Editor defaults live in [.editorconfig](.editorconfig), mirroring the tooling
 recommendation in the
-[`clojure-style` references](.apm/skills/clojure-style/references/tooling.md).
+[`clojure-tooling` references](.apm/skills/clojure-tooling/references).
 
 ## Releasing
 
@@ -246,9 +263,10 @@ The repository is licensed under the
 [Apache License 2.0](LICENSE). Each skill's license comes from its `SKILL.md`:
 a skill without a `license:` line is Apache-2.0, and the package license in
 `apm.yml` is the union of them. Today that is
-`Apache-2.0 AND CC-BY-3.0 AND EPL-1.0`, because `clojure-style` is CC BY 3.0
-and `clojure-versions` is adapted from Clojure project documentation under
-EPL 1.0.
+`Apache-2.0 AND CC-BY-3.0 AND EPL-1.0 AND MIT`, because `clojure-style` is
+CC BY 3.0, `clojure-versions` is adapted from Clojure project documentation
+under EPL 1.0, and `clojure-tooling` is adapted from the cljfmt, clj-kondo, and
+clojure-lsp documentation under EPL 1.0 and MIT.
 
 New skills are Apache-2.0 unless their `SKILL.md` declares another license. A
 skill that adapts third-party text keeps the source license in a `LICENSE` file
@@ -269,6 +287,17 @@ Miller, and contributors, and is licensed under
 [EPL 1.0](.apm/skills/clojure-versions/LICENSE). Its pinned revisions and
 change summary are in
 [.apm/skills/clojure-versions/NOTICE](.apm/skills/clojure-versions/NOTICE).
+
+The `clojure-tooling` skill is adapted from
+[weavejester/cljfmt](https://github.com/weavejester/cljfmt),
+[clj-kondo/clj-kondo](https://github.com/clj-kondo/clj-kondo), and
+[clojure-lsp/clojure-lsp](https://github.com/clojure-lsp/clojure-lsp) by their
+maintainers and contributors. Its cljfmt and clj-kondo material is EPL 1.0 and
+its clojure-lsp material is MIT; both texts are in
+[.apm/skills/clojure-tooling/LICENSE](.apm/skills/clojure-tooling/LICENSE).
+The pinned revisions, the change summary, and the relicense of the tooling
+notes moved from `clojure-style` are in
+[.apm/skills/clojure-tooling/NOTICE](.apm/skills/clojure-tooling/NOTICE).
 
 ## Contributing
 

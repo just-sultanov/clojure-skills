@@ -44,9 +44,10 @@ repository `NOTICE` is not part of the bundle, the copy inside the skill
 directory is.
 
 The manifest's `license:` is the union of the skill licenses. It is currently
-`Apache-2.0 AND CC-BY-3.0 AND EPL-1.0` because `clojure-style` is CC BY 3.0 and
-`clojure-versions` is EPL 1.0. When a skill adds a license, update `apm.yml`,
-the README license section, and the README badge.
+`Apache-2.0 AND CC-BY-3.0 AND EPL-1.0 AND MIT` because `clojure-style` is
+CC BY 3.0, `clojure-versions` is EPL 1.0, and `clojure-tooling` is EPL 1.0 and
+MIT. When a skill adds a license, update `apm.yml`, the README license section,
+and the README badge.
 
 ## APM package
 
@@ -195,14 +196,18 @@ A NOTICE carries one block per adapted upstream:
 
 Current adaptations:
 
-| Skill              | Upstream                                                                          | Sync                                                                            |
-| ------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `clojure-style`    | <https://guide.clojure.style> ([bbatsov/clojure-style-guide][style-guide-source]) | `.github/workflows/clojure-style-sync.yml`, `mise run clojure-style:diff`       |
-| `clojure-versions` | [clojure/clojure-site][clojure-site], [clojure/clojure][clojure-source]           | `.github/workflows/clojure-versions-sync.yml`, `mise run clojure-versions:diff` |
+| Skill              | Upstream                                                                                               | Sync                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| `clojure-style`    | <https://guide.clojure.style> ([bbatsov/clojure-style-guide][style-guide-source])                      | `.github/workflows/clojure-style-sync.yml`, `mise run clojure-style:diff`       |
+| `clojure-versions` | [clojure/clojure-site][clojure-site], [clojure/clojure][clojure-source]                                | `.github/workflows/clojure-versions-sync.yml`, `mise run clojure-versions:diff` |
+| `clojure-tooling`  | [weavejester/cljfmt][cljfmt], [clj-kondo/clj-kondo][clj-kondo], [clojure-lsp/clojure-lsp][clojure-lsp] | `.github/workflows/clojure-tooling-sync.yml`, `mise run clojure-tooling:diff`   |
 
 [style-guide-source]: https://github.com/bbatsov/clojure-style-guide
 [clojure-site]: https://github.com/clojure/clojure-site
 [clojure-source]: https://github.com/clojure/clojure
+[cljfmt]: https://github.com/weavejester/cljfmt
+[clj-kondo]: https://github.com/clj-kondo/clj-kondo
+[clojure-lsp]: https://github.com/clojure-lsp/clojure-lsp
 
 ## Before committing
 

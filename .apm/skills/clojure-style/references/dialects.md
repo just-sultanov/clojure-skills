@@ -67,4 +67,4 @@ JVM guidance. Do not rewrite a host call into Java syntax to satisfy a rule.
 ## Tooling
 
 Tools select a dialect by file extension. Which pattern each tool uses by
-default, and how to widen it, is in [tooling.md](tooling.md).
+default, and how to widen it, belongs to the `clojure-tooling` skill.
