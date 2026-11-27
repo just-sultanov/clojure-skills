@@ -1,8 +1,7 @@
-# Detect when bbatsov/clojure-style-guide moves past the revision pinned in
-# the skill's NOTICE and open a labeled issue with the upstream commits and
-# changed files. The issue is the work item for updating
-# .apm/skills/clojure-style/ and bumping the pin; the workflow never edits the
-# skill itself.
+# Detect when an upstream of clojure-style moves past the revision pinned in
+# the skill's NOTICE and open labeled issues through the shared sync workflow.
+# The issue is the work item for updating .apm/skills/clojure-style/ and
+# bumping the pin; the workflow never edits the skill itself.
 name: clojure-style-sync
 
 on:
@@ -16,123 +15,7 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/github-script@v9
-        with:
-          script: |
-            const fs = require("fs");
-            const GUIDE = { owner: "bbatsov", repo: "clojure-style-guide", ref: "master" };
-            const LABEL = "clojure-style-sync";
-
-            const match = fs
-              .readFileSync(".apm/skills/clojure-style/NOTICE", "utf8")
-              .match(/Pinned revision: ([0-9a-f]{40})/);
-            if (!match) {
-              throw new Error(
-                "Pinned revision not found in .apm/skills/clojure-style/NOTICE",
-              );
-            }
-            const pinned = match[1];
-
-            const latest = await github.rest.repos.getLatestCommit({
-              owner: GUIDE.owner,
-              repo: GUIDE.repo,
-              ref: GUIDE.ref,
-            });
-            const head = latest.data.sha;
-            const date = latest.data.commit.committer.date;
-            const shortHead = head.slice(0, 7);
-
-            if (head === pinned) {
-              core.info("clojure-style-guide is up to date at " + pinned.slice(0, 10));
-              return;
-            }
-
-            const { data: compare } = await github.rest.repos.compareCommits({
-              owner: GUIDE.owner,
-              repo: GUIDE.repo,
-              base: pinned,
-              head: GUIDE.ref,
-            });
-
-            const { data: issues } = await github.rest.issues.listForRepo({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              state: "open",
-              labels: LABEL,
-            });
-            if (issues.some((i) => i.title.includes(shortHead))) {
-              core.info("clojure-style-sync issue for " + shortHead + " already open");
-              return;
-            }
-
-            try {
-              await github.rest.issues.getLabel({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                label: LABEL,
-              });
-            } catch {
-              await github.rest.issues.createLabel({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                label: LABEL,
-                color: "fbca04",
-                description:
-                  "Upstream clojure-style-guide moved past the pinned revision",
-              });
-            }
-
-            const commits = compare.commits
-              .map((c) => "- " + c.sha.slice(0, 10) + " " + c.commit.message.split("\n")[0])
-              .join("\n");
-            const files = compare.files
-              .map((f) => "| " + f.status + " | +" + f.additions + " / -" + f.deletions + " | " + f.filename + " |")
-              .join("\n");
-            const compareUrl =
-              "https://github.com/" + GUIDE.owner + "/" + GUIDE.repo + "/compare/" + pinned + "..." + GUIDE.ref;
-
-            const body = [
-              "bbatsov/clojure-style-guide moved past the revision pinned in `.apm/skills/clojure-style/NOTICE`.",
-              "",
-              "- Pinned: `" + pinned + "`",
-              "- Latest: `" + head + "` (" + date + ")",
-              "- New commits: " + compare.total_commits,
-              "",
-              "## Commits",
-              "",
-              commits,
-              "",
-              "## Changed files",
-              "",
-              "| status | +/- | file |",
-              "| --- | --- | --- |",
-              files,
-              "",
-              "Full diff: <" + compareUrl + ">",
-              "",
-              "## To sync",
-              "",
-              "1. Read the diff. Guide content lives in `README.adoc`; anything else is site/CI infrastructure.",
-              "2. Update the affected rules in `.apm/skills/clojure-style/`, following AGENTS.md (no rule duplicated across files).",
-              "3. Bump `Pinned revision` in `.apm/skills/clojure-style/NOTICE` to `" + head + "`, add the new pin to the root NOTICE change log, and note rules added, removed, or changed. Infra-only changes need just the pin bump.",
-              "4. Run `mise run check`, then commit and tag a new version.",
-            ].join("\n");
-
-            await github.rest.issues.create({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              title:
-                "clojure-style-sync: clojure-style-guide " +
-                pinned.slice(0, 7) +
-                " → " +
-                shortHead +
-                " (" +
-                compare.total_commits +
-                " commits)",
-              body,
-              labels: [LABEL],
-            });
-            core.info("Opened clojure-style-sync issue for " + shortHead);
+    uses: ./.github/workflows/sync-skill.yml
+    with:
+      skill: clojure-style
+      label: clojure-style-sync

@@ -1,0 +1,164 @@
+# Shared sync check: for one skill, compare every upstream pinned in its
+# NOTICE with that upstream's default branch and open one labeled issue per
+# moved upstream. The blocks come from lib/notice.js, the same parser that
+# docs:check and bin/<skill>/diff use. A per-skill caller supplies the skill
+# name, the label, and the schedule; this workflow never edits the skill.
+name: sync-skill
+
+on:
+  workflow_call:
+    inputs:
+      skill:
+        description: Skill directory name under .apm/skills/
+        required: true
+        type: string
+      label:
+        description: Issue label for this skill's sync issues
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/github-script@v9
+        env:
+          SKILL: ${{ inputs.skill }}
+          LABEL: ${{ inputs.label }}
+        with:
+          script: |
+            const fs = require("fs");
+            const path = require("path");
+            const { validateSkillNotice } = require(
+              path.join(process.env.GITHUB_WORKSPACE, "lib", "notice.js"),
+            );
+
+            const skill = process.env.SKILL;
+            const label = process.env.LABEL;
+            const noticePath = `.apm/skills/${skill}/NOTICE`;
+            const { blocks, errors } = validateSkillNotice(
+              fs.readFileSync(noticePath, "utf8"),
+              skill,
+            );
+            if (errors.length) {
+              throw new Error(
+                `${noticePath}:\n${errors.map((e) => "- " + e).join("\n")}`,
+              );
+            }
+
+            const { data: openIssues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: "open",
+              labels: label,
+            });
+
+            let ready = false;
+            async function ensureLabel() {
+              if (ready) return;
+              try {
+                await github.rest.issues.getLabel({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  name: label,
+                });
+              } catch {
+                await github.rest.issues.createLabel({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  name: label,
+                  color: "fbca04",
+                  description: `Upstream of ${skill} moved past its pinned revision`,
+                });
+              }
+              ready = true;
+            }
+
+            for (const block of blocks) {
+              const [owner, repo] = block.heading.split("/");
+              const pinned = block.fields["Pinned revision"].split(" ")[0];
+
+              const { data: repository } = await github.rest.repos.get({
+                owner,
+                repo,
+              });
+              const ref = repository.default_branch;
+              const { data: latest } = await github.rest.repos.getLatestCommit({
+                owner,
+                repo,
+                ref,
+              });
+              const head = latest.sha;
+              const shortHead = head.slice(0, 7);
+              if (head === pinned) {
+                core.info(`${block.heading} is up to date at ${pinned.slice(0, 10)}`);
+                continue;
+              }
+              if (
+                openIssues.some(
+                  (issue) =>
+                    issue.title.includes(block.heading) &&
+                    issue.title.includes(shortHead),
+                )
+              ) {
+                core.info(`sync issue for ${block.heading} ${shortHead} is open`);
+                continue;
+              }
+
+              const { data: compare } = await github.rest.repos.compareCommits({
+                owner,
+                repo,
+                base: pinned,
+                head: ref,
+              });
+              const commits = compare.commits
+                .map((c) => `- ${c.sha.slice(0, 10)} ${c.commit.message.split("\n")[0]}`)
+                .join("\n");
+              const files = compare.files
+                .map((f) => `| ${f.status} | +${f.additions} / -${f.deletions} | ${f.filename} |`)
+                .join("\n");
+              const compareUrl = `https://github.com/${block.heading}/compare/${pinned}...${ref}`;
+              const date = latest.commit.committer.date.slice(0, 10);
+
+              const body = [
+                `${block.heading} moved past the revision pinned in \`${noticePath}\`.`,
+                "",
+                `- Pinned: \`${pinned}\``,
+                `- Latest: \`${head}\` (${date})`,
+                `- New commits: ${compare.total_commits}`,
+                "",
+                "## Commits",
+                "",
+                commits || "- none listed",
+                "",
+                "## Changed files",
+                "",
+                "| status | +/- | file |",
+                "| --- | --- | --- |",
+                files || "| — | — | none listed |",
+                "",
+                `Full diff: <${compareUrl}>`,
+                "",
+                "## To sync",
+                "",
+                "1. Read the diff. Adapt only the rules and paths this skill cites; ignore CI and site infrastructure.",
+                `2. Update the affected rules in \`.apm/skills/${skill}/\`, following AGENTS.md (no rule duplicated across files).`,
+                `3. Set \`Pinned revision\` in the \`## ${block.heading}\` block of \`${noticePath}\` to \`${head}\` (${date}), and do the same in the root \`NOTICE\`. Note rules added, removed, or changed; an infrastructure-only change needs just the pin bump.`,
+                "4. Run `mise run check`, then commit and tag a new version.",
+              ].join("\n");
+
+              await ensureLabel();
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: `${skill}-sync: ${block.heading} ${pinned.slice(0, 7)} → ${shortHead} (${compare.total_commits} commits)`,
+                body,
+                labels: [label],
+              });
+              core.info(`Opened ${skill}-sync issue for ${block.heading} ${shortHead}`);
+            }
