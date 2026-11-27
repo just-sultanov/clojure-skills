@@ -142,6 +142,9 @@ description: <domain> — use when <trigger branches>.
 - Give each workflow step a completion criterion: what makes the step done.
 - Keep the body under roughly 250 lines. Push per-topic detail into
   `references/` and link it from the reference map.
+- A rule lives in exactly one place, body or reference. The body carries the
+  stance and the rules every branch needs; a rule a reference states lives
+  only there, and the workflow step links it at the point of need.
 - Write in English, imperative, for an agent executing the skill.
 
 ## References

@@ -122,22 +122,21 @@ Recovery per message and the full exit-code table are in
 
 ## Checklist
 
-- The address matched exactly one form, and `matched:` shows the intended one.
-- The diff touches only the intended span (or cljfmt's formatting).
-- `form check` on the result exits 0, or the remaining finding predates the
-  edit.
-- No `--force` was used to get past an ambiguity or a pair side.
-- The file kept its EOL, BOM, final newline, mode, and any symlink.
+- [ ] The address matched exactly one form, and `matched:` shows the intended
+      one.
+- [ ] The diff touches only the intended span (or cljfmt's formatting).
+- [ ] `form check` on the result exits 0, or the remaining finding predates
+      the edit.
+- [ ] No `--force` was used to get past an ambiguity or a pair side.
+- [ ] The file kept its EOL, BOM, final newline, mode, and any symlink.
 
 ## Related skills
 
-`clojure-style` decides whether the new form is idiomatic; `clojure-tooling`
-owns cljfmt and clj-kondo configuration; `clojure-repl` reloads the edited
-namespace.
+- `clojure-style` — whether the new form is idiomatic.
+- `clojure-tooling` — cljfmt and clj-kondo configuration.
+- `clojure-repl` — reloading the edited namespace.
 
-## Reference map
-
-Read a reference only when its branch fires; each file owns its rules.
+## References
 
 | File                                      | Read when                                                                  |
 | ----------------------------------------- | -------------------------------------------------------------------------- |

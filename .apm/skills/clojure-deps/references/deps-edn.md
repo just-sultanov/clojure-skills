@@ -15,6 +15,8 @@ in [cli.md](cli.md).
   `LATEST` is not a pin. A git sha without a tag is all 40 characters.
 - **Keep paths local.** `:paths` entries are relative to the project root and
   point inside it. A sibling project is a `:local/root` dep.
+- **Do not mix build tools.** If the project uses Leiningen or Boot, take
+  commands from its files; a `deps.edn` added beside them is not a migration.
 
 ## Paths
 

@@ -16,14 +16,8 @@ repositories under EPL 1.0 and MIT; see [NOTICE](NOTICE).
 - **The project's config is the contract.** Read `.cljfmt.edn` and
   `.clj-kondo/config.edn` before adding a rule, and add to them. Never replace
   a project config with this skill's baseline.
-- **One source per tool.** The command line, the editor, and CI read the same
-  config file. A setting repeated in an editor profile or a CI-only file is a
-  second source that drifts.
 - **Pin the version.** A tool that happens to be on `PATH` is not a setup. Name
   the version the project uses and put the same value in CI.
-- **Scope an exception, not a rule.** A false positive gets the narrowest
-  namespace, call, or expression exclusion; the linter stays on for everything
-  else.
 - **Formatting is mechanical; style is not.** Fix layout with the tool and
   leave naming, structure, and idiom review to `clojure-style`.
 
@@ -61,7 +55,7 @@ project intends to see.
 
 Point the editor at the project's cljfmt and clj-kondo configs, usually through
 clojure-lsp, and remove any editor-specific formatter or linter for the same
-job.
+job. Clients and settings are in [editor.md](references/editor.md).
 
 Done when formatting a file in the editor produces the same diff as
 `cljfmt fix` and diagnostics match `clj-kondo --lint`.
@@ -70,39 +64,11 @@ Done when formatting a file in the editor produces the same diff as
 
 Add the two checks in order — format, then lint — with the same commands,
 config files, and pinned versions as local runs. Use `check` and `--lint`, never
-`fix`, in CI.
+`fix`, in CI. Job recipes, failure levels, and annotations are in
+[ci.md](references/ci.md).
 
 Done when a file that fails locally fails CI at the same file and line, and a
 clean tree passes both.
-
-## Rules
-
-- **Format before lint.** Run `cljfmt check` first; a formatting failure makes
-  the lint output unreadable.
-- **Narrow the paths while reviewing.** Pass the changed files or directories
-  to both tools; a whole-repository format belongs in its own commit.
-- **clj-kondo defaults are the baseline.** Duplicate requires, unused
-  namespaces, and redefined vars already warn; optional linters such as
-  `:shadowed-var` stay off until enabled. Enable what the project needs, fix
-  findings, and delete the config once the code is clean.
-- **A suppression names its scope.** Use `:config-in-ns`, `:config-in-call`,
-  or `#_{:clj-kondo/ignore [...]}` at the expression; never turn a linter off
-  for the whole project to silence one call.
-- **Dialects need explicit patterns.** cljfmt formats `.clj`, `.cljs`,
-  `.cljc`, `.cljx`, and `.bb` by default; other extensions need a widened
-  `:file-pattern` or explicit paths, and clj-kondo models only `.clj`,
-  `.cljs`, `.cljc`, and `.edn`.
-- **clojure-lsp is not a second config.** It is the server most editors use,
-  and it reads `.cljfmt.edn` and `.clj-kondo/config.edn`; do not restate their
-  contents under `.lsp/config.edn`.
-- **Line length is not a linter rule.** `.editorconfig` informs the editor;
-  neither cljfmt nor clj-kondo enforces `max_line_length`, so review wrapping
-  by hand.
-- **CI adds no exclusions.** A CI-only config hides the same finding from the
-  editor and from the developer who runs the tool locally.
-- **Keep the commands identical.** The same two commands run locally, in the
-  editor, and in CI; only paths and fail levels differ, and those differ
-  deliberately.
 
 ## Checklist
 

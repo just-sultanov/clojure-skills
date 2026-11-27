@@ -16,15 +16,6 @@ the Clojure site and the Clojure change log under EPL 1.0; see
 - **Establish the version before judging a form.** A form is correct only
   against the project's target release. Read the version from the project, not
   from memory.
-- **Alpha is provisional.** The newest line, 1.13, is `1.13.0-alpha11`. Its
-  syntax changes between alphas: `:defaults` shipped in alpha4 and was removed
-  in alpha9. Present 1.13 forms as provisional unless the project already runs
-  an alpha.
-- **The release notes are the source.** `changes.md` and the release posts
-  named in [versions.md](references/versions.md) outrank this skill. When they
-  disagree with a row, fix the row.
-- **One gate per form.** Name the first release that has a form, and never
-  move 1.13 syntax into a project on 1.12.
 - **Keep the scope.** Baseline interop, type hints, `import`, and `doto` are
   in `clojure-style`; this skill covers the deltas since 1.11.
 
@@ -68,7 +59,9 @@ Done when each step has a verification command and a rollback point.
 ### 3. Migrate, verify, or report
 
 Run the steps in order: bump, resolve, compile, test, fix, update CI and
-tooling. Put each gate next to the code it applies to.
+tooling. Put each gate next to the code it applies to. The ordered steps are in
+[migration.md](references/migration.md); the commands that prove a version or a
+gate are in [verification.md](references/verification.md).
 
 Done when the project builds and its tests pass on the target version, and the
 report names the release each new form needs.
@@ -88,16 +81,6 @@ report names the release each new form needs.
   `some-vals`".
 - **Name the alpha.** Write `1.13.0-alpha11` until 1.13.0 ships; a bare "1.13"
   hides that the syntax can still move.
-- **Patches add no syntax.** 1.12.1 through 1.12.7 fix behavior; only 1.12.7
-  changes a default, and that change is security-relevant.
-- **`empty?` on counted collections.** 1.12 makes `empty?` work on any
-  `counted?` collection; on 1.11 it throws for a collection that is not
-  seqable. The idiom itself belongs to `clojure-style`.
-- **JDK before Clojure.** 1.13 requires Java 17 at runtime and emits Java 17
-  bytecode; confirm both before a bump. See
-  [java-baseline.md](references/java-baseline.md).
-- **Verify in a scratch REPL.** Try the form against the exact version with
-  `-Sdeps` before teaching it. See [verification.md](references/verification.md).
 
 ## Checklist
 

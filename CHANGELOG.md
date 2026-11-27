@@ -6,8 +6,9 @@ All notable changes to this package are documented here. The format follows
 
 ## [0.7.0] - Unreleased
 
-Structural editing. `clojure-editing` ships the `form` CLI: one babashka script
-that addresses a form as text and owns brackets, layout, and validity.
+Structural editing, and one body shape for the whole package.
+`clojure-editing` ships the `form` CLI: one babashka script that addresses a
+form as text and owns brackets, layout, and validity.
 
 ### Added
 
@@ -24,6 +25,30 @@ that addresses a form as text and owns brackets, layout, and validity.
   `clojure.test` primitives and a 54-case golden fixture runner.
 - Pins for babashka 1.13.230 and cljfmt 0.16.6, a `clojure-editing` CI job,
   and `clojure-editing:test` in `mise run check`.
+
+### Changed
+
+- `clojure-repl`, `clojure-deps`, `clojure-tooling`, and `clojure-versions`
+  match the `clojure-style` body shape: no SKILL.md restates rules its
+  references own. The four skills lost their `Rules` sections and the ground
+  rules a reference already carries, every workflow step links the reference
+  that owns its detail at the point of need, and `clojure-versions` keeps only
+  its two reporting conventions ("state the gate inline", "name the alpha").
+  The one rule no reference had, "do not mix build tools", moved to the
+  `deps-edn` reference.
+- `clojure-style` names `clojure-editing` in Related skills.
+- `clojure-editing` uses the `## References` heading and `- [ ]` checklist
+  items like the rest of the package.
+
+### Install
+
+```bash
+apm install just-sultanov/clojure-skills#v0.7.0 --target agent-skills
+```
+
+**Full Changelog**: [v0.6.0...v0.7.0][0.6.0...0.7.0]
+
+[0.6.0...0.7.0]: https://github.com/just-sultanov/clojure-skills/compare/v0.6.0...v0.7.0
 
 ## [0.6.0] - 2026-11-27
 

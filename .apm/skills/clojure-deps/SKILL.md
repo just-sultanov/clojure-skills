@@ -18,15 +18,8 @@ site, `tools.deps`, and `tools.build` under EPL 1.0; see [NOTICE](NOTICE).
 - **The CLI owns the classpath.** Declare paths and coordinates; let `clj`
   resolve, download, and cache. Never hand-assemble a classpath for a build,
   and never commit `.cpcache/`.
-- **A coordinate names one lib and one version.** A Maven version, a git tag
-  plus sha, or a local path. A branch name is not a version.
 - **An alias is data with one purpose.** One alias per task, one exec mode per
   invocation. Do not hide a `-main` in an alias you also call with `-X`.
-- **Use the exec mode the program needs.** `-M` for `clojure.main`, `-X` for a
-  function of one map, `-T` for a tool outside the project classpath. `-A`
-  applies aliases to a REPL.
-- **A build is a Clojure program.** Keep it in `build.clj`, invoke it with
-  `-T:build`, and compose `tools.build` tasks; do not script a jar by hand.
 - **The project is the source of truth.** Read its `deps.edn`, build script,
   and CI before changing anything; match its CLI version and alias names.
 
@@ -54,6 +47,9 @@ clj -Stree                              # every selected version
 clj -X:deps tree :aliases '[:test]'     # tree with an alias applied
 ```
 
+The coordinate types and their settings are in
+[deps-edn.md](references/deps-edn.md).
+
 Done when `-Stree` shows the intended version with no unexplained duplicate,
 and the lib appears in `clj -Spath`.
 
@@ -62,8 +58,8 @@ and the lib appears in `clj -Spath`.
 Pick the exec mode first, then the keys that mode reads: `:extra-deps`,
 `:extra-paths`, `:jvm-opts`, and `:main-opts` for `-M`; `:exec-fn`,
 `:exec-args`, and `:ns-default` for `-X`; a self-contained `:deps` plus
-`:ns-default` for a `-T` build. Check the merge rules in
-[deps-edn.md](references/deps-edn.md).
+`:ns-default` for a `-T` build. Read [cli.md](references/cli.md) for the exec
+modes and [deps-edn.md](references/deps-edn.md) for the merge rules.
 
 Done when the alias runs the intended entry point from the project root after
 `rm -rf .cpcache`, and a second alias applied with it does not silently change
@@ -101,57 +97,6 @@ interactive command. Read [cli.md](references/cli.md) for the option order.
 
 Done when a clean CI run produces the same artifact as the local command, and
 the log shows the pinned CLI version.
-
-## Rules
-
-- **Maven versions are exact.** `:mvn/version` is a string; a classifier goes
-  into the lib name as `group/artifact$classifier`. A top-level dep version
-  always wins over a transitive one; use `:override-deps` only to settle a
-  conflict, not to hide one.
-- **Git needs a sha.** `:git/tag` may accompany a short `:git/sha`; without a
-  tag the sha is the full 40 characters. The URL is inferred for
-  `io.github.*`, `com.github.*`, and the other documented prefixes; otherwise
-  set `:git/url`. Never use a branch.
-- **Local deps are paths.** `:local/root` points at a project directory or a
-  jar and may be relative. For a monorepo use `:deps/root`; use
-  `:deps/manifest` only to override manifest detection.
-- **Top-level keys are a closed set.** Everything else goes under `:aliases`;
-  a tool reads its own config from a namespaced alias. `:mvn/repos` at the top
-  level is the only place repositories are read; repositories in dependency
-  poms are ignored.
-- **Paths stay inside the project.** `:paths` entries are relative and live
-  under the `deps.edn` root. A sibling directory is a `:local/root`
-  dependency, not `../` in `:paths`.
-- **Aliases merge by key.** `:extra-deps`, `:override-deps`, `:default-deps`,
-  `:ns-aliases`, and `:exec-args` merge; `:extra-paths` and `:jvm-opts`
-  concatenate; `:main-opts`, `:ns-default`, and `:exec-fn` take the last
-  value. Command-line order is merge order.
-- **`-A` is for the REPL.** Execution needs `-M`, `-X`, or `-T`; all `-S` and
-  `-J` options go before the exec opt. Everything after the exec opt belongs
-  to the program, not the CLI.
-- **`-X` passes one map.** `:exec-args` merge with command-line key paths and
-  a trailing map. Use `-X:alias` when the alias carries `:exec-fn`, and quote
-  every string, vector, map, set, or list as edn.
-- **`-T` drops the project.** A tool classpath removes the project `:deps`,
-  replaces the project paths with `.`, and includes only the tool alias's
-  `:deps` and paths. The tool function is always named on the command line.
-- **Tools are installed by name.** `clj -Ttools install <lib> '<coord>' :as
-<name>` installs once; `clj -T<name> <fn>` runs it anywhere.
-  [`invoke-tool`](references/tools.md) calls one from Clojure, requires 1.12,
-  and rethrows the tool's `ex-info`; the version gate is in
-  `clojure-versions`.
-- **Prepare libs once.** A source dep with `:deps/prep-lib` blocks the
-  classpath until `clj -X:deps prep` has created its `:ensure` directory.
-- **The build alias uses `:deps`, not `:extra-deps`.** `-T` removes the
-  project deps, so the build alias carries everything the build program
-  needs, and `:ns-default` names the build namespace.
-- **Generate the pom from the basis.** `write-pom` reads deps and repositories
-  from the basis; keep one version value and pass it to `write-pom` and the
-  artifact name.
-- **Artifacts and caches are ignored.** Commit `deps.edn`, `build.clj`, and
-  the sources; ignore `.cpcache/`, `target/`, `classes/`, and editor output.
-- **Do not mix build tools.** If the project uses Leiningen or Boot, take
-  commands from its files; a `deps.edn` added beside them is not a migration.
 
 ## Checklist
 

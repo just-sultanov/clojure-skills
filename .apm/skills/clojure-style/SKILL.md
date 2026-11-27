@@ -173,6 +173,9 @@ other dialects, use the host's interop and error types; see
   that a release added.
 - `clojure-tooling` — installing and configuring cljfmt, clj-kondo,
   clojure-lsp, and the format and lint steps of CI.
+- `clojure-editing` — whole-form structural edits with the bundled `form`
+  CLI; the tool owns brackets, layout, and pair parity while the agent owns
+  the text.
 
 ## References
 

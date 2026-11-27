@@ -20,16 +20,6 @@ see [NOTICE](NOTICE).
 - **The REPL is the running program.** Evaluate in the namespace and on the
   classpath the program uses. A definition that exists only at the prompt is
   not part of the program.
-- **The classpath is fixed at startup.** Editing `deps.edn` does not change a
-  running JVM. Restart it, or add the lib for this session only.
-- **Reload from the file.** `require :reload` re-evaluates the source;
-  retyping a function at the prompt leaves the next session without it.
-- **An added library is temporary.** `add-lib` changes one JVM. The moment
-  code depends on it, record it in `deps.edn` and restart.
-- **Reproduce in a test.** A fix confirmed only at the prompt is not
-  verified. Turn the failing input into a test.
-- **Leave nothing behind.** Remove debug definitions, stop servers and
-  threads, and quit cleanly.
 - **No destructive commands.** The REPL has no confirmation and no undo.
   Deleting data, stopping a service, or touching production belongs in a
   reviewed tool, not at a prompt.
@@ -67,7 +57,8 @@ form and returns its value.
 
 Require the namespace, then enter it. `require` loads the file and records
 the lib; `in-ns` switches without referring `clojure.core`, so use `ns` in the
-source and `in-ns` plus `refer-clojure` at the prompt only when needed.
+source and `in-ns` plus `refer-clojure` at the prompt only when needed. The
+load-and-enter order is in [reload.md](references/reload.md).
 
 ```clojure
 (require '[my.app.core :as core])
@@ -141,48 +132,10 @@ Unmap temporary vars, stop socket servers and taps, and leave the JVM:
 ```
 
 Ctrl-D ends a `clojure.main` REPL; `:repl/quit` closes a socket client;
-`(System/exit 0)` is the last resort, because it ends the whole process. Done
+`(System/exit 0)` is the last resort, because it ends the whole process. The
+leaving rules are in [start.md](references/start.md). Done
 when the process exits with status 0 and `git status` shows no debug
 leftovers.
-
-## Rules
-
-- **`clj` is `clojure` plus `rlwrap`.** Use `clj` at a terminal and
-  `clojure` in scripts and CI; both are the same CLI.
-- **One exec mode.** No exec opt and `-M` without `:main-opts` start a REPL;
-  `-A:alias` applies aliases to a REPL only; `-X` and `-T` never start one.
-- **Options come before the exec opt.** Every `-J…`, `-S…`, and `-P` belongs
-  before `-M`, `-X`, or `-T`. Everything after it goes to the program.
-- **Enter after requiring.** `(ns foo)` at the prompt records `foo` as
-  loaded, so a later `require` skips the file. Reaching a lib namespace
-  before its file is loaded leaves an empty namespace; use `require` first.
-- **`in-ns` does not refer `clojure.core`.** After `(in-ns 'foo)`, call
-  `(clojure.core/refer-clojure)` or use `ns`, which also marks the namespace
-  loaded.
-- **Reload keeps state.** `defonce`, atoms, connections, caches, and running
-  threads survive; `defrecord`, `deftype`, and `defprotocol` create a new
-  class on reload, so old instances no longer satisfy the new definition.
-  Restart after changing them.
-- **Deleted vars stay.** A var removed from the file is still interned after
-  `:reload`; remove it with `ns-unmap` or restart.
-- **`:reload-all` re-runs dependencies.** It forces every lib the target
-  directly or indirectly requires, side effects included. Prefer `:reload`
-  for one file.
-- **`add-lib` is REPL-only and 1.12+.** All three functions check `*repl*`
-  and throw outside a REPL; the version gate is in `clojure-versions`.
-- **An added lib is never updated.** `add-lib` and `add-libs` skip libs
-  already on the classpath. To change a version, restart.
-- **The socket server has no authentication.** It reads its configuration at
-  JVM startup, binds loopback by default, and gives every client a REPL.
-  Never expose the port; use `:repl/quit` to close a session.
-- **`tap>` discards without a tap.** Register one with `add-tap`; taps are
-  global and effectful, so remove them when done.
-- **Launcher errors go to a file by default.** `clojure.main` writes the
-  uncaught exception report to a temp file unless `--report stderr` or
-  `-Dclojure.main.report=stderr` is set. An empty console does not mean a
-  clean run.
-- **Do not leave REPL code in source.** No debug `def`, `prn`, or commented
-  call survives the session; a reproduction becomes a test.
 
 ## Checklist
 
