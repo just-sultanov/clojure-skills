@@ -17,7 +17,7 @@
            (java.nio.file.attribute BasicFileAttributes)))
 
 ;; Keep in sync with apm.yml; `mise run release` bumps both.
-(def VERSION "0.8.0")
+(def VERSION "0.8.1")
 
 (def ^:private opaque-tags #{:whitespace :newline :comma})
 (def ^:private non-form-tags #{:whitespace :newline :comma :comment :uneval})
