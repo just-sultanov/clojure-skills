@@ -9,12 +9,22 @@ plus the topic references an agent opens only when it needs the rationale.
 
 ## Why
 
-`cljfmt` and `clj-kondo` catch mechanical formatting and lint errors. The
-skills here cover the judgement calls and workflows they do not enforce: which
-form is idiomatic, how to name a var, when a macro is warranted, what a
-docstring must contain, how to structure a test, and which rule changes on a
-non-JVM dialect. Each skill is a short procedure, a review checklist, and
-topic references, so an agent loads detail only when it needs it.
+`cljfmt` and `clj-kondo` catch mechanical formatting and lint errors. They do
+not tell an agent which form is idiomatic, what an upgrade to Clojure 1.12
+changes, how to add a dependency or an alias, or how to get from `deps.edn` to
+a jar. The skills here cover those judgement calls and workflows, one skill
+per source of truth:
+
+- `clojure-style` — the baseline style guide, including the rules a formatter
+  cannot enforce.
+- `clojure-versions` — version gates, release facts, and the upgrade
+  procedure.
+- `clojure-tooling` — installing and configuring the formatter, linter, and
+  editor.
+- `clojure-deps` — `deps.edn`, the CLI, tools, and `tools.build`.
+
+Each skill is a short procedure, a review checklist, and topic references, so
+an agent loads detail only when it needs it.
 
 ## Skills
 
