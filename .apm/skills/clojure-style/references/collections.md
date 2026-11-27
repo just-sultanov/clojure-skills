@@ -1,6 +1,8 @@
 # Collections
 
-Vectors, maps, sets, destructuring, and sequence handling.
+Vectors, maps, sets, destructuring, and sequence handling. The checked
+destructuring directives added in Clojure 1.13 are in `clojure-versions`; this
+file covers the baseline forms.
 
 ## Sequences and vectors
 

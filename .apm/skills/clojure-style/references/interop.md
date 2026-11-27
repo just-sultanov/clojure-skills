@@ -1,7 +1,10 @@
 # Java interop
 
 Sugar for calling Java from Clojure. This is JVM guidance; for host interop
-in other dialects, see [dialects.md](dialects.md).
+in other dialects, see [dialects.md](dialects.md). The qualified methods,
+method values, array class symbols, functional interface conversion, and
+stream helpers added in Clojure 1.12 are in `clojure-versions`; this file
+covers the baseline forms.
 
 Use the sugared forms.
 

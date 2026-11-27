@@ -1,0 +1,22 @@
+# Detect when an upstream of clojure-versions moves past the revision pinned
+# in the skill's NOTICE and open labeled issues through the shared sync
+# workflow. The issue is the work item for updating
+# .apm/skills/clojure-versions/ and bumping the pin; the workflow never edits
+# the skill itself.
+name: clojure-versions-sync
+
+on:
+  schedule:
+    - cron: "0 9 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    uses: ./.github/workflows/sync-skill.yml
+    with:
+      skill: clojure-versions
+      label: clojure-versions-sync

@@ -6,8 +6,10 @@ Copyright 2026 Ilshat Sultanov
 This repository is licensed under the Apache License 2.0; see [LICENSE](LICENSE).
 A skill that is not Apache-2.0 carries its own license: `SKILL.md` declares it,
 and the license text sits in a `LICENSE` file next to that skill. Currently
-`clojure-style` is licensed under CC BY 3.0; see
-[.apm/skills/clojure-style/LICENSE](.apm/skills/clojure-style/LICENSE).
+`clojure-style` is licensed under CC BY 3.0 and `clojure-versions` under
+EPL-1.0; see [.apm/skills/clojure-style/LICENSE](.apm/skills/clojure-style/LICENSE)
+and
+[.apm/skills/clojure-versions/LICENSE](.apm/skills/clojure-versions/LICENSE).
 
 This file is the aggregate change log. Each adapted skill also carries its own
 `NOTICE` with the pinned revisions that travel with installed copies.
@@ -23,7 +25,7 @@ The `clojure-style` skill is adapted from **The Clojure Style Guide**.
 - Canonical: https://guide.clojure.style
 - Author: Bozhidar Batsov and contributors
 - License: CC-BY-3.0
-- Pinned revision: c4da4122ad97ba5f398e0e17f47a8ae38ac75cbd (2026-11-26)
+- Pinned revision: 4e097fe6f6895e21f0ea263df704d4863f3b2837 (2026-11-27)
 
 ### Adaptation
 
@@ -40,12 +42,19 @@ The guide was condensed and reorganised for coding agents:
 - A workflow, review checklist, and replacement table were added.
 - New material covers running cljfmt and clj-kondo, a baseline
   `.cljfmt.edn` asset, and dialect file-extension guidance.
+- A `Related skills` section and a scope note point at `clojure-versions` for
+  the 1.12 interop and 1.13 destructuring this skill does not cover.
+- The privacy guidance was removed when the upstream removed its two
+  private-var sections in the pinned revision.
 
-No rules were intentionally changed. Where this repository adds guidance that
-is not in the guide (tooling setup), the reference says so.
+No rule was changed except where the guide itself removed one. Where this
+repository adds guidance that is not in the guide (tooling setup), the
+reference says so.
 
-The 6 upstream commits between the previous pin and this one touch only CI and
-the site workflow; `README.adoc` is unchanged.
+The pinned revision removes the "Private" and "Access Private Var" sections
+from `README.adoc`; this skill's adapted privacy block was removed with them.
+Earlier upstream commits between the previous pin and this one touch only CI
+and the site workflow.
 
 A copy of the attribution and the pinned revision travel with the skill in
 [.apm/skills/clojure-style/NOTICE](.apm/skills/clojure-style/NOTICE), so
@@ -56,3 +65,49 @@ installed and packed copies keep them.
 This is a community project. It is not affiliated with, endorsed by, or
 maintained by the Clojure core team, Cognitect, or the editors of the style
 guide. “Clojure” is used descriptively to refer to the programming language.
+
+## clojure-versions
+
+The `clojure-versions` skill is adapted from the Clojure reference pages, the
+Clojure release posts, and the Clojure change log. It is licensed under
+EPL 1.0.
+
+### clojure/clojure-site
+
+- Upstream: clojure/clojure-site
+- Source: https://github.com/clojure/clojure-site
+- Author: Rich Hickey, Alex Miller, and contributors
+- License: EPL-1.0
+- Pinned revision: 1876dea7ac26592543a20064769e7eea011c6650 (2026-11-19)
+
+### clojure/clojure
+
+- Upstream: clojure/clojure
+- Source: https://github.com/clojure/clojure
+- Author: Rich Hickey and contributors
+- License: EPL-1.0
+- Pinned revision: 92ce2a8524286f765be29779fdc6f96891453dd9 (2026-11-23)
+
+### Adaptation
+
+Copyright © 2026-present Ilshat Sultanov. The adapted text and the matrix are
+licensed under the Eclipse Public License 1.0 (EPL-1.0).
+
+### Changes
+
+The upstream pages and posts were condensed into one skill for coding agents:
+
+- The version story is a matrix with one row per form, its first release, its
+  status, and the change log entry or post it came from.
+- Java interop, destructuring, core additions, migration, the Java baseline,
+  serialization, and verification each have one reference file.
+- Prose was rewritten as imperative instructions and every example was
+  re-verified against Clojure 1.12.7 and 1.13.0-alpha11.
+- `:defaults` is omitted: the upstream destructuring page still shows it, and
+  Clojure 1.13.0-alpha9 removed it.
+
+### Status
+
+This is a community project. It is not affiliated with, endorsed by, or
+maintained by the Clojure core team or Cognitect. "Clojure" is used
+descriptively to refer to the programming language.

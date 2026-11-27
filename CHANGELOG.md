@@ -4,6 +4,87 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-11-27
+
+Version-aware skill. `clojure-versions` joins the package and `clojure-style`
+points at it for everything a release added after 1.11.
+
+### Added
+
+- `clojure-versions`, a skill for Clojure version features and upgrades:
+  a matrix of every form introduced from 1.11.0 through 1.13.0-alpha11, with
+  the first release, the status, and the change log entry or release post it
+  came from.
+- Seven references: Java interop added in 1.12, 1.13 destructuring, 1.13 core
+  additions, the upgrade procedure, the Java baseline, function serialization,
+  and how to verify a version claim with a command.
+- Two pinned upstreams, `clojure/clojure-site` and `clojure/clojure`, both
+  EPL-1.0, with a `LICENSE` and a `NOTICE` that ships with the skill; a sync
+  workflow and `mise run clojure-versions:diff`.
+- A `Related skills` section in `clojure-style`, and a one-line pointer in its
+  interop, collections, and testing references.
+
+### Changed
+
+- `clojure-style` drops its private-var guidance and moves its pin to the
+  guide revision that removed those two sections.
+- `clojure-style` says in its scope note that the 1.12 interop and 1.13
+  destructuring live in `clojure-versions`, so the adapted guide stays pinned
+  to what it actually covers.
+- The package license is `Apache-2.0 AND CC-BY-3.0 AND EPL-1.0`; `apm.yml`,
+  the README badge and license section, and `AGENTS.md` carry the union.
+- `AGENTS.md` body order now includes `Related skills` before the reference
+  map, and its adaptations table lists the new skill.
+
+### Fixed
+
+- `clojure-versions` does not teach `:defaults`: it shipped in
+  `1.13.0-alpha4`, was removed in `1.13.0-alpha9`, and the upstream
+  destructuring page still shows it.
+- `transform-keys` is `clojure.walk/transform-keys`, not a `clojure.core`
+  function, and the skill says so.
+- The shared sync workflow now passes the skill's declared license to the
+  NOTICE validator, so an adapted skill's sync check does not report a missing
+  `license:` line for itself.
+
+### Verification
+
+Both upgrade runs replay from the commands in
+`.apm/skills/clojure-versions/references/migration.md`:
+
+```text
+$ clojure -M -e '*clojure-version*'
+{:major 1, :minor 11, :incremental 1, :qualifier nil}
+$ clojure -Stree | head -1
+org.clojure/clojure 1.11.1
+# after the deps.edn bump to 1.12.7
+$ clojure -Stree | head -1
+org.clojure/clojure 1.12.7
+$ clojure -M -e '(empty? (reify clojure.lang.Counted (count [_] 0)))'
+true
+# 1.11.1 answers the same expression with:
+# Don't know how to create ISeq from: ...
+```
+
+```text
+$ clojure -Sdeps '{:deps {org.clojure/clojure {:mvn/version "1.13.0-alpha11"}}}' \
+    -M -e '*clojure-version*'
+{:major 1, :minor 13, :incremental 0, :qualifier "alpha11"}
+```
+
+Every 1.13 example in the skill was run on `1.13.0-alpha11`; the 1.12 examples
+on `1.12.7`; the `empty?` difference on both `1.11.1` and `1.12.7`.
+
+### Install
+
+```bash
+apm install just-sultanov/clojure-skills#v0.3.0 --target agent-skills
+```
+
+**Full Changelog**: [v0.2.3...v0.3.0][0.2.3...0.3.0]
+
+[0.2.3...0.3.0]: https://github.com/just-sultanov/clojure-skills/compare/v0.2.3...v0.3.0
+
 ## [0.2.3] - 2026-11-27
 
 Release hygiene. No skill content changed.

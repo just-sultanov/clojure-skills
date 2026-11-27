@@ -64,8 +64,9 @@ passing dependencies as arguments.
          (fetch-users (constantly [{:name "Bruce"}])))))
 ```
 
-Assert exceptions with `thrown?` or `thrown-with-msg?`. Prior to Clojure
-1.13, assume `(:import clojure.lang.ExceptionInfo)`.
+Assert exceptions with `thrown?` or `thrown-with-msg?`. Below Clojure 1.13,
+import `clojure.lang.ExceptionInfo`; 1.13 adds it to the default imports, so
+the import is redundant there (see `clojure-versions`).
 
 ```clojure
 (is (thrown? ArithmeticException (/ 1 0)))

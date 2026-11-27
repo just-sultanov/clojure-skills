@@ -12,6 +12,11 @@ pass over a file or diff. The text is adapted from
 [bbatsov/clojure-style-guide](https://github.com/bbatsov/clojure-style-guide)
 under CC BY 3.0; see [NOTICE](NOTICE).
 
+This skill covers the baseline that holds on every supported release. The Java
+interop and map destructuring added in Clojure 1.12 and 1.13 live in
+`clojure-versions`; apply this skill's baseline interop rules and take the new
+forms from there.
+
 ## Ground rules
 
 - **Match the code around you first.** Project convention beats this guide;
@@ -160,6 +165,12 @@ other dialects, use the host's interop and error types; see
 - [ ] Host interop and state constructs match the dialect; JVM-only forms are
       not forced onto non-JVM code.
 - [ ] `cljfmt` and `clj-kondo` report nothing new.
+
+## Related skills
+
+- `clojure-versions` — version gates, the 1.12 Java interop and 1.13
+  destructuring, and the upgrade procedure. Read it before applying a form
+  that a release added.
 
 ## References
 

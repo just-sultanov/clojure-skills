@@ -91,19 +91,3 @@ Follow `clojure.core`'s example:
 | `body`        | a macro body                              |
 | `binding`     | a macro binding vector                    |
 | `this`        | the receiver in protocol and type methods |
-
-## Privacy
-
-Denote private code:
-
-```clojure
-(defn- private-fun [] ...)
-(def ^:private private-var ...)
-
-;; bad
-(defn private-fun [] ...)          ; not private
-(defn ^:private private-fun [] ...) ; verbose
-```
-
-To reach a private var from a test, use `@#'some.ns/var` rather than making the
-var public.

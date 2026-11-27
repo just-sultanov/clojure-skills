@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/just-sultanov/clojure-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/just-sultanov/clojure-skills/actions/workflows/ci.yml)
 [![release](https://github.com/just-sultanov/clojure-skills/actions/workflows/release.yml/badge.svg)](https://github.com/just-sultanov/clojure-skills/actions/workflows/release.yml)
-[![license: Apache-2.0 AND CC-BY-3.0](https://img.shields.io/badge/license-Apache--2.0%20AND%20CC--BY--3.0-blue)](#sources-and-license)
+[![license: Apache-2.0 AND CC-BY-3.0 AND EPL-1.0](https://img.shields.io/badge/license-Apache--2.0%20AND%20CC--BY--3.0%20AND%20EPL--1.0-blue)](#sources-and-license)
 
 Agent skills for working with Clojure. Each skill is a self-contained workflow
 plus the topic references an agent opens only when it needs the rationale.
@@ -18,9 +18,10 @@ topic references, so an agent loads detail only when it needs it.
 
 ## Skills
 
-| Skill                                                 | Use it when                                                                                                                            |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| [`clojure-style`](.apm/skills/clojure-style/SKILL.md) | Writing, reviewing, formatting, or refactoring Clojure code in any dialect; choosing idiomatic forms; setting up cljfmt and clj-kondo. |
+| Skill                                                       | Use it when                                                                                                                            |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| [`clojure-style`](.apm/skills/clojure-style/SKILL.md)       | Writing, reviewing, formatting, or refactoring Clojure code in any dialect; choosing idiomatic forms; setting up cljfmt and clj-kondo. |
+| [`clojure-versions`](.apm/skills/clojure-versions/SKILL.md) | A project targets 1.12+; code may use 1.13 destructuring or another version-gated form; a Clojure or JDK version bump is planned.      |
 
 Skills live in `.apm/skills/<skill-name>/`. `apm install --skill <skill-name>`
 installs one; without `--skill`, APM installs every skill in the package.
@@ -47,6 +48,23 @@ a single-branch `if` that wraps `do` with `when`, and a manual empty check with
 It also checks naming, docstrings, `ns` shape, threading, state, macros,
 tests, and the dialect-specific rules before returning the diff. The per-topic
 detail lives in its [references](.apm/skills/clojure-style/references).
+
+### clojure-versions
+
+`clojure-versions` records which release first has a form and what an upgrade
+changes. It covers the Java interop added in 1.12, the checked destructuring
+introduced in the 1.13 alphas, and the upgrade procedure itself:
+
+```clojure
+;; 1.12: a Java method as a value, no wrapper function
+(mapv String/.toUpperCase ["a" "b"])  ; ["A" "B"]
+
+;; 1.13 alpha: required keys instead of silent nil
+(let [{:keys! [id]} {:id 1}] id)
+```
+
+The matrix lives in its [references](.apm/skills/clojure-versions/references);
+every row names the change log entry or release post it came from.
 
 ## Install
 
@@ -227,8 +245,10 @@ Keep `version:` equal to the tag; consumers see it in their lockfile.
 The repository is licensed under the
 [Apache License 2.0](LICENSE). Each skill's license comes from its `SKILL.md`:
 a skill without a `license:` line is Apache-2.0, and the package license in
-`apm.yml` is the union of them. Today that is `Apache-2.0 AND CC-BY-3.0`,
-because `clojure-style` is CC BY 3.0.
+`apm.yml` is the union of them. Today that is
+`Apache-2.0 AND CC-BY-3.0 AND EPL-1.0`, because `clojure-style` is CC BY 3.0
+and `clojure-versions` is adapted from Clojure project documentation under
+EPL 1.0.
 
 New skills are Apache-2.0 unless their `SKILL.md` declares another license. A
 skill that adapts third-party text keeps the source license in a `LICENSE` file
@@ -241,6 +261,14 @@ by Bozhidar Batsov and contributors, and is licensed under
 [CC BY 3.0](.apm/skills/clojure-style/LICENSE). The pinned revision,
 attribution, and change summary travel with the installed skill in
 [.apm/skills/clojure-style/NOTICE](.apm/skills/clojure-style/NOTICE).
+
+The `clojure-versions` skill is adapted from
+[clojure/clojure-site](https://github.com/clojure/clojure-site) and
+[clojure/clojure](https://github.com/clojure/clojure) by Rich Hickey, Alex
+Miller, and contributors, and is licensed under
+[EPL 1.0](.apm/skills/clojure-versions/LICENSE). Its pinned revisions and
+change summary are in
+[.apm/skills/clojure-versions/NOTICE](.apm/skills/clojure-versions/NOTICE).
 
 ## Contributing
 

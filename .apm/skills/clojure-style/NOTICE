@@ -13,14 +13,17 @@ is in [LICENSE](LICENSE) next to this file.
 - Canonical: https://guide.clojure.style
 - Author: Bozhidar Batsov and contributors
 - License: CC-BY-3.0
-- Pinned revision: c4da4122ad97ba5f398e0e17f47a8ae38ac75cbd (2026-11-26)
+- Pinned revision: 4e097fe6f6895e21f0ea263df704d4863f3b2837 (2026-11-27)
 
 Adaptations: Copyright 2026 Ilshat Sultanov.
 
 Changes: the rules were condensed and reorganised into topic references;
 prose was rewritten as imperative instructions for coding agents; examples
 were shortened; a workflow, a review checklist, a replacement table, and
-tooling notes were added.
+tooling notes were added; a Related skills section and a scope note point at
+`clojure-versions` for the 1.12 interop and 1.13 destructuring. The upstream
+removed its two private-var sections in the pinned revision, and the adapted
+privacy guidance was removed with them.
 
 The full upstream change log is in the repository
 [NOTICE](https://github.com/just-sultanov/clojure-skills/blob/main/NOTICE).

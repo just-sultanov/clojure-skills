@@ -4,7 +4,7 @@ name: clojure-skills
 version: 0.2.3
 description: Agent skills for working with Clojure
 author: Ilshat Sultanov
-license: Apache-2.0 AND CC-BY-3.0
+license: Apache-2.0 AND CC-BY-3.0 AND EPL-1.0
 
 # targets: is deliberately omitted. Pinning targets in a published package
 # limits which harnesses its consumers receive it for, so consumers pick them
