@@ -1,12 +1,21 @@
 #!/usr/bin/env bash
-#MISE description="Validate links, skill frontmatter, reference coverage, and version consistency"
+#MISE description="Validate links, skill structure, README catalog, NOTICE pins, and version consistency"
 set -euo pipefail
 
 node - <<'NODE'
 const fs = require("fs");
 const path = require("path");
+const { execFileSync } = require("child_process");
 
-const root = process.cwd();
+let root = process.cwd();
+try {
+  root = execFileSync("git", ["rev-parse", "--show-toplevel"], {
+    encoding: "utf8",
+  }).trim();
+} catch {
+  // Fall back to the working directory when git is unavailable.
+}
+
 const ignored = new Set([
   ".git",
   ".agents",
@@ -58,17 +67,46 @@ const skills = fs.existsSync(skillsDir)
       .map((entry) => entry.name)
   : [];
 
+const descriptions = new Map();
+
 for (const skill of skills) {
   const directory = path.join(skillsDir, skill);
   const skillFile = path.join(directory, "SKILL.md");
-  if (!fs.existsSync(skillFile)) continue;
+  if (!fs.existsSync(skillFile)) {
+    errors.push(`${rel(directory)}: missing SKILL.md`);
+    continue;
+  }
   const text = fs.readFileSync(skillFile, "utf8");
   const frontmatter = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-  const name = frontmatter
-    ? (frontmatter[1].match(/^name:\s*(.+)$/m) || [])[1]?.trim()
-    : undefined;
+  const field = (name) => {
+    const match = frontmatter && frontmatter[1].match(new RegExp(`^${name}:\\s*(.+)$`, "m"));
+    return match ? match[1].trim() : undefined;
+  };
+  const unquote = (value) => (value || "").replace(/^["']|["']$/g, "");
+
+  const name = unquote(field("name"));
   if (name !== skill) {
     errors.push(`${rel(skillFile)}: frontmatter name ${name} != directory ${skill}`);
+  }
+
+  const description = unquote(field("description"));
+  if (!description) {
+    errors.push(`${rel(skillFile)}: frontmatter description is missing`);
+  } else if (descriptions.has(description)) {
+    errors.push(
+      `${rel(skillFile)}: description duplicates ${descriptions.get(description)}`,
+    );
+  } else {
+    descriptions.set(description, rel(skillFile));
+  }
+
+  const license = unquote(field("license"));
+  if (
+    license &&
+    license.toLowerCase() !== "apache-2.0" &&
+    !fs.existsSync(path.join(directory, "LICENSE"))
+  ) {
+    errors.push(`${rel(skillFile)}: license ${license} needs a LICENSE file next to SKILL.md`);
   }
 
   const references = path.join(directory, "references");
@@ -82,15 +120,35 @@ for (const skill of skills) {
   }
 }
 
-const rootNotice = fs.readFileSync(path.join(root, "NOTICE"), "utf8");
-const pin = (rootNotice.match(/Pinned revision:\s*([0-9a-f]{40})/) || [])[1];
-if (!pin) {
-  errors.push("NOTICE: pinned revision not found");
-} else {
-  for (const skill of skills) {
-    const notice = path.join(skillsDir, skill, "NOTICE");
-    if (fs.existsSync(notice) && !fs.readFileSync(notice, "utf8").includes(pin)) {
-      errors.push(`${rel(notice)}: pinned revision does not match NOTICE`);
+// Each adapted skill pins its own upstream revision. The root NOTICE is the
+// aggregate change log, so it must mention every skill pin; comparing against
+// the first root pin would break as soon as a second upstream is tracked.
+const rootNoticePath = path.join(root, "NOTICE");
+const rootNotice = fs.existsSync(rootNoticePath)
+  ? fs.readFileSync(rootNoticePath, "utf8")
+  : "";
+if (!rootNotice) {
+  errors.push("NOTICE: missing");
+}
+for (const skill of skills) {
+  const noticePath = path.join(skillsDir, skill, "NOTICE");
+  if (!fs.existsSync(noticePath)) continue;
+  const notice = fs.readFileSync(noticePath, "utf8");
+  const pins = [...notice.matchAll(/Pinned revision:\s*([0-9a-f]{40})/g)].map((match) => match[1]);
+  for (const pin of pins) {
+    if (!rootNotice.includes(pin)) {
+      errors.push(`${rel(noticePath)}: pinned revision ${pin} is not in the root NOTICE`);
+    }
+  }
+  if (pins.length) {
+    if (!rootNotice.split("\n").some((line) => line.trim() === `## ${skill}`)) {
+      errors.push(`${rel(noticePath)}: root NOTICE has no "## ${skill}" section`);
+    }
+    if (!/^- Source:/m.test(notice)) {
+      errors.push(`${rel(noticePath)}: adapted NOTICE needs a Source line`);
+    }
+    if (!/^- License:/m.test(notice)) {
+      errors.push(`${rel(noticePath)}: adapted NOTICE needs a License line`);
     }
   }
 }
@@ -110,6 +168,14 @@ if (!version) {
   }
   if (!readme.includes(`tree/v${version}/`)) {
     errors.push(`README.md: skills CLI URL does not use v${version}`);
+  }
+  const catalog = new Set(
+    [...readme.matchAll(/\.apm\/skills\/([^/)\s]+)\/SKILL\.md/g)].map((match) => match[1]),
+  );
+  for (const skill of skills) {
+    if (!catalog.has(skill)) {
+      errors.push(`README.md: no Skills table entry for ${skill}`);
+    }
   }
 }
 

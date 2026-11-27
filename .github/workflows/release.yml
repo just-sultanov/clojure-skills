@@ -35,18 +35,38 @@ jobs:
           --check-versions -o dist
       - name: Check the bundle contents
         run: |
-          bundle=$(ls -d dist/*/ | head -n1)
-          test -f "$bundle/LICENSE"
-          test -f "$bundle/README.md"
-          test -f "$bundle/CHANGELOG.md"
-          test -f "$bundle/plugin.json"
-          test -f "$bundle/mcp.json"
-          test -f "$bundle/skills/clojure-style/SKILL.md"
-          test -f "$bundle/skills/clojure-style/LICENSE"
-          test -f "$bundle/skills/clojure-style/NOTICE"
+          bundles=(dist/*/)
+          if [ "${#bundles[@]}" -ne 1 ] || [ ! -d "${bundles[0]}" ]; then
+            echo "expected exactly one bundle directory under dist/" >&2
+            exit 1
+          fi
+          bundle="${bundles[0]}"
+          require() {
+            test -f "$1" || { echo "missing $1 in the bundle" >&2; exit 1; }
+          }
+          require "$bundle/LICENSE"
+          require "$bundle/README.md"
+          require "$bundle/CHANGELOG.md"
+          require "$bundle/plugin.json"
+          require "$bundle/mcp.json"
+          for skill_dir in .apm/skills/*/; do
+            skill=$(basename "$skill_dir")
+            require "$bundle/skills/$skill/SKILL.md"
+            if [ -f "$skill_dir/LICENSE" ]; then
+              require "$bundle/skills/$skill/LICENSE"
+            fi
+            if [ -f "$skill_dir/NOTICE" ]; then
+              require "$bundle/skills/$skill/NOTICE"
+            fi
+          done
       - name: Archive and checksum
         run: |
-          bundle=$(ls -d dist/*/ | head -n1)
+          bundles=(dist/*/)
+          if [ "${#bundles[@]}" -ne 1 ] || [ ! -d "${bundles[0]}" ]; then
+            echo "expected exactly one bundle directory under dist/" >&2
+            exit 1
+          fi
+          bundle="${bundles[0]}"
           name=$(basename "$bundle")
           (cd "$bundle" && zip -qr "../$name.zip" .)
           (cd dist && sha256sum "$name.zip" > "$name.zip.sha256")

@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
-#MISE description="Lint Markdown, spelling, and the cljfmt asset"
+#MISE description="Lint Markdown, spelling, and every skill's Clojure assets"
 set -euo pipefail
 
 markdownlint-cli2 '**/*.md'
 typos
-clj-kondo --lint .apm/skills/clojure-style/assets/cljfmt.edn
+
+find .apm/skills -path '*/assets/*' -type f \( \
+  -name '*.clj' -o -name '*.cljs' -o -name '*.cljc' -o -name '*.cljx' \
+  -o -name '*.cljr' -o -name '*.bb' -o -name '*.cljd' -o -name '*.clje' \
+  -o -name '*.jank' -o -name '*.lg' -o -name '*.lpy' -o -name '*.edn' \
+  \) -exec clj-kondo --lint {} +

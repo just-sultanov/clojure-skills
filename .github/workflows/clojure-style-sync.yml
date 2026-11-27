@@ -1,7 +1,8 @@
 # Detect when bbatsov/clojure-style-guide moves past the revision pinned in
-# NOTICE and open a labeled issue with the upstream commits and changed
-# files. The issue is the work item for updating .apm/skills/clojure-style/
-# and bumping the pin; the workflow never edits the skill itself.
+# the skill's NOTICE and open a labeled issue with the upstream commits and
+# changed files. The issue is the work item for updating
+# .apm/skills/clojure-style/ and bumping the pin; the workflow never edits the
+# skill itself.
 name: clojure-style-sync
 
 on:
@@ -26,9 +27,13 @@ jobs:
             const LABEL = "clojure-style-sync";
 
             const match = fs
-              .readFileSync("NOTICE", "utf8")
+              .readFileSync(".apm/skills/clojure-style/NOTICE", "utf8")
               .match(/Pinned revision: ([0-9a-f]{40})/);
-            if (!match) throw new Error("Pinned revision not found in NOTICE");
+            if (!match) {
+              throw new Error(
+                "Pinned revision not found in .apm/skills/clojure-style/NOTICE",
+              );
+            }
             const pinned = match[1];
 
             const latest = await github.rest.repos.getLatestCommit({
@@ -90,7 +95,7 @@ jobs:
               "https://github.com/" + GUIDE.owner + "/" + GUIDE.repo + "/compare/" + pinned + "..." + GUIDE.ref;
 
             const body = [
-              "bbatsov/clojure-style-guide moved past the revision pinned in NOTICE.",
+              "bbatsov/clojure-style-guide moved past the revision pinned in `.apm/skills/clojure-style/NOTICE`.",
               "",
               "- Pinned: `" + pinned + "`",
               "- Latest: `" + head + "` (" + date + ")",
@@ -112,7 +117,7 @@ jobs:
               "",
               "1. Read the diff. Guide content lives in `README.adoc`; anything else is site/CI infrastructure.",
               "2. Update the affected rules in `.apm/skills/clojure-style/`, following AGENTS.md (no rule duplicated across files).",
-              "3. Bump `Pinned revision` in NOTICE to `" + head + "` and note rules added, removed, or changed. Infra-only changes need just the pin bump.",
+              "3. Bump `Pinned revision` in `.apm/skills/clojure-style/NOTICE` to `" + head + "`, add the new pin to the root NOTICE change log, and note rules added, removed, or changed. Infra-only changes need just the pin bump.",
               "4. Run `mise run check`, then commit and tag a new version.",
             ].join("\n");
 

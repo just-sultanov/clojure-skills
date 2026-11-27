@@ -1,7 +1,18 @@
 #!/usr/bin/env bash
 #MISE description="Show clojure-style-guide commits and files changed since the pinned revision"
 set -euo pipefail
-pinned=$(sed -n 's/.*Pinned revision: \([0-9a-f]\{40\}\).*/\1/p' NOTICE)
+# The pin lives with the skill so that several adapted skills can each track
+# their own upstream; the root NOTICE is only the aggregate change log.
+notice=.apm/skills/clojure-style/NOTICE
+pins=()
+while IFS= read -r pin; do
+  [ -n "$pin" ] && pins+=("$pin")
+done < <(sed -n 's/.*Pinned revision: \([0-9a-f]\{40\}\).*/\1/p' "$notice")
+if [ "${#pins[@]}" -ne 1 ]; then
+  echo "clojure-style:diff: expected one pinned revision in $notice" >&2
+  exit 1
+fi
+pinned="${pins[0]}"
 body=$(mktemp)
 trap 'rm -f "$body"' EXIT
 curl -fsSL "https://api.github.com/repos/bbatsov/clojure-style-guide/compare/${pinned}...master" -o "$body"
