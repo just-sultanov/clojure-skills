@@ -1,8 +1,12 @@
 # Publish a release when a v* tag is pushed. The tag is created locally by
-# `mise run release`; this workflow gates the pack (version alignment, clean
-# tree), packs the package with a .sha256 sidecar, and creates the GitHub
-# release for the tag. Follows the APM release guide:
-# https://microsoft.github.io/apm/producer/release-a-version/
+# `mise run release`; this workflow re-runs the checks, packs the Agent Plugin
+# bundle, writes a .sha256 sidecar, and creates the GitHub release with
+# generated notes.
+#
+# The format is explicit: `apm pack` defaults to the legacy Claude plugin
+# layout, which ships neither the root LICENSE nor README.md. The
+# `agent-plugin` format carries both, so the published bundle keeps the
+# package license next to the skill files.
 name: release
 
 on:
@@ -17,10 +21,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: microsoft/apm-action@v1
-        with:
-          mode: release
-          # Match the APM CLI that wrote apm.lock.yaml (see mise.lock).
-          apm-version: "0.39.0"
+      - uses: jdx/mise-action@v5
+      - run: mise run check
+      - name: Check that the tag matches the manifest version
+        run: |
+          version=$(sed -n 's/^version: //p' apm.yml)
+          test "v$version" = "$GITHUB_REF_NAME"
+      - name: Pack the bundle
+        run: >-
+          mise exec -- apm pack --format agent-plugin
+          --check-versions -o dist
+      - name: Archive and checksum
+        run: |
+          bundle=$(ls -d dist/*/ | head -n1)
+          name=$(basename "$bundle")
+          (cd "$bundle" && zip -qr "../$name.zip" .)
+          (cd dist && sha256sum "$name.zip" > "$name.zip.sha256")
+      - name: Create the GitHub release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.zip.sha256
+          --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
