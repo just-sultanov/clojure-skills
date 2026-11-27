@@ -27,10 +27,11 @@ mise run check
 
 git add apm.yml apm.lock.yaml README.md
 if git diff --cached --quiet; then
-  echo "release: version and lockfile unchanged; tagging HEAD as-is"
-else
-  git commit -m "release: v${version}"
+  echo "release: nothing to release; ${version} is already set." >&2
+  echo "release: bump the version in CHANGELOG.md and rerun, or tag the existing release commit." >&2
+  exit 1
 fi
+git commit -m "release: v${version}"
 git tag -a "v${version}" -m "v${version}"
 
 echo "Released v${version}. Push with: mise run publish"
