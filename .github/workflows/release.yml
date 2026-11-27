@@ -1,7 +1,7 @@
 # Publish a release when a v* tag is pushed. The tag is created locally by
 # `mise run release`; this workflow re-runs the checks, packs the Agent Plugin
-# bundle, writes a .sha256 sidecar, and creates the GitHub release with
-# generated notes.
+# bundle, verifies its contents, writes a .sha256 sidecar, and creates the
+# GitHub release with the CHANGELOG section for the tag as its notes.
 #
 # The format is explicit: `apm pack` defaults to the legacy Claude plugin
 # layout, which ships neither the root LICENSE nor README.md. The
@@ -33,15 +33,35 @@ jobs:
         run: >-
           mise exec -- apm pack --format agent-plugin
           --check-versions -o dist
+      - name: Check the bundle contents
+        run: |
+          bundle=$(ls -d dist/*/ | head -n1)
+          test -f "$bundle/LICENSE"
+          test -f "$bundle/README.md"
+          test -f "$bundle/CHANGELOG.md"
+          test -f "$bundle/plugin.json"
+          test -f "$bundle/mcp.json"
+          test -f "$bundle/skills/clojure-style/SKILL.md"
+          test -f "$bundle/skills/clojure-style/LICENSE"
+          test -f "$bundle/skills/clojure-style/NOTICE"
       - name: Archive and checksum
         run: |
           bundle=$(ls -d dist/*/ | head -n1)
           name=$(basename "$bundle")
           (cd "$bundle" && zip -qr "../$name.zip" .)
           (cd dist && sha256sum "$name.zip" > "$name.zip.sha256")
+      - name: Extract release notes
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v ver="$version" '
+            $0 ~ "^## \\[" ver "\\]" { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          test -s release-notes.md
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-
           gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.zip.sha256
-          --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+          --title "$GITHUB_REF_NAME" --notes-file release-notes.md --verify-tag

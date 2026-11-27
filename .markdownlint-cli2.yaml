@@ -7,6 +7,8 @@ config:
     line_length: 80
     code_blocks: false
     tables: false
+  MD024:
+    siblings_only: true
 
 # APM deploys generated copies of the skills; lint the source under .apm/ only.
 ignores:
