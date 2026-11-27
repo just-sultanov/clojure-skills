@@ -33,6 +33,10 @@ that addresses a form as text and owns brackets, layout, and validity.
   before the map, and tells the agent to call the script by its literal
   absolute path, which matches the pre-approved `allowed-tools` form in
   Claude Code.
+- `form-cli.md` gains an Examples section with one full invocation per
+  command plus `--line`, a stdin payload, and `--include-uneval`; the
+  `doc-examples` golden fixture now runs exactly the documented commands,
+  without `--no-format`, so every published example is pinned by a real run.
 - `bin/lint` lints skill `scripts/*.clj`; `bin/release` bumps the script's
   `VERSION` with `apm.yml`; `AGENTS.md` records the `scripts/` convention.
 - The README Why list and a `clojure-editing` section describe the skill.

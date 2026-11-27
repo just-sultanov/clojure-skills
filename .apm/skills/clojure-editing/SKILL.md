@@ -157,8 +157,8 @@ namespace.
 
 ## Reference map
 
-- [form-cli.md](references/form-cli.md) — invocation, commands, flags, exit
-  codes, pipeline, output, files, cljfmt.
+- [form-cli.md](references/form-cli.md) — invocation, commands, one example
+  per command, flags, exit codes, pipeline, output, files, cljfmt.
 - [addressing.md](references/addressing.md) — `--at` matching, `--line`,
   `--var`, `--in`.
 - [payloads.md](references/payloads.md) — `%0` and `%%`, what a payload

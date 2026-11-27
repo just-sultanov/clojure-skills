@@ -3,13 +3,19 @@ src/app.clj
 
 replace
 src/app.clj
+--line
+19
+--with
+(other)
+
+replace
+src/app.clj
 --in
 handler
 --at
 (send-email (:user req) (:msg req))
 --with
 (retry 3 %0)
---no-format
 
 insert
 src/app.clj
@@ -18,22 +24,31 @@ handler
 --after
 --with
 (defn health [] :ok)
---no-format
 
 append
 src/app.clj
---in
-ns
 --at
-(:require [clojure.string :as str])
+{:a 1 :b 2}
 --with
-[clojure.set :as set]
---no-format
+:c 3
 
 remove
 src/app.clj
---in
-process
+--var
+old-helper
+
+insert
+src/app.clj
 --at
-b
---no-format
+(other)
+--before
+--with
+-
+
+replace
+src/app.clj
+--at
+(legacy 1)
+--include-uneval
+--with
+(modern 2)

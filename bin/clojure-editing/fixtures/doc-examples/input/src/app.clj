@@ -9,3 +9,13 @@
 
 (defn handler [req]
   (send-email (:user req) (:msg req)))
+
+(def settings
+  {:a 1 :b 2})
+
+(defn old-helper []
+  (println :old))
+
+(prn-foo)
+
+#_(legacy 1)

@@ -105,7 +105,8 @@ was not exact; re-read the file before retrying.
 
 `insert` and `append` take one or more forms. `replace` takes exactly one; two
 forms in a `replace` payload is exit 1 (the payload parses, the shape is
-wrong).
+wrong). One full invocation per command is in the Examples section of
+[form-cli.md](form-cli.md).
 
 ## 7. `%0` means "keep the anchor"
 
