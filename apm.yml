@@ -1,7 +1,7 @@
 # APM package manifest.
 # Schema: https://microsoft.github.io/apm/reference/manifest-schema/
 name: clojure-skills
-version: 0.2.3
+version: 0.3.0
 description: Agent skills for working with Clojure
 author: Ilshat Sultanov
 license: Apache-2.0 AND CC-BY-3.0 AND EPL-1.0
