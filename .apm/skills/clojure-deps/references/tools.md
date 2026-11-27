@@ -7,8 +7,10 @@ alias keys are in [deps-edn.md](deps-edn.md).
 ## Ground rules
 
 - **A tool is a lib of functions, not a project.** Tool functions take one
-  map and run with a classpath that has no project deps or paths. Anything the
-  function needs from the project must be passed in.
+  map and run with a classpath that has no project deps or paths. Anything
+  the function needs from the project must be passed in;
+  `System/getProperty "clojure.basis"` is not the project basis for a tool
+  run.
 - **A tool alias is project config; an installed tool is user config.** Use
   `-T:alias` when the project should pin and share the tool. Install by name
   only for tools you run across projects.
@@ -17,6 +19,17 @@ alias keys are in [deps-edn.md](deps-edn.md).
   `deps.edn`.
 - **Name the function.** `-T` requires `fn` on the command line; `:exec-fn` is
   an `-X` key and is ignored by `-T`.
+- **Do not install tools in CI.** Use `-T:alias` with a pinned coordinate;
+  installing mutates the user config and makes the run order-dependent.
+- **Keep the tool's deps out of the project.** A tool alias's `:deps` replace
+  the project deps; adding a tool through `:extra-deps` in a project alias
+  leaks it onto the program classpath.
+- **Prefer `invoke-tool` over shelling out.** It returns data and preserves
+  exception data, so the caller can report the tool's failure without parsing
+  stderr.
+- **One process boundary.** `invoke-tool` starts the CLI again; do not call
+  it in a hot loop, and do not expect in-process state such as dynamic vars
+  to cross over.
 
 ## `-T` semantics
 
@@ -115,22 +128,3 @@ The protocol keys `:clojure.exec/invoke`, `:clojure.exec/out`, and
    :preserve-envelope true})
 ;; => {:tag :ret, :val "...", :out "...", :ms 42}
 ```
-
-## Rules
-
-- **The tool does not inherit the project.** Pass paths, namespaces, or config
-  explicitly; `System/getProperty "clojure.basis"` is not the project basis
-  for a tool run.
-- **`-T:alias` for shared tools, `-Tname` for personal ones.** A tool the
-  project depends on belongs in `deps.edn` where review and CI can see it.
-- **Do not install tools in CI.** Use `-T:alias` with a pinned coordinate;
-  installing mutates the user config and makes the run order-dependent.
-- **Keep the tool's deps out of the project.** A tool alias's `:deps` replace
-  the project deps; adding a tool through `:extra-deps` in a project alias
-  leaks it onto the program classpath.
-- **Prefer `invoke-tool` over shelling out.** It returns data and preserves
-  exception data, so the caller can report the tool's failure without parsing
-  stderr.
-- **One process boundary.** `invoke-tool` starts the CLI again; do not call it
-  in a hot loop, and do not expect in-process state such as dynamic vars to
-  cross over.

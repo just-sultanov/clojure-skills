@@ -10,17 +10,22 @@ Persistent dependencies are in `clojure-deps`; the version gate is in
   `"add-libs is only available at the REPL"` in a script or `-e` run. They
   are interactive tools, not a replacement for `deps.edn`.
 - **An added lib is not persisted.** It lives in this JVM. Put the coordinate
-  in `deps.edn` before the source depends on it, and restart.
+  in `deps.edn`, in the same change that starts using the namespace, and
+  restart.
 - **Adding never updates.** Libs already on the classpath are skipped, so
   `add-lib` cannot change a version. Restart for that.
 - **Resolve a set together.** `add-libs` resolves all requested libs in one
   pass, like one `:deps` map. Separate `add-lib` calls can pick versions that
   do not co-exist.
 - **Pin the coordinate.** Without one, the newest Maven version or git tag is
-  chosen, which is not reproducible.
+  chosen, which is not reproducible. An unpinned `add-lib` is fine for a quick
+  look; pin it before you rely on the result.
 - **The CLI does the work.** Resolution runs `clojure -T:deps` in a child
   process; the `clojure` command must be on `PATH`, at CLI 1.11.1.1347 or
   newer, with the project's repositories available.
+- **Require after adding.** `add-lib` adds paths, not namespaces.
+- **Do not use it before 1.12.** The functions require Clojure 1.12 or newer;
+  the gate and the release facts are in `clojure-versions`.
 
 ## The three functions
 
@@ -98,15 +103,3 @@ The file format, alias placement, and `-Stree` are in `clojure-deps`.
   have. Declare every lib in `deps.edn` for anything that must replay.
 - **Not a dependency solver for production.** Use it to try a lib; let
   `deps.edn` and `-Stree` decide what ships.
-
-## Rules
-
-- **Require after adding.** `add-lib` adds paths, not namespaces.
-- **One `add-libs` call for a related set.** Separate calls resolve
-  independently and can disagree on a shared transitive dep.
-- **Use an explicit coordinate.** An unpinned `add-lib` is fine for a quick
-  look, not for a decision; pin it before you rely on the result.
-- **Record before you code.** Move the coordinate into `deps.edn` in the same
-  change that starts using the namespace.
-- **Do not use it before 1.12.** The functions require Clojure 1.12 or newer;
-  the gate and the release facts are in `clojure-versions`.

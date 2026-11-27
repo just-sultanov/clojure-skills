@@ -15,7 +15,16 @@ Reloading is in [reload.md](reload.md).
   object that prints as `#object[...]` hides the data you need.
 - **Taps are global and effectful.** `tap>` discards without a registered
   tap, and a registered tap runs for every value the program sends. Add one
-  for the investigation and remove it.
+  for the investigation and remove it: a tap left in place keeps printing,
+  keeps a reference, and can change timing in the program under test.
+- **`source` is not a decompiler.** It reads the defining file from the
+  classpath; a compiled or generated var has no source to show.
+- **Use `resolve`, not `eval`.** `(resolve 'sym)` and `var-get` answer what a
+  name means here without evaluating arbitrary code.
+- **Do not `alter-var-root` to experiment.** It changes the running program
+  without a file; edit the source and reload instead.
+- **Keep the expression small.** A large form at the prompt is hard to
+  reproduce; bind the input first, then call the function.
 
 ## Documentation and source
 
@@ -112,19 +121,3 @@ when the value appears deep in a call chain:
   the program.
 - Taps receive every value the program sends, so remove an investigation tap
   before leaving.
-
-## Rules
-
-- **Require first.** Docs, source, and search see loaded namespaces only;
-  `dir`, `doc`, and `apropos` return nothing for a lib that was never
-  required.
-- **`source` is not a decompiler.** It reads the defining file from the
-  classpath; a compiled or generated var has no source to show.
-- **Use `resolve`, not `eval`.** `(resolve 'sym)` and `var-get` answer what a
-  name means here without evaluating arbitrary code.
-- **Do not `alter-var-root` to experiment.** It changes the running program
-  without a file; edit the source and reload instead.
-- **Keep the expression small.** A large form at the prompt is hard to
-  reproduce; bind the input first, then call the function.
-- **Remove investigation taps.** A tap left in place keeps printing, keeps a
-  reference, and can change timing in the program under test.

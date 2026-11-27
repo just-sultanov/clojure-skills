@@ -16,10 +16,22 @@ problems are in [reload.md](reload.md); test structure is in `clojure-style`.
   code.
 - **Shrink the input.** A failing call with five arguments becomes a failing
   call with one; stop when the form is small enough to paste into `-e`.
-- **A fix is a test.** The session proves the diagnosis, not the fix; add the
-  failing input to the suite and watch it fail, then pass.
+  Capture the exact input first: a reproduction with a re-typed input is a
+  different bug.
+- **A fix is a test.** The session proves the diagnosis, not the fix; add
+  the failing input to the suite and watch it fail, then pass. The exception
+  is fixed when that test passes and no neighboring test changed.
 - **Remove instrumentation.** Every `prn`, `tap>`, and temporary `def` added
   during the hunt is deleted before the change is done.
+- **Do not read only the top frame.** `pst` already drops
+  `clojure.lang.RestFn` and `clojure.lang.AFn`; the first frame in your
+  namespace is the one to inspect.
+- **Use `ex-data`, not string parsing.** A message is for humans; the data is
+  for the program and for the test fixture.
+- **Do not silence the report.** `--report none` before the cause is known
+  hides the only evidence.
+- **Do not fix at the prompt.** A corrected definition that exists only in
+  the session leaves the file broken; edit, reload, and test.
 
 ## At the REPL
 
@@ -135,19 +147,3 @@ an unknown tag.
   chain is a framework wrapper.
 - **A stale error.** Reload or restart before believing an exception that
   names a form you already changed; see [reload.md](reload.md).
-
-## Rules
-
-- **Do not read only the top frame.** `pst` already drops
-  `clojure.lang.RestFn` and `clojure.lang.AFn`; the first frame in your
-  namespace is the one to inspect.
-- **Use `ex-data`, not string parsing.** A message is for humans; the data is
-  for the program and for the test fixture.
-- **Capture the input.** A reproduction with a re-typed input is a different
-  bug; bind the exact value first.
-- **Do not silence the report.** `--report none` before the cause is known
-  hides the only evidence.
-- **Do not fix at the prompt.** A corrected definition that exists only in
-  the session leaves the file broken; edit, reload, and test.
-- **Write the regression test.** The exception is fixed when the test that
-  failed now passes and no neighboring test changed.

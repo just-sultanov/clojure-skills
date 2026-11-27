@@ -14,7 +14,16 @@ are in [deps-edn.md](deps-edn.md).
 - **One version value.** Define it once at the top of `build.clj`, pass it to
   `write-pom` and the artifact name, and let CI override it if needed.
 - **Build in `target/`.** Assemble into a class dir and write the artifact
-  there; ignore the directory in git.
+  there. Ignore `target/` and `classes/` in git: a jar in git is a release
+  artifact, not a source file.
+- **Clean before packaging.** A stale class dir ships deleted classes and old
+  resources. Every packaging target starts from `clean` or a fresh class dir.
+- **The pom comes from the basis.** Do not maintain a parallel dependency list
+  in a hand-written pom; `write-pom` uses the resolved deps.
+- **The uberjar includes what the program needs.** Compile the main namespace,
+  check dynamically loaded names, and exclude only files you can name.
+- **Keep target names stable.** CI, release notes, and the README refer to
+  `clean`, `jar`, and `uber`; renaming them breaks scripts outside the repo.
 
 ## Setup
 
@@ -190,16 +199,3 @@ clj -T:build jar :version '"1.2.3"'
 Upload `target/*.jar` (or the single artifact path) and keep the version value
 in one CI variable. A build that reads the version from the working tree but
 publishes under a tag produces two names for one artifact; pass the tag in.
-
-## Rules
-
-- **Clean before packaging.** A stale class dir ships deleted classes and old
-  resources. Every packaging target starts from `clean` or a fresh class dir.
-- **The pom comes from the basis.** Do not maintain a parallel dependency list
-  in a hand-written pom; `write-pom` uses the resolved deps.
-- **The uberjar includes what the program needs.** Compile the main namespace,
-  check dynamically loaded names, and exclude only files you can name.
-- **Do not commit build output.** Ignore `target/` and `classes/`; a jar in git
-  is a release artifact, not a source file.
-- **Keep target names stable.** CI, release notes, and the README refer to
-  `clean`, `jar`, and `uber`; renaming them breaks scripts outside the repo.

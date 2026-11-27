@@ -15,8 +15,23 @@ alias, starting a socket REPL, and shutting a session down. Reloading is in
   main instead, and `-X`/`-T` never start a REPL.
 - **The classpath is computed once.** A lib added to `deps.edn` after startup
   is invisible until the JVM restarts.
-- **A socket REPL is an unauthenticated shell over TCP.** The default
-  loopback binding is the only safety; never expose the port.
+- **A socket REPL is an unauthenticated shell over TCP.** It has no
+  authentication, no TLS, and the full authority of the process; the default
+  loopback binding is the only safety. For a remote host, tunnel it and
+  restrict access, and never expose the port.
+- **One `user.clj` per classpath.** The runtime loads `user.clj` from the
+  classpath at startup, before `-main`. Keep it in a development-only path
+  such as `dev/`, not in `src/` that ships in a jar, because every startup
+  pays its load time.
+- **`user` is not a project namespace.** `*ns*` starts as `user`; require and
+  enter the namespace under change before evaluating project code.
+- **Report before the main option.** `--report` is a `clojure.main` init
+  option: `clj -M --report stderr -m app`, not `-m app --report stderr`.
+- **The property is read once.** Changing `clojure.server.*` requires a
+  restart; use `start-server` for a server opened at runtime.
+- **A REPL alias is project config.** Record it in `deps.edn` with the paths
+  and deps the session needs, and name it in the project docs; do not rely on
+  a user-level alias.
 
 ## The CLI
 
@@ -120,22 +135,3 @@ can be stopped from its own session with `(stop-server)`.
   process; use it only when a normal exit is impossible.
 - Before leaving, remove temporary vars and stop servers you started. A
   process left running keeps its port, threads, and state.
-
-## Rules
-
-- **One `user.clj` per classpath.** The runtime loads `user.clj` from the
-  classpath at startup, before `-main`. Keep it in a development-only path
-  such as `dev/`, not in `src/` that ships in a jar, because every startup
-  pays its load time.
-- **`user` is not a project namespace.** `*ns*` starts as `user`; require and
-  enter the namespace under change before evaluating project code.
-- **Report before the main option.** `--report` is a `clojure.main` init
-  option: `clj -M --report stderr -m app`, not `-m app --report stderr`.
-- **The property is read once.** Changing `clojure.server.*` requires a
-  restart; use `start-server` for a server opened at runtime.
-- **Do not expose a socket REPL.** It has no authentication, no TLS, and the
-  full authority of the process. For a remote host, tunnel it and restrict
-  access.
-- **A REPL alias is project config.** Record it in `deps.edn` with the paths
-  and deps the session needs, and name it in the project docs; do not rely on
-  a user-level alias.

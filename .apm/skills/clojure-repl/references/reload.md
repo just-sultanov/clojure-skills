@@ -16,11 +16,15 @@ state a reload leaves behind. Starting a session is in [start.md](start.md);
   connections, and running threads keep their values.
 - **A record or protocol is a class.** Reloading `defrecord`, `deftype`, or
   `defprotocol` creates a new class; a value created before the reload is not
-  an `instance?` of the redefined type. Restart after changing their shape.
+  an `instance?` of the redefined type. Restart after changing their shape:
+  protocol, record, type, and macro changes are not reliably reloadable, and
+  a restart is cheaper than debugging the mismatch.
 - **A deleted var stays interned.** Reload does not remove a var that is no
   longer in the file; remove it with `ns-unmap` or restart.
 - **Reload the smallest set.** `:reload` for one file; `:reload-all` when a
   dependency changed, because it re-runs every lib that the target loads.
+- **Keep reloads reproducible.** A fix that needs three manual steps at the
+  prompt belongs in a test or a dev function in the project.
 
 ## Load and enter
 
@@ -110,17 +114,3 @@ A reload that prints nothing has not been verified. Confirm it:
 
 Then run the project's tests for the namespace, which is the check that
 survives the session.
-
-## Rules
-
-- **Require before entering.** The order is `require`, then `in-ns`; the
-  reverse marks the namespace loaded and leaves it empty.
-- **Do not use `ns` at the prompt to switch.** It refers `clojure.core` but
-  also marks the lib loaded; use `in-ns` and `refer-clojure` instead.
-- **Prefer `:reload`.** `:reload-all` can re-run initialization and side
-  effects in namespaces you did not edit.
-- **Restart for structural changes.** Protocol, record, type, and macro
-  changes are not reliably reloadable; a restart is cheaper than debugging
-  the mismatch.
-- **Keep reloads reproducible.** A fix that needs three manual steps at the
-  prompt belongs in a test or a dev function in the project.
