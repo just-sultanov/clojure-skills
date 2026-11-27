@@ -16,11 +16,13 @@ The task is idempotent; run it again after pulling tool changes.
 
 ```bash
 mise run fmt     # writes formatting
-mise run check   # format check, lint, APM audit and pack
+mise run check   # format, lint, docs, APM audit and pack
 ```
 
 `mise run check` regenerates `apm.lock.yaml` when a skill changed. Commit the
-lockfile with the skill change; CI rejects a stale one.
+lockfile with the skill change; CI rejects a stale one. `docs:check` validates
+relative links, skill frontmatter, the reference map, the NOTICE pin, and the
+changelog section for the current version.
 
 ## Changing a skill
 
@@ -33,12 +35,17 @@ lockfile with the skill change; CI rejects a stale one.
 - Keep the attribution current. The repository [NOTICE](NOTICE) holds the
   pinned upstream revision; `.apm/skills/clojure-style/NOTICE` travels with
   the installed skill. Update both when the source or the adaptation changes.
+- Add a `CHANGELOG.md` entry for every user-visible change. The release
+  workflow publishes that file as the GitHub release notes.
 
 ## Releases
 
-Maintainers release with `mise run release <version>` and `mise run publish`
-(see [README.md](README.md#releasing)). A published tag is never moved; ship a
-new version instead.
+Write the `## [<version>] - YYYY-MM-DD` section in
+[CHANGELOG.md](CHANGELOG.md) first: `mise run release <version>` refuses to
+tag without it, and the release workflow uses that section as the GitHub
+release notes. Then push with `mise run publish` (see
+[README.md](README.md#releasing)). A published tag is never moved; ship a new
+version instead.
 
 ## License
 

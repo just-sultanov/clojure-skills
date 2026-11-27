@@ -13,6 +13,7 @@ the reference an agent consults while running it.
 ```text
 apm.yml                  manifest: name, version, license, dependencies
 apm.lock.yaml            generated package state, committed
+CHANGELOG.md             release notes, one section per version
 .apm/skills/<skill-name>/
   SKILL.md               required
   NOTICE                 attribution, for skills adapted from another work
@@ -52,9 +53,25 @@ install it by tag. Keep these rules:
   `mise run apm:check` and commit the regenerated `apm.lock.yaml` with the
   skill change.
 - Releasing is `mise run release <version>`: it sets `version:` in `apm.yml`,
-  updates the README install line, regenerates the lockfile, commits the
-  release files, and tags `v<version>` on the same commit. Push with
+  updates the README install lines, regenerates the lockfile, commits the
+  release files, and tags `v<version>` on the same commit. It refuses to run
+  until `CHANGELOG.md` has a section for that version. Push with
   `mise run publish`. Never move a published tag.
+
+## Changelog
+
+`CHANGELOG.md` is the source of the GitHub release notes. Before a release,
+add a `## [<version>] - YYYY-MM-DD` section; `mise run release` checks that it
+exists, and the release workflow copies that section into the release body.
+
+- Write for consumers: group entries under `Added`, `Changed`, and `Fixed`,
+  name the skill or area, and include the install line and a Full Changelog
+  link.
+- A release with no user-visible change still needs a short section; say so
+  instead of omitting it.
+- Never rewrite a published section. Add a new version; consumers pin tags.
+- `docs:check` verifies that a section exists for the version in `apm.yml`,
+  and the release workflow fails when the section cannot be extracted.
 
 ## SKILL.md
 
@@ -105,9 +122,9 @@ Rules adapted from The Clojure Style Guide must stay attributable:
 - License: CC BY 3.0
 
 The repository `NOTICE` holds the pinned revision and the change log; the
-skill's own `.apm/skills/clojure-style/NOTICE` carries the attribution that
-travels with installed copies. Update both when the source or the adaptation
-changes.
+skill's own `.apm/skills/clojure-style/NOTICE` carries the attribution and the
+pinned revision that travel with installed copies. Update both when the source
+or the adaptation changes.
 
 The [clojure-style-sync workflow](.github/workflows/clojure-style-sync.yml)
 runs monthly and opens a `clojure-style-sync` issue when the guide moves past
@@ -123,11 +140,14 @@ Clojure core team.
 - `name` matches the directory.
 - `mise run check` passes, and `apm.lock.yaml` is committed with any change
   under `.apm/skills/` (the check regenerates it via `apm:check`).
-- Every link in `SKILL.md` and in `references/` resolves.
+- Every link in `SKILL.md` and in `references/` resolves; `docs:check` enforces
+  this together with the reference map and the NOTICE pin.
 - Every reference appears in the reference map.
 - No skill restates another skill's rules.
 - The guide revision in `NOTICE` is still the one the rules come from, and
   `.apm/skills/clojure-style/NOTICE` still matches it.
+- `CHANGELOG.md` has a section for the version in `apm.yml`, with an entry for
+  every user-visible change.
 
 The [hk](https://github.com/jdx/hk) pre-commit hook (see [hk.pkl](hk.pkl)) runs
 `mise run check` automatically before each commit; install it with
