@@ -4,6 +4,67 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-11-27
+
+REPL workflow. `clojure-repl` owns the interactive session: launch, reload,
+inspect, add a library, debug, and shut down.
+
+### Added
+
+- `clojure-repl`, a skill for starting a Clojure REPL and working in it: one
+  workflow, a checklist, and five references for starting, reloading,
+  inspecting, `add-lib`, and debugging.
+- Two pinned upstreams, `clojure/clojure-site` and `clojure/clojure`, both
+  EPL-1.0, with a `LICENSE`, a `NOTICE` that ships with the skill, a sync
+  workflow, and `mise run clojure-repl:diff`.
+- Coverage of `clojure.main` and socket REPLs, `require :reload`, the REPL
+  result vars, `tap>`, the 1.12 `add-lib`/`add-libs`/`sync-deps` flow, and
+  REPL and launcher error reporting.
+
+### Changed
+
+- The README Why list, Skills table, and license section name
+  `clojure-repl`; the root `NOTICE` records the new pins and the adaptation,
+  and `AGENTS.md` lists the skill in the adaptations table. The package
+  license is unchanged: the new skill is EPL 1.0, already in the union.
+
+### Verification
+
+Run with Clojure CLI 1.12.7.1681, Clojure 1.12.7, and JDK 21.0.13.1 against a
+project with `src/myproject/person_names.clj` and a socket server on port
+5561:
+
+```text
+$ clojure -M -e '*clojure-version*'
+{:major 1, :minor 12, :incremental 7, :qualifier nil}
+$ printf "(require '[myproject.person-names])\n..." | clojure -M
+user=> nil
+user=> "Ann"
+user=> [org.clojure/data.json]
+user=> nil
+user=> "{\"a\":1}"
+$ printf '(+ 2 3)\n:repl/quit\n' | nc -w 8 127.0.0.1 5561
+user=> 5
+```
+
+The reload reference was checked on the same project: after a function
+changed from `:one` to `:two`, `(require 'myproject.reloadable :reload)`
+returned `:two`; a var deleted from the file still resolved while a
+`defonce` kept its old value; a record instance created before a reload was
+not an `instance?` of the redefined record. `add-lib` outside a REPL threw
+`add-libs is only available at the REPL`, and a launcher error printed its
+full report only with `--report stderr`.
+
+### Install
+
+```bash
+apm install just-sultanov/clojure-skills#v0.6.0 --target agent-skills
+```
+
+**Full Changelog**: [v0.5.0...v0.6.0][0.5.0...0.6.0]
+
+[0.5.0...0.6.0]: https://github.com/just-sultanov/clojure-skills/compare/v0.5.0...v0.6.0
+
 ## [0.5.0] - 2026-11-27
 
 Dependencies. `clojure-deps` owns `deps.edn`, the Clojure CLI, tool

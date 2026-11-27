@@ -22,18 +22,20 @@ per source of truth:
 - `clojure-tooling` — installing and configuring the formatter, linter, and
   editor.
 - `clojure-deps` — `deps.edn`, the CLI, tools, and `tools.build`.
+- `clojure-repl` — starting, driving, and debugging a REPL session.
 
 Each skill is a short procedure, a review checklist, and topic references, so
 an agent loads detail only when it needs it.
 
 ## Skills
 
-| Skill                                                       | Use it when                                                                                                                                         |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`clojure-style`](.apm/skills/clojure-style/SKILL.md)       | Writing, reviewing, formatting, or refactoring Clojure code in any dialect; choosing idiomatic forms; applying the project's formatter and linter.  |
-| [`clojure-versions`](.apm/skills/clojure-versions/SKILL.md) | A project targets 1.12+; code may use 1.13 destructuring or another version-gated form; a Clojure or JDK version bump is planned.                   |
-| [`clojure-tooling`](.apm/skills/clojure-tooling/SKILL.md)   | Setting up or repairing cljfmt, clj-kondo, clojure-lsp, EditorConfig, or the format and lint steps of CI.                                           |
-| [`clojure-deps`](.apm/skills/clojure-deps/SKILL.md)         | Changing `deps.edn` and the Clojure CLI; adding coordinates or aliases; choosing exec modes; inspecting the classpath; packaging jars and uberjars. |
+| Skill                                                       | Use it when                                                                                                                                             |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`clojure-style`](.apm/skills/clojure-style/SKILL.md)       | Writing, reviewing, formatting, or refactoring Clojure code in any dialect; choosing idiomatic forms; applying the project's formatter and linter.      |
+| [`clojure-versions`](.apm/skills/clojure-versions/SKILL.md) | A project targets 1.12+; code may use 1.13 destructuring or another version-gated form; a Clojure or JDK version bump is planned.                       |
+| [`clojure-tooling`](.apm/skills/clojure-tooling/SKILL.md)   | Setting up or repairing cljfmt, clj-kondo, clojure-lsp, EditorConfig, or the format and lint steps of CI.                                               |
+| [`clojure-deps`](.apm/skills/clojure-deps/SKILL.md)         | Changing `deps.edn` and the Clojure CLI; adding coordinates or aliases; choosing exec modes; inspecting the classpath; packaging jars and uberjars.     |
+| [`clojure-repl`](.apm/skills/clojure-repl/SKILL.md)         | Starting or connecting `clojure.main` or a socket REPL; reloading namespaces; inspecting state; adding a library interactively; debugging an exception. |
 
 Skills live in `.apm/skills/<skill-name>/`. `apm install --skill <skill-name>`
 installs one; without `--skill`, APM installs every skill in the package.
@@ -109,6 +111,27 @@ clj -T:build jar                       # build from build.clj
 It also covers coordinates, alias merge rules, `-M`/`-X`/`-T`, installed
 tools, `invoke-tool`, and uberjars. The per-topic detail lives in its
 [references](.apm/skills/clojure-deps/references).
+
+### clojure-repl
+
+`clojure-repl` starts a REPL, loads the project into it, and keeps the session
+honest: reload from source, inspect without guessing, add a library for one
+session, and turn an exception into a reproduction:
+
+```bash
+clj -M:dev                       # REPL with the project's dev alias
+clj -J-Dclojure.server.repl='{:port 5555 :accept clojure.core.server/repl}'
+```
+
+```clojure
+(require 'my.app.core :reload)   ; re-read the edited file
+(add-lib 'org.clojure/data.json {:mvn/version "2.5.2"})
+```
+
+It also covers `clojure.main` options, socket servers, `doc`, `dir`,
+`source`, `apropos`, `tap>`, `*e`, the launcher error report, and clean
+shutdown. The per-topic detail lives in its
+[references](.apm/skills/clojure-repl/references).
 
 ## Install
 
@@ -291,9 +314,10 @@ The repository is licensed under the
 a skill without a `license:` line is Apache-2.0, and the package license in
 `apm.yml` is the union of them. Today that is
 `Apache-2.0 AND CC-BY-3.0 AND EPL-1.0 AND MIT`, because `clojure-style` is
-CC BY 3.0, `clojure-versions` and `clojure-deps` are adapted from Clojure
-project documentation under EPL 1.0, and `clojure-tooling` is adapted from the
-cljfmt, clj-kondo, and clojure-lsp documentation under EPL 1.0 and MIT.
+CC BY 3.0, `clojure-versions`, `clojure-deps`, and `clojure-repl` are adapted
+from Clojure project documentation under EPL 1.0, and `clojure-tooling` is
+adapted from the cljfmt, clj-kondo, and clojure-lsp documentation under
+EPL 1.0 and MIT.
 
 New skills are Apache-2.0 unless their `SKILL.md` declares another license. A
 skill that adapts third-party text keeps the source license in a `LICENSE` file
@@ -335,6 +359,14 @@ Miller, and contributors, and is licensed under
 [EPL 1.0](.apm/skills/clojure-deps/LICENSE). Its pinned revisions and change
 summary are in
 [.apm/skills/clojure-deps/NOTICE](.apm/skills/clojure-deps/NOTICE).
+
+The `clojure-repl` skill is adapted from
+[clojure/clojure-site](https://github.com/clojure/clojure-site) and
+[clojure/clojure](https://github.com/clojure/clojure) by Rich Hickey, Alex
+Miller, and contributors, and is licensed under
+[EPL 1.0](.apm/skills/clojure-repl/LICENSE). Its pinned revisions and change
+summary are in
+[.apm/skills/clojure-repl/NOTICE](.apm/skills/clojure-repl/NOTICE).
 
 ## Contributing
 

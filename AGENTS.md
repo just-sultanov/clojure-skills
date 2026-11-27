@@ -45,8 +45,8 @@ directory is.
 
 The manifest's `license:` is the union of the skill licenses. It is currently
 `Apache-2.0 AND CC-BY-3.0 AND EPL-1.0 AND MIT` because `clojure-style` is
-CC BY 3.0, `clojure-versions` and `clojure-deps` are EPL 1.0, and
-`clojure-tooling` is EPL 1.0 and MIT. When a skill adds a license, update
+CC BY 3.0, `clojure-versions`, `clojure-deps`, and `clojure-repl` are EPL 1.0,
+and `clojure-tooling` is EPL 1.0 and MIT. When a skill adds a license, update
 `apm.yml`, the README license section, and the README badge.
 
 ## APM package
@@ -202,6 +202,7 @@ Current adaptations:
 | `clojure-versions` | [clojure/clojure-site][clojure-site], [clojure/clojure][clojure-source]                                                                       | `.github/workflows/clojure-versions-sync.yml`, `mise run clojure-versions:diff` |
 | `clojure-tooling`  | [weavejester/cljfmt][cljfmt], [clj-kondo/clj-kondo][clj-kondo], [clojure-lsp/clojure-lsp][clojure-lsp]                                        | `.github/workflows/clojure-tooling-sync.yml`, `mise run clojure-tooling:diff`   |
 | `clojure-deps`     | [clojure/clojure-site][clojure-site], [clojure/tools.deps][tools-deps], [clojure/tools.build][tools-build], [clojure/clojure][clojure-source] | `.github/workflows/clojure-deps-sync.yml`, `mise run clojure-deps:diff`         |
+| `clojure-repl`     | [clojure/clojure-site][clojure-site], [clojure/clojure][clojure-source]                                                                       | `.github/workflows/clojure-repl-sync.yml`, `mise run clojure-repl:diff`         |
 
 [style-guide-source]: https://github.com/bbatsov/clojure-style-guide
 [clojure-site]: https://github.com/clojure/clojure-site

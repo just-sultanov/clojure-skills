@@ -250,6 +250,87 @@ deployments:
   content_hash: sha256:9da48c090dba06501c47852e9f93c2eed5c3c7f3cc948f143875f8e3366724c9
 - kind: project-relative
   target: agent-skills
+  value: .agents/skills/clojure-repl
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/clojure-repl/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:f3d8dc494be2e7ea9cd31ac2fb902e35dce7ff8181b9b30d05861b47c339cb25
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/clojure-repl/NOTICE
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:2f9ba90ec78e0a15a9f034094609082ebb8e8ffbc4619538c029d67cceda04ea
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/clojure-repl/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:cfcd379a328b4e8c005e559600900ee62312d1739e821723134a4db3f4c0af4b
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/clojure-repl/references/add-lib.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:0548b44c4d1ce2c540d1888791402ee7a34545f8edd84104db87805e4661895d
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/clojure-repl/references/debug.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:c55cbf7ddea23da717a411d62a3de402b7de516992f0860eac2f317def3298b3
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/clojure-repl/references/inspect.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:ffb0a0720536d5fb4e477e2b0fdd0f9b79ce021e5bd81392c40b06f63182f3bc
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/clojure-repl/references/reload.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:9ddf57243e13b2c419e1cdabe28df708a58415160ecf7bcf432f20a8c62eecd3
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/clojure-repl/references/start.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:21a04b320c1440cd52dd48dcb77834fc608f1fc728b9f21141419c8bad8276c3
+- kind: project-relative
+  target: agent-skills
   value: .agents/skills/clojure-style
   runtime: null
   scope: project
@@ -835,6 +916,87 @@ deployments:
   content_hash: sha256:9da48c090dba06501c47852e9f93c2eed5c3c7f3cc948f143875f8e3366724c9
 - kind: project-relative
   target: claude
+  value: .claude/skills/clojure-repl
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/clojure-repl/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:f3d8dc494be2e7ea9cd31ac2fb902e35dce7ff8181b9b30d05861b47c339cb25
+- kind: project-relative
+  target: claude
+  value: .claude/skills/clojure-repl/NOTICE
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:2f9ba90ec78e0a15a9f034094609082ebb8e8ffbc4619538c029d67cceda04ea
+- kind: project-relative
+  target: claude
+  value: .claude/skills/clojure-repl/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:cfcd379a328b4e8c005e559600900ee62312d1739e821723134a4db3f4c0af4b
+- kind: project-relative
+  target: claude
+  value: .claude/skills/clojure-repl/references/add-lib.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:0548b44c4d1ce2c540d1888791402ee7a34545f8edd84104db87805e4661895d
+- kind: project-relative
+  target: claude
+  value: .claude/skills/clojure-repl/references/debug.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:c55cbf7ddea23da717a411d62a3de402b7de516992f0860eac2f317def3298b3
+- kind: project-relative
+  target: claude
+  value: .claude/skills/clojure-repl/references/inspect.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:ffb0a0720536d5fb4e477e2b0fdd0f9b79ce021e5bd81392c40b06f63182f3bc
+- kind: project-relative
+  target: claude
+  value: .claude/skills/clojure-repl/references/reload.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:9ddf57243e13b2c419e1cdabe28df708a58415160ecf7bcf432f20a8c62eecd3
+- kind: project-relative
+  target: claude
+  value: .claude/skills/clojure-repl/references/start.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:21a04b320c1440cd52dd48dcb77834fc608f1fc728b9f21141419c8bad8276c3
+- kind: project-relative
+  target: claude
   value: .claude/skills/clojure-style
   runtime: null
   scope: project
@@ -1239,6 +1401,15 @@ local_deployed_files:
 - .agents/skills/clojure-deps/references/deps-edn.md
 - .agents/skills/clojure-deps/references/tools.md
 - .agents/skills/clojure-deps/references/troubleshooting.md
+- .agents/skills/clojure-repl
+- .agents/skills/clojure-repl/LICENSE
+- .agents/skills/clojure-repl/NOTICE
+- .agents/skills/clojure-repl/SKILL.md
+- .agents/skills/clojure-repl/references/add-lib.md
+- .agents/skills/clojure-repl/references/debug.md
+- .agents/skills/clojure-repl/references/inspect.md
+- .agents/skills/clojure-repl/references/reload.md
+- .agents/skills/clojure-repl/references/start.md
 - .agents/skills/clojure-style
 - .agents/skills/clojure-style/LICENSE
 - .agents/skills/clojure-style/NOTICE
@@ -1292,6 +1463,15 @@ local_deployed_files:
 - .claude/skills/clojure-deps/references/deps-edn.md
 - .claude/skills/clojure-deps/references/tools.md
 - .claude/skills/clojure-deps/references/troubleshooting.md
+- .claude/skills/clojure-repl
+- .claude/skills/clojure-repl/LICENSE
+- .claude/skills/clojure-repl/NOTICE
+- .claude/skills/clojure-repl/SKILL.md
+- .claude/skills/clojure-repl/references/add-lib.md
+- .claude/skills/clojure-repl/references/debug.md
+- .claude/skills/clojure-repl/references/inspect.md
+- .claude/skills/clojure-repl/references/reload.md
+- .claude/skills/clojure-repl/references/start.md
 - .claude/skills/clojure-style
 - .claude/skills/clojure-style/LICENSE
 - .claude/skills/clojure-style/NOTICE
@@ -1345,6 +1525,14 @@ local_deployed_file_hashes:
   .agents/skills/clojure-deps/references/deps-edn.md: sha256:ed15aedcb67fa5552ca785f916c80a43bec6513d45829d0303540437ef451f33
   .agents/skills/clojure-deps/references/tools.md: sha256:9c422f9c9361f95b552ff720d3c78e20d72fc310f368b7e0ab8e6697a11dffdf
   .agents/skills/clojure-deps/references/troubleshooting.md: sha256:9da48c090dba06501c47852e9f93c2eed5c3c7f3cc948f143875f8e3366724c9
+  .agents/skills/clojure-repl/LICENSE: sha256:f3d8dc494be2e7ea9cd31ac2fb902e35dce7ff8181b9b30d05861b47c339cb25
+  .agents/skills/clojure-repl/NOTICE: sha256:2f9ba90ec78e0a15a9f034094609082ebb8e8ffbc4619538c029d67cceda04ea
+  .agents/skills/clojure-repl/SKILL.md: sha256:cfcd379a328b4e8c005e559600900ee62312d1739e821723134a4db3f4c0af4b
+  .agents/skills/clojure-repl/references/add-lib.md: sha256:0548b44c4d1ce2c540d1888791402ee7a34545f8edd84104db87805e4661895d
+  .agents/skills/clojure-repl/references/debug.md: sha256:c55cbf7ddea23da717a411d62a3de402b7de516992f0860eac2f317def3298b3
+  .agents/skills/clojure-repl/references/inspect.md: sha256:ffb0a0720536d5fb4e477e2b0fdd0f9b79ce021e5bd81392c40b06f63182f3bc
+  .agents/skills/clojure-repl/references/reload.md: sha256:9ddf57243e13b2c419e1cdabe28df708a58415160ecf7bcf432f20a8c62eecd3
+  .agents/skills/clojure-repl/references/start.md: sha256:21a04b320c1440cd52dd48dcb77834fc608f1fc728b9f21141419c8bad8276c3
   .agents/skills/clojure-style/LICENSE: sha256:e6bc9e9c474700b708f568bac9e5a8a9bcb2b1dad53442f5ba449fcb848b8e76
   .agents/skills/clojure-style/NOTICE: sha256:e59bd462e5673f1837efef2e3331098a573464585321624f9a30cdf7b9394fb7
   .agents/skills/clojure-style/SKILL.md: sha256:7122c219b8efc5d8a0cb9879c0afa0bb0363a353375c3414ebf74bd0280c97ad
@@ -1394,6 +1582,14 @@ local_deployed_file_hashes:
   .claude/skills/clojure-deps/references/deps-edn.md: sha256:ed15aedcb67fa5552ca785f916c80a43bec6513d45829d0303540437ef451f33
   .claude/skills/clojure-deps/references/tools.md: sha256:9c422f9c9361f95b552ff720d3c78e20d72fc310f368b7e0ab8e6697a11dffdf
   .claude/skills/clojure-deps/references/troubleshooting.md: sha256:9da48c090dba06501c47852e9f93c2eed5c3c7f3cc948f143875f8e3366724c9
+  .claude/skills/clojure-repl/LICENSE: sha256:f3d8dc494be2e7ea9cd31ac2fb902e35dce7ff8181b9b30d05861b47c339cb25
+  .claude/skills/clojure-repl/NOTICE: sha256:2f9ba90ec78e0a15a9f034094609082ebb8e8ffbc4619538c029d67cceda04ea
+  .claude/skills/clojure-repl/SKILL.md: sha256:cfcd379a328b4e8c005e559600900ee62312d1739e821723134a4db3f4c0af4b
+  .claude/skills/clojure-repl/references/add-lib.md: sha256:0548b44c4d1ce2c540d1888791402ee7a34545f8edd84104db87805e4661895d
+  .claude/skills/clojure-repl/references/debug.md: sha256:c55cbf7ddea23da717a411d62a3de402b7de516992f0860eac2f317def3298b3
+  .claude/skills/clojure-repl/references/inspect.md: sha256:ffb0a0720536d5fb4e477e2b0fdd0f9b79ce021e5bd81392c40b06f63182f3bc
+  .claude/skills/clojure-repl/references/reload.md: sha256:9ddf57243e13b2c419e1cdabe28df708a58415160ecf7bcf432f20a8c62eecd3
+  .claude/skills/clojure-repl/references/start.md: sha256:21a04b320c1440cd52dd48dcb77834fc608f1fc728b9f21141419c8bad8276c3
   .claude/skills/clojure-style/LICENSE: sha256:e6bc9e9c474700b708f568bac9e5a8a9bcb2b1dad53442f5ba449fcb848b8e76
   .claude/skills/clojure-style/NOTICE: sha256:e59bd462e5673f1837efef2e3331098a573464585321624f9a30cdf7b9394fb7
   .claude/skills/clojure-style/SKILL.md: sha256:7122c219b8efc5d8a0cb9879c0afa0bb0363a353375c3414ebf74bd0280c97ad
