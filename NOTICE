@@ -6,10 +6,11 @@ Copyright 2026 Ilshat Sultanov
 This repository is licensed under the Apache License 2.0; see [LICENSE](LICENSE).
 A skill that is not Apache-2.0 carries its own license: `SKILL.md` declares it,
 and the license text sits in a `LICENSE` file next to that skill. Currently
-`clojure-style` is licensed under CC BY 3.0, `clojure-versions` under EPL-1.0,
-and `clojure-tooling` under EPL-1.0 AND MIT; see
+`clojure-style` is licensed under CC BY 3.0, `clojure-versions` and
+`clojure-deps` under EPL-1.0, and `clojure-tooling` under EPL-1.0 AND MIT; see
 [.apm/skills/clojure-style/LICENSE](.apm/skills/clojure-style/LICENSE),
 [.apm/skills/clojure-versions/LICENSE](.apm/skills/clojure-versions/LICENSE),
+[.apm/skills/clojure-deps/LICENSE](.apm/skills/clojure-deps/LICENSE),
 and
 [.apm/skills/clojure-tooling/LICENSE](.apm/skills/clojure-tooling/LICENSE).
 
@@ -171,3 +172,67 @@ The upstream documentation was condensed into one skill for coding agents:
 This is a community project. It is not affiliated with, endorsed by, or
 maintained by the maintainers of cljfmt, clj-kondo, clojure-lsp, or Clojure.
 "Clojure" is used descriptively to refer to the programming language.
+
+## clojure-deps
+
+The `clojure-deps` skill is adapted from the Clojure deps and CLI
+documentation, the `tools.deps` and `tools.build` repositories, and the
+`clojure.tools.deps.interop` docstring. It is licensed under EPL 1.0.
+
+### clojure/clojure-site
+
+- Upstream: clojure/clojure-site
+- Source: https://github.com/clojure/clojure-site
+- Author: Rich Hickey, Alex Miller, and contributors
+- License: EPL-1.0
+- Pinned revision: 1876dea7ac26592543a20064769e7eea011c6650 (2026-11-19)
+
+### clojure/tools.deps
+
+- Upstream: clojure/tools.deps
+- Source: https://github.com/clojure/tools.deps
+- Author: Rich Hickey, Alex Miller, and contributors
+- License: EPL-1.0
+- Pinned revision: 2a09cb8646c7cfc993a7a337d21169b51ee64aff (2026-11-19)
+
+### clojure/tools.build
+
+- Upstream: clojure/tools.build
+- Source: https://github.com/clojure/tools.build
+- Author: Rich Hickey, Alex Miller, and contributors
+- License: EPL-1.0
+- Pinned revision: aef6defb060f73940d283e521b1379c05f414265 (2026-05-28)
+
+### clojure/clojure
+
+- Upstream: clojure/clojure
+- Source: https://github.com/clojure/clojure
+- Author: Rich Hickey and contributors
+- License: EPL-1.0
+- Pinned revision: 92ce2a8524286f765be29779fdc6f96891453dd9 (2026-11-23)
+
+### Adaptation
+
+Copyright © 2026-present Ilshat Sultanov. The adapted text is licensed under
+the Eclipse Public License 1.0 (EPL-1.0).
+
+### Changes
+
+The upstream documentation was condensed into one skill for coding agents:
+
+- Coordinates, aliases, and procurer settings; CLI sources, exec modes, and
+  options; tools and `invoke-tool`; `tools.build`; and troubleshooting each
+  have one reference file.
+- Prose was rewritten as imperative instructions; examples were shortened and
+  the commands checked against the pinned revisions.
+- The examples use the current exec modes (`-M`, `-X`, `-T`). The guide's
+  REPL-only `-A` on non-REPL commands and its unqualified use of the
+  deprecated `:deps`/`:paths` synonyms were not carried over.
+- `invoke-tool` is documented with its 1.12 gate; the version fact lives in
+  `clojure-versions`.
+
+### Status
+
+This is a community project. It is not affiliated with, endorsed by, or
+maintained by the Clojure core team or Cognitect. "Clojure" is used
+descriptively to refer to the programming language.

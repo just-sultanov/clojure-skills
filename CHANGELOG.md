@@ -4,6 +4,56 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-11-27
+
+Dependencies. `clojure-deps` owns `deps.edn`, the Clojure CLI, tool
+invocation, and `tools.build`.
+
+### Added
+
+- `clojure-deps`, a skill for changing `deps.edn` and the Clojure CLI: one
+  workflow, a checklist, and five references for the file format, the CLI,
+  tools, builds, and troubleshooting.
+- Four pinned upstreams, `clojure/clojure-site`, `clojure/tools.deps`,
+  `clojure/tools.build`, and `clojure/clojure`, with an EPL 1.0 `LICENSE`, a
+  `NOTICE` that ships with the skill, a sync workflow, and
+  `mise run clojure-deps:diff`.
+- Coverage of the current exec modes (`-M`, `-X`, `-T`), coordinate types,
+  alias merge rules, installed tools and `invoke-tool`, and `tools.build`
+  targets for jars and uberjars.
+
+### Changed
+
+- The README Skills table and license section name `clojure-deps`; the root
+  `NOTICE` records the new upstream pins and the adaptation, and `AGENTS.md`
+  lists the skill in the adaptations table.
+
+### Verification
+
+Run in a scratch project with a `deps.edn`, `build.clj`, a `-main`, and a
+`:build` alias using `tools.build` 0.10.14:
+
+```text
+$ clojure -Srepro -Stree
+org.clojure/clojure 1.12.7
+  . org.clojure/spec.alpha 0.5.238
+  . org.clojure/core.specs.alpha 0.4.74
+$ clojure -Srepro -M:run
+started :ok
+$ clojure -Srepro -X clojure.core/prn :ok true
+{:ok true}
+$ clojure -Srepro -T:build jar && unzip -l target/lib1-0.1.0.jar
+... META-INF/maven/my/lib1/pom.xml
+... app.clj
+$ clojure -Srepro -T:build uber && java -jar target/lib1-0.1.0-standalone.jar
+started :ok
+$ clojure -Srepro -M -e \
+    "(require '[clojure.tools.deps.interop :as i]) \
+     (prn (i/invoke-tool {:tool-alias :build :fn 'build/describe \
+                          :args {:env :dev}}))"
+{:version "0.1.0", :params {:env :dev}}
+```
+
 ## [0.4.0] - 2026-11-27
 
 Tooling split. `clojure-tooling` owns tool setup and execution, and
