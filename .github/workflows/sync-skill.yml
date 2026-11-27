@@ -34,16 +34,26 @@ jobs:
           script: |
             const fs = require("fs");
             const path = require("path");
-            const { validateSkillNotice } = require(
+            const {
+              declaredLicense,
+              validateSkillNotice,
+            } = require(
               path.join(process.env.GITHUB_WORKSPACE, "bin", "notice", "parse.js"),
             );
 
             const skill = process.env.SKILL;
             const label = process.env.LABEL;
+            const skillDir = path.join(
+              process.env.GITHUB_WORKSPACE,
+              ".apm",
+              "skills",
+              skill,
+            );
             const noticePath = `.apm/skills/${skill}/NOTICE`;
             const { blocks, errors } = validateSkillNotice(
               fs.readFileSync(noticePath, "utf8"),
               skill,
+              declaredLicense(skillDir),
             );
             if (errors.length) {
               throw new Error(
