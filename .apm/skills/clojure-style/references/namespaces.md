@@ -100,6 +100,9 @@ segment.
 `clojure.string` may coexist with `clojure.core/str`; the alias `str` does not
 shadow the function.
 
+When both `clojure.data.xml` and `clojure.xml` are required, keep `data.xml`
+for the former to stay unique; the derivation example below shows that case.
+
 ## Deriving an alias
 
 For namespaces without an established alias, apply three rules in order:

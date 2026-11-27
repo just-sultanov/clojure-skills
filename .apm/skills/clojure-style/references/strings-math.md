@@ -6,8 +6,10 @@ aliases from [namespaces.md](namespaces.md): `str` and `math`.
 
 ## Strings
 
-Prefer `clojure.string` over `String` methods: it is portable across
-dialects and avoids reflection.
+Prefer `clojure.string` over `String` methods: it is portable and avoids
+reflection on untyped instance calls such as `.toUpperCase`. A static call
+like `String/join` does not reflect, but the namespace still reads better and
+works on ClojureScript.
 
 ```clojure
 (str/join ", " ["apple" "banana" "orange"])
@@ -22,7 +24,8 @@ ClojureScript joins the same way; its interop form is
 ## Math
 
 Prefer `clojure.math` over `java.lang.Math`. It is available since Clojure
-1.11 and avoids reflection.
+1.11, gives primitive-friendly wrappers, and has a ClojureScript counterpart,
+`cljs.math`.
 
 ```clojure
 (math/pow 2 5)
@@ -31,8 +34,9 @@ Prefer `clojure.math` over `java.lang.Math`. It is available since Clojure
 (Math/pow 2 5)
 ```
 
-ClojureScript and the other dialects use their host's math and string
-libraries; see [dialects.md](dialects.md).
+ClojureScript uses `cljs.math` for math and also has `clojure.string`; the
+other dialects use their host's standard library. See
+[dialects.md](dialects.md).
 
 ## Numbers
 

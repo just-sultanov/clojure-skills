@@ -40,9 +40,9 @@ is not in the guide (tooling setup), the reference says so.
 The 6 upstream commits between the previous pin and this one touch only CI and
 the site workflow; `README.adoc` is unchanged.
 
-A copy of the attribution travels with the skill in
+A copy of the attribution and the pinned revision travel with the skill in
 [.apm/skills/clojure-style/NOTICE](.apm/skills/clojure-style/NOTICE), so
-installed and packed copies keep it.
+installed and packed copies keep them.
 
 ### Status
 
