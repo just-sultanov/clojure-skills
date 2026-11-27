@@ -55,8 +55,8 @@ jobs:
             if [ -f "$skill_dir/LICENSE" ]; then
               require "$bundle/skills/$skill/LICENSE"
             fi
-            if [ -f "$skill_dir/NOTICE" ]; then
-              require "$bundle/skills/$skill/NOTICE"
+            if [ -f "$skill_dir/NOTICE.md" ]; then
+              require "$bundle/skills/$skill/NOTICE.md"
             fi
           done
       - name: Archive and checksum

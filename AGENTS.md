@@ -16,16 +16,16 @@ apm.yml                  manifest: name, version, license, dependencies
 apm.lock.yaml            generated package state, committed
 README.md                skill catalog: one table row per skill
 CHANGELOG.md             release notes, one section per version
-NOTICE                   aggregate attribution and upstream change log
+NOTICE.md                aggregate attribution and upstream change log
 .apm/skills/<skill-name>/
   SKILL.md               required
-  NOTICE                 attribution, for skills adapted from another work
+  NOTICE.md              attribution, for skills adapted from another work
   LICENSE                only when the skill has its own license
   references/*.md        topic detail, linked from SKILL.md
   scripts/*              a self-contained CLI with bb.edn and tests
   assets/*               configs or templates meant to be copied
 bin/<skill-name>/        per-skill tasks, e.g. diff for an upstream pin
-bin/notice/              shared NOTICE tasks: check, diff, test, and the
+bin/notice/              shared NOTICE.md tasks: check, diff, test, and the
                          parser they all require
 ```
 
@@ -39,9 +39,9 @@ The repository is Apache-2.0 (see `LICENSE`). A skill declares its license in
 `SKILL.md`; without a `license:` line it is Apache-2.0. A skill that adapts
 third-party text keeps the upstream license: put the license text in
 `.apm/skills/<skill-name>/LICENSE` and an attribution in
-`.apm/skills/<skill-name>/NOTICE` naming the author, source, license, pinned
+`.apm/skills/<skill-name>/NOTICE.md` naming the author, source, license, pinned
 revision, and changes. The attribution must ship with the skill: the
-repository `NOTICE` is not part of the bundle, the copy inside the skill
+repository `NOTICE.md` is not part of the bundle, the copy inside the skill
 directory is.
 
 The manifest's `license:` is the union of the skill licenses. It is currently
@@ -96,13 +96,13 @@ install it by tag. Keep these rules:
    invocation by absolute path. APM copies the tree verbatim and hashes bytes,
    not modes, so nothing may depend on the executable bit. Repo-only fixtures
    and the runner stay in `bin/<skill-name>/`.
-5. If the skill adapts third-party text, add `NOTICE` and, when the license is
-   not Apache-2.0, `LICENSE`; see "Skills adapted from upstream".
+5. If the skill adapts third-party text, add `NOTICE.md` and, when the license
+   is not Apache-2.0, `LICENSE`; see "Skills adapted from upstream".
 6. Add a row to the `## Skills` table in `README.md`, linking
    `.apm/skills/<skill-name>/SKILL.md`.
 7. If the skill tracks an upstream, add `bin/<skill-name>/diff` and a caller
    of `.github/workflows/sync-skill.yml` that reads the pins from the skill's
-   own `NOTICE`.
+   own `NOTICE.md`.
 8. Run `mise run check`; commit the regenerated `apm.lock.yaml` and a
    `CHANGELOG.md` entry for a user-visible change.
 
@@ -168,7 +168,7 @@ keys in the matching reference.
 
 ## Skills adapted from upstream
 
-A NOTICE carries one block per adapted upstream:
+A `NOTICE.md` carries one block per adapted upstream:
 
 ```text
 ## <owner>/<repo>
@@ -179,15 +179,16 @@ A NOTICE carries one block per adapted upstream:
 - Pinned revision: <40-hex sha> (<YYYY-MM-DD>)
 ```
 
-- The skill's own `NOTICE` is the source of truth: its blocks carry the pins,
-  the licenses, and a short change summary after them. One block per upstream;
-  a skill that adapts two repositories has two blocks. A NOTICE requires a
-  `license:` line in `SKILL.md`.
-- Keep the root `NOTICE` as the aggregate change log: a `## <skill>` section
-  per adapted skill, with the same fields repeated in a `### <owner>/<repo>`
-  block and the prose change log below it. `docs:check` fails when a skill pin
-  sits outside that skill's section, when a block lacks a required field or
-  uses a non-SPDX license, or when an adapted `NOTICE` has no `license:` line.
+- The skill's own `NOTICE.md` is the source of truth: its blocks carry the
+  pins, the licenses, and a short change summary after them. One block per
+  upstream; a skill that adapts two repositories has two blocks. A NOTICE.md
+  requires a `license:` line in `SKILL.md`.
+- Keep the root `NOTICE.md` as the aggregate change log: a `## <skill>`
+  section per adapted skill, with the same fields repeated in a
+  `### <owner>/<repo>` block and the prose change log below it. `docs:check`
+  fails when a skill pin sits outside that skill's section, when a block lacks
+  a required field or uses a non-SPDX license, or when an adapted `NOTICE.md`
+  has no `license:` line.
 - One parser, `bin/notice/parse.js`, serves the `notice:check`, `notice:diff`,
   and `notice:test` tasks, `docs:check`, `bin/<skill-name>/diff`, and
   `.github/workflows/sync-skill.yml`. A per-skill caller of the sync workflow
@@ -197,9 +198,9 @@ A NOTICE carries one block per adapted upstream:
 - `bin/notice/parse.test.js` and the two-pin fixture under
   `bin/notice/fixtures/` run as `mise run notice:test`; extend them when the
   format changes.
-- Update the affected rules, the skill `NOTICE` pin and date, and the root
-  `NOTICE` change log in one commit. Infra-only upstream changes need just the
-  pin bump.
+- Update the affected rules, the skill `NOTICE.md` pin and date, and the root
+  `NOTICE.md` change log in one commit. Infra-only upstream changes need just
+  the pin bump.
 - Do not add text that implies official status, endorsement, or maintenance by
   the upstream authors.
 
@@ -229,13 +230,13 @@ Current adaptations:
   under `.apm/skills/` (the check regenerates it via `apm:check`).
 - Every link in `SKILL.md` and in `references/` resolves; `docs:check` enforces
   this together with the reference map, frontmatter, README catalog, and
-  NOTICE blocks.
+  `NOTICE.md` blocks.
 - Every reference appears in the reference map.
 - Every skill has a row in the README Skills table.
 - A non-Apache `license:` has a `LICENSE` next to `SKILL.md`.
-- Each skill's pinned revision appears in the root `NOTICE`; the skill's own
-  NOTICE still matches the revision the rules come from.
-- The root `NOTICE` has a section for every adapted skill.
+- Each skill's pinned revision appears in the root `NOTICE.md`; the skill's
+  own `NOTICE.md` still matches the revision the rules come from.
+- The root `NOTICE.md` has a section for every adapted skill.
 - No skill restates another skill's rules.
 - `CHANGELOG.md` has a section for the version in `apm.yml`, with an entry for
   every user-visible change.

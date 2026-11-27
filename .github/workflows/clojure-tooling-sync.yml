@@ -1,5 +1,5 @@
 # Detect when an upstream of clojure-tooling moves past the revision pinned in
-# the skill's NOTICE and open labeled issues through the shared sync workflow.
+# the skill's NOTICE.md and open labeled issues through the shared sync workflow.
 # The issue is the work item for updating .apm/skills/clojure-tooling/ and
 # bumping the pin; the workflow never edits the skill itself.
 name: clojure-tooling-sync

@@ -121,7 +121,7 @@ Code, OpenCode, Codex, Cursor, and any other agent that reads `SKILL.md`.
   and names the deviation instead of reformatting it.
 - Not a guarantee: review the agent's diff before merging.
 - Not official: a skill adapted from an upstream guide is not endorsed by its
-  authors; the skill's `NOTICE` records the source and the license.
+  authors; the skill's `NOTICE.md` records the source and the license.
 
 ## Status
 
@@ -149,15 +149,13 @@ in [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
 The repository is licensed under the [Apache License 2.0](LICENSE). A skill
 without a `license:` line in its `SKILL.md` is Apache-2.0; a skill adapted
 from an upstream guide keeps that license in a `LICENSE` next to its
-`SKILL.md` and an attribution in its own `NOTICE`.
+`SKILL.md` and an attribution in its own `NOTICE.md`, which ships with the
+skill.
 
 The package license in [apm.yml](apm.yml) is the union of the skill licenses —
-today `Apache-2.0 AND CC-BY-3.0 AND EPL-1.0 AND MIT`: `clojure-style` adapts
-[The Clojure Style Guide](https://guide.clojure.style) under CC BY 3.0;
-`clojure-versions`, `clojure-deps`, and `clojure-repl` adapt Clojure project
-documentation under EPL 1.0; and `clojure-tooling` adapts the cljfmt,
-clj-kondo, and clojure-lsp documentation under EPL 1.0 and MIT. The full
-attribution and the upstream change log are in [NOTICE](NOTICE).
+today `Apache-2.0 AND CC-BY-3.0 AND EPL-1.0 AND MIT`, because five of the six
+skills adapt upstream documentation and keep its license. The per-skill map,
+the attribution, and the upstream change log are in [NOTICE.md](NOTICE.md).
 
 ## Contributing
 

@@ -16,8 +16,9 @@ EPL-1.0 AND MIT; see
 and
 [.apm/skills/clojure-tooling/LICENSE](.apm/skills/clojure-tooling/LICENSE).
 
-This file is the aggregate change log. Each adapted skill also carries its own
-`NOTICE` with the pinned revisions that travel with installed copies.
+This file is the aggregate change log. Adaptations: Copyright © 2026-present
+Ilshat Sultanov. Each adapted skill also carries its own `NOTICE.md` with the
+pinned revisions and the change summary that travel with installed copies.
 
 ## clojure-style
 
@@ -26,16 +27,11 @@ The `clojure-style` skill is adapted from **The Clojure Style Guide**.
 ### bbatsov/clojure-style-guide
 
 - Upstream: bbatsov/clojure-style-guide
-- Source: https://github.com/bbatsov/clojure-style-guide
-- Canonical: https://guide.clojure.style
+- Source: <https://github.com/bbatsov/clojure-style-guide>
+- Canonical: <https://guide.clojure.style>
 - Author: Bozhidar Batsov and contributors
 - License: CC-BY-3.0
 - Pinned revision: 4e097fe6f6895e21f0ea263df704d4863f3b2837 (2026-11-27)
-
-### Adaptation
-
-Copyright © 2026-present Ilshat Sultanov. The adapted text, the workflow, and
-the checklist are licensed under CC BY 3.0.
 
 ### Changes
 
@@ -66,14 +62,8 @@ Earlier upstream commits between the previous pin and this one touch only CI
 and the site workflow.
 
 A copy of the attribution and the pinned revision travel with the skill in
-[.apm/skills/clojure-style/NOTICE](.apm/skills/clojure-style/NOTICE), so
+[.apm/skills/clojure-style/NOTICE.md](.apm/skills/clojure-style/NOTICE.md), so
 installed and packed copies keep them.
-
-### Status
-
-This is a community project. It is not affiliated with, endorsed by, or
-maintained by the Clojure core team, Cognitect, or the editors of the style
-guide. “Clojure” is used descriptively to refer to the programming language.
 
 ## clojure-versions
 
@@ -84,7 +74,7 @@ EPL 1.0.
 ### clojure/clojure-site
 
 - Upstream: clojure/clojure-site
-- Source: https://github.com/clojure/clojure-site
+- Source: <https://github.com/clojure/clojure-site>
 - Author: Rich Hickey, Alex Miller, and contributors
 - License: EPL-1.0
 - Pinned revision: 1876dea7ac26592543a20064769e7eea011c6650 (2026-11-19)
@@ -92,15 +82,10 @@ EPL 1.0.
 ### clojure/clojure
 
 - Upstream: clojure/clojure
-- Source: https://github.com/clojure/clojure
+- Source: <https://github.com/clojure/clojure>
 - Author: Rich Hickey and contributors
 - License: EPL-1.0
 - Pinned revision: 92ce2a8524286f765be29779fdc6f96891453dd9 (2026-11-23)
-
-### Adaptation
-
-Copyright © 2026-present Ilshat Sultanov. The adapted text and the matrix are
-licensed under the Eclipse Public License 1.0 (EPL-1.0).
 
 ### Changes
 
@@ -115,12 +100,6 @@ The upstream pages and posts were condensed into one skill for coding agents:
 - `:defaults` is omitted: the upstream destructuring page still shows it, and
   Clojure 1.13.0-alpha9 removed it.
 
-### Status
-
-This is a community project. It is not affiliated with, endorsed by, or
-maintained by the Clojure core team or Cognitect. "Clojure" is used
-descriptively to refer to the programming language.
-
 ## clojure-tooling
 
 The `clojure-tooling` skill is adapted from the cljfmt, clj-kondo, and
@@ -131,7 +110,7 @@ from `clojure-style`.
 ### weavejester/cljfmt
 
 - Upstream: weavejester/cljfmt
-- Source: https://github.com/weavejester/cljfmt
+- Source: <https://github.com/weavejester/cljfmt>
 - Author: James Reeves and contributors
 - License: EPL-1.0
 - Pinned revision: 3488ca7972b56f0ce12954a1fb589d404c56f011 (2026-10-22)
@@ -139,7 +118,7 @@ from `clojure-style`.
 ### clj-kondo/clj-kondo
 
 - Upstream: clj-kondo/clj-kondo
-- Source: https://github.com/clj-kondo/clj-kondo
+- Source: <https://github.com/clj-kondo/clj-kondo>
 - Author: Michiel Borkent and contributors
 - License: EPL-1.0
 - Pinned revision: f6e3584038ce0c5a69c82cf8b728161a03ba127a (2026-11-26)
@@ -147,15 +126,10 @@ from `clojure-style`.
 ### clojure-lsp/clojure-lsp
 
 - Upstream: clojure-lsp/clojure-lsp
-- Source: https://github.com/clojure-lsp/clojure-lsp
+- Source: <https://github.com/clojure-lsp/clojure-lsp>
 - Author: clojure-lsp maintainers
 - License: MIT
 - Pinned revision: dcb0577d2cac5970d8a50780074b3ecb6956a88e (2026-11-26)
-
-### Adaptation
-
-Copyright © 2026-present Ilshat Sultanov. The adapted text and the workflow are
-licensed under EPL-1.0 and MIT, matching the upstream of each section.
 
 ### Changes
 
@@ -169,12 +143,6 @@ The upstream documentation was condensed into one skill for coding agents:
   under CC BY 3.0 and are EPL-1.0 here; the move is recorded in the 0.4.0
   changelog.
 
-### Status
-
-This is a community project. It is not affiliated with, endorsed by, or
-maintained by the maintainers of cljfmt, clj-kondo, clojure-lsp, or Clojure.
-"Clojure" is used descriptively to refer to the programming language.
-
 ## clojure-deps
 
 The `clojure-deps` skill is adapted from the Clojure deps and CLI
@@ -184,7 +152,7 @@ documentation, the `tools.deps` and `tools.build` repositories, and the
 ### clojure/clojure-site
 
 - Upstream: clojure/clojure-site
-- Source: https://github.com/clojure/clojure-site
+- Source: <https://github.com/clojure/clojure-site>
 - Author: Rich Hickey, Alex Miller, and contributors
 - License: EPL-1.0
 - Pinned revision: 1876dea7ac26592543a20064769e7eea011c6650 (2026-11-19)
@@ -192,7 +160,7 @@ documentation, the `tools.deps` and `tools.build` repositories, and the
 ### clojure/tools.deps
 
 - Upstream: clojure/tools.deps
-- Source: https://github.com/clojure/tools.deps
+- Source: <https://github.com/clojure/tools.deps>
 - Author: Rich Hickey, Alex Miller, and contributors
 - License: EPL-1.0
 - Pinned revision: 2a09cb8646c7cfc993a7a337d21169b51ee64aff (2026-11-19)
@@ -200,7 +168,7 @@ documentation, the `tools.deps` and `tools.build` repositories, and the
 ### clojure/tools.build
 
 - Upstream: clojure/tools.build
-- Source: https://github.com/clojure/tools.build
+- Source: <https://github.com/clojure/tools.build>
 - Author: Rich Hickey, Alex Miller, and contributors
 - License: EPL-1.0
 - Pinned revision: aef6defb060f73940d283e521b1379c05f414265 (2026-05-28)
@@ -208,15 +176,10 @@ documentation, the `tools.deps` and `tools.build` repositories, and the
 ### clojure/clojure
 
 - Upstream: clojure/clojure
-- Source: https://github.com/clojure/clojure
+- Source: <https://github.com/clojure/clojure>
 - Author: Rich Hickey and contributors
 - License: EPL-1.0
 - Pinned revision: 92ce2a8524286f765be29779fdc6f96891453dd9 (2026-11-23)
-
-### Adaptation
-
-Copyright © 2026-present Ilshat Sultanov. The adapted text is licensed under
-the Eclipse Public License 1.0 (EPL-1.0).
 
 ### Changes
 
@@ -233,12 +196,6 @@ The upstream documentation was condensed into one skill for coding agents:
 - `invoke-tool` is documented with its 1.12 gate; the version fact lives in
   `clojure-versions`.
 
-### Status
-
-This is a community project. It is not affiliated with, endorsed by, or
-maintained by the Clojure core team or Cognitect. "Clojure" is used
-descriptively to refer to the programming language.
-
 ## clojure-repl
 
 The `clojure-repl` skill is adapted from the Clojure REPL guide, the REPL and
@@ -247,7 +204,7 @@ main reference, and the Clojure REPL sources. It is licensed under EPL 1.0.
 ### clojure/clojure-site
 
 - Upstream: clojure/clojure-site
-- Source: https://github.com/clojure/clojure-site
+- Source: <https://github.com/clojure/clojure-site>
 - Author: Rich Hickey, Alex Miller, and contributors
 - License: EPL-1.0
 - Pinned revision: 1876dea7ac26592543a20064769e7eea011c6650 (2026-11-19)
@@ -255,15 +212,10 @@ main reference, and the Clojure REPL sources. It is licensed under EPL 1.0.
 ### clojure/clojure
 
 - Upstream: clojure/clojure
-- Source: https://github.com/clojure/clojure
+- Source: <https://github.com/clojure/clojure>
 - Author: Rich Hickey and contributors
 - License: EPL-1.0
 - Pinned revision: 92ce2a8524286f765be29779fdc6f96891453dd9 (2026-11-23)
-
-### Adaptation
-
-Copyright © 2026-present Ilshat Sultanov. The adapted text is licensed under
-the Eclipse Public License 1.0 (EPL-1.0).
 
 ### Changes
 
@@ -279,8 +231,9 @@ agents:
 - The 1.12 gate for `add-lib` and the 1.12.7 function serialization change
   are named in one line each; the version facts live in `clojure-versions`.
 
-### Status
+## Status
 
 This is a community project. It is not affiliated with, endorsed by, or
-maintained by the Clojure core team or Cognitect. "Clojure" is used
-descriptively to refer to the programming language.
+maintained by the Clojure core team, Cognitect, or the maintainers of any
+upstream named here. "Clojure" is used descriptively to refer to the
+programming language.

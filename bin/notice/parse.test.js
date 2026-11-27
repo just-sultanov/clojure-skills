@@ -13,8 +13,8 @@ const {
 const fixtures = path.join(__dirname, "fixtures", "two-pins");
 const read = (name) => fs.readFileSync(path.join(fixtures, name), "utf8");
 
-const notice = read("NOTICE");
-const rootNotice = read("root-NOTICE");
+const notice = read("NOTICE.md");
+const rootNotice = read("root-NOTICE.md");
 
 test("parses one block per adapted upstream", () => {
   const { blocks } = parseNotice(notice);
@@ -30,7 +30,7 @@ test("parses one block per adapted upstream", () => {
   );
 });
 
-test("a two-pin skill NOTICE and its root section pass", () => {
+test("a two-pin skill NOTICE.md and its root section pass", () => {
   const { blocks, errors } = validateSkillNotice(
     notice,
     "clojure-versions",
@@ -81,7 +81,9 @@ test("a missing root section fails", () => {
   const errors = validateRootNotice("# NOTICE\n", [
     { name: "clojure-versions", blocks },
   ]);
-  assert.ok(errors.includes('root NOTICE: no "## clojure-versions" section'));
+  assert.ok(
+    errors.includes('root NOTICE.md: no "## clojure-versions" section'),
+  );
 });
 
 test("each field is required", () => {

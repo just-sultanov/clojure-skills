@@ -9,7 +9,7 @@ license: EPL-1.0
 Owns the Clojure version story: which form needs which release, what a release
 changed, and how to move a project between versions. The text is adapted from
 the Clojure site and the Clojure change log under EPL 1.0; see
-[NOTICE](NOTICE).
+[NOTICE.md](NOTICE.md).
 
 ## Ground rules
 

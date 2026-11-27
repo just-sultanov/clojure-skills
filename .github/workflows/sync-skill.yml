@@ -1,5 +1,5 @@
 # Shared sync check: for one skill, compare every upstream pinned in its
-# NOTICE with that upstream's default branch and open one labeled issue per
+# NOTICE.md with that upstream's default branch and open one labeled issue per
 # moved upstream. The blocks come from bin/notice/parse.js, the same parser
 # that docs:check and bin/<skill>/diff use. A per-skill caller supplies the skill
 # name, the label, and the schedule; this workflow never edits the skill.
@@ -49,7 +49,7 @@ jobs:
               "skills",
               skill,
             );
-            const noticePath = `.apm/skills/${skill}/NOTICE`;
+            const noticePath = `.apm/skills/${skill}/NOTICE.md`;
             const { blocks, errors } = validateSkillNotice(
               fs.readFileSync(noticePath, "utf8"),
               skill,
@@ -158,7 +158,7 @@ jobs:
                 "",
                 "1. Read the diff. Adapt only the rules and paths this skill cites; ignore CI and site infrastructure.",
                 `2. Update the affected rules in \`.apm/skills/${skill}/\`, following AGENTS.md (no rule duplicated across files).`,
-                `3. Set \`Pinned revision\` in the \`## ${block.heading}\` block of \`${noticePath}\` to \`${head}\` (${date}), and do the same in the root \`NOTICE\`. Note rules added, removed, or changed; an infrastructure-only change needs just the pin bump.`,
+                `3. Set \`Pinned revision\` in the \`## ${block.heading}\` block of \`${noticePath}\` to \`${head}\` (${date}), and do the same in the root \`NOTICE.md\`. Note rules added, removed, or changed; an infrastructure-only change needs just the pin bump.`,
                 "4. Run `mise run check`, then commit and tag a new version.",
               ].join("\n");
 

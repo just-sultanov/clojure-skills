@@ -13,7 +13,7 @@ builds belong to `clojure-deps`; version gates, including the 1.12 `add-lib`
 requirement, belong to `clojure-versions`; nREPL and editor integrations are
 out of scope. The text is adapted from the Clojure REPL guide
 (<https://clojure.org/guides/repl>) and the Clojure REPL sources under EPL 1.0;
-see [NOTICE](NOTICE).
+see [NOTICE.md](NOTICE.md).
 
 ## Ground rules
 

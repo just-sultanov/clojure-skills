@@ -9,7 +9,7 @@ license: EPL-1.0 AND MIT
 Owns tool setup and execution: cljfmt, clj-kondo, clojure-lsp, the EditorConfig
 baseline, and the format and lint steps of CI. The style rules these tools
 approximate live in `clojure-style`. The text is adapted from the three tool
-repositories under EPL 1.0 and MIT; see [NOTICE](NOTICE).
+repositories under EPL 1.0 and MIT; see [NOTICE.md](NOTICE.md).
 
 ## Ground rules
 

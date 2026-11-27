@@ -121,8 +121,8 @@ for (const skill of skills) {
   }
 }
 
-// The root NOTICE is the aggregate change log. Its blocks, the per-skill
-// NOTICE blocks, and the pin-in-section rule belong to bin/notice/check,
+// The root NOTICE.md is the aggregate change log. Its blocks, the per-skill
+// NOTICE.md blocks, and the pin-in-section rule belong to bin/notice/check,
 // which this task depends on.
 const manifest = fs.readFileSync(path.join(root, "apm.yml"), "utf8");
 const version = (manifest.match(/^version:\s*(\S+)/m) || [])[1];

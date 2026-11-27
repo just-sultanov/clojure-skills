@@ -9,7 +9,7 @@ full license text is in [LICENSE](LICENSE) next to this file.
 ## clojure/clojure-site
 
 - Upstream: clojure/clojure-site
-- Source: https://github.com/clojure/clojure-site
+- Source: <https://github.com/clojure/clojure-site>
 - Author: Rich Hickey, Alex Miller, and contributors
 - License: EPL-1.0
 - Pinned revision: 1876dea7ac26592543a20064769e7eea011c6650 (2026-11-19)
@@ -17,7 +17,7 @@ full license text is in [LICENSE](LICENSE) next to this file.
 ## clojure/clojure
 
 - Upstream: clojure/clojure
-- Source: https://github.com/clojure/clojure
+- Source: <https://github.com/clojure/clojure>
 - Author: Rich Hickey and contributors
 - License: EPL-1.0
 - Pinned revision: 92ce2a8524286f765be29779fdc6f96891453dd9 (2026-11-23)
@@ -36,7 +36,7 @@ function serialization change are named in one line each; the version facts
 live in `clojure-versions`.
 
 The full upstream change log is in the repository
-[NOTICE](https://github.com/just-sultanov/clojure-skills/blob/main/NOTICE).
+[NOTICE.md](https://github.com/just-sultanov/clojure-skills/blob/main/NOTICE.md).
 
 This is a community project. It is not affiliated with, endorsed by, or
 maintained by the Clojure core team or Cognitect. "Clojure" is used

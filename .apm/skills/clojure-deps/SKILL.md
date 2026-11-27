@@ -11,7 +11,7 @@ aliases, exec modes, tool invocation, classpath inspection, and artifact
 builds. Version gates and JDK upgrades live in `clojure-versions`; tool
 installation and format/lint configuration live in `clojure-tooling`; a running
 REPL and `add-lib` live in `clojure-repl`. The text is adapted from the Clojure
-site, `tools.deps`, and `tools.build` under EPL 1.0; see [NOTICE](NOTICE).
+site, `tools.deps`, and `tools.build` under EPL 1.0; see [NOTICE.md](NOTICE.md).
 
 ## Ground rules
 

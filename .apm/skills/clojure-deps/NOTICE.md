@@ -9,7 +9,7 @@ is in [LICENSE](LICENSE) next to this file.
 ## clojure/clojure-site
 
 - Upstream: clojure/clojure-site
-- Source: https://github.com/clojure/clojure-site
+- Source: <https://github.com/clojure/clojure-site>
 - Author: Rich Hickey, Alex Miller, and contributors
 - License: EPL-1.0
 - Pinned revision: 1876dea7ac26592543a20064769e7eea011c6650 (2026-11-19)
@@ -17,7 +17,7 @@ is in [LICENSE](LICENSE) next to this file.
 ## clojure/tools.deps
 
 - Upstream: clojure/tools.deps
-- Source: https://github.com/clojure/tools.deps
+- Source: <https://github.com/clojure/tools.deps>
 - Author: Rich Hickey, Alex Miller, and contributors
 - License: EPL-1.0
 - Pinned revision: 2a09cb8646c7cfc993a7a337d21169b51ee64aff (2026-11-19)
@@ -25,7 +25,7 @@ is in [LICENSE](LICENSE) next to this file.
 ## clojure/tools.build
 
 - Upstream: clojure/tools.build
-- Source: https://github.com/clojure/tools.build
+- Source: <https://github.com/clojure/tools.build>
 - Author: Rich Hickey, Alex Miller, and contributors
 - License: EPL-1.0
 - Pinned revision: aef6defb060f73940d283e521b1379c05f414265 (2026-05-28)
@@ -33,7 +33,7 @@ is in [LICENSE](LICENSE) next to this file.
 ## clojure/clojure
 
 - Upstream: clojure/clojure
-- Source: https://github.com/clojure/clojure
+- Source: <https://github.com/clojure/clojure>
 - Author: Rich Hickey and contributors
 - License: EPL-1.0
 - Pinned revision: 92ce2a8524286f765be29779fdc6f96891453dd9 (2026-11-23)
@@ -52,7 +52,7 @@ behavior come from the `clojure.tools.deps.interop` docstring and the function
 execution protocol; the 1.12 gate belongs to `clojure-versions`.
 
 The full upstream change log is in the repository
-[NOTICE](https://github.com/just-sultanov/clojure-skills/blob/main/NOTICE).
+[NOTICE.md](https://github.com/just-sultanov/clojure-skills/blob/main/NOTICE.md).
 
 This is a community project. It is not affiliated with, endorsed by, or
 maintained by the Clojure core team or Cognitect. "Clojure" is used

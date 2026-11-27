@@ -2,17 +2,13 @@
 "use strict";
 
 // Prints the upstream commits that moved past every pin in one skill's
-// NOTICE. Usage: mise run notice:diff -- <skill>, for example
+// NOTICE.md. Usage: mise run notice:diff -- <skill>, for example
 // `mise run notice:diff -- clojure-style`. The sync workflow reads the same
 // blocks through parse.js.
 
 const fs = require("node:fs");
 const path = require("node:path");
-const {
-  declaredLicense,
-  repoRoot,
-  validateSkillNotice,
-} = require("./parse");
+const { declaredLicense, repoRoot, validateSkillNotice } = require("./parse");
 
 const skill = process.argv[2];
 if (!skill) {
@@ -21,7 +17,7 @@ if (!skill) {
 }
 
 const skillDir = path.join(repoRoot(), ".apm", "skills", skill);
-const noticePath = path.join(skillDir, "NOTICE");
+const noticePath = path.join(skillDir, "NOTICE.md");
 if (!fs.existsSync(noticePath)) {
   console.error(`notice:diff: ${noticePath} does not exist`);
   process.exit(1);

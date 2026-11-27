@@ -8,12 +8,21 @@ All notable changes to this package are documented here. The format follows
 
 ### Changed
 
+- The root `NOTICE.md` and every skill `NOTICE.md` carry the `.md` extension:
+  the content is Markdown, and GitHub renders only recognized extensions. The
+  blocks, pins, and dates are unchanged; the notice tooling, the sync
+  workflows, and the release bundle check read `NOTICE.md`.
+- The root `NOTICE.md` states the adaptation copyright and the
+  community-project status once each, instead of one `### Adaptation` and one
+  `### Status` block per skill; the upstream blocks and pins are unchanged.
+- The README license section names the package union and links
+  `NOTICE.md`, instead of restating the per-skill upstream map.
 - The README is consumer-facing only: the six per-skill blurbs, the repository
   layout tree, the release flow, the development detail, and the per-skill
   attribution paragraphs moved out in favour of a compact example section and
-  links to `AGENTS.md`, `CONTRIBUTING.md`, and `NOTICE`, which own that detail.
-  `CONTRIBUTING.md` links the release rules in `AGENTS.md` instead of the cut
-  README anchor.
+  links to `AGENTS.md`, `CONTRIBUTING.md`, and `NOTICE.md`, which own that
+  detail. `CONTRIBUTING.md` links the release rules in `AGENTS.md` instead of
+  the cut README anchor.
 
 ## [0.8.0] - 2026-11-28
 

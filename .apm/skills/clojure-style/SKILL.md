@@ -10,7 +10,7 @@ Apply the community Clojure style guide to code you write or review. The
 canonical guide is <https://guide.clojure.style>; this skill turns it into a
 pass over a file or diff. The text is adapted from
 [bbatsov/clojure-style-guide](https://github.com/bbatsov/clojure-style-guide)
-under CC BY 3.0; see [NOTICE](NOTICE).
+under CC BY 3.0; see [NOTICE.md](NOTICE.md).
 
 This skill covers the baseline that holds on every supported release. The Java
 interop and map destructuring added in Clojure 1.12 and 1.13 live in

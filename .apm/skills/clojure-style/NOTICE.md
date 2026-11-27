@@ -9,8 +9,8 @@ is in [LICENSE](LICENSE) next to this file.
 ## bbatsov/clojure-style-guide
 
 - Upstream: bbatsov/clojure-style-guide
-- Source: https://github.com/bbatsov/clojure-style-guide
-- Canonical: https://guide.clojure.style
+- Source: <https://github.com/bbatsov/clojure-style-guide>
+- Canonical: <https://guide.clojure.style>
 - Author: Bozhidar Batsov and contributors
 - License: CC-BY-3.0
 - Pinned revision: 4e097fe6f6895e21f0ea263df704d4863f3b2837 (2026-11-27)
@@ -28,7 +28,7 @@ skill carried until 0.4.0 moved to `clojure-tooling` and are licensed there
 under EPL-1.0; tags before the move keep the CC BY 3.0 copies.
 
 The full upstream change log is in the repository
-[NOTICE](https://github.com/just-sultanov/clojure-skills/blob/main/NOTICE).
+[NOTICE.md](https://github.com/just-sultanov/clojure-skills/blob/main/NOTICE.md).
 
 This is a community project. It is not affiliated with, endorsed by, or
 maintained by the Clojure core team, Cognitect, or the editors of the style

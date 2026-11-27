@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
-#MISE description="Test the NOTICE parser against the two-pin fixture"
+#MISE description="Test the NOTICE.md parser against the two-pin fixture"
 set -euo pipefail
 exec node --test "$(dirname "$0")/parse.test.js"

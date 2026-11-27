@@ -10,7 +10,7 @@
 - [ ] `apm.lock.yaml` is updated when a skill changed.
 - [ ] Links and the reference map are updated.
 - [ ] A new skill has a README Skills row, a unique description, and its
-      NOTICE pin in the root NOTICE.
+      NOTICE.md pin in the root NOTICE.md.
 - [ ] No generated files (`.agents/`, `.claude/`, `apm_modules/`) are edited.
 
 ## Release notes

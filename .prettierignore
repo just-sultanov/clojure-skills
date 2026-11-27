@@ -13,5 +13,5 @@ apm_modules/
 build/
 apm.lock.yaml
 
+# License texts are plain ASCII; the notice is Markdown and is formatted.
 LICENSE
-NOTICE

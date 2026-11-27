@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="Validate every NOTICE block and its pin in the root NOTICE"
+#MISE description="Validate every NOTICE.md block and its pin in the root NOTICE.md"
 set -euo pipefail
 # The format rules live in parse.js, which the sync workflow loads too.
 exec node "$(dirname "$0")/check.js"

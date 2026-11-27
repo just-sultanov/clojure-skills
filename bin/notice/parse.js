@@ -1,7 +1,7 @@
 "use strict";
 
-// One NOTICE format for every adapted skill and for the aggregate root
-// NOTICE: a block per adapted upstream, headed by `<owner>/<repo>` and
+// One NOTICE.md format for every adapted skill and for the aggregate root
+// NOTICE.md: a block per adapted upstream, headed by `<owner>/<repo>` and
 // carrying its own pinned revision. The `notice:*` tasks validate the blocks;
 // `notice:diff` and the sync workflow read them, so the format rules live
 // here only. This file is not executable, so mise does not expose it as a
@@ -52,7 +52,7 @@ function parseNotice(text) {
   return { blocks };
 }
 
-// Splits the root NOTICE into its `## <skill>` sections.
+// Splits the root NOTICE.md into its `## <skill>` sections.
 function parseRootSections(text) {
   const sections = [];
   for (const part of text.split(/^## /m).slice(1)) {
@@ -109,11 +109,11 @@ function blockErrors(block, label, level) {
   return errors;
 }
 
-// Validates one adapted skill's NOTICE against the license declared in its
+// Validates one adapted skill's NOTICE.md against the license declared in its
 // SKILL.md. Returns the parsed blocks so the root check can compare the two
 // files.
 function validateSkillNotice(text, skill, license) {
-  const label = `${skill} NOTICE`;
+  const label = `${skill} NOTICE.md`;
   const { blocks } = parseNotice(text);
   const errors = [];
   if (!blocks.length) {
@@ -153,7 +153,7 @@ function validateSkillNotice(text, skill, license) {
   return { blocks, errors };
 }
 
-// Validates the root NOTICE against the skills' blocks: every skill gets its
+// Validates the root NOTICE.md against the skills' blocks: every skill gets its
 // own `## <skill>` section, and each pin sits inside it.
 function validateRootNotice(text, skills) {
   const errors = [];
@@ -161,31 +161,33 @@ function validateRootNotice(text, skills) {
   const byName = new Map();
   for (const section of sections) {
     if (byName.has(section.name)) {
-      errors.push(`root NOTICE: duplicate "## ${section.name}" section`);
+      errors.push(`root NOTICE.md: duplicate "## ${section.name}" section`);
     }
     byName.set(section.name, section);
     if (UPSTREAM.test(section.name)) {
       errors.push(
-        `root NOTICE: "## ${section.name}" is an upstream; nest it under a "## <skill>" section`,
+        `root NOTICE.md: "## ${section.name}" is an upstream; nest it under a "## <skill>" section`,
       );
     }
     const { blocks } = parseNotice(section.text);
     for (const block of blocks) {
-      errors.push(...blockErrors(block, `root NOTICE "## ${section.name}"`, 3));
+      errors.push(
+        ...blockErrors(block, `root NOTICE.md "## ${section.name}"`, 3),
+      );
     }
   }
   for (const skill of skills) {
     if (!skill.blocks.length) continue;
     const section = byName.get(skill.name);
     if (!section) {
-      errors.push(`root NOTICE: no "## ${skill.name}" section`);
+      errors.push(`root NOTICE.md: no "## ${skill.name}" section`);
       continue;
     }
     for (const block of skill.blocks) {
       const pin = block.fields["Pinned revision"];
       if (pin && !section.text.includes(pin)) {
         errors.push(
-          `root NOTICE: "## ${skill.name}" does not mention the ${block.heading} pin ${pin}`,
+          `root NOTICE.md: "## ${skill.name}" does not mention the ${block.heading} pin ${pin}`,
         );
       }
     }
@@ -219,8 +221,7 @@ function declaredLicense(skillDir) {
   const frontmatter = fs
     .readFileSync(skillFile, "utf8")
     .match(/^---\r?\n([\s\S]*?)\r?\n---/);
-  const field =
-    frontmatter && frontmatter[1].match(/^license:\s*(.+)$/m);
+  const field = frontmatter && frontmatter[1].match(/^license:\s*(.+)$/m);
   if (!field) return undefined;
   return field[1].trim().replace(/^["']|["']$/g, "");
 }
