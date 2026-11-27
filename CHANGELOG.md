@@ -4,6 +4,17 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- The README is consumer-facing only: the six per-skill blurbs, the repository
+  layout tree, the release flow, the development detail, and the per-skill
+  attribution paragraphs moved out in favour of a compact example section and
+  links to `AGENTS.md`, `CONTRIBUTING.md`, and `NOTICE`, which own that detail.
+  `CONTRIBUTING.md` links the release rules in `AGENTS.md` instead of the cut
+  README anchor.
+
 ## [0.8.0] - 2026-11-28
 
 One rules section per reference, and a tighter README.

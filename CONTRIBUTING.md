@@ -55,9 +55,9 @@ runs the NOTICE parser's unit tests and two-pin fixture through its
 Write the `## [<version>] - YYYY-MM-DD` section in
 [CHANGELOG.md](CHANGELOG.md) first: `mise run release <version>` refuses to
 tag without it, and the release workflow uses that section as the GitHub
-release notes. Then push with `mise run publish` (see
-[README.md](README.md#releasing)). A published tag is never moved; ship a new
-version instead.
+release notes. Then push with `mise run publish`. The release rules,
+including that a published tag is never moved, are in
+[AGENTS.md](AGENTS.md).
 
 ## License
 
