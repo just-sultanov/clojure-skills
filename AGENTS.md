@@ -24,7 +24,8 @@ NOTICE                   aggregate attribution and upstream change log
   references/*.md        topic detail, linked from SKILL.md
   assets/*               configs or templates meant to be copied
 bin/<skill-name>/        per-skill tasks, e.g. diff for an upstream pin
-lib/                     shared tooling: the NOTICE parser and its tests
+bin/notice/              shared NOTICE tasks: check, diff, test, and the
+                         parser they all require
 ```
 
 The directory name and the `name` in frontmatter must match. Use lowercase
@@ -169,14 +170,15 @@ A NOTICE carries one block per adapted upstream:
   block and the prose change log below it. `docs:check` fails when a skill pin
   sits outside that skill's section, when a block lacks a required field or
   uses a non-SPDX license, or when an adapted `NOTICE` has no `license:` line.
-- One parser, `lib/notice.js`, serves `docs:check`, `bin/<skill-name>/diff`,
-  and `.github/workflows/sync-skill.yml`. A per-skill caller of the sync
-  workflow supplies the skill name and its issue label; the diff task and the
-  workflow both read `Upstream` and `Pinned revision` from every block.
-  Adding another adapted skill must not change which revision an existing one
-  compares.
-- `lib/notice.test.js` and the two-pin fixture under `lib/test/fixtures/` run
-  in `docs:check`; extend them when the format changes.
+- One parser, `bin/notice/parse.js`, serves the `notice:check`, `notice:diff`,
+  and `notice:test` tasks, `docs:check`, `bin/<skill-name>/diff`, and
+  `.github/workflows/sync-skill.yml`. A per-skill caller of the sync workflow
+  supplies the skill name and its issue label; the diff task and the workflow
+  both read `Upstream` and `Pinned revision` from every block. Adding another
+  adapted skill must not change which revision an existing one compares.
+- `bin/notice/parse.test.js` and the two-pin fixture under
+  `bin/notice/fixtures/` run as `mise run notice:test`; extend them when the
+  format changes.
 - Update the affected rules, the skill `NOTICE` pin and date, and the root
   `NOTICE` change log in one commit. Infra-only upstream changes need just the
   pin bump.

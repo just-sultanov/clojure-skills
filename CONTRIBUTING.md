@@ -26,9 +26,10 @@ README Skills table, a non-Apache license file, the NOTICE block format (one
 block per adapted upstream, with `Upstream`, `Source`, `Author`, `License`, and
 `Pinned revision`), each pin inside that skill's section of the root
 [NOTICE](NOTICE), and the changelog section for the current version. It also
-runs the NOTICE parser's unit tests and two-pin fixture; the parser lives in
-[lib/notice.js](lib/notice.js) and is shared with `mise run <skill>:diff` and
-the sync workflow.
+runs the NOTICE parser's unit tests and two-pin fixture through its
+`notice:test` and `notice:check` dependencies; the parser lives in
+[bin/notice/parse.js](bin/notice/parse.js) and is shared with
+`mise run <skill>:diff` and the sync workflow.
 
 ## Changing a skill
 

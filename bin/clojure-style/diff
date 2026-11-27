@@ -2,6 +2,5 @@
 #MISE description="Show upstream commits since every revision pinned in this skill's NOTICE"
 set -euo pipefail
 # The pins live with the skill so that each adapted skill tracks its own
-# upstreams; lib/notice.js parses them for this task and the sync workflow.
-exec node "$(dirname "$0")/../../lib/notice-diff.js" \
-  .apm/skills/clojure-style/NOTICE
+# upstreams; bin/notice/diff parses them for this task and the sync workflow.
+exec "$(dirname "$0")/../notice/diff" clojure-style

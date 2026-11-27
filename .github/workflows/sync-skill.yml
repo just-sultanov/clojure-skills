@@ -1,7 +1,7 @@
 # Shared sync check: for one skill, compare every upstream pinned in its
 # NOTICE with that upstream's default branch and open one labeled issue per
-# moved upstream. The blocks come from lib/notice.js, the same parser that
-# docs:check and bin/<skill>/diff use. A per-skill caller supplies the skill
+# moved upstream. The blocks come from bin/notice/parse.js, the same parser
+# that docs:check and bin/<skill>/diff use. A per-skill caller supplies the skill
 # name, the label, and the schedule; this workflow never edits the skill.
 name: sync-skill
 
@@ -35,7 +35,7 @@ jobs:
             const fs = require("fs");
             const path = require("path");
             const { validateSkillNotice } = require(
-              path.join(process.env.GITHUB_WORKSPACE, "lib", "notice.js"),
+              path.join(process.env.GITHUB_WORKSPACE, "bin", "notice", "parse.js"),
             );
 
             const skill = process.env.SKILL;

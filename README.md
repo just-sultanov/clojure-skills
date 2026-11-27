@@ -135,8 +135,7 @@ README.md               skill catalog and install/development guide
       LICENSE           skill-specific license, when not Apache-2.0
       references/       one topic per file, linked from SKILL.md
       assets/           configs or templates a user copies into a project
-bin/                    mise tasks; per-skill tasks live in bin/<skill-name>/
-lib/                    shared tooling: the NOTICE parser and its tests
+bin/                    mise tasks; shared NOTICE tasks live in bin/notice/
 ```
 
 Each skill is a self-contained directory under `.apm/skills/`; more skills will
@@ -169,8 +168,10 @@ mise run apm:install  # redeploy the skills into this repo
 ```
 
 `mise run <skill>:diff` lists the upstream commits each pinned revision of
-that skill is missing; it reads the skill's `NOTICE` through `lib/notice.js`,
-the same parser the sync workflow uses.
+that skill is missing. The `notice:*` tasks in `bin/notice/` read every NOTICE
+block through one parser: `notice:check` validates the blocks,
+`notice:test` runs the parser tests and the two-pin fixture, and the sync
+workflow loads the same parser.
 
 `mise run check` includes `apm:check`, which rewrites `apm.lock.yaml` when a
 skill changed: run it before committing and stage the updated lockfile. CI
@@ -180,16 +181,15 @@ stale lockfile, so a stale one fails the build.
 `docs:check` verifies that every relative link resolves, that each skill
 directory has a `SKILL.md` with a matching name and a unique description, that
 every reference appears in the reference map, that a non-Apache `license:` has
-a `LICENSE` next to `SKILL.md`, and that every skill appears in the README
-Skills table. It also parses the notices: an adapted skill's `NOTICE` needs a
-`license:` line in `SKILL.md` and one block per upstream, headed
-`## <owner>/<repo>` and carrying `Upstream`, `Source`, `Author`, `License`
-(one SPDX id), and `Pinned revision: <40-hex sha> (<YYYY-MM-DD>)`; each pin
-must appear inside that skill's `## <skill>` section of the root
-[NOTICE](NOTICE), whose blocks repeat the same fields at `###` level. Finally
-it checks that `CHANGELOG.md` has a section for the version in `apm.yml`. The
-parser's unit tests and a two-pin fixture under [lib/](lib) run as part of
-`docs:check`.
+a `LICENSE` next to `SKILL.md`, that every skill appears in the README Skills
+table, and that `CHANGELOG.md` has a section for the version in `apm.yml`. It
+depends on `notice:check`, which requires a `license:` line in an adapted
+skill's `SKILL.md` and one block per upstream, headed `## <owner>/<repo>` and
+carrying `Upstream`, `Source`, `Author`, `License` (one SPDX id), and
+`Pinned revision: <40-hex sha> (<YYYY-MM-DD>)`; each pin must appear inside
+that skill's `## <skill>` section of the root [NOTICE](NOTICE), whose blocks
+repeat the same fields at `###` level. It also depends on `notice:test`, which
+runs the parser's unit tests and the two-pin fixture.
 
 Git hooks are managed by [hk](https://github.com/jdx/hk); `mise run setup`
 installs the hook and the toolchain. The hook runs `mise run check` before

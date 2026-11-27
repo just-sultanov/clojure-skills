@@ -1,38 +1,39 @@
 #!/usr/bin/env node
 "use strict";
 
-// Prints the upstream commits that moved past every pin in a skill's NOTICE.
-// Usage: node lib/notice-diff.js <path-to-NOTICE>
-// The sync workflow reads the same blocks through lib/notice.js.
+// Prints the upstream commits that moved past every pin in one skill's
+// NOTICE. Usage: mise run notice:diff -- <skill>, for example
+// `mise run notice:diff -- clojure-style`. The sync workflow reads the same
+// blocks through parse.js.
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { validateSkillNotice } = require("./notice");
+const {
+  declaredLicense,
+  repoRoot,
+  validateSkillNotice,
+} = require("./parse");
 
-const file = process.argv[2];
-if (!file) {
-  console.error("usage: node lib/notice-diff.js <path-to-NOTICE>");
+const skill = process.argv[2];
+if (!skill) {
+  console.error("usage: mise run notice:diff -- <skill>");
   process.exit(2);
 }
 
-const noticePath = path.resolve(file);
-const skillDir = path.dirname(noticePath);
-const skill = path.basename(skillDir);
-
-function declaredLicense() {
-  const text = fs.readFileSync(path.join(skillDir, "SKILL.md"), "utf8");
-  const frontmatter = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-  const match = frontmatter && frontmatter[1].match(/^license:\s*(.+)$/m);
-  return match ? match[1].trim().replace(/^["']|["']$/g, "") : undefined;
+const skillDir = path.join(repoRoot(), ".apm", "skills", skill);
+const noticePath = path.join(skillDir, "NOTICE");
+if (!fs.existsSync(noticePath)) {
+  console.error(`notice:diff: ${noticePath} does not exist`);
+  process.exit(1);
 }
 
 const { blocks, errors } = validateSkillNotice(
   fs.readFileSync(noticePath, "utf8"),
   skill,
-  declaredLicense(),
+  declaredLicense(skillDir),
 );
 if (errors.length) {
-  for (const error of errors) console.error(`notice-diff: ${error}`);
+  for (const error of errors) console.error(`notice:diff: ${error}`);
   process.exit(1);
 }
 
@@ -85,7 +86,7 @@ async function main() {
       await report(block);
     } catch (error) {
       failed = true;
-      console.error(`notice-diff: ${error.message}`);
+      console.error(`notice:diff: ${error.message}`);
     }
   }
   process.exit(failed ? 1 : 0);

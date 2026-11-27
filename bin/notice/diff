@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="List upstream commits since every revision pinned in a skill's NOTICE"
+set -euo pipefail
+# Usage: mise run notice:diff -- <skill>, e.g. mise run notice:diff -- clojure-style
+exec node "$(dirname "$0")/diff.js" "$@"

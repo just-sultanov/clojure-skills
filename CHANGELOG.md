@@ -13,9 +13,10 @@ Multi-upstream NOTICE tooling. No skill rules changed.
 - One `NOTICE` block per adapted upstream: a `## <owner>/<repo>` heading with
   `Upstream`, `Source`, `Author`, `License` (one SPDX id), and
   `Pinned revision: <40-hex sha> (<YYYY-MM-DD>)`.
-- `lib/notice.js`, one parser for those blocks, shared by `docs:check`,
-  `mise run clojure-style:diff`, and the sync workflow, with unit tests and a
-  two-pin fixture.
+- `bin/notice/`, one parser for those blocks plus the `notice:check`,
+  `notice:diff`, and `notice:test` tasks, shared with `docs:check`, the
+  per-skill diff, and the sync workflow, with unit tests and a two-pin
+  fixture.
 - `.github/workflows/sync-skill.yml`, a reusable check that opens one issue
   per moved upstream of a skill.
 - `mise run clojure-style:diff` now reports every pinned upstream instead of
@@ -26,8 +27,9 @@ Multi-upstream NOTICE tooling. No skill rules changed.
 - The root `NOTICE` repeats each upstream block at `###` level inside the
   skill's `## <skill>` section, so a pin cannot drift into another skill's
   section.
-- `docs:check` validates every block field and requires an adapted skill's
-  `license:` to equal the licenses of its upstreams.
+- `docs:check` now depends on `notice:check`, which validates every block
+  field and requires an adapted skill's `license:` to equal the licenses of
+  its upstreams, and on `notice:test`.
 - `clojure-style-sync.yml` is now a thin caller of the shared sync workflow.
 
 ### Install

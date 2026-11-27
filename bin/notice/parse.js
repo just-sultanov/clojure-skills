@@ -2,9 +2,14 @@
 
 // One NOTICE format for every adapted skill and for the aggregate root
 // NOTICE: a block per adapted upstream, headed by `<owner>/<repo>` and
-// carrying its own pinned revision. `docs:check` validates the blocks, and
-// `lib/notice-diff.js` and the sync workflow read the same blocks, so the
-// rules live here only.
+// carrying its own pinned revision. The `notice:*` tasks validate the blocks;
+// `notice:diff` and the sync workflow read them, so the format rules live
+// here only. This file is not executable, so mise does not expose it as a
+// task.
+
+const { execFileSync } = require("node:child_process");
+const fs = require("node:fs");
+const path = require("node:path");
 
 const FIELDS = ["Upstream", "Source", "Author", "License", "Pinned revision"];
 const UPSTREAM = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
@@ -189,8 +194,33 @@ function validateRootNotice(text, skills) {
 }
 
 module.exports = {
+  declaredLicense,
   parseNotice,
   parseRootSections,
+  repoRoot,
   validateSkillNotice,
   validateRootNotice,
 };
+
+function repoRoot() {
+  try {
+    return execFileSync("git", ["rev-parse", "--show-toplevel"], {
+      encoding: "utf8",
+    }).trim();
+  } catch {
+    return process.cwd();
+  }
+}
+
+// Reads the `license:` a skill declares in its SKILL.md frontmatter.
+function declaredLicense(skillDir) {
+  const skillFile = path.join(skillDir, "SKILL.md");
+  if (!fs.existsSync(skillFile)) return undefined;
+  const frontmatter = fs
+    .readFileSync(skillFile, "utf8")
+    .match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  const field =
+    frontmatter && frontmatter[1].match(/^license:\s*(.+)$/m);
+  if (!field) return undefined;
+  return field[1].trim().replace(/^["']|["']$/g, "");
+}

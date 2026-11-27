@@ -8,9 +8,9 @@ const {
   parseNotice,
   validateSkillNotice,
   validateRootNotice,
-} = require("./notice");
+} = require("./parse");
 
-const fixtures = path.join(__dirname, "test", "fixtures", "two-pins");
+const fixtures = path.join(__dirname, "fixtures", "two-pins");
 const read = (name) => fs.readFileSync(path.join(fixtures, name), "utf8");
 
 const notice = read("NOTICE");
