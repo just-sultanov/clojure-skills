@@ -12,6 +12,8 @@ All notable changes to this package are documented here. The format follows
   rather than rules.
 - `clojure-editing` states the embedding rights model: the script edits the
   path it is given and the project owns review and ownership rules.
+- The sync workflow reads every open issue, closes superseded duplicates, and
+  shows only changed files the skill cites.
 
 ### Fixed
 

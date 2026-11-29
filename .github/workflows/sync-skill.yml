@@ -63,6 +63,23 @@ jobs:
               skill,
             );
             const noticePath = `.apm/skills/${skill}/NOTICE.md`;
+            const citedPaths = new Set();
+            const referencesDir = path.join(skillDir, "references");
+            const skillFiles = [path.join(skillDir, "SKILL.md")];
+            if (fs.existsSync(referencesDir)) {
+              for (const name of fs.readdirSync(referencesDir)) {
+                if (name.endsWith(".md")) {
+                  skillFiles.push(path.join(referencesDir, name));
+                }
+              }
+            }
+            const filePath =
+              /^[A-Za-z0-9_.@-]+(?:\/[A-Za-z0-9_.@-]+)*\.(?:clj|cljs|cljc|cljx|edn|md|java|xml|json|ya?ml)$/;
+            for (const file of skillFiles) {
+              for (const match of fs.readFileSync(file, "utf8").matchAll(/`([^`\s]+)`/g)) {
+                if (filePath.test(match[1])) citedPaths.add(match[1]);
+              }
+            }
             const { blocks, errors } = validateSkillNotice(
               fs.readFileSync(noticePath, "utf8"),
               skill,
@@ -74,12 +91,16 @@ jobs:
               );
             }
 
-            const { data: openIssues } = await github.rest.issues.listForRepo({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              state: "open",
-              labels: label,
-            });
+            const openIssues = await github.paginate(
+              github.rest.issues.listForRepo,
+              {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                state: "open",
+                labels: label,
+                per_page: 100,
+              },
+            );
 
             let ready = false;
             async function ensureLabel() {
@@ -138,15 +159,23 @@ jobs:
                 );
               }
               const changed = compare.files || [];
-              const fileLines = changed
+              const cited = changed.filter((file) => citedPaths.has(file.filename));
+              const shown = cited.length ? cited : changed;
+              const omitted = changed.length - shown.length;
+              const fileLines = shown
                 .slice(0, fileCap)
                 .map(
                   (f) =>
                     `| ${f.status} | +${f.additions} / -${f.deletions} | \`${cell(f.filename)}\` |`,
                 );
-              if (changed.length > fileCap) {
+              if (shown.length > fileCap) {
                 fileLines.push(
-                  `| … | … | ${changed.length - fileCap} more files not shown |`,
+                  `| … | … | ${shown.length - fileCap} more cited files not shown |`,
+                );
+              }
+              if (omitted > 0) {
+                fileLines.push(
+                  `| … | … | ${omitted} changed file(s) not cited by this skill; see the full diff |`,
                 );
               }
               const compareUrl = `https://github.com/${block.heading}/compare/${pinned}...${head}`;
@@ -179,12 +208,34 @@ jobs:
                 "4. Run `mise run check`, then commit and tag a new version.",
               ].join("\n");
 
-              const existing = openIssues.find((issue) =>
-                issue.title.startsWith(`${skill}-sync: ${block.heading} `),
+              const prefix = `${skill}-sync: ${block.heading} `;
+              const matches = openIssues.filter((issue) =>
+                issue.title.startsWith(prefix),
               );
+              const existing =
+                matches.find((issue) => issue.title.includes(shortHead)) ??
+                matches.sort((a, b) => b.number - a.number)[0];
               const title = `${skill}-sync: ${block.heading} ${pinned.slice(0, 7)} → ${shortHead} (${compare.total_commits} commits)`;
 
               if (existing) {
+                for (const duplicate of matches) {
+                  if (duplicate.number === existing.number) continue;
+                  await github.rest.issues.createComment({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    issue_number: duplicate.number,
+                    body: `Superseded by #${existing.number}, which tracks the current upstream head.`,
+                  });
+                  await github.rest.issues.update({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    issue_number: duplicate.number,
+                    state: "closed",
+                  });
+                  core.info(
+                    `Closed duplicate #${duplicate.number} in favor of #${existing.number}`,
+                  );
+                }
                 const { data: comments } = await github.rest.issues.listComments({
                   owner: context.repo.owner,
                   repo: context.repo.repo,
