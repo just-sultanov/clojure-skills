@@ -164,16 +164,19 @@ from the basis.
 ## Java sources
 
 ```clojure
-(defn compile [_]
+(defn compile-java [_]
   (b/javac {:src-dirs ["java"]
             :class-dir class-dir
             :basis @basis
             :javac-opts ["--release" "17"]}))
 ```
 
-Call `compile` from `jar`, or use the alias as a `:deps/prep-lib` `:fn` for a
-source lib. Use the Java release the project targets, not the JDK running the
-build.
+Call `compile-java` from `jar`, or use the alias as a `:deps/prep-lib` `:fn`
+for a source lib. Use the Java release the project targets, not the JDK running
+the build. Do not name a target `compile`: it shadows `clojure.core/compile`.
+`b/javac` and `b/compile-clj` write `.class` files into `class-dir`
+(`target/classes` here), which is why every packaging target starts from
+`clean`.
 
 ## Tasks
 
