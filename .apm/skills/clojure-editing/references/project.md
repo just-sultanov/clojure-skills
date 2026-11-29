@@ -15,6 +15,14 @@ one form, send the new text. Token edits go through Edit, then run
 address or the payload, not bypass the tool.
 ```
 
+## Rights and scope
+
+The script edits the path it is given and nothing else. It does not enforce
+repository ownership or review rules: the embedding project decides who may
+edit which paths and how changes are reviewed. Keep the script and its config
+inside the project. When an edit would touch a path outside the project root,
+stop and confirm the exception rather than widening the tool's scope.
+
 ## Optional hook
 
 An optional `PostToolUse` hook on `Edit` and `Write` for `*.clj`, `*.cljs`,

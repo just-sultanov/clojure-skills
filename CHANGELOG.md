@@ -10,6 +10,8 @@ All notable changes to this package are documented here. The format follows
 
 - `clojure-style` marks the function-size and composition advice as guidance
   rather than rules.
+- `clojure-editing` states the embedding rights model: the script edits the
+  path it is given and the project owns review and ownership rules.
 
 ### Fixed
 
