@@ -65,13 +65,14 @@ map, or `#(...)`; the address of its parent is a usage error (3).
 
 `$SKILL_DIR` is a placeholder for the resolved skill directory; no harness
 exports it, so write the absolute path literally in each command. The commands
-run from the caller's directory. Define the shorthand once per session and
-every call shortens to `form <command> …`:
+run from the caller's directory. Define the shorthand once per session, with
+that path written literally, and every call shortens to `form <command> …`:
 
 ```bash
 # once per session. A function, not an alias: an alias does not expand in a
-# non-interactive bash, and the tool's own help calls it `form` too.
-form() { bb "$SKILL_DIR/scripts/form.clj" "$@"; }
+# non-interactive bash, and the tool's own help calls it `form` too. Replace
+# the path with the resolved skill directory.
+form() { bb /absolute/path/to/clojure-editing/scripts/form.clj "$@"; }
 
 # parse and pair parity
 form check src/app.clj
