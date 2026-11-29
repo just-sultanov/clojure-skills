@@ -74,8 +74,9 @@ Keep the dispatch value on the same line as the function name.
 - Do not wrap a function in an anonymous function: `(filter even? xs)`, not
   `(filter #(even? %) xs)`.
 - Never put more than one form in `#(...)`; write `(fn [x] ...)` instead.
-- Prefer an anonymous function over `complement`, `comp`, and `partial` for
-  ordinary calls. `comp` earns its place in transducer chains.
+- Guidance, not a rule: `#(...)` usually reads more directly than
+  `complement`, `partial`, or `comp` for a one-off call. Reach for the
+  combinator when it names the operation or when `comp` builds a transducer.
 
 ```clojure
 (filter even? (range 1 10))
@@ -112,7 +113,8 @@ operation maps, filters, or reduces.
 
 ## Size
 
-- Avoid functions longer than 10 lines of code; aim for under 5.
+- Guidance: a function past roughly 10 lines usually does more than one thing;
+  aim for 3–5. Treat the number as a prompt to split, not a hard limit.
 - Avoid more than three or four positional parameters. Prefer a map of options.
 
 ```clojure

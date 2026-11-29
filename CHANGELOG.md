@@ -6,6 +6,11 @@ All notable changes to this package are documented here. The format follows
 
 ## [0.8.3] - Unreleased
 
+### Changed
+
+- `clojure-style` marks the function-size and composition advice as guidance
+  rather than rules.
+
 ### Fixed
 
 - `clojure-editing` maps pair-parity positions through the edited span, so a
