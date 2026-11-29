@@ -63,9 +63,10 @@ map, or `#(...)`; the address of its parent is a usage error (3).
 
 ## Examples
 
-`$SKILL_DIR` is the resolved skill directory, exported in the same shell; the
-commands run from the caller's directory. Define the shorthand once per session
-and every call shortens to `form <command> …`:
+`$SKILL_DIR` is a placeholder for the resolved skill directory; no harness
+exports it, so write the absolute path literally in each command. The commands
+run from the caller's directory. Define the shorthand once per session and
+every call shortens to `form <command> …`:
 
 ```bash
 # once per session. A function, not an alias: an alias does not expand in a
@@ -103,8 +104,9 @@ form replace src/app.clj --at '(legacy 1)' --include-uneval --with '(modern 2)'
 The arguments are the full invocation's: the `doc-examples` golden fixture runs
 exactly these commands with `bb` and the script path prepended, so every
 published example is pinned by a real run. In Claude Code the `allowed-tools`
-pre-approval matches only the expanded `bb …` form — keep the literal call
-there, or answer one permission prompt per call.
+pre-approval matches only the expanded `bb …` form; the `form()` shorthand is
+not covered by it. Keep the literal call there, or answer one permission prompt
+per call.
 
 ## Scope
 

@@ -66,6 +66,10 @@ bb <skill>/scripts/form.clj replace src/app/core.clj \
   --with '(retry 3 %0)'
 ```
 
+`form` is one Babashka script, so `clojure-editing` needs `bb` on `PATH` and a
+POSIX filesystem for file modes, symlinks, and `ATOMIC_MOVE`. It does not edit
+`.bb` sources.
+
 ## Install
 
 With [APM](https://github.com/microsoft/apm), the package manager for agent

@@ -6,18 +6,18 @@ allowed-tools: Bash(bb ${CLAUDE_SKILL_DIR}/scripts/form.clj *)
 
 # Clojure editing
 
-Owns whole-form edits: the agent copies a form from Read, sends the new text,
-and the tool owns brackets, layout, and validity. Token edits stay in Edit;
-linting, renaming, and multi-file refactors belong to clj-kondo, clojure-lsp,
-and the project's own tools.
+Owns whole-form edits: the agent sends the text of one form read from the
+file, and the tool owns brackets, layout, and validity. Token edits stay in
+Edit; linting, renaming, and multi-file refactors belong to clj-kondo,
+clojure-lsp, and the project's own tools.
 
 ## Ground rules
 
 - **One form, one call.** Address exactly one form; an ambiguous address is an
   error, never a first-match pick.
-- **Copy the address from Read.** `--at` compares trees, not reader values:
-  whitespace, commas, and comments do not matter, but tokens, order, and
-  wrapper tags do.
+- **Copy the address from the file text.** `--at` compares trees, not reader
+  values: whitespace, commas, and comments do not matter, but tokens, order,
+  and wrapper tags do.
 - **Never balance brackets by hand.** If a call fails, the address or the
   payload is wrong; fix that instead of editing around the tool.
 - **Do not `cd` into the skill.** File arguments and diff paths belong to the
@@ -39,18 +39,20 @@ The skill directory is:
 - otherwise the directory two levels above `scripts/form.clj`.
 
 Call it as `bb "$SKILL_DIR/scripts/form.clj" …`, with `$SKILL_DIR` the resolved
-absolute directory written literally into every command. A wrapper — an
+absolute directory written literally into every command. No harness exports
+`$SKILL_DIR`; the name is a placeholder for the path above. A wrapper — a
 `SKILL_DIR=` prefix on the line, or the `form()` shorthand from the Examples —
-misses the pre-approved form in Claude Code. The bit is not executable and
-must not be: APM hashes bytes, not modes.
+is not covered by the `allowed-tools` pre-approval, which matches only the
+expanded `bb …` command. The bit is not executable and must not be: APM hashes
+bytes, not modes.
 
 ## Workflow
 
 ### 1. Read and check the file
 
-Read the file with the editor's Read tool and keep the exact text of the form
-you will address. Run `form check <file>` when the file is unfamiliar or was
-just edited by hand. Done when the check exits 0 or every finding is
+Read the file with the harness's file-reading tool and keep the exact text of
+the form you will address. Run `form check <file>` when the file is unfamiliar
+or was just edited by hand. Done when the check exits 0 or every finding is
 understood.
 
 ### 2. Name the address
@@ -58,7 +60,7 @@ understood.
 Pick the narrowest address that still names one form:
 
 - `--var f` for a top-level definition or `ns`;
-- `--at '(<form>)'` for an exact form copied from Read;
+- `--at '(<form>)'` for an exact form copied from the file text;
 - `--line N` when the line holds one form and the text is hard to copy;
 - `--in` to descend: a name resolves like `--var`, anything else is an address,
   and every level must match once.
