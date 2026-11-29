@@ -39,6 +39,9 @@ disputing a row.
 | `IDeref` implementations implement `Supplier`                        | 1.12.0 | stable | `changes.md` |
 | `stream-seq!`, `stream-reduce!`, `stream-transduce!`, `stream-into!` | 1.12.0 | stable | `changes.md` |
 | `clojure.java.process`                                               | 1.12.0 | stable | `changes.md` |
+| `clojure.repl.deps/add-lib`, `add-libs`, `sync-deps`                 | 1.12.0 | stable | `changes.md` |
+| `clojure.tools.deps.interop/invoke-tool`                             | 1.12.0 | stable | `changes.md` |
+| `clojure.java.basis/current-basis`                                   | 1.12.0 | stable | 1.12 source  |
 | `partitionv`, `partitionv-all`, `splitv-at`                          | 1.12.0 | stable | `changes.md` |
 | `empty?` answers for any `counted?` collection                       | 1.12.0 | stable | `changes.md` |
 | Interning a var over an existing one is rejected with a warning      | 1.12.0 | stable | `changes.md` |
@@ -59,6 +62,7 @@ the earlier serialization tightening for `FnLoaderThunk` and `iterate`. See
 | -------------------------------------------------- | -------------- | ------- | ------------ |
 | `:keys!`, `:syms!`, `:strs!` checked destructuring | 1.13.0-alpha1  | alpha   | alpha1 post  |
 | Keys after `&` in `:keys`/`:syms`/`:strs`          | 1.13.0-alpha1  | alpha   | alpha1 post  |
+| `req!`                                             | 1.13.0-alpha1  | alpha   | alpha1 post  |
 | `:select`                                          | 1.13.0-alpha3  | alpha   | alpha3 post  |
 | `some-vals`                                        | 1.13.0-alpha4  | alpha   | alpha4 post  |
 | `:defaults`                                        | 1.13.0-alpha4  | removed | alpha9 post  |
@@ -94,6 +98,8 @@ is the change log entry or the release post you read.
 
 - Clojure change log, 1.11.0 through 1.12.7:
   <https://github.com/clojure/clojure/blob/master/changes.md>
+- `clojure.java.basis` in 1.12.0:
+  <https://github.com/clojure/clojure/blob/clojure-1.12.0/src/clj/clojure/java/basis.clj>
 - Clojure 1.11.0: <https://clojure.org/news/2022/03/22/clojure-1-11-0>
 - Clojure 1.12.0: <https://clojure.org/news/2024/09/05/clojure-1-12-0>
 - Clojure 1.12.7: <https://clojure.org/news/2026/11/18/clojure-1-12-7>
