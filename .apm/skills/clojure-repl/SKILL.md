@@ -49,9 +49,9 @@ for an alias that adds paths, deps, or JVM options, or `clojure.main` from
 process, start a socket REPL and connect to the port. Details and options are
 in [start.md](references/start.md).
 
-Done when the prompt appears in the expected namespace and
-`(clojure-version)` matches the project target, or when the socket accepts a
-form and returns its value.
+Done when `(ns-name *ns*)` returns the expected namespace and
+`(clojure-version)` matches the project target; at a terminal the prompt shows
+the same namespace, and for a socket the same forms return over the connection.
 
 ### 3. Load the project
 
