@@ -48,27 +48,41 @@ the current release before choosing one.
 (def lib 'my/lib1)
 (def version "0.1.0")
 (def class-dir "target/classes")
-(def jar-file (format "target/%s-%s.jar" (name lib) version))
 (def basis (delay (b/create-basis {:project "deps.edn"})))
+
+(defn artifact-version [params]
+  (or (:version params) version))
+
+(defn jar-file [params]
+  (format "target/%s-%s.jar" (name lib) (artifact-version params)))
+
+(defn uber-file [params]
+  (format "target/%s-%s-standalone.jar" (name lib) (artifact-version params)))
 
 (defn clean [_]
   (b/delete {:path "target"}))
 
-(defn jar [_]
-  (b/write-pom {:class-dir class-dir
-                :lib lib
-                :version version
-                :basis @basis
-                :src-dirs ["src"]})
-  (b/copy-dir {:src-dirs ["src" "resources"]
-               :target-dir class-dir})
-  (b/jar {:class-dir class-dir
-          :jar-file jar-file}))
+(defn jar [{:keys [env] :as params}]
+  (let [version (artifact-version params)
+        srcs (cond-> ["src" "resources"]
+               (= env :dev) (conj "dev-resources"))]
+    (clean nil)
+    (b/write-pom {:class-dir class-dir
+                  :lib lib
+                  :version version
+                  :basis @basis
+                  :src-dirs ["src"]})
+    (b/copy-dir {:src-dirs srcs
+                 :target-dir class-dir})
+    (b/jar {:class-dir class-dir
+            :jar-file (jar-file params)})
+    params))
 ```
 
 ```bash
 clj -T:build clean
 clj -T:build jar
+clj -T:build jar :version '"1.2.3"'
 ```
 
 The jar contains the sources, resources, and `pom.xml` under
@@ -88,19 +102,21 @@ The main namespace needs `(:gen-class)` and a `-main`:
 ```
 
 ```clojure
-(def uber-file (format "target/%s-%s-standalone.jar" (name lib) version))
-
-(defn uber [_]
-  (clean nil)
-  (b/copy-dir {:src-dirs ["src" "resources"]
-               :target-dir class-dir})
-  (b/compile-clj {:basis @basis
-                  :ns-compile '[my.lib.main]
-                  :class-dir class-dir})
-  (b/uber {:class-dir class-dir
-           :uber-file uber-file
-           :basis @basis
-           :main 'my.lib.main}))
+(defn uber [{:keys [env] :as params}]
+  (let [version (artifact-version params)
+        srcs (cond-> ["src" "resources"]
+               (= env :dev) (conj "dev-resources"))]
+    (clean nil)
+    (b/copy-dir {:src-dirs srcs
+                 :target-dir class-dir})
+    (b/compile-clj {:basis @basis
+                    :ns-compile '[my.lib.main]
+                    :class-dir class-dir})
+    (b/uber {:class-dir class-dir
+             :uber-file (uber-file params)
+             :basis @basis
+             :main 'my.lib.main})
+    params))
 ```
 
 ```bash
@@ -115,21 +131,9 @@ fail at runtime.
 ## Parameters
 
 Build functions receive the map from the command line and should return it so
-targets can be composed:
-
-```clojure
-(defn jar [{:keys [env] :as params}]
-  (let [srcs (cond-> ["src" "resources"]
-               (= env :dev) (conj "dev-resources"))]
-    (b/write-pom {:class-dir class-dir
-                  :lib lib
-                  :version version
-                  :basis @basis
-                  :src-dirs ["src"]})
-    (b/copy-dir {:src-dirs srcs :target-dir class-dir})
-    (b/jar {:class-dir class-dir :jar-file jar-file})
-    params))
-```
+targets can be composed. The `jar` and `uber` targets above read `:version`
+through `artifact-version` and `:env` through `cond->`. Add a key the same
+way: destructure it from `params`, use it, and return `params`.
 
 ```bash
 clj -T:build jar :env :dev
@@ -140,13 +144,17 @@ Key paths use the same edn syntax as `-X`; quote strings.
 
 ## Version
 
+`artifact-version` is the one place that chooses the version: `:version` from
+the command line when present, the `version` var otherwise. The artifact
+filename, `write-pom`, and any generated source all read that value.
+
 Pick one source and keep it authoritative:
 
 - A var in `build.clj` for a project that bumps versions by hand.
 - `(format "1.2.%s" (b/git-count-revs nil))` for a monotonically increasing
   patch number from the current branch.
 - A parameter from CI, e.g. the tag or `GITHUB_REF_NAME`, passed as
-  `clj -T:build jar :version '"1.2.3"'`.
+  `clj -T:build jar :version '"1.2.3"'`; it overrides the var.
 
 Write the same value into `write-pom`, the artifact filename, and any
 generated source. `write-pom` accepts `:scm` and `:pom-data` when the pom
