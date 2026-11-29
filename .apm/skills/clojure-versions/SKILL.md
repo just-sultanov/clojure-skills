@@ -29,7 +29,7 @@ test runner, and linter.
 ```bash
 clojure -M -e '*clojure-version*'   # runtime version of this project
 clojure -Sdescribe                  # CLI build, not the project's Clojure
-clojure -Stree | head -1            # version resolved from deps.edn
+clojure -Stree | grep 'org.clojure/clojure ' # version resolved from deps.edn
 java -version                       # JDK that runs it
 ```
 

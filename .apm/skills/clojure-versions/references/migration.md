@@ -22,7 +22,7 @@ JDK first (see [java-baseline.md](java-baseline.md)) and re-run the tests.
 ```bash
 git status --short                 # must be clean
 clojure -M -e '*clojure-version*'
-clojure -Stree | head -1
+clojure -Stree | grep 'org.clojure/clojure '
 java -version
 ```
 
@@ -51,7 +51,7 @@ Change the version in one place: the build file's Clojure coordinate.
 ```
 
 ```bash
-clojure -Stree | head -1           # org.clojure/clojure 1.12.7
+clojure -Stree | grep 'org.clojure/clojure '           # org.clojure/clojure 1.12.7
 clojure -Spath | tr ':' '\n' | grep 'org/clojure/clojure/'
 ```
 
@@ -113,7 +113,7 @@ Re-run the step-1 commands against the new tree and compare:
 
 ```bash
 clojure -M -e '*clojure-version*'
-clojure -Stree | head -1
+clojure -Stree | grep 'org.clojure/clojure '
 java -version
 ```
 
@@ -130,14 +130,14 @@ cleanly.
 ```bash
 $ clojure -M -e '*clojure-version*'
 {:major 1, :minor 11, :incremental 1, :qualifier nil}
-$ clojure -Stree | head -1
+$ clojure -Stree | grep 'org.clojure/clojure '
 org.clojure/clojure 1.11.1
 ```
 
 After editing `deps.edn` to `1.12.7`:
 
 ```bash
-$ clojure -Stree | head -1
+$ clojure -Stree | grep 'org.clojure/clojure '
 org.clojure/clojure 1.12.7
 $ clojure -M -e '(empty? (reify clojure.lang.Counted (count [_] 0)))'
 true
