@@ -23,17 +23,24 @@ jobs:
       - uses: actions/checkout@v7
       - uses: DeLaGuardo/setup-clojure@13.7.0
         with:
-          # Replace latest with the versions the project pins.
-          clj-kondo: latest
-          cljfmt: latest
+          # Pin the versions the project uses locally, never latest.
+          clj-kondo: 2026.10.26
+          cljfmt: 0.16.6
       - run: cljfmt check .
       - run: clj-kondo --lint src test
 ```
 
 The action installs both binaries on `PATH` and caches the downloads between
 runs. The clj-kondo analysis cache lives in `.clj-kondo/.cache`; when the job
-resolves dependencies, cache that directory too, keyed by the dependency lock
-file, so every run does not re-analyze the classpath.
+resolves dependencies, cache that directory too, keyed by the manifest that
+pins them. `deps.edn` has no lock file, so hash the file itself:
+
+```yaml
+- uses: actions/cache@v4
+  with:
+    path: .clj-kondo/.cache
+    key: clj-kondo-${{ hashFiles('deps.edn') }}
+```
 
 Split format and lint into two jobs when one failure should not hide the other:
 steps in a single job stop at the first failure. Keep each job's command
