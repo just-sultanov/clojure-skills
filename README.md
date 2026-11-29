@@ -126,7 +126,7 @@ Code, OpenCode, Codex, Cursor, and any other agent that reads `SKILL.md`.
 ## Status
 
 The package is 0.x: skill content can change between minor versions, so pin a
-tag. It is tested with APM 0.39.0 and the `skills` CLI.
+tag. It is tested with APM 0.39.1 and the `skills` CLI.
 
 ## Development
 
