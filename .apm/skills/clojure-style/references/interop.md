@@ -10,15 +10,16 @@ Use the sugared forms.
 
 ```clojure
 (java.util.ArrayList. 100)  ; not (new java.util.ArrayList 100)
-(Math/pow 2 10)             ; not (. Math pow 2 10)
+(Long/parseLong "42")       ; not (. Long parseLong "42")
 (.substring "hello" 1 3)    ; not (. "hello" substring 1 3)
 Integer/MAX_VALUE           ; not (. Integer MAX_VALUE)
 (.someField some-object)    ; not (. some-object someField)
 ```
 
 Prefer `clojure.string` over `String` methods and `clojure.math` over
-`java.lang.Math`; both avoid reflection. See
-[strings-math.md](strings-math.md).
+`java.lang.Math` for portability and readability, not to avoid reflection:
+`Math/pow` does not reflect, and `String/join` reflects when an argument's type
+is not inferable, as with a vector. See [strings-math.md](strings-math.md).
 
 Record and type constructors are not interop: use `->Foo`, not `Foo.`, as
 described in [records.md](records.md).

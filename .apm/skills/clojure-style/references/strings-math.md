@@ -6,10 +6,11 @@ aliases from [namespaces.md](namespaces.md): `str` and `math`.
 
 ## Strings
 
-Prefer `clojure.string` over `String` methods: it is portable and avoids
-reflection on untyped instance calls such as `.toUpperCase`. A static call
-like `String/join` does not reflect, but the namespace still reads better and
-works on ClojureScript.
+Prefer `clojure.string` over `String` methods: it is portable, works on
+ClojureScript, and avoids reflection on untyped instance calls such as
+`.toUpperCase`. A static call like `String/join` still reflects when an
+argument's type is not inferable, as with a vector; `str/join` removes that
+choice.
 
 ```clojure
 (str/join ", " ["apple" "banana" "orange"])
