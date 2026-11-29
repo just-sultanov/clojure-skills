@@ -21,9 +21,14 @@ permissions:
   contents: read
   issues: write
 
+concurrency:
+  group: sync-skill-${{ inputs.skill }}
+  cancel-in-progress: false
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/github-script@v9
