@@ -65,8 +65,9 @@ passing dependencies as arguments.
 ```
 
 Assert exceptions with `thrown?` or `thrown-with-msg?`. Below Clojure 1.13,
-import `clojure.lang.ExceptionInfo`; 1.13 adds it to the default imports, so
-the import is redundant there (see `clojure-versions`).
+import `clojure.lang.ExceptionInfo`; the default import arrived in
+`1.13.0-alpha8`, so keep the import unless the project runs that alpha or newer
+(see `clojure-versions`).
 
 ```clojure
 (is (thrown? ArithmeticException (/ 1 0)))
@@ -76,8 +77,10 @@ the import is redundant there (see `clojure-versions`).
 ## Structural assertions
 
 For maps with generated or dynamic fields (IDs, timestamps), use `match?` from
-[matcher-combinators](https://github.com/nubank/matcher-combinators). It checks
-structure and types without over-specifying and gives clear diffs.
+[matcher-combinators](https://github.com/nubank/matcher-combinators) when the
+project already depends on the library. Do not add it for one test; use `is`
+with selected keys or `select-keys` instead. `match?` checks structure and
+types without over-specifying and gives clear diffs.
 
 `match?` and `thrown-match?` come from the library's test namespace, so
 require it next to `clojure.test`:
