@@ -117,11 +117,11 @@ operation maps, filters, or reduces.
 
 ```clojure
 ;; good
-(defn create-user [{:keys [name email role admin?]}]
+(defn create-user [{:keys [user-name email role admin?]}]
   ...)
 
 ;; bad: callers must remember the order
-(defn create-user [name email role admin?]
+(defn create-user [user-name email role admin?]
   ...)
 ```
 

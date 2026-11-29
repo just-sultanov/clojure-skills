@@ -27,23 +27,23 @@ Add a custom constructor when creation needs validation, and give it a
 different name. Never override `->Foo`; callers rely on its behaviour.
 
 ```clojure
-(defrecord Customer [id name phone email])
+(defrecord Customer [id user-name phone email])
 
 (defn make-customer
   "Creates a new customer record."
-  [{:keys [name phone email]}]
-  (when-not (string? name)
-    (throw (IllegalArgumentException. "name must be a string")))
+  [{:keys [user-name phone email]}]
+  (when-not (string? user-name)
+    (throw (IllegalArgumentException. "user-name must be a string")))
   (when-not (valid-phone? phone)
     (throw (IllegalArgumentException. "phone is invalid")))
   (when-not (valid-email? email)
     (throw (IllegalArgumentException. "email is invalid")))
-  (->Customer (next-id) name phone email))
+  (->Customer (next-id) user-name phone email))
 
 ;; bad: callers expect the generated constructor's behaviour
 (defn ->Customer
-  [id name phone email]
-  (Customer. id name phone email))
+  [id user-name phone email]
+  (Customer. id user-name phone email))
 ```
 
 This input crosses a boundary, so it throws a standard exception; a `:pre`

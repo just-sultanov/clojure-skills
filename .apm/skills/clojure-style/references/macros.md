@@ -36,14 +36,14 @@ Move the work into helper functions. Functions can be tested and composed;
 macro bodies cannot.
 
 ```clojure
-(defn- emit-constructor [name fields]
-  `(defn ~(symbol (str "make-" name)) [~@fields]
-     (new ~name ~@fields)))
+(defn- emit-constructor [entity-name fields]
+  `(defn ~(symbol (str "make-" entity-name)) [~@fields]
+     (new ~entity-name ~@fields)))
 
-(defmacro defentity [name & fields]
+(defmacro defentity [entity-name & fields]
   `(do
-     (defrecord ~name [~@fields])
-     ~(emit-constructor name fields)))
+     (defrecord ~entity-name [~@fields])
+     ~(emit-constructor entity-name fields)))
 ```
 
 ## Prefer syntax-quote
