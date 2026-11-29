@@ -11,6 +11,11 @@ Reuse standard exception types. Use `ex-info` when the error carries data.
 (throw (IllegalArgumentException. "x must be positive"))
 ```
 
+Use `:pre` and `:post` only for internal invariants, not for external input:
+they throw `AssertionError` and are compiled away when `*assert*` is false.
+Validate a boundary with `ex-info` or `IllegalArgumentException`; the rule is
+in [functions.md](functions.md).
+
 ## Resources
 
 On the JVM, prefer `with-open` over `try`/`finally` for resources.

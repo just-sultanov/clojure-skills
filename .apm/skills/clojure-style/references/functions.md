@@ -127,18 +127,23 @@ operation maps, filters, or reduces.
 
 ## Pre and post conditions
 
-Express argument and result checks as `:pre` and `:post` conditions rather than
-branches inside the body.
+Use `:pre` and `:post` for an internal contract: an invariant the caller
+already guarantees, such as a private helper that only receives a positive
+number. They throw `AssertionError` and are compiled away when `*assert*` is
+false, so do not use them to validate external input. For a user, request, file,
+or another process, throw `ex-info` or `IllegalArgumentException` as
+[exceptions.md](exceptions.md) describes.
 
 ```clojure
-;; good
+;; good: an internal invariant
 (defn foo [x]
   {:pre [(pos? x)]}
   (bar x))
 
-;; bad
-(defn foo [x]
-  (if (pos? x)
-    (bar x)
-    (throw (IllegalArgumentException. "x must be positive!"))))
+;; good: external input is checked with an exception
+(defn parse-port [value]
+  (let [port (parse-long value)]
+    (when-not (and port (<= 1 port 65535))
+      (throw (ex-info "invalid port" {:value value})))
+    port))
 ```
