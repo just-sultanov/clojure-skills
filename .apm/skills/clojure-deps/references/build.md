@@ -103,8 +103,7 @@ The main namespace needs `(:gen-class)` and a `-main`:
 
 ```clojure
 (defn uber [{:keys [env] :as params}]
-  (let [version (artifact-version params)
-        srcs (cond-> ["src" "resources"]
+  (let [srcs (cond-> ["src" "resources"]
                (= env :dev) (conj "dev-resources"))]
     (clean nil)
     (b/copy-dir {:src-dirs srcs

@@ -44,8 +44,8 @@ Matches top-level forms whose head is one of `def`, `defn`, `defn-`,
 `defmacro`, `defmulti`, `defonce`, `defprotocol`, `deftype`, `defrecord`,
 `definterface`, `definline`, `deftest`, plus `ns`. The name is the second
 significant child; `:meta` is unwrapped on the form and on the name. Duplicate
-names are exit 2. `defmethod` and `defspec` are not vars; address them with
-`--at`.
+names are exit 2. `defmethod` is not a var and `defspec` is not in the
+recognised set; address both with `--at`.
 
 A `defn` inside `(do …)`, `(comment …)`, or any other form is not a var. A
 top-level `#?` branch is a top-level scope, so in `.cljc` the same name in two

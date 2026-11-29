@@ -7,8 +7,9 @@ How to build a call is in [commands.md](commands.md); pair sides in
 ## `%0` and `%%`
 
 `replace` scans the payload before parsing: `%0` and `%%` each become a
-private sentinel, matched left to right (`%%0` is the literal `%0`). Nothing
-else expands: `%`, `%1`, `%2`, and `%&` inside `#(…)` are untouched.
+private sentinel, matched left to right (`%%0` is the literal `%0` in live
+code). Nothing else expands: `%`, `%1`, `%2`, and `%&` inside `#(…)` are
+untouched.
 
 After parsing, a live `%0` token becomes the anchor's text verbatim, comments
 and `#_` included. A `%0` that survived inside a string, regex, comment, or

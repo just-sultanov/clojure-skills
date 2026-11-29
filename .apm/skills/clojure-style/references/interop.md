@@ -19,7 +19,8 @@ Integer/MAX_VALUE           ; not (. Integer MAX_VALUE)
 Prefer `clojure.string` over `String` methods and `clojure.math` over
 `java.lang.Math` for portability and readability, not to avoid reflection:
 `Math/pow` does not reflect, and `String/join` reflects when an argument's type
-is not inferable, as with a vector. See [strings-math.md](strings-math.md).
+is not inferable, as with a local of unknown type. See
+[strings-math.md](strings-math.md).
 
 Record and type constructors are not interop: use `->Foo`, not `Foo.`, as
 described in [records.md](records.md).
