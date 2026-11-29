@@ -7,7 +7,7 @@ Format rules are in [deps-edn.md](deps-edn.md); commands are in
 ## First moves
 
 ```bash
-clj --version                 # CLI and default Clojure version
+clj --version                 # CLI version, not the language version
 clj -Spath                    # final classpath
 clj -Stree                    # selected versions and why
 clj -Sverbose                 # config dir, cache dir, deps sources
