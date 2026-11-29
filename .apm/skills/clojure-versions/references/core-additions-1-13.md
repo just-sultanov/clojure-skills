@@ -1,6 +1,6 @@
 # Core additions in 1.13
 
-Five functions that replace a hand-written loop or helper. All are
+Six functions that replace a hand-written loop or helper. All are
 `1.13.0-alpha11` and newer, and all carry `:added "1.13"` metadata, so
 `(:added (meta #'fn))` confirms the gate.
 

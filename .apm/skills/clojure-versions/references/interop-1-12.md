@@ -17,7 +17,7 @@ target's runtime type.
 ```clojure
 (String/.substring "abcd" 1)   ; "bcd"
 (String/.length "ab")          ; 2
-(Long/new "7")                 ; 7
+(Long/parseLong "7")           ; 7
 (Math/abs -5)                  ; 5, unchanged static call
 ```
 
@@ -32,7 +32,7 @@ the wrapper.
 ```clojure
 (mapv String/.toUpperCase ["a" "b"])  ; ["A" "B"]
 (mapv Math/abs [-1 2])                ; [1 2]
-(mapv Long/new ["1" "2"])             ; [1 2]
+(mapv Long/parseLong ["1" "2"])       ; [1 2]
 ```
 
 `(map f ...)` over a method that takes several arguments passes them from the

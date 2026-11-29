@@ -68,11 +68,13 @@ Done when `-Stree` and `-Spath` both show the target version.
 
 ```bash
 clojure -M:test          # or the project's test alias
-clojure -M -e '(compile (quote your.main))'
+clojure -M -e '(compile (quote your.main))'   # writes classes/ by default
 ```
 
 Run the whole suite. A minor bump changes runtime behavior even when the
-syntax is unchanged, so a smoke test is not enough.
+syntax is unchanged, so a smoke test is not enough. `compile` writes `.class`
+files into `*compile-path*` (`classes/` by default); clean that directory
+before packaging.
 
 Done when every namespace compiles and the suite passes, or every failure has
 a recorded cause.

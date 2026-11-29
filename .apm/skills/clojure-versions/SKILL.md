@@ -91,7 +91,8 @@ report names the release each new form needs.
 - [ ] `clojure.math` and `parse-*` not proposed below 1.11.
 - [ ] Qualified methods and method values not proposed below 1.12.
 - [ ] Checked destructuring and `selector` marked 1.13 alpha.
-- [ ] `:defaults` not taught; `transform-keys` attributed to `clojure.walk`.
+- [ ] No `:defaults` in new code; `transform-keys` is attributed to
+      `clojure.walk`.
 - [ ] Java 17 baseline and the serialization default checked when they apply.
 - [ ] Migration has a verification command and a rollback per step.
 
