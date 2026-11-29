@@ -67,8 +67,9 @@ bb <skill>/scripts/form.clj replace src/app/core.clj \
 ```
 
 `form` is one Babashka script, so `clojure-editing` needs `bb` on `PATH` and a
-POSIX filesystem for file modes, symlinks, and `ATOMIC_MOVE`. It does not edit
-`.bb` sources.
+POSIX filesystem for file modes, symlinks, and `ATOMIC_MOVE`. Formatting uses
+`cljfmt` when it is on `PATH` and is skipped with a warning otherwise;
+`--no-format` skips it explicitly. It does not edit `.bb` sources.
 
 ## Install
 
@@ -130,7 +131,7 @@ Code, OpenCode, Codex, Cursor, and any other agent that reads `SKILL.md`.
 ## Status
 
 The package is 0.x: skill content can change between minor versions, so pin a
-tag. It is tested with APM 0.39.1 and the `skills` CLI.
+tag. It is tested with APM 0.39 and the `skills` CLI.
 
 ## Development
 

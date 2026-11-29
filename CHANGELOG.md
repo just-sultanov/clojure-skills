@@ -45,7 +45,7 @@ and the version matrix carries every gate other skills cite.
   tag is on `main`; the sync workflow keeps one issue per upstream and quotes
   the commit list.
 - README states that `clojure-editing` needs Babashka and POSIX, and names
-  APM 0.39.1.
+  APM 0.39.
 
 ### Fixed
 
@@ -62,7 +62,8 @@ and the version matrix carries every gate other skills cite.
 - `clojure-versions` has rows for the `add-lib` and `invoke-tool` gates that
   `clojure-repl` and `clojure-deps` point at.
 - `--var my-test` finds a `deftest` instead of reporting no such var.
-- The README's tested APM version matches the manifest.
+- The README names the APM minor version instead of a patch the toolchain
+  does not pin.
 
 ## [0.8.1] - 2026-11-28
 
