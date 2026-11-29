@@ -38,13 +38,13 @@ second form is exit 1 and a trailing comment warns.
 
 ## The guard
 
-| operation                     | guard fires when                            | `--force`                  |
-| ----------------------------- | ------------------------------------------- | -------------------------- |
-| `replace` without live `%0`   | the anchor contains a comment or `#_`       | drop them, warn once       |
-| `replace` with only dead `%0` | always: the anchor would vanish             | drop the anchor, warn once |
-| `replace` with live `%0`      | never                                       | n/a                        |
-| `remove`                      | the removal unit contains a comment or `#_` | drop them, warn once       |
-| `insert`, `append`            | never: they add                             | n/a                        |
+| operation                     | guard fires when                                                               | `--force`                  |
+| ----------------------------- | ------------------------------------------------------------------------------ | -------------------------- |
+| `replace` without live `%0`   | the anchor contains a comment or `#_`                                          | drop them, warn once       |
+| `replace` with only dead `%0` | always: the anchor would vanish                                                | drop the anchor, warn once |
+| `replace` with live `%0`      | never                                                                          | n/a                        |
+| `remove`                      | the removal unit contains a comment or `#_`, including its end-of-line comment | drop them, warn once       |
+| `insert`, `append`            | never: they add                                                                | n/a                        |
 
 The refusal is one line with the counts, the first location, and
 `; pass --force to drop them`. A forced drop prints one

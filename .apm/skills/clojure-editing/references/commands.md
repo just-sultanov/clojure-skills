@@ -88,7 +88,8 @@ form insert src/app.clj --var handler --after --with '(defn health [] :ok)'
 # append to the collection the address names, here a pair into a map
 form append src/app.clj --at '{:a 1 :b 2}' --with ':c 3'
 
-# remove a definition by name, its blank line and trailing comment included
+# remove a definition by name and its blank line; an end-of-line comment
+# stays in the unit, so drop it deliberately with --force
 form remove src/app.clj --var old-helper
 
 # a payload with quotes or backslashes reads from stdin

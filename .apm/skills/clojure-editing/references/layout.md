@@ -39,4 +39,5 @@ its own indent.
 | top-level form            | the form, its following blank line, and its end-of-line comment; neighbours keep exactly one blank line |
 | the only form in the file | the form, its end-of-line comment, and the file becomes 0 bytes                                         |
 
-A removed unit that contains a comment or `#_` needs `--force`.
+A removed unit that contains a comment or `#_`, including an end-of-line
+comment, needs `--force`.
