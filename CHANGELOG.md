@@ -4,6 +4,66 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.2] - Unreleased
+
+Review fixes across all six skills: the editing guard is fast on large files,
+`%%` behaves the same in every command, the build example honors `:version`,
+and the version matrix carries every gate other skills cite.
+
+### Added
+
+- `clojure-editing` addresses `deftest` with `--var`, and golden fixtures pin
+  a `format` string with `%%`, a missing `--in` value, and a `--help` payload.
+- `clojure-versions` records the 1.12.0 `add-lib`/`add-libs`/`sync-deps`,
+  `invoke-tool`, and `current-basis` gates, plus the 1.13 `req!` function.
+
+### Changed
+
+- `clojure-editing` expands `%%` to one `%` only in live code; inside a
+  string, regex, comment, or `#_` it stays `%%`, so `replace` keeps
+  `(format "%d%%" n)`. The payload example writes `100%` again.
+- The preservation scan computes line starts once per text; a 4000-line edit
+  runs in 0.17s and an 8000-line edit in 0.29s instead of seconds.
+- `clojure-deps` threads `:version` through `artifact-version`, the jar and
+  uber filenames, and `write-pom`; `jar` cleans first. The `compile` target is
+  `compile-java`, the invalid `-T:lint` example is gone, and the CLI cache,
+  `-Sdescribe`, and POSIX quoting are documented.
+- `clojure-style` gives every replacement row a precondition; `:pre`/`:post`
+  are for internal invariants only, reflection claims are qualified, testing
+  caveats name the alpha and an existing matcher-combinators dependency,
+  `case` tests are unevaluated literals, examples no longer bind `name`, and
+  the `empty?` advice is scoped to counted collections.
+- `clojure-tooling` pins cljfmt through a `-T:cljfmt` alias, aligns the CI
+  example with pinned versions and `hashFiles('deps.edn')`, qualifies
+  clojure-lsp's embedded tools, and shows the baseline config values.
+- `clojure-versions` selects the Clojure line instead of the first `-Stree`
+  row, counts the six 1.13 functions, uses `Long/parseLong`, and notes that
+  `compile` writes `classes/`.
+- `clojure-repl` makes the start step observable with `(ns-name *ns*)`.
+- CI runs the editing tests on macOS, takes the babashka and cljfmt pins from
+  `mise.toml`, adds concurrency and timeouts, and makes release check that the
+  tag is on `main`; the sync workflow keeps one issue per upstream and quotes
+  the commit list.
+- README states that `clojure-editing` needs Babashka and POSIX, and names
+  APM 0.39.1.
+
+### Fixed
+
+- `form replace` no longer turns `(format "%d%%" n)` into `(format "%d%" n)`,
+  and repeated `%0` in one string is restored rather than partly replaced.
+- `form` detects user extended attributes again, so the promised warning
+  prints once when they would be lost, and not at all on a plain file.
+- `clj -T:build jar :version '"1.2.3"'` writes `lib1-1.2.3.jar` and a pom with
+  `1.2.3`; `uber` follows the same value.
+- A trailing `--in` reports `--in needs a value`, a `--help` payload no longer
+  prints help, and the `FORM_LOG` writer uses cheshire, so control characters
+  cannot produce invalid JSON.
+- `clojure-deps` no longer offers the invalid `clj -T:lint run --lint` example.
+- `clojure-versions` has rows for the `add-lib` and `invoke-tool` gates that
+  `clojure-repl` and `clojure-deps` point at.
+- `--var my-test` finds a `deftest` instead of reporting no such var.
+- The README's tested APM version matches the manifest.
+
 ## [0.8.1] - 2026-11-28
 
 The README and the notice files, rendered.
