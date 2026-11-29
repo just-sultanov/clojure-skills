@@ -20,32 +20,33 @@ covers everything below the working directory.
 
 ## Install
 
-Pick one channel for the command line and use the same version in CI:
+Pin cljfmt. The tool alias is the reproducible channel for a project and CI:
+it pins the coordinate in `deps.edn` and runs with its own classpath, so no
+global install is involved.
 
-```bash
-# precompiled binary, into /usr/local/bin
-curl -fsSL https://raw.githubusercontent.com/weavejester/cljfmt/HEAD/install.sh | bash
-
-# Homebrew, with the tap that is faster than the core formula
-brew install weavejester/brew/cljfmt
+```clojure
+{:aliases
+ {:cljfmt {:deps {dev.weavejester/cljfmt {:mvn/version "0.16.6"}}
+           :ns-default cljfmt.tool}}}
 ```
 
-As a Clojure CLI tool, `-T` runs the tool with its own dependencies:
-
 ```bash
-clj -Ttools install io.github.weavejester/cljfmt '{:git/tag "0.16.6"}' :as cljfmt
-clj -Tcljfmt check
-clj -Tcljfmt fix
+clj -T:cljfmt check
+clj -T:cljfmt fix
 ```
 
+Do not install a tool by name in CI; `clojure-deps` explains why an installed
+tool mutates user config and makes the run order-dependent. Homebrew's
+`weavejester/brew/cljfmt` is a local convenience, but it moves with the latest
+release, so it cannot be the version a CI check compares against.
 `0.16.6` is the release these notes were read from; a newer tag keeps the same
 commands. Leiningen projects add `dev.weavejester/lein-cljfmt` and run
 `lein cljfmt check`. Babashka projects declare `dev.weavejester/cljfmt` in
 `bb.edn` and call `cljfmt.tool/check`.
 
 Alias precedence and the difference between `-M`, `-X`, and `-T` belong to
-`clojure-deps`; this skill only needs the recipe. Record the tag in CI so the
-tool version is the same on every machine.
+`clojure-deps`; this skill only needs the recipe. The alias is what keeps the
+tool version the same on every machine and in CI.
 
 ## Configuration
 
