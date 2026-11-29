@@ -2,7 +2,10 @@
   (:require [babashka.fs :as fs]
             [clojure.string :as str]
             [clojure.test :refer [deftest is testing]]
-            [form :as f]))
+            [form :as f])
+  (:import (java.nio ByteBuffer)
+           (java.nio.file LinkOption)
+           (java.nio.file.attribute UserDefinedFileAttributeView)))
 
 (defn index-of [text]
   (let [doc (f/parse-all text)]
@@ -176,6 +179,35 @@
         (f/write-atomic! (str link) "(defn f [] 3)\n")
         (is (fs/sym-link? link))
         (is (= "(defn f [] 3)\n" (slurp target))))
+      (finally
+        (fs/delete-tree dir)))))
+
+(deftest extended-attributes
+  (let [dir (fs/create-temp-dir)]
+    (try
+      (let [with-xattr (fs/file dir "with.clj")
+            plain (fs/file dir "plain.clj")]
+        (spit with-xattr "(defn f [] 1)\n")
+        (spit plain "(defn f [] 1)\n")
+        (when-let [view (java.nio.file.Files/getFileAttributeView
+                         (fs/path with-xattr) UserDefinedFileAttributeView
+                         (make-array LinkOption 0))]
+          (try
+            (.write view "test" (ByteBuffer/wrap (.getBytes "hello" "UTF-8")))
+            (catch UnsupportedOperationException _ nil)
+            (catch java.io.IOException _ nil)))
+        (when (f/extended-attributes? (str with-xattr))
+          (is (true? (f/extended-attributes? (str with-xattr))))
+          (let [err (java.io.StringWriter.)]
+            (binding [*err* err]
+              (f/write-atomic! (str with-xattr) "(defn f [] 2)\n"))
+            (is (= 1 (count (re-seq #"extended attributes were not copied"
+                                    (str err)))))))
+        (is (false? (f/extended-attributes? (str plain))))
+        (let [err (java.io.StringWriter.)]
+          (binding [*err* err]
+            (f/write-atomic! (str plain) "(defn f [] 3)\n"))
+          (is (empty? (str err)))))
       (finally
         (fs/delete-tree dir)))))
 

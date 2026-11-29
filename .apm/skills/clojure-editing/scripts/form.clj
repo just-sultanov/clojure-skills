@@ -758,8 +758,8 @@
 
 (defn extended-attributes? [path]
   (try
-    (boolean (seq (Files/getAttribute (fs/path (fs/real-path path)) "user:*"
-                                      (make-array LinkOption 0))))
+    (boolean (seq (Files/readAttributes (fs/path (fs/real-path path)) "user:*"
+                                        (make-array LinkOption 0))))
     (catch Exception _ false)))
 
 (defn run-hook! [path]
