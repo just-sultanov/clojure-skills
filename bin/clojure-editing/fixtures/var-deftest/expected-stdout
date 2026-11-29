@@ -1,0 +1,10 @@
+matched: t.clj:4:1 (deftest my-test (is (= 1 1)))
+--- a/t.clj
++++ b/t.clj
+@@ -1,5 +1,4 @@
+ (ns app.core-test
+   (:require [clojure.test :refer [deftest is]]))
+ 
+-(deftest my-test
+-  (is (= 1 1)))
++(deftest my-test (is (= 2 2)))

@@ -29,7 +29,7 @@
     :meta :quote :syntax-quote :unquote :unquote-splicing :deref :var :eval})
 (def ^:private var-heads
   #{"def" "defn" "defn-" "defmacro" "defmulti" "defonce" "defprotocol"
-    "deftype" "defrecord" "definterface" "definline"})
+    "deftype" "defrecord" "definterface" "definline" "deftest"})
 (def ^:private binding-heads
   #{"let" "loop" "when-let" "if-let" "when-some" "if-some" "with-open"
     "binding" "with-redefs" "with-local-vars"})

@@ -42,9 +42,10 @@ with a `--include-uneval` hint when the only forms there are inside `#_`.
 
 Matches top-level forms whose head is one of `def`, `defn`, `defn-`,
 `defmacro`, `defmulti`, `defonce`, `defprotocol`, `deftype`, `defrecord`,
-`definterface`, `definline`, plus `ns`. The name is the second significant
-child; `:meta` is unwrapped on the form and on the name. Duplicate names are
-exit 2. `defmethod` is not a var; address it with `--at`.
+`definterface`, `definline`, `deftest`, plus `ns`. The name is the second
+significant child; `:meta` is unwrapped on the form and on the name. Duplicate
+names are exit 2. `defmethod` and `defspec` are not vars; address them with
+`--at`.
 
 A `defn` inside `(do …)`, `(comment …)`, or any other form is not a var. A
 top-level `#?` branch is a top-level scope, so in `.cljc` the same name in two

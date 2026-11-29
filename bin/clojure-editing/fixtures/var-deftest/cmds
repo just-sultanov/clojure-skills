@@ -1,0 +1,7 @@
+replace
+t.clj
+--var
+my-test
+--with
+(deftest my-test (is (= 2 2)))
+--no-format
