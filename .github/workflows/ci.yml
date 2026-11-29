@@ -29,9 +29,5 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
-      - uses: DeLaGuardo/setup-clojure@13.7.0
-        with:
-          bb: 1.13.230
-          cljfmt: 0.16.6
-      - run: bb --config .apm/skills/clojure-editing/scripts/bb.edn run test
-      - run: bin/clojure-editing/test
+      - uses: jdx/mise-action@v5
+      - run: mise run clojure-editing:test
