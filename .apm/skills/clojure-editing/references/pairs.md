@@ -14,7 +14,8 @@ vectors.
 Significant children are counted after dropping `#_`; a `#?@` node counts as
 zero and a `#?` node as one. That is a blind spot: a `#?@` splice of an odd
 number of forms is invisible, so parity is a heuristic and cannot prove a
-`.cljc` binding vector valid.
+`.cljc` binding vector valid. Pass `--feature :clj` to scan only the matching
+reader-conditional branch.
 
 Parity is scanned before and after the edit and compares positions. Before-edit
 positions are mapped through the edited span, so a violation that only moves

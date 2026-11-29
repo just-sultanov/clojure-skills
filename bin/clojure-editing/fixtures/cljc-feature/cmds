@@ -1,0 +1,9 @@
+replace
+c.cljc
+--var
+f
+--with
+(defn f [] 3)
+--no-format
+--feature
+:clj

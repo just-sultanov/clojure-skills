@@ -49,7 +49,9 @@ recognised set; address both with `--at`.
 
 A `defn` inside `(do …)`, `(comment …)`, or any other form is not a var. A
 top-level `#?` branch is a top-level scope, so in `.cljc` the same name in two
-branches is ambiguous with both locations.
+branches is ambiguous with both locations. Pass `--feature :clj` (or another
+keyword) to select one branch; `:default` is the fallback when no branch
+matches.
 
 ## `--in`
 

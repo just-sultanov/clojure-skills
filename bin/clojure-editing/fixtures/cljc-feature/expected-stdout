@@ -1,0 +1,7 @@
+matched: c.cljc:1:9 (defn f [] 1)
+--- a/c.cljc
++++ b/c.cljc
+@@ -1,2 +1,2 @@
+-#?(:clj (defn f [] 1)
++#?(:clj (defn f [] 3)
+    :cljs (defn f [] 2))

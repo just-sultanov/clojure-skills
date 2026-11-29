@@ -6,6 +6,12 @@ All notable changes to this package are documented here. The format follows
 
 ## [0.8.3] - Unreleased
 
+### Added
+
+- `clojure-editing` resolves mixed line endings with
+  `--eol keep-majority|normalize` and selects a `.cljc` reader-conditional
+  branch with `--feature :clj`.
+
 ### Changed
 
 - `clojure-style` marks the function-size and composition advice as guidance

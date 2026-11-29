@@ -163,6 +163,37 @@
 (defn conditional-splicing? [node]
   (and (= :reader-macro (tag node)) (= "?@" (reader-tag node))))
 
+(defn feature-key [node]
+  (let [text (n/string node)]
+    (when (str/starts-with? text ":")
+      (keyword (subs text 1)))))
+
+(defn select-feature
+  "Keep the branch of each reader conditional that matches feature, or the
+  :default branch when no branch matches. Node metadata still points at the
+  original text, so spans stay valid."
+  [node feature]
+  (if (or (conditional? node) (conditional-splicing? node))
+    (let [children (n/children node)
+          list-node (some #(when (contains? bracket-tags (tag %)) %) children)
+          pairs (when list-node
+                  (partition 2 (significant (n/children list-node))))
+          chosen (or (some (fn [[key form]]
+                             (when (= feature (feature-key key)) [key form]))
+                           pairs)
+                     (some (fn [[key form]]
+                             (when (= :default (feature-key key)) [key form]))
+                           pairs))
+          new-list (when chosen
+                     (n/replace-children list-node (vec chosen)))]
+      (if new-list
+        (n/replace-children node
+                            (map #(if (identical? % list-node) new-list %) children))
+        node))
+    (if (n/inner? node)
+      (n/replace-children node (map #(select-feature % feature) (n/children node)))
+      node)))
+
 (defn collection? [node] (contains? bracket-tags (tag node)))
 
 (defn collection-entry? [node]
@@ -751,6 +782,20 @@
 (defn restore-eol [text kind]
   (if (= :crlf kind) (str/replace text "\n" "\r\n") text))
 
+(defn normalize-eol [text mode]
+  (let [crlf (count (re-seq #"\r\n" text))
+        lf (count (re-seq #"(?<!\r)\n" text))]
+    (case mode
+      :keep-majority (if (> crlf lf)
+                       (-> text (str/replace #"\r\n" "\n")
+                           (str/replace #"\n" "\r\n"))
+                       (-> text (str/replace #"\r\n" "\n")
+                           (str/replace #"\r" "\n")))
+      :normalize (-> text (str/replace #"\r\n" "\n")
+                     (str/replace #"\r" "\n"))
+      (fail 3 (str "unknown --eol mode " mode
+                   "; use keep-majority or normalize")))))
+
 (defn settle-final-newline [text had-final?]
   (cond
     (= text "") ""
@@ -1334,6 +1379,8 @@
     "  --no-format          skip cljfmt"
     "  --include-uneval     address inside #_"
     "  --force              drop comments or #_ from the edited span"
+    "  --eol <mode>         mixed EOL: keep-majority or normalize"
+    "  --feature <name>     .cljc reader-conditional branch, e.g. :clj"
     "  --help               this text"
     ""
     "Exit codes: 0 ok, 1 parse or validity, 2 no match or ambiguous,"
@@ -1358,6 +1405,8 @@
    :no-format {:ref nil}
    :include-uneval {:ref nil}
    :force {:ref nil}
+   :eol {:ref "<mode>" :coerce (fn [value] (keyword (str/replace value #"^:" "")))}
+   :feature {:ref "<name>" :coerce (fn [value] (keyword (str/replace value #"^:" "")))}
    :help {:ref nil}})
 
 (defn extract-repeat [args]
@@ -1391,11 +1440,11 @@
 
 (defn allowed-flags [command]
   (case command
-    :check #{}
-    :replace #{:at :line :var :in :with :dry-run :no-format :include-uneval :force}
-    :insert #{:at :line :var :in :with :before :after :dry-run :no-format :include-uneval}
-    :append #{:at :line :var :in :with :dry-run :no-format :include-uneval}
-    :remove #{:at :line :var :in :dry-run :no-format :include-uneval :force}))
+    :check #{:eol :feature}
+    :replace #{:at :line :var :in :with :dry-run :no-format :include-uneval :force :eol :feature}
+    :insert #{:at :line :var :in :with :before :after :dry-run :no-format :include-uneval :eol :feature}
+    :append #{:at :line :var :in :with :dry-run :no-format :include-uneval :eol :feature}
+    :remove #{:at :line :var :in :dry-run :no-format :include-uneval :force :eol :feature}))
 
 (defn flag-present? [[_ value]]
   (cond
@@ -1460,13 +1509,17 @@
 ;; ---------------------------------------------------------------------------
 ;; Editing
 
-(defn read-edited-file [file var?]
+(defn read-edited-file [file var? opts]
   (check-suffix! file var?)
   (let [{:keys [text state]} (read-source file)
         [text bom?] (strip-bom text)
+        kind (eol-kind text)
+        text (if (= :mixed kind)
+               (if-let [mode (:eol opts)]
+                 (normalize-eol text mode)
+                 (fail 1 "mixed line endings; pass --eol keep-majority or normalize"))
+               text)
         kind (eol-kind text)]
-    (when (= :mixed kind)
-      (fail 1 "mixed line endings; normalize the file first"))
     {:file file
      :bom? bom?
      :kind kind
@@ -1500,6 +1553,9 @@
   (let [text (:text source)
         edited (str (subs text 0 (:start span)) (:text span) (subs text (:end span)))
         edited-doc (parse-source (:file source) edited)
+        edited-doc (if-let [feature (:feature opts)]
+                     (select-feature edited-doc feature)
+                     edited-doc)
         after (if parity? (parity-violations (build-index edited-doc)) [])
         before (if parity?
                  (shift-violations (parity-violations index) text span edited)
@@ -1552,8 +1608,11 @@
 (defn execute-edit [file command opts]
   (validate-usage! command opts)
   (let [var? (boolean (:var opts))
-        source (read-edited-file file var?)
-        doc (parse-source file (:text source))]
+        source (read-edited-file file var? opts)
+        doc (parse-source file (:text source))
+        doc (if-let [feature (:feature opts)]
+              (select-feature doc feature)
+              doc)]
     (when (empty? (significant (n/children doc)))
       (fail 2 (str "no form to edit in " file)))
     (let [index (build-index doc)
@@ -1644,20 +1703,27 @@
 ;; ---------------------------------------------------------------------------
 ;; check
 
-(defn check-file [file]
+(defn check-file [file opts]
   (check-suffix! file false)
   (try
     (let [{:keys [text]} (read-source file)
           [text _] (strip-bom text)
-          kind (eol-kind text)]
-      (if (= :mixed kind)
-        (do (println (str file ": mixed line endings; normalize the file first"))
+          kind (eol-kind text)
+          text (if (= :mixed kind)
+                 (if-let [mode (:eol opts)]
+                   (normalize-eol text mode)
+                   nil)
+                 text)]
+      (if (nil? text)
+        (do (println (str file ": mixed line endings; pass --eol keep-majority or normalize"))
             {:findings 1 :io? false})
         (let [result (parse-in (str/replace text "\r\n" "\n"))]
           (if-let [{:keys [row col message]} (:error result)]
             (do (println (str file (when row (str ":" row ":" col)) ": " message))
                 {:findings 1 :io? false})
-            (let [doc (parse-all (str/replace text "\r\n" "\n"))
+            (let [doc (if-let [feature (:feature opts)]
+                        (select-feature result feature)
+                        result)
                   index (build-index doc)
                   violations (if (parity-file? file)
                                (parity-violations index)
@@ -1674,11 +1740,11 @@
         (println (str file ": " (or message (ex-message e))))
         {:findings 1 :io? (= 4 exit)}))))
 
-(defn check-command [files]
+(defn check-command [files opts]
   (when (empty? files)
     (usage! "check needs at least one file"))
   (doseq [file files] (check-suffix! file false))
-  (let [results (mapv check-file files)
+  (let [results (mapv #(check-file % opts) files)
         findings (reduce + 0 (map :findings results))
         io? (boolean (some :io? results))]
     (println (str "check: " (count files) " files, " findings " findings"))
@@ -1708,7 +1774,7 @@
         (when (:help opts) (print-help!))
         (check-flags! command opts)
         (case command
-          :check (check-command positional)
+          :check (check-command positional opts)
           (do
             (when (not= 1 (count positional))
               (usage! (str (name command) " needs exactly one file")))

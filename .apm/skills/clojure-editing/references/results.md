@@ -31,7 +31,7 @@ adds the class, message, the stack, and the captured cljfmt streams.
 | code | meaning               | conditions                                                                                                                                                                                                                      |
 | ---- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 0    | ok or unchanged       | the edit applied, the text was identical, `check` found nothing, `--help`, `--dry-run`                                                                                                                                          |
-| 1    | parse or validation   | the source or payload does not parse, a `replace` payload has two forms, an edit that adds a pair violation, mixed EOL, cljfmt failed                                                                                           |
+| 1    | parse or validation   | the source or payload does not parse, a `replace` payload has two forms, an edit that adds a pair violation, mixed EOL without `--eol`, cljfmt failed                                                                           |
 | 2    | no match or ambiguous | zero or several matches, a `--line` tie, a duplicate `--var`, a zero or several `--in` level, an empty file                                                                                                                     |
 | 3    | malformed usage       | unknown flag or command, two addresses, `--in` without `--at`, a missing flag, a flag the operation does not use, an empty payload, `%0` outside `replace`, an empty address, `--line 0`, stdin on a TTY, an unsupported suffix |
 | 4    | I/O                   | unreadable or unwritable target, invalid UTF-8, a file changed since read, a repointed symlink, a rename failure                                                                                                                |
@@ -73,7 +73,7 @@ old text: re-read and re-copy.
 | --- | ----------- | -------------------------------------------------------------- |
 | 1   | read        | regular file, bytes, strict UTF-8 (`CodingErrorAction/REPORT`) |
 | 2   | BOM         | strip `EF BB BF`, remember to restore it                       |
-| 3   | EOL         | snapshot LF, CRLF, or none; reject a mix (exit 1)              |
+| 3   | EOL         | snapshot LF, CRLF, or none; a mix needs `--eol` (exit 1)       |
 | 4   | parse       | all forms, plus the baseline parity for `.clj`/`.cljs`/`.cljc` |
 | 5   | address     | resolve the address and every `--in` level                     |
 | 6   | payload     | expand `%0`/`%%`, parse; `insert`/`append` reject both         |
@@ -95,7 +95,8 @@ old text: re-read and re-copy.
 - Invalid UTF-8 is exit 4 with no write; a Latin-1 file must not become
   U+FFFD.
 - A BOM is stripped before parsing and restored before the write.
-- Mixed EOL is exit 1 with `normalize the file first`.
+- Mixed EOL is exit 1 unless `--eol keep-majority` or `--eol normalize`
+  resolves it.
 - A uniform CRLF file is converted back exactly; the final newline is
   preserved (a file without one keeps that; a file that becomes empty is 0
   bytes).

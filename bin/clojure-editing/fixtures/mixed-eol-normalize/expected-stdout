@@ -1,0 +1,7 @@
+matched: mixed.clj:1:12 1
+--- a/mixed.clj
++++ b/mixed.clj
+@@ -1,2 +1,2 @@
+-(defn f [] 1)
++(defn f [] 2)
+ (defn g [] 2)

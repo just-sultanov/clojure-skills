@@ -2,7 +2,8 @@
   (:require [babashka.fs :as fs]
             [clojure.string :as str]
             [clojure.test :refer [deftest is testing]]
-            [form :as f])
+            [form :as f]
+            [rewrite-clj.node :as n])
   (:import (java.nio ByteBuffer)
            (java.nio.file LinkOption)
            (java.nio.file.attribute UserDefinedFileAttributeView)))
@@ -163,6 +164,24 @@
   (is (= "(defn f [] 1)\n" (f/settle-final-newline "(defn f [] 1)" true)))
   (is (= "(defn f [] 1)" (f/settle-final-newline "(defn f [] 1)\n" false)))
   (is (= "" (f/settle-final-newline "" true))))
+
+(deftest eol-normalization
+  (is (= "a\nb\n" (f/normalize-eol "a\r\nb\n" :keep-majority)))
+  (is (= "a\r\nb\r\nc\r\n" (f/normalize-eol "a\r\nb\r\nc\n" :keep-majority)))
+  (is (= "a\nb\nc\n" (f/normalize-eol "a\r\nb\r\nc\n" :normalize))))
+
+(deftest feature-selection
+  (let [text "#?(:clj (defn f [] 1)\n   :cljs (defn f [] 2))\n"
+        selected (f/select-feature (f/parse-all text) :clj)
+        candidates (f/var-candidates selected)]
+    (is (= ["f"] (mapv :name candidates)))
+    (is (= "(defn f [] 1)" (n/string (:node (first candidates)))))
+    (is (= 1 (:row (meta (:node (first candidates)))))))
+  (let [text "#?(:cljs (defn g [] 1)\n   :default (defn g [] 2))\n"
+        selected (f/select-feature (f/parse-all text) :clj)
+        candidates (f/var-candidates selected)]
+    (is (= ["g"] (mapv :name candidates)))
+    (is (= "(defn g [] 2)" (n/string (:node (first candidates)))))))
 
 (deftest atomic-write
   (let [dir (fs/create-temp-dir)]

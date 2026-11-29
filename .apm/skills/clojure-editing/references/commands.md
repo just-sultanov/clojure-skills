@@ -43,13 +43,13 @@ map, or `#(...)`; the address of its parent is a usage error (3).
 
 `R` required, `A` allowed, `-` usage error (3).
 
-| operation | ADDR | `--in` (`--at` only) | `--with`      | `--before`/`--after` | `--dry-run` | `--no-format` | `--include-uneval` | `--force` |
-| --------- | ---- | -------------------- | ------------- | -------------------- | ----------- | ------------- | ------------------ | --------- |
-| `check`   | -    | -                    | -             | -                    | -           | -             | -                  | -         |
-| `replace` | R    | A                    | R (one form)  | -                    | A           | A             | A                  | A         |
-| `insert`  | R    | A                    | R (1+, no %0) | R (one)              | A           | A             | A                  | -         |
-| `append`  | R    | A                    | R (1+, no %0) | -                    | A           | A             | A                  | -         |
-| `remove`  | R    | A                    | -             | -                    | A           | A             | A                  | A         |
+| operation | ADDR | `--in` (`--at` only) | `--with`      | `--before`/`--after` | `--dry-run` | `--no-format` | `--include-uneval` | `--force` | `--eol` | `--feature` |
+| --------- | ---- | -------------------- | ------------- | -------------------- | ----------- | ------------- | ------------------ | --------- | ------- | ----------- |
+| `check`   | -    | -                    | -             | -                    | -           | -             | -                  | -         | A       | A           |
+| `replace` | R    | A                    | R (one form)  | -                    | A           | A             | A                  | A         | A       | A           |
+| `insert`  | R    | A                    | R (1+, no %0) | R (one)              | A           | A             | A                  | -         | A       | A           |
+| `append`  | R    | A                    | R (1+, no %0) | -                    | A           | A             | A                  | -         | A       | A           |
+| `remove`  | R    | A                    | -             | -                    | A           | A             | A                  | A         | A       | A           |
 
 - `--in` repeats and requires `--at`; with `--line` or `--var` it is usage.
 - `--with -` reads the payload from stdin; on a TTY that is usage with a hint.
@@ -60,6 +60,12 @@ map, or `#(...)`; the address of its parent is a usage error (3).
   preservation half of the refusal ([payloads.md](payloads.md)).
 - `--include-uneval` lets `--at` and `--line` see inside `#_`; elsewhere it is
   a no-op.
+- `--eol keep-majority|normalize` resolves mixed line endings before parsing.
+  Without it, a mixed file is exit 1. `keep-majority` follows the dominant
+  style; `normalize` writes LF.
+- `--feature :clj` (or another keyword) selects the matching branch of a
+  reader conditional in a `.cljc` file. Without it, the same name in two
+  branches is ambiguous.
 
 ## Examples
 

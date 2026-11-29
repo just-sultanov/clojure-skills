@@ -21,6 +21,8 @@ Flags:
   --no-format          skip cljfmt
   --include-uneval     address inside #_
   --force              drop comments or #_ from the edited span
+  --eol <mode>         mixed EOL: keep-majority or normalize
+  --feature <name>     .cljc reader-conditional branch, e.g. :clj
   --help               this text
 
 Exit codes: 0 ok, 1 parse or validity, 2 no match or ambiguous,
