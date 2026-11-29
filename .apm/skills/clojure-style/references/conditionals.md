@@ -54,7 +54,13 @@ comments or blank lines to separate long pairs.
 ## `condp` and `case`
 
 When the predicate and expression are fixed, `condp` removes repetition.
-When the tests are compile-time constants, `case` is better still.
+When the tests are compile-time literals, `case` is better still.
+
+`case` does not evaluate its test constants. A symbol is compared as that
+symbol, not as the value of a var, and a list is grouping syntax rather than a
+call. Rewrite `condp =` to `case` only when every test is a literal such as a
+keyword, number, string, or character; named constants and expressions keep
+`condp`.
 
 ```clojure
 (condp = x
