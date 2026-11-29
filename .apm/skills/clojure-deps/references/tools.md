@@ -44,17 +44,19 @@ alias keys are in [deps-edn.md](deps-edn.md).
 
 ```clojure
 {:aliases
- {:lint {:deps {clj-kondo/clj-kondo {:mvn/version "2026.11.26"}}
-         :ns-default clj-kondo.main}}}
+ {:build {:deps {io.github.clojure/tools.build {:mvn/version "0.10.14"}}
+          :ns-default build}}}
 ```
 
 ```bash
 clj -T:build jar                    # function jar in namespace build
-clj -T:lint run --lint src test     # tool alias, function, args
+clj -T:build jar :version '"1.2.3"' # the same function, one argument
 ```
 
 `-T` and `-X` share the argument syntax: alternating key paths and values,
-then an optional trailing map. The same edn quoting rules apply.
+then an optional trailing map. The same edn quoting rules apply. A bare
+sequence such as `--lint src test` is not a key path and does not parse; a
+linter is a normal binary (`clj-kondo --lint src test`), not a tool alias.
 
 ## Installed tools
 
