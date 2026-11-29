@@ -80,7 +80,7 @@ old text: re-read and re-copy.
 | 7   | guard       | the parsed-payload preservation check                          |
 | 8   | apply       | edit the text span                                             |
 | 9   | re-parse    | the result must parse                                          |
-| 10  | parity      | only an edit that adds a violation fails                       |
+| 10  | parity      | only an edit that adds a violation at a new position fails     |
 | 11  | cljfmt      | only if the original was clean and `--no-format` is absent     |
 | 12  | restore     | EOL, BOM, final-newline rule                                   |
 | 13  | concurrency | re-stat size, mtime, file key, resolved path, link text        |

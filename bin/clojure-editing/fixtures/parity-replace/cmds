@@ -1,0 +1,7 @@
+replace
+parity.clj
+--var
+f
+--with
+(defn f [] (let [a 1] a) (let [c 2 d] c))
+--no-format

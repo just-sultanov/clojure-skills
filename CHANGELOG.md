@@ -4,6 +4,14 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.3] - Unreleased
+
+### Fixed
+
+- `clojure-editing` maps pair-parity positions through the edited span, so a
+  replacement that moves one violation and adds another at the same count is
+  refused instead of passing.
+
 ## [0.8.2] - 2026-11-30
 
 Review fixes across all six skills: the editing guard is fast on large files,

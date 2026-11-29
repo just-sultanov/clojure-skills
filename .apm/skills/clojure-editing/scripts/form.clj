@@ -562,14 +562,45 @@
        (sort-by (juxt :row :col))
        vec))
 
+(defn offset->pos
+  "The 1-based row and column of an offset in text."
+  [starts offset]
+  (loop [row 1
+         starts starts]
+    (if (and (next starts) (<= (second starts) offset))
+      (recur (inc row) (next starts))
+      [row (inc (- offset (first starts)))])))
+
+(defn shift-violations
+  "Map before-edit positions through the replaced span. A violation before the
+  span keeps its position; one at the span start stays at the start; one after
+  the span moves by the payload's length delta; one inside the replaced text is
+  dropped."
+  [violations text span edited]
+  (let [starts (line-starts text)
+        new-starts (line-starts edited)
+        start (:start span)
+        end (:end span)
+        delta (- (count (:text span)) (- end start))]
+    (->> violations
+         (keep (fn [{:keys [row col]}]
+                 (let [offset (pos->offset starts text row col)]
+                   (cond
+                     (< offset start) [row col]
+                     (>= offset end) (offset->pos new-starts (+ offset delta))
+                     (= offset start) (offset->pos new-starts start)
+                     :else nil))))
+         (mapv (fn [[row col]] {:row row :col col}))
+         (sort-by (juxt :row :col))
+         vec)))
+
 (defn new-violations
-  "The violations the edit introduced: the count grew. Names each after-scan
-  violation at a position the before-scan did not have, so a pre-existing
-  violation the edit shifted does not read as new."
+  "The violations the edit introduced. Names each after-scan violation at a
+  position the shifted before-scan did not have, so a pre-existing violation
+  the edit moved does not read as new."
   [before after]
-  (when (pos? (- (count after) (count before)))
-    (let [known (set (map (juxt :row :col) before))]
-      (vec (remove #(known ((juxt :row :col) %)) after)))))
+  (let [known (set (map (juxt :row :col) before))]
+    (vec (remove #(known ((juxt :row :col) %)) after))))
 
 ;; ---------------------------------------------------------------------------
 ;; Diff
@@ -1470,7 +1501,10 @@
         edited (str (subs text 0 (:start span)) (:text span) (subs text (:end span)))
         edited-doc (parse-source (:file source) edited)
         after (if parity? (parity-violations (build-index edited-doc)) [])
-        added (new-violations (if parity? (parity-violations index) []) after)]
+        before (if parity?
+                 (shift-violations (parity-violations index) text span edited)
+                 [])
+        added (new-violations before after)]
     (when (seq added)
       (let [{:keys [row col]} (first added)]
         (fail 1 (str "the edit adds a pair-position violation at "

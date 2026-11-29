@@ -16,11 +16,12 @@ zero and a `#?` node as one. That is a blind spot: a `#?@` splice of an odd
 number of forms is invisible, so parity is a heuristic and cannot prove a
 `.cljc` binding vector valid.
 
-Parity is scanned before and after the edit and compares counts. An edit that
-increases the number of violations is exit 1 and nothing is written; the
-message names the first violation at a position the old file did not have.
-Pre-existing violations print as warnings and do not block, even when the
-edit shifts their line.
+Parity is scanned before and after the edit and compares positions. Before-edit
+positions are mapped through the edited span, so a violation that only moves
+with the edit is not new. An edit that adds a violation at a new position is
+exit 1 and nothing is written; the message names the first new position.
+Pre-existing violations print as warnings and do not block, even when the edit
+shifts their line.
 
 In a pair collection, `insert --before` anchors the key and `insert --after`
 the value; `remove` anchors the key. The other side is exit 5 with

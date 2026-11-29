@@ -251,7 +251,24 @@
 (deftest new-violations-test
   (let [before [{:row 2 :col 8}]
         shift [{:row 3 :col 8}]]
-    (is (nil? (f/new-violations [] [])))
-    (is (nil? (f/new-violations before shift)))
+    (is (empty? (f/new-violations [] [])))
+    (is (empty? (f/new-violations before before)))
     (is (= shift (f/new-violations [] shift)))
+    (is (= shift (f/new-violations before shift)))
     (is (= 2 (count (f/new-violations before (conj shift {:row 5 :col 2})))))))
+
+(deftest shift-violations-test
+  (testing "an insertion moves later positions by the payload length"
+    (let [text "aa\nbb\ncc\n"
+          edited "aa\nX\nbb\ncc\n"
+          span {:start 3 :end 3 :text "X\n"}]
+      (is (= [{:row 3 :col 1} {:row 4 :col 1}]
+             (f/shift-violations [{:row 2 :col 1} {:row 3 :col 1}]
+                                 text span edited)))))
+  (testing "a replacement keeps the start and drops positions inside it"
+    (let [text "aa\nbb\n"
+          edited "aa\ncc\n"
+          span {:start 3 :end 6 :text "cc\n"}]
+      (is (= [{:row 2 :col 1}]
+             (f/shift-violations [{:row 2 :col 1} {:row 2 :col 2}]
+                                 text span edited))))))
