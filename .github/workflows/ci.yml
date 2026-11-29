@@ -22,7 +22,11 @@ jobs:
       - run: mise run check
 
   clojure-editing:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
       - uses: DeLaGuardo/setup-clojure@13.7.0
