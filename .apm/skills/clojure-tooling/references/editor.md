@@ -21,10 +21,13 @@ clojure-lsp diagnostics           # all diagnostics for the project
 clojure-lsp diagnostics --fail-level error
 ```
 
-`--dry` reports the diff and writes nothing; use it in CI. `--filenames`
-limits a command to named files, and `--project-root` sets the root when the
-working directory is not the project. `diagnostics --fail-level` accepts
-`warning` or `error`, which is how the exit code is chosen.
+`--dry` reports the diff and writes nothing; use it locally or in a job that
+only checks formatting. It does not replace the `cljfmt check` plus
+`clj-kondo --lint` pair in [ci.md](ci.md): clojure-lsp embeds its own copies of
+both tools. `--filenames` limits a command to named files, and `--project-root`
+sets the root when the working directory is not the project.
+`diagnostics --fail-level` accepts `warning` or `error`, which is how the exit
+code is chosen.
 
 ## Settings
 
@@ -102,5 +105,8 @@ clojure-lsp diagnostics       # same findings as clj-kondo plus built-ins
 git diff                      # editor and CLI produced the same result
 ```
 
-If the editor disagrees with the command line, compare the config paths first:
-an editor-specific formatter or a stale server workspace is the usual cause.
+The "same diff as `cljfmt fix`" comparison holds only when clojure-lsp embeds
+the same cljfmt and clj-kondo versions the project pins for the command line.
+Pin clojure-lsp too, and check its versions when an editor diff differs. If the
+editor still disagrees, compare the config paths first: an editor-specific
+formatter or a stale server workspace is the usual cause.
