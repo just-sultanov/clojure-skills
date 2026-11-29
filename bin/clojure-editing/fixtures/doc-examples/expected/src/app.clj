@@ -15,7 +15,7 @@
 (def settings
   {:a 1 :b 2 :c 3})
 
-(prn "100%% done")
+(prn "100% done")
 
 (other)
 

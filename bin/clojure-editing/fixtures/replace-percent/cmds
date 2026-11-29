@@ -1,0 +1,7 @@
+replace
+pct.clj
+--var
+render
+--with
+(format "%d%% done" n)
+--no-format

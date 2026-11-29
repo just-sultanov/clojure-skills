@@ -48,9 +48,9 @@
     (is (= 1 (count (candidates-for text "(foo 1)" true))))))
 
 (deftest placeholder-scan
-  (is (= "x %0 y % z" (f/expand-placeholders "x %%0 y %% z" "SENTINEL")))
-  (is (= "SENTINEL" (f/expand-placeholders "%0" "SENTINEL")))
-  (is (= "%1 %&" (f/expand-placeholders "%1 %&" "SENTINEL"))))
+  (is (= "x P0 y P z" (f/expand-placeholders "x %%0 y %% z" "Z" "P")))
+  (is (= "Z" (f/expand-placeholders "%0" "Z" "P")))
+  (is (= "%1 %&" (f/expand-placeholders "%1 %&" "Z" "P"))))
 
 (deftest placeholder-expansion
   (let [expanded (f/expand-payload "(retry 3 %0)" "(foo 1)")]
@@ -61,6 +61,21 @@
   (is (not (:live? (f/expand-payload "(bar 2) ; %0" "(foo 1)"))))
   (is (not (:live? (f/expand-payload "#_%0 (bar 2)" "(foo 1)"))))
   (is (= "(bar %)" (f/preview (first (:forms (f/expand-payload "(bar %%)" "(foo)")))))))
+
+(deftest percent-placeholder
+  (testing "a %% inside a dead leaf is restored verbatim"
+    (is (= "(format \"%d%%\" n)"
+           (f/preview (first (:forms (f/expand-payload "(format \"%d%%\" n)" "(foo)"))))))
+    (is (= "(prn #\"%%\")"
+           (f/preview (first (:forms (f/expand-payload "(prn #\"%%\")" "(foo)"))))))
+    (is (= "(bar 2) ; %%" (:text (f/expand-payload "(bar 2) ; %%" "(foo)"))))
+    (is (= "#_%% (bar 2)" (:text (f/expand-payload "#_%% (bar 2)" "(foo)")))))
+  (testing "%%0 and a repeated %0 are literal"
+    (is (= "(bar %0)" (f/preview (first (:forms (f/expand-payload "(bar %%0)" "(foo)"))))))
+    (let [expanded (f/expand-payload "(foo \"a%0b%0\")" "(bar)")]
+      (is (= "(foo \"a%0b%0\")" (:text expanded)))
+      (is (:has-placeholder? expanded))
+      (is (not (:live? expanded))))))
 
 (deftest dropped-counts
   (is (= {:comments 1 :unevals 0 :first [2 8]}

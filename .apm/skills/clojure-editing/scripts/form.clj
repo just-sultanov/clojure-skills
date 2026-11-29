@@ -369,7 +369,7 @@
 ;; ---------------------------------------------------------------------------
 ;; Placeholders and the preservation guard
 
-(defn expand-placeholders [text sentinel]
+(defn expand-placeholders [text zero-sentinel percent-sentinel]
   (let [length (count text)
         out (StringBuilder.)]
     (loop [i 0]
@@ -379,9 +379,9 @@
               next-c (when (< (inc i) length) (.charAt text (inc i)))]
           (cond
             (and (= c \%) (= next-c \%))
-            (do (.append out \%) (recur (+ i 2)))
+            (do (.append out percent-sentinel) (recur (+ i 2)))
             (and (= c \%) (= next-c \0))
-            (do (.append out sentinel) (recur (+ i 2)))
+            (do (.append out zero-sentinel) (recur (+ i 2)))
             :else
             (do (.append out c) (recur (inc i)))))))))
 
@@ -390,20 +390,34 @@
       (= :regex (tag node))
       (and (= :token (tag node)) (string? (n/sexpr node)))))
 
+(defn indexes-of [text needle]
+  (loop [from 0 found []]
+    (if-let [i (str/index-of text needle from)]
+      (recur (+ i (count needle)) (conj found i))
+      found)))
+
 (defn sentinel-occurrences
-  "Every sentinel occurrence with its span and whether it is live code."
-  [payload-text sentinel]
+  "Every sentinel occurrence with its span, kind, and whether it is live code.
+  A %0 sentinel is live only as a whole token; a %% sentinel is live anywhere
+  outside a string, regex, comment, or #_."
+  [payload-text sentinels]
   (let [doc (parse-all payload-text)
         found (atom [])]
     (letfn [(walk [node dead]
               (let [dead' (or dead (dead-leaf? node) (= :uneval (tag node)))
                     text (n/string node)]
-                (when-let [i (and (not (n/inner? node)) (str/index-of text sentinel))]
-                  (let [at (+ (node-start payload-text node) i)]
-                    (swap! found conj {:start at :end (+ at (count sentinel))
-                                       :live? (and (not dead')
-                                                   (= :token (tag node))
-                                                   (= sentinel text))})))
+                (when-not (n/inner? node)
+                  (doseq [[kind sentinel] sentinels
+                          i (indexes-of text sentinel)]
+                    (let [at (+ (node-start payload-text node) i)
+                          standalone? (and (= :token (tag node))
+                                           (= sentinel text))]
+                      (swap! found conj
+                             {:kind kind
+                              :start at
+                              :end (+ at (count sentinel))
+                              :live? (and (not dead')
+                                          (or (= :percent kind) standalone?))}))))
                 (doseq [child (child-nodes node)]
                   (walk child dead'))))]
       (walk doc false)
@@ -418,20 +432,28 @@
 (defn expand-payload
   "Expand %0/%% and splice the anchor's text into every live %0."
   [payload anchor-text]
-  (let [sentinel (str "form.guard/G" (random-uuid))
-        expanded (expand-placeholders payload sentinel)
-        {:keys [occurrences]} (sentinel-occurrences expanded sentinel)
+  (let [zero-sentinel (str "form.guard/Z" (random-uuid))
+        percent-sentinel (str "form.guard/P" (random-uuid))
+        expanded (expand-placeholders payload zero-sentinel percent-sentinel)
+        {:keys [occurrences]} (sentinel-occurrences
+                               expanded
+                               [[:zero zero-sentinel] [:percent percent-sentinel]])
         final-text (apply-splices expanded
-                                  (mapv (fn [{:keys [start end live?]}]
-                                          {:start start :end end
-                                           :replacement (if live? anchor-text "%0")})
-                                        occurrences))]
+                                  (mapv (fn [{:keys [kind start end live?]}]
+                                          {:start start
+                                           :end end
+                                           :replacement
+                                           (cond
+                                             (= :zero kind) (if live? anchor-text "%0")
+                                             :else (if live? "%" "%%"))})
+                                        occurrences))
+        zeros (filter #(= :zero (:kind %)) occurrences)]
     (when (str/blank? final-text)
       (throw (ex-info "empty payload; pass a form with --with" {:exit 3})))
     {:text final-text
      :forms (payload-forms final-text)
-     :has-placeholder? (pos? (count occurrences))
-     :live? (boolean (some :live? occurrences))}))
+     :has-placeholder? (boolean (seq zeros))
+     :live? (boolean (some :live? zeros))}))
 
 (defn placeholder-token? [node]
   (and (= :token (tag node))

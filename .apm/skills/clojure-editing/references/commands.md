@@ -92,7 +92,7 @@ form append src/app.clj --at '{:a 1 :b 2}' --with ':c 3'
 form remove src/app.clj --var old-helper
 
 # a payload with quotes or backslashes reads from stdin
-echo '(prn "100%% done")' |
+echo '(prn "100% done")' |
   form insert src/app.clj --at '(other)' --before --with -
 
 # a form inside #_ needs --include-uneval

@@ -81,10 +81,11 @@ bb "$SKILL_DIR/scripts/form.clj" replace src/app/core.clj \
 ```
 
 `replace` takes exactly one form; `%0` reinserts the anchor's text verbatim,
-`%%` is a literal `%`. `insert` and `append` take one or more forms and reject
-a live `%0` or `%%` token. A comment or `#_` outside the payload forms is
-dropped with a warning. `remove` takes no payload. Done when the command exits
-0, `matched:` names the intended form, and the diff is the intended change.
+`%%` is one `%` in live code and stays `%%` inside a string or comment.
+`insert` and `append` take one or more forms and reject a live `%0` or `%%`
+token. A comment or `#_` outside the payload forms is dropped with a warning.
+`remove` takes no payload. Done when the command exits 0, `matched:` names the
+intended form, and the diff is the intended change.
 
 ### 5. Re-check
 

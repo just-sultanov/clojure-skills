@@ -1,0 +1,7 @@
+matched: pct.clj:1:1 (defn render [n] (str n))
+--- a/pct.clj
++++ b/pct.clj
+@@ -1,2 +1,1 @@
+-(defn render [n]
+-  (str n))
++(format "%d%% done" n)

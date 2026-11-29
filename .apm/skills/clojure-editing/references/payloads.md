@@ -6,14 +6,16 @@ How to build a call is in [commands.md](commands.md); pair sides in
 
 ## `%0` and `%%`
 
-`replace` expands the payload before parsing: `%0` becomes a sentinel and
-`%%` a literal `%`, matched left to right (`%%0` is the literal `%0`).
-Nothing else expands: `%`, `%1`, `%2`, and `%&` inside `#(…)` are untouched.
+`replace` scans the payload before parsing: `%0` and `%%` each become a
+private sentinel, matched left to right (`%%0` is the literal `%0`). Nothing
+else expands: `%`, `%1`, `%2`, and `%&` inside `#(…)` are untouched.
 
-After parsing, a live sentinel token becomes the anchor's text verbatim,
-comments and `#_` included. A sentinel that survived inside a string, comment,
-or `#_` is restored to `%0`. `%0` is the safe way to wrap the anchor without
-retyping it:
+After parsing, a live `%0` token becomes the anchor's text verbatim, comments
+and `#_` included. A `%0` that survived inside a string, regex, comment, or
+`#_` is restored to `%0`. `%%` is the escape for one `%` in live code, so
+`(bar %%)` becomes `(bar %)`; inside a string, regex, comment, or `#_` it is
+restored as `%%`, so `(format "%d%%" n)` keeps both percent signs. `%0` is the
+safe way to wrap the anchor without retyping it:
 
 ```bash
 --with '(retry 3 %0)'    # (send-email …) becomes (retry 3 (send-email …))
