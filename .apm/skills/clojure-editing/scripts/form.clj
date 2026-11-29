@@ -178,11 +178,13 @@
           list-node (some #(when (contains? bracket-tags (tag %)) %) children)
           pairs (when list-node
                   (partition 2 (significant (n/children list-node))))
-          chosen (or (some (fn [[key form]]
-                             (when (= feature (feature-key key)) [key form]))
+          chosen (or (some (fn [[branch-key form]]
+                             (when (= feature (feature-key branch-key))
+                               [branch-key form]))
                            pairs)
-                     (some (fn [[key form]]
-                             (when (= :default (feature-key key)) [key form]))
+                     (some (fn [[branch-key form]]
+                             (when (= :default (feature-key branch-key))
+                               [branch-key form]))
                            pairs))
           new-list (when chosen
                      (n/replace-children list-node (vec chosen)))]
@@ -239,11 +241,11 @@
       (contains? opaque-tags t) nil
       (= :comment t) [:comment (n/string node)]
       (= :namespaced-map t)
-      (let [{:keys [qualifier map]} (namespaced-map-parts node)]
-        [:namespaced-map (n/string qualifier) (shape map)])
+      (let [{:keys [qualifier] map-node :map} (namespaced-map-parts node)]
+        [:namespaced-map (n/string qualifier) (shape map-node)])
       (= :meta t)
-      (let [{:keys [meta target]} (meta-parts node)]
-        [:meta (shape meta) (shape target)])
+      (let [{meta-node :meta target :target} (meta-parts node)]
+        [:meta (shape meta-node) (shape target)])
       (contains? wrapper-tags t) [t (shape (target-node node))]
       (= :reader-macro t)
       [:reader-macro (reader-tag node) (mapv shape (significant (rest (n/children node))))]
@@ -280,9 +282,9 @@
     (letfn [(walk [node parent depth dead]
               (when-not (contains? #{:whitespace :newline :comma} (tag node))
                 (let [entry {:node node :parent parent :depth depth :dead dead}
-                      key (node-key node)]
+                      node-key-value (node-key node)]
                   (swap! entries conj entry)
-                  (when key (swap! by-key assoc key entry))
+                  (when node-key-value (swap! by-key assoc node-key-value entry))
                   (let [children (form-children node)
                         dead' (or dead (= :uneval (tag node)))]
                     (doseq [child children]
@@ -296,7 +298,8 @@
          (or include-uneval (not (:dead entry))))))
 
 (defn entry-by-node [index node]
-  (when-let [key (node-key node)] (get (:by-key index) key)))
+  (when-let [node-key-value (node-key node)]
+    (get (:by-key index) node-key-value)))
 
 (defn candidates [index include-uneval]
   (filterv #(candidate? % include-uneval) (:entries index)))
@@ -336,13 +339,13 @@
             head (first children)
             name-node (second children)]
         (when (and head (= :token (tag head)))
-          (let [name (when name-node
-                       (if (= :meta (tag name-node))
-                         (:target (meta-parts name-node))
-                         name-node))]
+          (let [var-name (when name-node
+                           (if (= :meta (tag name-node))
+                             (:target (meta-parts name-node))
+                             name-node))]
             (when (and (contains? var-heads (n/string head))
-                       name (= :token (tag name)))
-              {:node node :name (n/string name)})))))))
+                       var-name (= :token (tag var-name)))
+              {:node node :name (n/string var-name)})))))))
 
 (defn ns-form? [node]
   (let [unwrapped (if (= :meta (tag node)) (:target (meta-parts node)) node)]
@@ -648,17 +651,17 @@
                    i))
         old-rest (subvec old-lines prefix)
         new-rest (subvec new-lines prefix)
-        suffix (loop [i 0]
-                 (if (and (< i (count old-rest)) (< i (count new-rest))
-                          (= (nth old-rest (- (count old-rest) 1 i))
-                             (nth new-rest (- (count new-rest) 1 i))))
-                   (recur (inc i))
-                   i))
-        a (subvec old-rest 0 (- (count old-rest) suffix))
-        b (subvec new-rest 0 (- (count new-rest) suffix))
+        suffix-len (loop [i 0]
+                     (if (and (< i (count old-rest)) (< i (count new-rest))
+                              (= (nth old-rest (- (count old-rest) 1 i))
+                                 (nth new-rest (- (count new-rest) 1 i))))
+                       (recur (inc i))
+                       i))
+        a (subvec old-rest 0 (- (count old-rest) suffix-len))
+        b (subvec new-rest 0 (- (count new-rest) suffix-len))
         equal-prefix (map (fn [line] [:equal line]) (subvec old-lines 0 prefix))
         equal-suffix (map (fn [line] [:equal line])
-                          (subvec old-rest (- (count old-rest) suffix)))]
+                          (subvec old-rest (- (count old-rest) suffix-len)))]
     (cond
       (or (empty? a) (empty? b))
       (vec (concat equal-prefix
@@ -756,12 +759,12 @@
 ;; ---------------------------------------------------------------------------
 ;; Encoding, line endings, files
 
-(defn decode-utf8 [bytes]
+(defn decode-utf8 [raw-bytes]
   (let [decoder (doto (.newDecoder (Charset/forName "UTF-8"))
                   (.onMalformedInput CodingErrorAction/REPORT)
                   (.onUnmappableCharacter CodingErrorAction/REPORT))]
     (try
-      (str (.decode decoder (ByteBuffer/wrap bytes)))
+      (str (.decode decoder (ByteBuffer/wrap raw-bytes)))
       (catch CharacterCodingException _ nil))))
 
 (defn eol-kind [text]
@@ -1222,13 +1225,13 @@
                    (str/join " and " (map #(:col (meta (:node %))) top))
                    "; pass --at instead")))))
 
-(defn resolve-var [index doc name file]
-  (let [found (filterv #(= name (:name %)) (var-candidates doc))]
+(defn resolve-var [index doc var-name file]
+  (let [found (filterv #(= var-name (:name %)) (var-candidates doc))]
     (cond
-      (empty? found) (fail 2 (str "no var named " name))
+      (empty? found) (fail 2 (str "no var named " var-name))
       (= 1 (count found)) (node->entry index (:node (first found)))
       :else
-      (fail 2 (str "duplicate var " name ": "
+      (fail 2 (str "duplicate var " var-name ": "
                    (str/join " and "
                              (map (fn [{:keys [node]}]
                                     (str file ":" (:row (meta node)) ":"
@@ -1316,10 +1319,10 @@
 (defn usage! [message]
   (fail 3 (str message "; run form --help")))
 
-(defn take-value [opts key]
-  (let [value (get opts key)]
+(defn take-value [opts opt-key]
+  (let [value (get opts opt-key)]
     (when (or (nil? value) (true? value) (= "" value))
-      (usage! (str "--" (name key) " needs a value")))
+      (usage! (str "--" (name opt-key) " needs a value")))
     value))
 
 (defn require-address [opts]
@@ -1334,11 +1337,11 @@
   (when-let [match (re-find #"(\.[^./\\]+)$" (str file))]
     (str/lower-case (match 1))))
 
-(defn check-suffix! [file var?]
+(defn check-suffix! [file var-allowed?]
   (when-not (contains? #{".clj" ".cljs" ".cljc" ".edn"} (suffix file))
     (usage! (str "unsupported file suffix for " file
                  "; use .clj, .cljs, .cljc, or .edn")))
-  (when (and var? (= ".edn" (suffix file)))
+  (when (and var-allowed? (= ".edn" (suffix file)))
     (usage! "--var is not available for .edn")))
 
 (defn read-payload [opts]
@@ -1496,7 +1499,7 @@
 
 (defonce ^:private log-state (atom {}))
 
-(defn log! [key value] (swap! log-state assoc key value))
+(defn log! [log-key value] (swap! log-state assoc log-key value))
 
 (defn write-log! [exit wall-ms]
   (when-let [path (System/getenv "FORM_LOG")]
@@ -1509,8 +1512,8 @@
 ;; ---------------------------------------------------------------------------
 ;; Editing
 
-(defn read-edited-file [file var? opts]
-  (check-suffix! file var?)
+(defn read-edited-file [file var-allowed? opts]
+  (check-suffix! file var-allowed?)
   (let [{:keys [text state]} (read-source file)
         [text bom?] (strip-bom text)
         kind (eol-kind text)
@@ -1570,8 +1573,8 @@
       (when-let [message (:warning formatted)] (warn! message))
       (when-let [error (:error formatted)]
         (when (System/getenv "FORM_DEBUG")
-          (doseq [chunk (:debug error)]
-            (binding [*out* *err*] (println chunk))))
+          (doseq [line (:debug error)]
+            (binding [*out* *err*] (println line))))
         (fail (:exit error) (:msg error)))
       (let [result (finalize-text (:text formatted) source)
             original (str (if (:bom? source) "\uFEFF" "")
@@ -1607,8 +1610,8 @@
 
 (defn execute-edit [file command opts]
   (validate-usage! command opts)
-  (let [var? (boolean (:var opts))
-        source (read-edited-file file var? opts)
+  (let [var-allowed? (boolean (:var opts))
+        source (read-edited-file file var-allowed? opts)
         doc (parse-source file (:text source))
         doc (if-let [feature (:feature opts)]
               (select-feature doc feature)
