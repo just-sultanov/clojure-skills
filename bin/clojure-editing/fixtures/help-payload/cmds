@@ -1,0 +1,6 @@
+replace
+hp.clj
+--var
+f
+--with=--help
+--no-format

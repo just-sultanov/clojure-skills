@@ -119,10 +119,12 @@
 
 (deftest pair-detection
   (let [let-text "(let [a 1] a)"
-        vector (binding-vector-of let-text)]
-    (is (:index (index-of let-text)))
-    (is (true? (let [{:keys [index]} (index-of let-text)]
-                 (f/pair-collection? (:node vector) index)))))
+        vector (binding-vector-of let-text)
+        {:keys [index]} (index-of let-text)
+        entry (f/entry-by-node index (:node vector))]
+    (is (some? entry))
+    (is (= :vector (f/tag (:node entry))))
+    (is (true? (f/pair-collection? (:node vector) index))))
   (doseq [text ["(fn [a] a)" "(for [a xs] a)" "(letfn [(f [] 1)] 1)"]]
     (let [vector (binding-vector-of text)]
       (is (false? (let [{:keys [index]} (index-of text)]
@@ -212,6 +214,8 @@
         (fs/delete-tree dir)))))
 
 (deftest version-matches-manifest
+  ;; Installed skills have no apm.yml next to the script; skipping outside the
+  ;; repository is intentional.
   (let [manifest (fs/file (fs/cwd) "apm.yml")]
     (when (fs/exists? manifest)
       (is (= f/VERSION

@@ -1,0 +1,6 @@
+matched: hp.clj:1:1 (defn f [] 1)
+--- a/hp.clj
++++ b/hp.clj
+@@ -1,1 +1,1 @@
+-(defn f [] 1)
++--help

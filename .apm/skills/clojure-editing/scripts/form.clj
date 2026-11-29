@@ -7,6 +7,7 @@
   (:require [babashka.cli :as cli]
             [babashka.fs :as fs]
             [babashka.process :as process]
+            [cheshire.core :as json]
             [clojure.string :as str]
             [rewrite-clj.node :as n]
             [rewrite-clj.parser :as p])
@@ -1334,6 +1335,9 @@
       {:values values :args out}
       (let [arg (first remaining)]
         (cond
+          (and (= "--in" arg) (nil? (next remaining)))
+          (usage! "--in needs a value")
+
           (and (= "--in" arg) (next remaining))
           (recur (vec (nnext remaining)) (conj values (second remaining)) out)
 
@@ -1414,32 +1418,12 @@
 
 (defn log! [key value] (swap! log-state assoc key value))
 
-(defn json-escape [value]
-  (-> (str value)
-      (str/replace "\\" "\\\\")
-      (str/replace "\"" "\\\"")
-      (str/replace "\n" "\\n")
-      (str/replace "\r" "\\r")
-      (str/replace "\t" "\\t")))
-
-(defn json-object [data]
-  (str "{"
-       (str/join ","
-                 (map (fn [[k v]]
-                        (cond
-                          (or (string? v) (keyword? v))
-                          (str "\"" (name k) "\":\"" (json-escape (if (keyword? v) (name v) v)) "\"")
-                          (nil? v) (str "\"" (name k) "\":null")
-                          :else (str "\"" (name k) "\":" v)))
-                      data))
-       "}"))
-
 (defn write-log! [exit wall-ms]
   (when-let [path (System/getenv "FORM_LOG")]
     (try
       (let [data (merge @log-state {:exit exit :wall_ms wall-ms :version VERSION
                                     :ts (str (java.time.Instant/now))})]
-        (spit path (str (json-object data) "\n") :append true))
+        (spit path (str (json/generate-string data) "\n") :append true))
       (catch Exception _ (warn! (str "cannot write FORM_LOG " path))))))
 
 ;; ---------------------------------------------------------------------------
@@ -1679,7 +1663,7 @@
       (binding [*out* *err*] (println synopsis))
       (usage! "no command given"))
 
-    (some #{"--help"} args)
+    (= "--help" (first args))
     (print-help!)
 
     :else
