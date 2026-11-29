@@ -80,6 +80,10 @@ Destructure instead of indexing.
 (process (nth point 0) (nth point 1))
 ```
 
+Destructuring reads a missing position as `nil`, while `nth` throws. Use the
+rewrite when the collection is known to be long enough, or when `nil` is an
+acceptable result.
+
 ## Collections as functions
 
 Collections are functions of their elements, and a set is the clearest

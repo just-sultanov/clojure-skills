@@ -35,6 +35,10 @@ Use the single-branch forms.
 `when-not` also replaces `(if-not pred (do ...))`; do not keep a single-branch
 `if-not` with a `do` body.
 
+`if-let` and `when-let` bind the name only in the branch. Rewrite
+`(let [x e] (if x a b))` only when `b` does not use `x`; otherwise the name
+loses its binding in the else branch.
+
 ## `cond`
 
 Use `:else` for the catch-all `cond` branch. Keep `cond` pairs short; use

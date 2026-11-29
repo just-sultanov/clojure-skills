@@ -25,7 +25,7 @@ ClojureScript joins the same way; its interop form is
 
 Prefer `clojure.math` over `java.lang.Math`. It is available since Clojure
 1.11, gives primitive-friendly wrappers, and has a ClojureScript counterpart,
-`cljs.math`.
+`cljs.math`. On a project below 1.11, keep `java.lang.Math`.
 
 ```clojure
 (math/pow 2 5)
@@ -41,7 +41,9 @@ other dialects use their host's standard library. See
 ## Numbers
 
 - `inc` / `dec` instead of `+ 1` / `- 1`.
-- `pos?` / `neg?` / `zero?` instead of comparisons with zero.
+- `pos?` / `neg?` / `zero?` instead of comparisons with zero. These are
+  numeric predicates: `zero?` throws on `nil`, and `(zero? 0.0)` is true while
+  `(= 0.0 0)` is false. Use them when the value is already a number.
 - Variadic comparisons instead of `and`: `(< 5 x 10)`.
 
 ```clojure

@@ -53,10 +53,10 @@ interop, math, `ns`, or state rules to a non-JVM file.
    Done when each name follows its row in the table and each `?`, `!`, `*`,
    `->`, or `_` carries its documented meaning.
 
-4. **Choose the idiomatic form.** Scan the replacement table and apply every
-   matching row. Open the linked reference when a rule needs its rationale or
-   an edge case.
-   Done when no row of the table applies to the changed code.
+4. **Choose the idiomatic form.** Scan the replacement table and apply a row
+   only when its precondition holds. Open the linked reference when a rule
+   needs its rationale or an edge case.
+   Done when no applicable row of the table remains.
 
 5. **Verify.** Run the project's formatter and linter when available, then walk
    the review checklist.
@@ -113,42 +113,44 @@ interop, math, `ns`, or state rules to a non-JVM file.
 
 ## Replacement table
 
-| Instead of                           | Write                               |
-| ------------------------------------ | ----------------------------------- |
-| `(if p (do a b))`                    | `(when p a b)`                      |
-| `(if-not p (do a b))`                | `(when-not p a b)`                  |
-| `(if (not p) a b)`                   | `(if-not p a b)`                    |
-| `(when (not p) a)`                   | `(when-not p a)`                    |
-| `(let [x e] (if x a b))`             | `(if-let [x e] a b)`                |
-| `(let [x e] (when x a))`             | `(when-let [x e] a)`                |
-| `(if p true false)`                  | `(boolean p)`                       |
-| `(not (= a b))`                      | `(not= a b)`                        |
-| `(+ x 1)`, `(- x 1)`                 | `(inc x)`, `(dec x)`                |
-| `(> x 0)`, `(< x 0)`, `(= x 0)`      | `(pos? x)`, `(neg? x)`, `(zero? x)` |
-| `(and (> x lo) (< x hi))`            | `(< lo x hi)`                       |
-| `(print (format ...))`               | `(printf ...)`                      |
-| `(into [] xs)`                       | `(vec xs)`                          |
-| `(get m :k)`                         | `(:k m)`; never `(m :k)`            |
-| `(filter #(pred? %) xs)`             | `(filter pred? xs)`                 |
-| `(cons a (cons b xs))`               | `(list* a b xs)`                    |
-| `(vector 1 2 3)`, `(hash-set 1 2 3)` | `[1 2 3]`, `#{1 2 3}`               |
-| `'(1 2 3)` used as data              | `[1 2 3]`                           |
-| `(nth xs 0)` for destructuring       | `(let [[x] xs] ...)`                |
-| `(cond ... true default)`            | `(cond ... :else default)`          |
-| repeated `(= x c)` in `cond`         | `condp`, or `case` for constants    |
-| `(-> x (f) (:k))`                    | `(-> x f :k)`                       |
-| `(. obj method a)`                   | `(.method obj a)`                   |
-| `(new Foo a)`                        | `(Foo. a)`                          |
-| `(. Math pow a b)`                   | `(Math/pow a b)`                    |
-| `(String/join ...)`                  | `(str/join ...)`                    |
-| `(Math/pow ...)`                     | `(clojure.math/pow ...)`            |
-| `(Foo. a b)` for a record            | `(->Foo a b)`                       |
-| `try`/`finally` to close a resource  | `with-open`                         |
-| `(catch Throwable t ...)`            | catch the specific exception class  |
+| Instead of                           | Write                               | Precondition                                                |
+| ------------------------------------ | ----------------------------------- | ----------------------------------------------------------- |
+| `(if p (do a b))`                    | `(when p a b)`                      | no else branch                                              |
+| `(if-not p (do a b))`                | `(when-not p a b)`                  | no else branch                                              |
+| `(if (not p) a b)`                   | `(if-not p a b)`                    | —                                                           |
+| `(when (not p) a)`                   | `(when-not p a)`                    | —                                                           |
+| `(let [x e] (if x a b))`             | `(if-let [x e] a b)`                | `x` is not used in `b`                                      |
+| `(let [x e] (when x a))`             | `(when-let [x e] a)`                | —                                                           |
+| `(if p true false)`                  | `(boolean p)`                       | —                                                           |
+| `(not (= a b))`                      | `(not= a b)`                        | —                                                           |
+| `(+ x 1)`, `(- x 1)`                 | `(inc x)`, `(dec x)`                | `x` is a number                                             |
+| `(> x 0)`, `(< x 0)`, `(= x 0)`      | `(pos? x)`, `(neg? x)`, `(zero? x)` | `x` is a number; `zero?` throws on `nil`                    |
+| `(and (> x lo) (< x hi))`            | `(< lo x hi)`                       | all operands are numbers                                    |
+| `(print (format ...))`               | `(printf ...)`                      | —                                                           |
+| `(into [] xs)`                       | `(vec xs)`                          | —                                                           |
+| `(get m :k)`                         | `(:k m)`; never `(m :k)`            | —                                                           |
+| `(filter #(pred? %) xs)`             | `(filter pred? xs)`                 | —                                                           |
+| `(cons a (cons b xs))`               | `(list* a b xs)`                    | —                                                           |
+| `(vector 1 2 3)`, `(hash-set 1 2 3)` | `[1 2 3]`, `#{1 2 3}`               | —                                                           |
+| `'(1 2 3)` used as data              | `[1 2 3]`                           | the value is data, not a code list                          |
+| `(nth xs 0)` for destructuring       | `(let [[x] xs] ...)`                | `xs` is known non-empty, or `nil` is acceptable             |
+| `(cond ... true default)`            | `(cond ... :else default)`          | —                                                           |
+| repeated `(= x c)` in `cond`         | `condp`, or `case` for constants    | `case` tests are unevaluated literals                       |
+| `(-> x (f) (:k))`                    | `(-> x f :k)`                       | —                                                           |
+| `(. obj method a)`                   | `(.method obj a)`                   | —                                                           |
+| `(new Foo a)`                        | `(Foo. a)`                          | —                                                           |
+| `(. Math pow a b)`                   | `(Math/pow a b)`                    | —                                                           |
+| `(String/join ...)`                  | `(str/join ...)`                    | —                                                           |
+| `(Math/pow ...)`                     | `(clojure.math/pow ...)`            | Clojure 1.11+                                               |
+| `(Foo. a b)` for a record            | `(->Foo a b)`                       | the record's positional factory exists                      |
+| `try`/`finally` to close a resource  | `with-open`                         | the resource is `AutoCloseable` and closing is the only job |
+| `(catch Throwable t ...)`            | catch the specific exception class  | you do not need to catch `Error`                            |
 
-Rows naming Java classes, `clojure.math`, or `with-open` are JVM guidance. On
-other dialects, use the host's interop and error types; see
-[dialects.md](references/dialects.md).
+A rewrite that changes an exception into `nil`, turns a non-boolean into a
+boolean, or picks a different numeric value is a behaviour change, not style;
+apply the row only when its precondition holds. Rows naming Java classes,
+`clojure.math`, or `with-open` are JVM guidance. On other dialects, use the
+host's interop and error types; see [dialects.md](references/dialects.md).
 
 ## Review checklist
 
