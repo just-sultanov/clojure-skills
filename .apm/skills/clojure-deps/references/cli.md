@@ -72,6 +72,7 @@ clj -T:build jar                # build function in :build
 | `-Scp CP`     | use this classpath instead of computing one  |
 | `-Sforce`     | recompute and recache the classpath          |
 | `-Sverbose`   | print config, cache, and path discovery      |
+| `-Sdescribe`  | print the CLI's configuration as edn         |
 | `-Strace`     | write a large expansion trace to `trace.edn` |
 | `-Sthreads N` | set the dependency expansion thread count    |
 | `-P`          | resolve and download deps, do not run        |
@@ -89,8 +90,12 @@ clj -J-Xmx1g -M:test                  # 1 GB heap for the test run
 clj -Spath | tr ':' '\n'              # one classpath entry per line
 ```
 
+`tr ':'` is POSIX shell and POSIX classpath syntax; Windows separates
+classpath entries with `;`.
+
 `-Sdeps` needs edn quoting; single quotes for the shell, double quotes for
-strings, e.g. `-Sdeps '{:deps {my/lib {:mvn/version "1.0.0"}}}'`.
+strings, e.g. `-Sdeps '{:deps {my/lib {:mvn/version "1.0.0"}}}'`. The examples
+in this file assume a POSIX shell; PowerShell and cmd quote edn differently.
 
 ## Quoting arguments
 
@@ -128,9 +133,10 @@ conflict; the CLI does not deduplicate.
   project source. There is no remote-project option.
 - **Config directory** is `$CLJ_CONFIG`, else `$XDG_CONFIG_HOME/clojure`, else
   `~/.clojure`. It holds the user `deps.edn` and installed tools.
-- **Cache directory** is `./.cpcache` when a writable project `deps.edn`
-  exists, else the config directory's `.cpcache`. Ignore it in git; delete it
-  or use `-Sforce` when the classpath looks stale.
+- **Cache directory** is `./.cpcache` when a writable project `deps.edn` exists.
+  Otherwise it is `$CLJ_CACHE`, else `$XDG_CACHE_HOME/clojure`, else the config
+  directory's `.cpcache` (`~/.clojure/.cpcache` by default). Ignore it in git;
+  delete it or use `-Sforce` when the classpath looks stale.
 
 Environment variables that change resolution include `CLJ_CONFIG`,
 `XDG_CONFIG_HOME`, `CLJ_CACHE`, `XDG_CACHE_HOME`, `CLJ_JVM_OPTS`,
