@@ -481,7 +481,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:811e1fb75d653545d87877fb1936decab0d8b893d8f6915dcd52b85566a9e9f6
+  content_hash: sha256:2a78aaa3c9b0de131ff610a1f445dc4b4c662f0aaac77ad36dc7e060a0dd2f2e
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/clojure-style/references/comments.md
@@ -1255,7 +1255,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:811e1fb75d653545d87877fb1936decab0d8b893d8f6915dcd52b85566a9e9f6
+  content_hash: sha256:2a78aaa3c9b0de131ff610a1f445dc4b4c662f0aaac77ad36dc7e060a0dd2f2e
 - kind: project-relative
   target: claude
   value: .claude/skills/clojure-style/references/comments.md
@@ -1787,7 +1787,7 @@ local_deployed_file_hashes:
   .agents/skills/clojure-style/LICENSE: sha256:e6bc9e9c474700b708f568bac9e5a8a9bcb2b1dad53442f5ba449fcb848b8e76
   .agents/skills/clojure-style/NOTICE.md: sha256:41c7c32952af975c38b9d76c8f526713a224f72755a59ca521ce60bbe8d13511
   .agents/skills/clojure-style/SKILL.md: sha256:9eb32f24bc6c0a9005a9e8d3c94773460d3ae242df0a9d1984012dc60a360016
-  .agents/skills/clojure-style/references/collections.md: sha256:811e1fb75d653545d87877fb1936decab0d8b893d8f6915dcd52b85566a9e9f6
+  .agents/skills/clojure-style/references/collections.md: sha256:2a78aaa3c9b0de131ff610a1f445dc4b4c662f0aaac77ad36dc7e060a0dd2f2e
   .agents/skills/clojure-style/references/comments.md: sha256:00c9c063d9a09c622211193df7a4451601ea44e9b1faefc5a15a729a9d310da2
   .agents/skills/clojure-style/references/conditionals.md: sha256:121c7c3fcbcccdfeb12e88c379085469f51449213f5e701571be400b531d5420
   .agents/skills/clojure-style/references/dialects.md: sha256:ec867307a7834ed99c425c4e06c969ce131a488edcf8c02c33496513731edb71
@@ -1855,7 +1855,7 @@ local_deployed_file_hashes:
   .claude/skills/clojure-style/LICENSE: sha256:e6bc9e9c474700b708f568bac9e5a8a9bcb2b1dad53442f5ba449fcb848b8e76
   .claude/skills/clojure-style/NOTICE.md: sha256:41c7c32952af975c38b9d76c8f526713a224f72755a59ca521ce60bbe8d13511
   .claude/skills/clojure-style/SKILL.md: sha256:9eb32f24bc6c0a9005a9e8d3c94773460d3ae242df0a9d1984012dc60a360016
-  .claude/skills/clojure-style/references/collections.md: sha256:811e1fb75d653545d87877fb1936decab0d8b893d8f6915dcd52b85566a9e9f6
+  .claude/skills/clojure-style/references/collections.md: sha256:2a78aaa3c9b0de131ff610a1f445dc4b4c662f0aaac77ad36dc7e060a0dd2f2e
   .claude/skills/clojure-style/references/comments.md: sha256:00c9c063d9a09c622211193df7a4451601ea44e9b1faefc5a15a729a9d310da2
   .claude/skills/clojure-style/references/conditionals.md: sha256:121c7c3fcbcccdfeb12e88c379085469f51449213f5e701571be400b531d5420
   .claude/skills/clojure-style/references/dialects.md: sha256:ec867307a7834ed99c425c4e06c969ce131a488edcf8c02c33496513731edb71

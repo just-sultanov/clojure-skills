@@ -99,7 +99,8 @@ membership predicate.
 ## Empty checks
 
 Use `seq` as the empty check for sequences (nil punning). On Clojure 1.12+
-with a counted collection, `empty?` is more efficient.
+with a counted collection, `empty?` is more efficient, so use it when the value
+is known to be counted.
 
 ```clojure
 (defn print-seq [xs]
@@ -107,12 +108,16 @@ with a counted collection, `empty?` is more efficient.
     (prn (first xs))
     (recur (rest xs))))
 
-;; bad
+;; bad: `rest` produces a seq, so `seq` is the check that follows it
 (defn print-seq [xs]
   (when-not (empty? xs)
     (prn (first xs))
     (recur (rest xs))))
 ```
+
+`(when-not (empty? xs) ...)` is still fine for a vector or another counted
+collection; it is this recursive example that stops being counted after the
+first step.
 
 ## Transients and host collections
 
