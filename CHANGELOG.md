@@ -38,7 +38,8 @@ and the version matrix carries every gate other skills cite.
   clojure-lsp's embedded tools, and shows the baseline config values.
 - `clojure-versions` selects the Clojure line instead of the first `-Stree`
   row, counts the six 1.13 functions, uses `Long/parseLong`, and notes that
-  `compile` writes `classes/`.
+  `compile` writes `classes/`. The current 1.13 alpha is named once, in the
+  version matrix, and the other references point to it.
 - `clojure-repl` makes the start step observable with `(ns-name *ns*)`.
 - CI runs the editing tests on macOS, takes the babashka and cljfmt pins from
   `mise.toml`, adds concurrency and timeouts, and makes release check that the

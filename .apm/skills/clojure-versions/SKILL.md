@@ -68,18 +68,19 @@ report names the release each new form needs.
 
 ## Version map
 
-| Release        | Added                                                                                              | Read                                                                                                                   |
-| -------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| 1.11.0         | `clojure.math`, `update-keys`, `update-vals`, `:as-alias`, `parse-*`, `random-uuid`, `iteration`   | [versions.md](references/versions.md)                                                                                  |
-| 1.12.0         | qualified methods and method values, `:param-tags`, array classes, functional interfaces, streams  | [interop-1-12.md](references/interop-1-12.md)                                                                          |
-| 1.12.7         | function serialization disabled by default                                                         | [serialization.md](references/serialization.md)                                                                        |
-| 1.13.0-alpha11 | checked destructuring, `:select`, `:all`, `:missing`, `:excess`, `:req!`, `selector`, new core fns | [destructuring-1-13.md](references/destructuring-1-13.md), [core-additions-1-13.md](references/core-additions-1-13.md) |
+| Release    | Added                                                                                              | Read                                                                                                                   |
+| ---------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 1.11.0     | `clojure.math`, `update-keys`, `update-vals`, `:as-alias`, `parse-*`, `random-uuid`, `iteration`   | [versions.md](references/versions.md)                                                                                  |
+| 1.12.0     | qualified methods and method values, `:param-tags`, array classes, functional interfaces, streams  | [interop-1-12.md](references/interop-1-12.md)                                                                          |
+| 1.12.7     | function serialization disabled by default                                                         | [serialization.md](references/serialization.md)                                                                        |
+| 1.13 alpha | checked destructuring, `:select`, `:all`, `:missing`, `:excess`, `:req!`, `selector`, new core fns | [destructuring-1-13.md](references/destructuring-1-13.md), [core-additions-1-13.md](references/core-additions-1-13.md) |
 
 ## Rules
 
 - **State the gate inline.** Write "use `some-vals` (1.13)", not "use
   `some-vals`".
-- **Name the alpha.** Write `1.13.0-alpha11` until 1.13.0 ships; a bare "1.13"
+- **Name the alpha.** Write the current 1.13 alpha from
+  [versions.md](references/versions.md) until 1.13.0 ships; a bare "1.13"
   hides that the syntax can still move.
 
 ## Checklist

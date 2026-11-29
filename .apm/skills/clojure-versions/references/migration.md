@@ -2,7 +2,7 @@
 
 The ordered procedure for a Clojure version bump, with the exact commands a
 reader can replay. Two runs are worked through end to end: 1.11 to 1.12.7 and
-1.12.7 to 1.13.0-alpha11.
+1.12.7 to the current 1.13 alpha.
 
 ## Order
 

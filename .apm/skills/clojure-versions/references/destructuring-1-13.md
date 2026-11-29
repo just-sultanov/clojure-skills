@@ -1,9 +1,10 @@
 # Destructuring added in 1.13
 
 Checked keys, keys after `&`, `:select`, `:all`, `:missing`, `:excess`,
-`:req!`, and `selector`. Everything here is available in `1.13.0-alpha11`
-and newer, and still provisional: the syntax moved in alpha4, alpha6, and
-alpha10. Never put these forms in a project on 1.12 or older.
+`:req!`, and `selector`. Everything here is available in the current 1.13
+alpha ([versions.md](versions.md)) and still provisional: the syntax moved in
+alpha4, alpha6, and alpha10. Never put these forms in a project on 1.12 or
+older.
 
 `:defaults` is not in this file. It shipped in alpha4 and was removed in
 alpha9; an upstream page that still shows it is out of date.

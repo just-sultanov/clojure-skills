@@ -1,8 +1,8 @@
 # Core additions in 1.13
 
 Six functions that replace a hand-written loop or helper. All are available
-in `1.13.0-alpha11` and newer, and all carry `:added "1.13"` metadata, so
-`(:added (meta #'fn))` confirms the gate.
+in the current 1.13 alpha ([versions.md](versions.md)), and all carry
+`:added "1.13"` metadata, so `(:added (meta #'fn))` confirms the gate.
 
 ## `some-vals`
 

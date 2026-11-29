@@ -76,10 +76,10 @@ the earlier serialization tightening for `FnLoaderThunk` and `iterate`. See
 | `:req!`                                            | 1.13.0-alpha10 | alpha   | alpha10 post |
 | `:req!` fix for a nested map with `:missing`       | 1.13.0-alpha11 | alpha   | alpha11 post |
 
-Alpha2 was a build fix. Alpha11 only fixes `:req!`. The alpha10 post also
-changed how a namespace-qualified `:namespaced/keys` directive treats
-unqualified keywords, which matters when reading code written against earlier
-alphas.
+The current alpha is 1.13.0-alpha11. Alpha2 was a build fix; alpha11 only fixes
+`:req!`. The alpha10 post also changed how a namespace-qualified
+`:namespaced/keys` directive treats unqualified keywords, which matters when
+reading code written against earlier alphas.
 
 ## Forms this skill does not teach
 
