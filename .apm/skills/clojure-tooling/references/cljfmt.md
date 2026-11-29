@@ -62,11 +62,13 @@ back to the `.edn` files when the flag is absent. Keep the config in EDN.
 
 The baseline asset sets three keys:
 
-| Key                                | Default      | Why set it                                                       |
-| ---------------------------------- | ------------ | ---------------------------------------------------------------- |
-| `:function-arguments-indentation`  | `:community` | one space before arguments; kept explicit so a change is visible |
-| `:sort-ns-references?`             | `false`      | sorts `:require`, `:import`, and `:refer` in `ns` forms          |
-| `:normalize-newlines-at-file-end?` | `false`      | guarantees exactly one final newline                             |
+| Key                                | cljfmt default | Baseline value | Why set it                                                       |
+| ---------------------------------- | -------------- | -------------- | ---------------------------------------------------------------- |
+| `:function-arguments-indentation`  | `:community`   | `:community`   | one space before arguments; kept explicit so a change is visible |
+| `:sort-ns-references?`             | `false`        | `true`         | sorts `:require`, `:import`, and `:refer` in `ns` forms          |
+| `:normalize-newlines-at-file-end?` | `false`        | `true`         | guarantees exactly one final newline                             |
+
+The baseline value is what copying the asset writes, not cljfmt's default.
 
 Copy the asset as `.cljfmt.edn` and keep the project's own keys beside these;
 do not replace a project file with it.
