@@ -68,6 +68,11 @@
   (is (= 1 (:unevals (f/count-dropped "(defn f [] #_x)" 0 18))))
   (is (zero? (f/total-dropped (f/count-dropped "(defn f [] 1)" 0 14)))))
 
+(deftest dropped-counts-multiline
+  (let [text "(defn f []\n  ; note\n  (foo #_bar 1))\n"]
+    (is (= {:comments 1 :unevals 1 :first [2 3]}
+           (f/count-dropped text 0 (count text))))))
+
 (deftest removal-unit
   (testing "middle, last and first children"
     (is (= "(defn f []\n  (a 1)\n  (c 3))\n"

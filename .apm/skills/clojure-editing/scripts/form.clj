@@ -56,15 +56,24 @@
       (recur (inc j) (conj starts (inc j)))
       starts)))
 
-(defn pos->offset [text row col]
-  (let [starts (line-starts text)]
-    (+ (get starts (dec row) (count text)) (dec col))))
+(defn pos->offset
+  ([text row col] (pos->offset (line-starts text) text row col))
+  ([starts text row col]
+   (+ (get starts (dec row) (count text)) (dec col))))
 
-(defn node-start [text node]
-  (pos->offset text (:row (meta node)) (:col (meta node))))
+(defn node-start
+  ([text node] (node-start (line-starts text) text node))
+  ([starts text node]
+   (pos->offset starts text (:row (meta node)) (:col (meta node)))))
 
-(defn node-end [text node]
-  (pos->offset text (:end-row (meta node)) (:end-col (meta node))))
+(defn node-end
+  ([text node] (node-end (line-starts text) text node))
+  ([starts text node]
+   (pos->offset starts text (:end-row (meta node)) (:end-col (meta node)))))
+
+(defn node-span [starts text node]
+  {:start (node-start starts text node)
+   :end (node-end starts text node)})
 
 (defn line-start-of [text pos]
   (inc (or (str/last-index-of text "\n" (max 0 (dec pos))) -1)))
@@ -447,12 +456,13 @@
   "Count comment and #_ nodes inside [start,end)."
   [text start end]
   (let [doc (parse-all text)
+        starts (line-starts text)
         counts (atom {:comments 0 :unevals 0})
         first-at (atom nil)]
     (letfn [(walk [node]
               (when-let [row (:row (meta node))]
-                (let [s (node-start text node)
-                      e (node-end text node)]
+                (let [s (node-start starts text node)
+                      e (node-end starts text node)]
                   (when (and (>= s start) (<= e end))
                     (cond
                       (= :comment (tag node))
@@ -479,11 +489,12 @@
   the form spans. The edit prints one warning per payload drop."
   [text]
   (let [doc (parse-all text)
+        starts (line-starts text)
         remainder (apply-splices
                    text
                    (mapv (fn [form]
-                           {:start (node-start text form)
-                            :end (node-end text form)
+                           {:start (node-start starts text form)
+                            :end (node-end starts text form)
                             :replacement " "})
                          (significant (n/children doc))))]
     (count-dropped remainder 0 (count remainder))))
@@ -1508,6 +1519,7 @@
     (let [index (build-index doc)
           parity? (parity-file? file)
           include-uneval (boolean (:include-uneval opts))
+          starts (line-starts (:text source))
           entry (resolve-anchor index doc opts include-uneval file)
           anchor (:node entry)]
       (log! :op (name command))
@@ -1537,17 +1549,15 @@
 
             (not (:has-placeholder? expanded))
             (guard-drop! (:text source)
-                         {:start (node-start (:text source) anchor)
-                          :end (node-end (:text source) anchor)}
+                         (node-span starts (:text source) anchor)
                          (assoc opts :file file)))
           (let [dropped (payload-dropped (:text expanded))]
             (when (pos? (total-dropped dropped))
               (warn! (str "dropped " (describe-dropped dropped)
                           " from the payload"))))
           (edit-and-report source index
-                           {:start (node-start (:text source) anchor)
-                            :end (node-end (:text source) anchor)
-                            :text (n/string (first forms))}
+                           (assoc (node-span starts (:text source) anchor)
+                                  :text (n/string (first forms)))
                            anchor opts parity?))
 
         :remove
