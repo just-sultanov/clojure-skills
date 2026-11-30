@@ -113,8 +113,6 @@ dep.
 - `:main-opts` takes the last alias's value; it does not accumulate.
 - Args after `-M` append to the alias's `:main-opts`. If both name a
   namespace, the later one wins.
-- Running `clj script.clj` without `-M` uses the deprecated implicit main;
-  write `clj -M script.clj`.
 
 ## Java or the CLI is not found
 
