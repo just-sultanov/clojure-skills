@@ -13,9 +13,9 @@ pass over a file or diff. The text is adapted from
 under CC BY 3.0; see [NOTICE.md](NOTICE.md).
 
 This skill covers the baseline that holds on every supported release. The Java
-interop and map destructuring added in Clojure 1.12 and 1.13 live in
-`clojure-versions`; apply this skill's baseline interop rules and take the new
-forms from there.
+interop added in Clojure 1.12 and the map destructuring added in 1.13 alpha
+live in `clojure-versions`; apply this skill's baseline interop rules and take
+the new forms from there.
 
 ## Ground rules
 
@@ -170,7 +170,7 @@ host's interop and error types; see [dialects.md](references/dialects.md).
 
 ## Related skills
 
-- `clojure-versions` — version gates, the 1.12 Java interop and 1.13
+- `clojure-versions` — version gates, the 1.12 Java interop and 1.13 alpha
   destructuring, and the upgrade procedure. Read it before applying a form
   that a release added.
 - `clojure-tooling` — installing and configuring cljfmt, clj-kondo,

@@ -47,7 +47,7 @@ The guide was condensed and reorganised for coding agents:
 - A workflow, review checklist, and replacement table were added.
 - New material covers dialect file-extension guidance.
 - A `Related skills` section and a scope note point at `clojure-versions` for
-  the 1.12 interop and 1.13 destructuring this skill does not cover, and at
+  the 1.12 interop and 1.13 alpha destructuring this skill does not cover, and at
   `clojure-tooling` for tool setup and execution.
 - The privacy guidance was removed when the upstream removed its two
   private-var sections in the pinned revision.

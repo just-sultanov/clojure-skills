@@ -11,6 +11,18 @@ file, and the tool owns brackets, layout, and validity. Token edits stay in
 Edit; linting, renaming, and multi-file refactors belong to clj-kondo,
 clojure-lsp, and the project's own tools.
 
+## Requirements
+
+- **Babashka on `PATH`.** The script has no `:deps`; it uses the Babashka
+  built-ins and was tested with 1.13.230.
+- **A POSIX filesystem.** File modes, symlinks, and `ATOMIC_MOVE` are part of
+  the safety contract; Windows is not supported.
+- **`cljfmt` is optional.** When it is on `PATH`, the edit is formatted; when
+  it is missing, formatting is skipped with a warning. `--no-format` skips it
+  explicitly.
+- **Claude Code pre-approves the command.** The `allowed-tools` line matches
+  the expanded `bb …` command; other harnesses ask before running it.
+
 ## Ground rules
 
 - **One form, one call.** Address exactly one form; an ambiguous address is an

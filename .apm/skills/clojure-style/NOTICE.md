@@ -21,7 +21,7 @@ Changes: the rules were condensed and reorganised into topic references;
 prose was rewritten as imperative instructions for coding agents; examples
 were shortened; a workflow, a review checklist, and a replacement table were
 added; a Related skills section and a scope note point at `clojure-versions`
-for the 1.12 interop and 1.13 destructuring. The upstream removed its two
+for the 1.12 interop and 1.13 alpha destructuring. The upstream removed its two
 private-var sections in the pinned revision, and the adapted privacy guidance
 was removed with them. The tooling notes and the `.cljfmt.edn` asset that this
 skill carried until 0.4.0 moved to `clojure-tooling` and are licensed there
