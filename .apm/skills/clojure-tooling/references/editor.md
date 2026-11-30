@@ -32,8 +32,10 @@ code is chosen.
 ## Settings
 
 Project settings live in `.lsp/config.edn`; clojure-lsp searches from the
-project root upward, so a parent directory can share settings. The global
-`~/.lsp/config.edn` is deprecated for project rules.
+project root upward, so a parent directory can share settings. Global
+settings live in `~/.config/clojure-lsp/config.edn`
+(`$XDG_CONFIG_HOME/clojure-lsp/config.edn`); the legacy `~/.lsp/config.edn`
+is still read but deprecated.
 
 The settings this skill depends on keep the defaults:
 
