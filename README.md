@@ -19,7 +19,7 @@ those judgement calls and workflows, one skill per source of truth.
 
 | Skill                                                       | Use it when                                                                                                                                                           |
 | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`clojure-style`](.apm/skills/clojure-style/SKILL.md)       | Writing or reviewing any Clojure dialect: choosing an idiomatic form, or judging layout, naming, threading, and destructuring that cljfmt and clj-kondo cannot.       |
+| [`clojure-style`](.apm/skills/clojure-style/SKILL.md)       | Writing or reviewing any Clojure dialect: choosing an idiomatic form, or judging layout, naming, threading, and destructuring.                                        |
 | [`clojure-versions`](.apm/skills/clojure-versions/SKILL.md) | Checking whether a form is available in the project's Clojure or JDK version, using 1.12 interop or 1.13 destructuring, or planning an upgrade.                       |
 | [`clojure-tooling`](.apm/skills/clojure-tooling/SKILL.md)   | Installing, pinning, or repairing cljfmt, clj-kondo, clojure-lsp, or EditorConfig, or fixing a format or lint job that fails in CI or the editor.                     |
 | [`clojure-deps`](.apm/skills/clojure-deps/SKILL.md)         | Adding a dependency, library, or alias, choosing `-M`/`-X`/`-T` exec modes, inspecting the classpath or dependency tree, or building a jar or uberjar.                |

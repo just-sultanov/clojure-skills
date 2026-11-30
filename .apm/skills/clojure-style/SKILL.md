@@ -1,6 +1,6 @@
 ---
 name: clojure-style
-description: Clojure style and idiom — use when writing or reviewing Clojure code in any dialect, choosing between idiomatic forms, or judging layout, naming, threading, and destructuring that cljfmt and clj-kondo cannot.
+description: Clojure style and idiom — use when writing or reviewing Clojure code in any dialect, choosing between idiomatic forms, or judging layout, naming, threading, and destructuring.
 license: CC-BY-3.0
 ---
 
