@@ -138,6 +138,8 @@ packaged artifact runs the same entry point.
   it when the same code must run on the JVM.
 - `clojure-repl` — the JVM REPL and reload workflow; `bb repl` is a different
   runtime.
+- `clojure-testing` — the general `clojure.test` rules, fixtures, property
+  testing, and the JVM runners; this skill wires them into `bb` tasks.
 - `clojure-tooling` — cljfmt, clj-kondo, clojure-lsp, and CI around `bb.edn`.
 - `clojure-style` — naming, layout, and idiom in the Clojure the script
   contains.
@@ -160,5 +162,5 @@ packaged artifact runs the same entry point.
 | [http.md](references/http.md)           | requests, status handling, streaming, timeouts                              |
 | [data.md](references/data.md)           | JSON, YAML, EDN, CSV, XML, transit                                          |
 | [cli.md](references/cli.md)             | `babashka.cli`, `-x`, `:exec-fn`, subcommands                               |
-| [testing.md](references/testing.md)     | `clojure.test`, fixtures, test.check, the test task                         |
+| [testing.md](references/testing.md)     | the bb test task, exit codes, built-in `clojure.test.check` gates           |
 | [pods.md](references/pods.md)           | native or JVM-only libraries loaded as pods                                 |

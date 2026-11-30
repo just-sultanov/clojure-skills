@@ -178,6 +178,9 @@ host's interop and error types; see [dialects.md](references/dialects.md).
 - `clojure-editing` — whole-form structural edits with the bundled `form`
   CLI; the tool owns brackets, layout, and pair parity while the agent owns
   the text.
+- `clojure-testing` — test layout and naming, `deftest` shape, fixtures,
+  and the test runners; the Testing rules of the guide live there since
+  0.10.0.
 
 ## References
 
@@ -200,7 +203,6 @@ host's interop and error types; see [dialects.md](references/dialects.md).
 | [docstrings.md](references/docstrings.md)     | docstring placement, content, and formatting                 |
 | [comments.md](references/comments.md)         | comment levels, `#_`, `TODO`/`FIXME` annotations             |
 | [metadata.md](references/metadata.md)         | metadata placement, `:added`, `:deprecated`, `:no-doc`       |
-| [testing.md](references/testing.md)           | writing or reviewing `clojure.test` tests                    |
 | [dialects.md](references/dialects.md)         | non-JVM file, unfamiliar extension, host interop or state    |
 
 Tool installation and configuration live in the `clojure-tooling` skill.

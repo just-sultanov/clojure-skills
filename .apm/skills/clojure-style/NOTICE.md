@@ -25,7 +25,9 @@ for the 1.12 interop and 1.13 destructuring. The upstream removed its two
 private-var sections in the pinned revision, and the adapted privacy guidance
 was removed with them. The tooling notes and the `.cljfmt.edn` asset that this
 skill carried until 0.4.0 moved to `clojure-tooling` and are licensed there
-under EPL-1.0; tags before the move keep the CC BY 3.0 copies.
+under EPL-1.0; tags before the move keep the CC BY 3.0 copies. The testing
+rules moved to `clojure-testing` in 0.10.0 and are licensed there under
+CC BY 3.0; tags before the move keep them under this skill.
 
 The full upstream change log is in the repository
 [NOTICE.md](https://github.com/just-sultanov/clojure-skills/blob/main/NOTICE.md).

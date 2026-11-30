@@ -1,6 +1,9 @@
-# Testing
+# Test conventions
 
-`clojure.test` conventions: file layout, `deftest` shape, and assertions.
+`clojure.test` conventions: file layout, `deftest` shape, assertions, and
+mocking boundaries. The rules were adapted from the Testing section of the
+Clojure style guide and moved here from `clojure-style`, which keeps the
+general naming and layout rules.
 
 ## Layout and names
 
@@ -102,6 +105,6 @@ For `ex-info` data, use `thrown-match?` instead of `try`/`catch` boilerplate.
 
 ```clojure
 (is (thrown-match? ExceptionInfo
-                   {:type :validation-error :field :email}
-                   (validate! {:email "bad"})))
+                    {:type :validation-error :field :email}
+                    (validate! {:email "bad"})))
 ```

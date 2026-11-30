@@ -7,13 +7,15 @@ This repository is licensed under the Apache License 2.0; see [LICENSE](LICENSE)
 A skill that is not Apache-2.0 carries its own license: `SKILL.md` declares it,
 and the license text sits in a `LICENSE` file next to that skill. Currently
 `clojure-style` is licensed under CC BY 3.0, `clojure-versions`,
-`clojure-deps`, and `clojure-repl` under EPL-1.0, `clojure-babashka` under
+`clojure-deps`, and `clojure-repl` under EPL-1.0, `clojure-testing` under
+CC BY 3.0, EPL-1.0, and EPL-2.0, `clojure-babashka` under
 EPL-1.0 AND CC-BY-SA-4.0 AND MIT, and `clojure-tooling` under EPL-1.0 AND MIT;
 see
 [.apm/skills/clojure-style/LICENSE](.apm/skills/clojure-style/LICENSE),
 [.apm/skills/clojure-versions/LICENSE](.apm/skills/clojure-versions/LICENSE),
 [.apm/skills/clojure-deps/LICENSE](.apm/skills/clojure-deps/LICENSE),
 [.apm/skills/clojure-repl/LICENSE](.apm/skills/clojure-repl/LICENSE),
+[.apm/skills/clojure-testing/LICENSE](.apm/skills/clojure-testing/LICENSE),
 [.apm/skills/clojure-babashka/LICENSE](.apm/skills/clojure-babashka/LICENSE),
 and
 [.apm/skills/clojure-tooling/LICENSE](.apm/skills/clojure-tooling/LICENSE).
@@ -62,6 +64,10 @@ The pinned revision removes the "Private" and "Access Private Var" sections
 from `README.adoc`; this skill's adapted privacy block was removed with them.
 Earlier upstream commits between the previous pin and this one touch only CI
 and the site workflow.
+
+The testing rules that this skill carried until 0.10.0 moved to
+`clojure-testing` and are licensed there under CC BY 3.0; tags released
+before the move keep them under this skill.
 
 A copy of the attribution and the pinned revision travel with the skill in
 [.apm/skills/clojure-style/NOTICE.md](.apm/skills/clojure-style/NOTICE.md), so
@@ -295,6 +301,81 @@ one skill for coding agents:
   those licenses beside the EPL 1.0 text from the Babashka repository; the full
   texts are in
   [.apm/skills/clojure-babashka/LICENSE](.apm/skills/clojure-babashka/LICENSE).
+
+## clojure-testing
+
+The `clojure-testing` skill is adapted from the `clojure.test` sources, the
+test.check, test-runner, kaocha, and lazytest documentation, and the testing
+rules of the Clojure style guide. It is licensed under CC BY 3.0, EPL 1.0,
+and EPL 2.0.
+
+### clojure/clojure
+
+- Upstream: clojure/clojure
+- Source: <https://github.com/clojure/clojure>
+- Author: Rich Hickey and contributors
+- License: EPL-1.0
+- Pinned revision: 92ce2a8524286f765be29779fdc6f96891453dd9 (2026-11-23)
+
+### bbatsov/clojure-style-guide
+
+- Upstream: bbatsov/clojure-style-guide
+- Source: <https://github.com/bbatsov/clojure-style-guide>
+- Canonical: <https://guide.clojure.style>
+- Author: Bozhidar Batsov and contributors
+- License: CC-BY-3.0
+- Pinned revision: 4e097fe6f6895e21f0ea263df704d4863f3b2837 (2026-11-27)
+
+### clojure/test.check
+
+- Upstream: clojure/test.check
+- Source: <https://github.com/clojure/test.check>
+- Author: Rich Hickey, Reid Draper, and contributors
+- License: EPL-1.0
+- Pinned revision: 5ba3a25b60cf66ff531db8f44d89145abfacfa5c (2025-12-30)
+
+### cognitect-labs/test-runner
+
+- Upstream: cognitect-labs/test-runner
+- Source: <https://github.com/cognitect-labs/test-runner>
+- Author: Nu North America, Inc. and contributors
+- License: EPL-2.0
+- Pinned revision: 3f288f1f16d167723ad87cc35b1dfee3c1681e10 (2024-11-19)
+
+### lambdaisland/kaocha
+
+- Upstream: lambdaisland/kaocha
+- Source: <https://github.com/lambdaisland/kaocha>
+- Author: Arne Brasseur and contributors
+- License: EPL-1.0
+- Pinned revision: 8846f91c9bf4338c561ffb866b5a8890e22889cd (2025-10-09)
+
+### NoahTheDuke/lazytest
+
+- Upstream: NoahTheDuke/lazytest
+- Source: <https://github.com/NoahTheDuke/lazytest>
+- Author: Alessandra Sierra, Noah Bogart, and contributors
+- License: EPL-1.0
+- Pinned revision: 9313b032dbaae6162254c41e79e4273390c94db9 (2026-09-16)
+
+### Changes
+
+The upstream documentation and the guide's testing rules were condensed into
+one skill for coding agents:
+
+- Conventions, `clojure.test` mechanics, the cognitect and kaocha runners,
+  lazytest, test.check properties, and failure diagnosis each have one
+  reference file.
+- Prose was rewritten as imperative instructions; the commands were checked
+  against the pinned revisions, and `run-test` was verified against the
+  `clojure.test` sources with its 1.11 `:added` metadata.
+- The testing rules moved here from `clojure-style` at 0.10.0 and keep their
+  CC BY 3.0 attribution; the general style rules stay in `clojure-style`.
+- The property, fixture, and exit-code rules moved here from
+  `clojure-babashka`'s testing reference, which now keeps only the `bb`
+  specifics.
+- kaocha's plugin material is limited to the plugins an agent configures, and
+  lazytest's internals are out of scope.
 
 ## Status
 

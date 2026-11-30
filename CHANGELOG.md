@@ -4,6 +4,42 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.0] - 2026-12-01
+
+A new testing skill that consolidates the testing topic from three other
+skills.
+
+### Added
+
+- `clojure-testing`: writing and running tests — `clojure.test` conventions
+  and fixtures, `test.check` properties, the cognitect test-runner, kaocha,
+  and lazytest, a per-scope selection table (one var, one namespace,
+  metadata), and failure diagnosis. Adapted from the `clojure.test`
+  sources, `clojure/test.check`, `cognitect-labs/test-runner`,
+  `lambdaisland/kaocha`, `NoahTheDuke/lazytest`, and the style guide's
+  testing rules; the package license adds EPL-2.0 for the test-runner.
+
+### Changed
+
+- `clojure-style`: the Testing rules moved to `clojure-testing`; the
+  reference file and its map row are gone, and Related skills points at
+  the new home.
+- `clojure-babashka`: the testing reference keeps only the `bb` specifics —
+  the test task, exit codes, and the built-in `clojure.test.check` gates;
+  assertions, fixtures, and property rules link to `clojure-testing`.
+- `clojure-deps`, `clojure-repl`: Related skills point test work at
+  `clojure-testing`.
+
+### Install
+
+```bash
+apm install just-sultanov/clojure-skills#v0.10.0 --target agent-skills
+```
+
+**Full Changelog**: [v0.9.3...v0.10.0][0.9.3...0.10.0]
+
+[0.9.3...0.10.0]: https://github.com/just-sultanov/clojure-skills/compare/v0.9.3...v0.10.0
+
 ## [0.9.3] - 2026-12-01
 
 A wording fix to the style trigger.

@@ -45,10 +45,11 @@ repository `NOTICE.md` is not part of the bundle, the copy inside the skill
 directory is.
 
 The manifest's `license:` is the union of the skill licenses. It is currently
-`Apache-2.0 AND CC-BY-3.0 AND CC-BY-SA-4.0 AND EPL-1.0 AND MIT` because
-`clojure-style` is CC BY 3.0, `clojure-versions`, `clojure-deps`, and
-`clojure-repl` are EPL 1.0, `clojure-babashka` is EPL 1.0 and CC BY-SA 4.0,
-and `clojure-tooling` is EPL 1.0 and MIT. When a skill adds a license, update
+`Apache-2.0 AND CC-BY-3.0 AND CC-BY-SA-4.0 AND EPL-1.0 AND EPL-2.0 AND MIT`
+because `clojure-style` and the testing rules in `clojure-testing` are
+CC BY 3.0, `clojure-versions`, `clojure-deps`, and `clojure-repl` are EPL 1.0,
+`clojure-babashka` is EPL 1.0 and CC BY-SA 4.0, and `clojure-tooling` is
+EPL 1.0 and MIT. When a skill adds a license, update
 `apm.yml`, the README license section, and the README badge.
 
 ## APM package
@@ -207,14 +208,15 @@ A `NOTICE.md` carries one block per adapted upstream:
 
 Current adaptations:
 
-| Skill              | Upstream                                                                                                                                      | Sync                                                                            |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `clojure-style`    | <https://guide.clojure.style> ([bbatsov/clojure-style-guide][style-guide-source])                                                             | `.github/workflows/clojure-style-sync.yml`, `mise run clojure-style:diff`       |
-| `clojure-versions` | [clojure/clojure-site][clojure-site], [clojure/clojure][clojure-source]                                                                       | `.github/workflows/clojure-versions-sync.yml`, `mise run clojure-versions:diff` |
-| `clojure-tooling`  | [weavejester/cljfmt][cljfmt], [clj-kondo/clj-kondo][clj-kondo], [clojure-lsp/clojure-lsp][clojure-lsp]                                        | `.github/workflows/clojure-tooling-sync.yml`, `mise run clojure-tooling:diff`   |
-| `clojure-deps`     | [clojure/clojure-site][clojure-site], [clojure/tools.deps][tools-deps], [clojure/tools.build][tools-build], [clojure/clojure][clojure-source] | `.github/workflows/clojure-deps-sync.yml`, `mise run clojure-deps:diff`         |
-| `clojure-repl`     | [clojure/clojure-site][clojure-site], [clojure/clojure][clojure-source]                                                                       | `.github/workflows/clojure-repl-sync.yml`, `mise run clojure-repl:diff`         |
-| `clojure-babashka` | [babashka/babashka][babashka-source], [babashka/book][babashka-book]                                                                          | `.github/workflows/clojure-babashka-sync.yml`, `mise run clojure-babashka:diff` |
+| Skill              | Upstream                                                                                                                                                                                                                           | Sync                                                                            |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `clojure-style`    | <https://guide.clojure.style> ([bbatsov/clojure-style-guide][style-guide-source])                                                                                                                                                  | `.github/workflows/clojure-style-sync.yml`, `mise run clojure-style:diff`       |
+| `clojure-versions` | [clojure/clojure-site][clojure-site], [clojure/clojure][clojure-source]                                                                                                                                                            | `.github/workflows/clojure-versions-sync.yml`, `mise run clojure-versions:diff` |
+| `clojure-tooling`  | [weavejester/cljfmt][cljfmt], [clj-kondo/clj-kondo][clj-kondo], [clojure-lsp/clojure-lsp][clojure-lsp]                                                                                                                             | `.github/workflows/clojure-tooling-sync.yml`, `mise run clojure-tooling:diff`   |
+| `clojure-deps`     | [clojure/clojure-site][clojure-site], [clojure/tools.deps][tools-deps], [clojure/tools.build][tools-build], [clojure/clojure][clojure-source]                                                                                      | `.github/workflows/clojure-deps-sync.yml`, `mise run clojure-deps:diff`         |
+| `clojure-repl`     | [clojure/clojure-site][clojure-site], [clojure/clojure][clojure-source]                                                                                                                                                            | `.github/workflows/clojure-repl-sync.yml`, `mise run clojure-repl:diff`         |
+| `clojure-testing`  | [clojure/clojure][clojure-source], [bbatsov/clojure-style-guide][style-guide-source], [clojure/test.check][test-check], [cognitect-labs/test-runner][test-runner], [lambdaisland/kaocha][kaocha], [NoahTheDuke/lazytest][lazytest] | `.github/workflows/clojure-testing-sync.yml`, `mise run clojure-testing:diff`   |
+| `clojure-babashka` | [babashka/babashka][babashka-source], [babashka/book][babashka-book]                                                                                                                                                               | `.github/workflows/clojure-babashka-sync.yml`, `mise run clojure-babashka:diff` |
 
 [style-guide-source]: https://github.com/bbatsov/clojure-style-guide
 [clojure-site]: https://github.com/clojure/clojure-site
@@ -226,6 +228,10 @@ Current adaptations:
 [tools-build]: https://github.com/clojure/tools.build
 [babashka-source]: https://github.com/babashka/babashka
 [babashka-book]: https://github.com/babashka/book
+[test-check]: https://github.com/clojure/test.check
+[test-runner]: https://github.com/cognitect-labs/test-runner
+[kaocha]: https://github.com/lambdaisland/kaocha
+[lazytest]: https://github.com/NoahTheDuke/lazytest
 
 ## Before committing
 

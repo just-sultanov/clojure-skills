@@ -115,6 +115,8 @@ the log shows the pinned CLI version.
 
 - `clojure-versions` — which release first has a form or API, the
   `invoke-tool` 1.12 gate, the JDK baseline, and the upgrade procedure.
+- `clojure-testing` — the `:test` alias recipes and runner choice; this
+  skill owns the alias mechanics, the classpath, and the CI sequence.
 - `clojure-tooling` — installing and pinning cljfmt, clj-kondo, and
   clojure-lsp, and the alias recipes that run them.
 - `clojure-repl` — starting or connecting a REPL, reloading namespaces, and

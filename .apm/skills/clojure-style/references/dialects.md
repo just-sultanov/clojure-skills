@@ -30,7 +30,7 @@ extension of their own, so they need no row.
 ## What transfers
 
 Layout, whitespace, naming, function shape, conditionals, collections,
-threading, macros, docstrings, comments, and test structure are
+threading, macros, docstrings, and comments are
 dialect-independent. Apply them everywhere.
 
 Reader conditionals are not universal. `.cljc` and dialect files may use `#?`

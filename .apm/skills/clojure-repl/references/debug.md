@@ -2,7 +2,8 @@
 
 Diagnosing an exception at the REPL, making a launcher report visible,
 shrinking the failing input, and turning it into a reproduction. Reload
-problems are in [reload.md](reload.md); test structure is in `clojure-style`.
+problems are in [reload.md](reload.md); test structure and runners are in
+`clojure-testing`.
 
 ## Ground rules
 
@@ -124,8 +125,8 @@ clojure -M --report none -m my.app
 
 3. Replace one input at a time with a literal until the failure is obvious;
    keep the smallest form that still fails.
-4. Turn that form into a test with the same input. Test names and fixtures
-   are in `clojure-style`; the runner is in `clojure-deps`.
+4. Turn that form into a test with the same input. Test names, fixtures,
+   and the runners are in `clojure-testing`.
 5. Run the test, watch it fail, fix the code, and run it again.
 
 A `:compile-syntax-check` failure has no runtime input to shrink: read the

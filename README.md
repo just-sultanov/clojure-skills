@@ -2,22 +2,23 @@
 
 [![ci](https://github.com/just-sultanov/clojure-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/just-sultanov/clojure-skills/actions/workflows/ci.yml)
 [![release](https://github.com/just-sultanov/clojure-skills/actions/workflows/release.yml/badge.svg)](https://github.com/just-sultanov/clojure-skills/actions/workflows/release.yml)
-[![license: Apache-2.0, CC-BY-3.0, CC-BY-SA-4.0, EPL-1.0, MIT](https://img.shields.io/badge/license-Apache--2.0%2C%20CC--BY--3.0%2C%20CC--BY--SA--4.0%2C%20EPL--1.0%2C%20MIT-blue)](#sources-and-license)
+[![license: Apache-2.0, CC-BY-3.0, CC-BY-SA-4.0, EPL-1.0, EPL-2.0, MIT](https://img.shields.io/badge/license-Apache--2.0%2C%20CC--BY--3.0%2C%20CC--BY--SA--4.0%2C%20EPL--1.0%2C%20EPL--2.0%2C%20MIT-blue)](#sources-and-license)
 
 Agent skills for working with Clojure. Each skill is a self-contained workflow
 plus the topic references an agent opens only when it needs the rationale.
 
 ## Skills
 
-| Skill                                                       | Use it when                                                                                                                                                           |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`clojure-style`](.apm/skills/clojure-style/SKILL.md)       | Writing or reviewing any Clojure dialect: choosing an idiomatic form, or judging layout, naming, threading, and destructuring.                                        |
-| [`clojure-versions`](.apm/skills/clojure-versions/SKILL.md) | Checking whether a form is available in the project's Clojure or JDK version, using 1.12 interop or 1.13 destructuring, or planning an upgrade.                       |
-| [`clojure-tooling`](.apm/skills/clojure-tooling/SKILL.md)   | Installing, pinning, or repairing cljfmt, clj-kondo, clojure-lsp, or EditorConfig, or fixing a format or lint job that fails in CI or the editor.                     |
-| [`clojure-deps`](.apm/skills/clojure-deps/SKILL.md)         | Adding a dependency, library, or alias, choosing `-M`/`-X`/`-T` exec modes, inspecting the classpath or dependency tree, or building a jar or uberjar.                |
-| [`clojure-repl`](.apm/skills/clojure-repl/SKILL.md)         | Starting or attaching to a REPL, loading or reloading namespaces, inspecting runtime state, adding a library interactively, or debugging an exception.                |
-| [`clojure-editing`](.apm/skills/clojure-editing/SKILL.md)   | Adding, replacing, or deleting a whole form with the bundled `form` CLI; repairing brackets or parens; checking a file after a hand edit or when it no longer parses. |
-| [`clojure-babashka`](.apm/skills/clojure-babashka/SKILL.md) | Writing or debugging a `bb` script or `bb.edn` task, choosing Babashka over the JVM, using a built-in namespace or pod, or packaging with `uberscript` or `uberjar`.  |
+| Skill                                                       | Use it when                                                                                                                                                             |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`clojure-style`](.apm/skills/clojure-style/SKILL.md)       | Writing or reviewing any Clojure dialect: choosing an idiomatic form, or judging layout, naming, threading, and destructuring.                                          |
+| [`clojure-testing`](.apm/skills/clojure-testing/SKILL.md)   | Writing or running unit or property tests, adding fixtures, choosing or configuring a test runner, running one test from the CLI or REPL, or diagnosing a failing test. |
+| [`clojure-versions`](.apm/skills/clojure-versions/SKILL.md) | Checking whether a form is available in the project's Clojure or JDK version, using 1.12 interop or 1.13 destructuring, or planning an upgrade.                         |
+| [`clojure-tooling`](.apm/skills/clojure-tooling/SKILL.md)   | Installing, pinning, or repairing cljfmt, clj-kondo, clojure-lsp, or EditorConfig, or fixing a format or lint job that fails in CI or the editor.                       |
+| [`clojure-deps`](.apm/skills/clojure-deps/SKILL.md)         | Adding a dependency, library, or alias, choosing `-M`/`-X`/`-T` exec modes, inspecting the classpath or dependency tree, or building a jar or uberjar.                  |
+| [`clojure-repl`](.apm/skills/clojure-repl/SKILL.md)         | Starting or attaching to a REPL, loading or reloading namespaces, inspecting runtime state, adding a library interactively, or debugging an exception.                  |
+| [`clojure-editing`](.apm/skills/clojure-editing/SKILL.md)   | Adding, replacing, or deleting a whole form with the bundled `form` CLI; repairing brackets or parens; checking a file after a hand edit or when it no longer parses.   |
+| [`clojure-babashka`](.apm/skills/clojure-babashka/SKILL.md) | Writing or debugging a `bb` script or `bb.edn` task, choosing Babashka over the JVM, using a built-in namespace or pod, or packaging with `uberscript` or `uberjar`.    |
 
 Skills live in `.apm/skills/<skill-name>/`. `apm install --skill <skill-name>`
 installs one; without `--skill`, APM installs every skill in the package.
@@ -100,10 +101,10 @@ from an upstream guide keeps that license in a `LICENSE` next to its
 skill.
 
 The package license in [apm.yml](apm.yml) is the union of the skill licenses —
-today `Apache-2.0 AND CC-BY-3.0 AND CC-BY-SA-4.0 AND EPL-1.0 AND MIT`, because
-six of the seven skills adapt upstream documentation and keep its license. The
-per-skill map, the attribution, and the upstream change log are in
-[NOTICE.md](NOTICE.md).
+today `Apache-2.0 AND CC-BY-3.0 AND CC-BY-SA-4.0 AND EPL-1.0 AND EPL-2.0 AND
+MIT`, because seven of the eight skills adapt upstream documentation and keep
+its license. The per-skill map, the attribution, and the upstream change log
+are in [NOTICE.md](NOTICE.md).
 
 ## Contributing
 

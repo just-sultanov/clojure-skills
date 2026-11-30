@@ -156,8 +156,9 @@ leftovers.
   starts with.
 - `clojure-versions` — the 1.12 gate for `add-lib`, function serialization in
   1.12.7, and the JDK baseline.
-- `clojure-style` — test structure for the reproduction test and naming for
-  any helper the session leaves behind.
+- `clojure-testing` — the reproduction test: structure, fixtures, runners,
+  and reading a failing test.
+- `clojure-style` — naming for any helper the session leaves behind.
 - `clojure-tooling` — the editor and clojure-lsp setup, which is separate
   from the terminal REPL this skill drives.
 
