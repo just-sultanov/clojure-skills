@@ -11,7 +11,7 @@ alias, starting a socket REPL, and shutting a session down. Reloading is in
 - **`clj` is `clojure` plus `rlwrap`.** Use `clj` at a terminal for history
   and editing, `clojure` in scripts and CI where no terminal exists.
 - **An alias changes the classpath, not the mode.** `-A:alias` and
-  `-M:alias` apply aliases to a REPL; `-M:alias` with `:main-opts` runs a
+  `-M:alias` apply aliases to a REPL; an alias with `:main-opts` runs a
   main instead, and `-X`/`-T` never start a REPL.
 - **The classpath is computed once.** A lib added to `deps.edn` after startup
   is invisible until the JVM restarts.
@@ -39,18 +39,21 @@ alias, starting a socket REPL, and shutting a session down. Reloading is in
 clj                             # REPL in the user namespace
 clj -M                          # the same, explicit clojure.main
 clj -M:dev                      # alias with extra paths, deps, or JVM opts
-clj -A:dev                      # alias applied to the REPL only
+clj -A:dev                      # alias applied to the REPL
 clj -M -r                       # -r is clojure.main's --repl
 clj -M -e '(+ 1 2)'             # evaluate, print 3, no REPL
 clj -M --report stderr -m app   # run -main, report errors on stderr
 ```
 
-- With no exec opt, or with `-M` and no `:main-opts`, the CLI starts
+- With no exec opt, or with `-A` or `-M` and no `:main-opts`, the CLI starts
   `clojure.main` with no arguments, which is a REPL.
 - `clj -M:dev` reads `:main-opts` from `:dev`. If it contains `["-m" "app"]`,
   the app runs; keep the dev alias free of `:main-opts` when it is the REPL
   alias.
-- `-A` applies aliases and never runs a main; `-A` is valid only for a REPL.
+- `-A` is the only exec opt the REPL takes. `clj -A:alias` starts the REPL
+  with the alias applied unless the alias carries `:main-opts`, which run
+  instead as a deprecated main; the CLI warns and suggests `-M`. A legacy
+  `clj -A:test` therefore runs the test suite, not a REPL.
 - Every `-J…`, `-S…`, and `-P` option goes before the exec opt. Arguments
   after `-M` are passed to `clojure.main`.
 - `clj -M script.clj` runs a script; without `-M` the same form is
