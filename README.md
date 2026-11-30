@@ -7,15 +7,6 @@
 Agent skills for working with Clojure. Each skill is a self-contained workflow
 plus the topic references an agent opens only when it needs the rationale.
 
-## Why
-
-`cljfmt` and `clj-kondo` keep formatting and lint clean. The skills cover the
-work around the code: which form is idiomatic, what a Clojure release changed,
-how to wire the formatter and linter into the editor and CI, how a dependency
-reaches the classpath and a jar, how to replace a whole form without breaking
-brackets, how to drive a REPL, and which Babashka built-in replaces a
-dependency. One skill per source of truth.
-
 ## Skills
 
 | Skill                                                       | Use it when                                                                                                                                                           |
@@ -78,16 +69,6 @@ equivalent directory.
 
 The skills are plain Markdown with YAML frontmatter, so they work with Claude
 Code, OpenCode, Codex, Cursor, and any other agent that reads `SKILL.md`.
-
-## Scope
-
-- Not a formatter or linter: `clojure-tooling` sets up `cljfmt` and
-  `clj-kondo`; the skills do not replace them.
-- Not a substitute for project convention: a skill follows the code around it
-  and names the deviation instead of reformatting it.
-- Not a guarantee: review the agent's diff before merging.
-- Not official: a skill adapted from an upstream guide is not endorsed by its
-  authors; the skill's `NOTICE.md` records the source and the license.
 
 ## Status
 
