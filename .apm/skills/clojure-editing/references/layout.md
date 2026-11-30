@@ -30,14 +30,14 @@ its own indent.
 
 `remove` changes one unit:
 
-| removed node              | what goes with it                                                                                       |
-| ------------------------- | ------------------------------------------------------------------------------------------------------- |
-| single form, middle       | the form, the following whitespace run, and its end-of-line comment                                     |
-| single form, last child   | the form, the preceding whitespace run, and its end-of-line comment                                     |
-| single form, first child  | the form, the following run (the next child moves onto the bracket line), and its end-of-line comment   |
-| pair                      | key, the whitespace between key and value, the value, then the row above that applies                   |
-| top-level form            | the form, its following blank line, and its end-of-line comment; neighbours keep exactly one blank line |
-| the only form in the file | the form, its end-of-line comment, and the file becomes 0 bytes                                         |
+| removed node              | what goes with it                                                                                                                         |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| single form, middle       | the form, the following whitespace run, and its end-of-line comment                                                                       |
+| single form, last child   | the form, the preceding whitespace run, and its end-of-line comment                                                                       |
+| single form, first child  | the form, the following run (the next child moves onto the bracket line), and its end-of-line comment                                     |
+| pair                      | key, the whitespace between key and value, the value, then the row above that applies                                                     |
+| top-level form            | the form, its following blank line, and its end-of-line comment; the blank line before it is kept as written (the last form takes it too) |
+| the only form in the file | the form, its end-of-line comment, and the file becomes 0 bytes                                                                           |
 
 A removed unit that contains a comment or `#_`, including an end-of-line
 comment, needs `--force`.

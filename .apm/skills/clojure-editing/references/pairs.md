@@ -26,5 +26,6 @@ shifts their line.
 
 In a pair collection, `insert --before` anchors the key and `insert --after`
 the value; `remove` anchors the key. The other side is exit 5 with
-`; hint: anchor the key` or `; hint: anchor the value`, which `--force` does
-not clear. `append` must add a whole pair.
+`; hint: anchor the key` or `; hint: anchor the value`. `append` must add a
+whole pair; parity is scanned for `.clj`, `.cljs`, and `.cljc` only, so an
+`.edn` file takes any append.

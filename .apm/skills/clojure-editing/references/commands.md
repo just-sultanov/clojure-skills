@@ -36,8 +36,8 @@ form --help
 `run form --help`; `form --help` prints every command and flag to stdout and
 exits 0.
 
-`append` extends the addressed collection, which must be a list, vector, set,
-map, or `#(...)`; the address of its parent is a usage error (3).
+`append` requires a collection anchor: a list, vector, set, map, or `#(...)`.
+Anything else is a usage error (3).
 
 ## Flags by operation
 
@@ -54,12 +54,11 @@ map, or `#(...)`; the address of its parent is a usage error (3).
 - `--in` repeats and requires `--at`; with `--line` or `--var` it is usage.
 - `--with -` reads the payload from stdin; on a TTY that is usage with a hint.
   Write `--with=-1` when a payload starts with `-`.
-- `%0` and `%%` exist only in `replace`; `insert` and `append` reject either
-  as a live token ([payloads.md](payloads.md)).
-- `--force` exists only for `replace` and `remove`, and clears only the
-  preservation half of the refusal ([payloads.md](payloads.md)).
-- `--include-uneval` lets `--at` and `--line` see inside `#_`; elsewhere it is
-  a no-op.
+- `%0` and `%%` are `replace` only ([payloads.md](payloads.md)).
+- `--force` exists only for `replace` and `remove`; what it clears is in
+  [payloads.md](payloads.md).
+- `--include-uneval` lets `--at`, `--line`, and `--in` see inside `#_`; with
+  `--var` it is a no-op.
 - `--eol keep-majority|normalize` resolves mixed line endings before parsing.
   Without it, a mixed file is exit 1. `keep-majority` follows the dominant
   style; `normalize` writes LF.
@@ -69,10 +68,9 @@ map, or `#(...)`; the address of its parent is a usage error (3).
 
 ## Examples
 
-`$SKILL_DIR` is a placeholder for the resolved skill directory; no harness
-exports it, so write the absolute path literally in each command. The commands
-run from the caller's directory. Define the shorthand once per session, with
-that path written literally, and every call shortens to `form <command> …`:
+The commands run from the caller's directory. Define the shorthand once per
+session, with the resolved skill directory written literally, and every call
+shortens to `form <command> …`:
 
 ```bash
 # once per session. A function, not an alias: an alias does not expand in a
@@ -110,10 +108,7 @@ form replace src/app.clj --at '(legacy 1)' --include-uneval --with '(modern 2)'
 
 The arguments are the full invocation's: the `doc-examples` golden fixture runs
 exactly these commands with `bb` and the script path prepended, so every
-published example is pinned by a real run. In Claude Code the `allowed-tools`
-pre-approval matches only the expanded `bb …` form; the `form()` shorthand is
-not covered by it. Keep the literal call there, or answer one permission prompt
-per call.
+published example is pinned by a real run.
 
 ## Scope
 

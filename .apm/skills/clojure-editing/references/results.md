@@ -21,10 +21,11 @@ cljfmt. How to build a call is in [commands.md](commands.md); addresses in
   file, then `check: <N> files, <M> findings`. It continues after a failure,
   exits 4 if any file cannot be read, else 1 for findings, else 0.
 
-Every diagnostic goes to stderr with the `form:` prefix; warnings read
-`form: warning: …`. Product output goes to stdout. A message names the fix
-when there is one (`; hint: …`). No stack traces unless `FORM_DEBUG=1`, which
-adds the class, message, the stack, and the captured cljfmt streams.
+Edit diagnostics go to stderr with the `form:` prefix; warnings read
+`form: warning: …`. `check` findings and product output go to stdout. A
+message names the fix when there is one (`; hint: …`). No stack traces unless
+`FORM_DEBUG=1`, which adds the class, message, the stack, and the captured
+cljfmt streams.
 
 ## Exit codes
 
@@ -41,8 +42,7 @@ adds the class, message, the stack, and the captured cljfmt streams.
 
 Read the stderr message before retrying; every code has one fix.
 
-A `5` is a decision, not a bug. `--force` clears the first two bullets only,
-never a pair side ([payloads.md](payloads.md)):
+A `5` is a decision, not a bug ([payloads.md](payloads.md)):
 
 - `N comments and M #_ would be dropped` — the anchor or removal unit holds
   comments or `#_` that the new text would delete. Move them into the payload,
@@ -62,10 +62,9 @@ A `4` means nothing was written:
 - `target is not writable` — fix the mode first.
 - `not a regular file` — address the file, not a directory or a device.
 
-A `2` lists every match with `file:row:col` and a preview: narrow the
-address ([addressing.md](addressing.md)), never edit the file to break a tie.
-A `2` with no match right after a `4` usually means the address belongs to the
-old text: re-read and re-copy.
+A `2` lists every match with `file:row:col` and a preview; narrow the
+address ([addressing.md](addressing.md)). A `2` with no match right after a
+`4` usually means the address belongs to the old text: re-read and re-copy.
 
 ## Pipeline
 

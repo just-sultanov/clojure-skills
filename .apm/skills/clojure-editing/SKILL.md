@@ -15,15 +15,14 @@ clojure-lsp, and the project's own tools.
 
 - **One form, one call.** Address exactly one form; an ambiguous address is an
   error, never a first-match pick.
-- **Copy the address from the file text.** `--at` compares trees, not reader
-  values: whitespace, commas, and comments do not matter, but tokens, order,
-  and wrapper tags do.
+- **Copy the address from the file text.** `--at` compares written forms, not
+  reader values ([addressing.md](references/addressing.md)).
 - **Never balance brackets by hand.** If a call fails, the address or the
   payload is wrong; fix that instead of editing around the tool.
 - **Do not `cd` into the skill.** File arguments and diff paths belong to the
   caller's directory; invoke the script by absolute path.
 - **Formatting is the last step.** cljfmt runs only on a file that was already
-  clean; `--no-format` skips it, and a dirty file is left as written.
+  clean; `--no-format` skips it.
 - **A refusal is a decision.** `--force` drops only the comments or `#_` the
   edit would remove; it never overrides an ambiguous address or a pair side.
 - **Check after a token edit.** `form check` is the cheapest way to prove that
@@ -82,13 +81,10 @@ bb "$SKILL_DIR/scripts/form.clj" replace src/app/core.clj \
   --with '(retry 3 %0)'
 ```
 
-`replace` takes exactly one form; `%0` reinserts the anchor's text verbatim,
-`%%` is one `%` in live code and stays `%%` inside a string, regex, comment,
-or `#_`.
-`insert` and `append` take one or more forms and reject a live `%0` or `%%`
-token. A comment or `#_` outside the payload forms is dropped with a warning.
-`remove` takes no payload. Done when the command exits 0, `matched:` names the
-intended form, and the diff is the intended change.
+`replace` takes exactly one form and reinserts the anchor with `%0`; `remove`
+takes no payload. How `%0`/`%%` expand and what a payload carries is in
+[payloads.md](references/payloads.md). Done when the command exits 0,
+`matched:` names the intended form, and the diff is the intended change.
 
 ### 5. Re-check
 
@@ -111,13 +107,12 @@ want to grow (`--at '[a 1 b 2]'`, `--at '(:require …)'`), not its parent.
 ## When it fails
 
 - A `2` exit is an address problem: zero or several matches, and the message
-  lists the candidates. Narrow the address; never edit the file to break a
-  tie.
+  lists the candidates. Narrow the address.
 - A `3` exit is usage: a flag the operation does not take.
 - A `4` exit is I/O, or a file that changed under the tool; nothing was
   written. Re-read the file and retry.
 - A `5` exit is a refusal: move the comment or `#_` into the payload, or pass
-  `--force`. `--force` never overrides an ambiguous address or a pair side.
+  `--force`.
 - `unchanged` means the text did not change; nothing was written.
   `dry-run: not written` means the diff is the report.
 
