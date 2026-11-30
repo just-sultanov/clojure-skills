@@ -4,6 +4,32 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.4] - 2026-11-30
+
+### Fixed
+
+- `clojure-editing`: `--help` anywhere in the arguments prints help and exits
+  0 without performing the edit; previously it printed help and then wrote the
+  file.
+- `clojure-editing`: `--eol keep-majority` folds a lone CR into the dominant
+  style, so a CRLF file with one stray CR keeps CRLF endings instead of
+  flipping to mixed LF.
+- `clojure-editing`: a `2` exit for an ambiguous `--in` level or address lists
+  the matches with `file:row:col` and a preview, as `--at`, `--line`, and
+  `--var` already do.
+- `clojure-editing`: the fixture test hooks (`FORM_TEST_HOOK`) are armed only
+  when the test runner sets `FORM_TEST_NONCE`, so a stray variable in a user
+  environment can no longer touch a file.
+
+### Changed
+
+- `clojure-editing`: the `--help` text lists `--in` under Narrowing instead of
+  as a standalone address, and a cljfmt run whose output does not parse
+  carries the `--no-format` hint.
+- `clojure-editing`: deduplicated the `--force`, placeholder, and exit-code
+  rules between `SKILL.md` and the references; each rule now lives in one
+  place, and `results.md` no longer claims that `check` findings go to stderr.
+
 ## [0.8.3] - 2026-11-30
 
 ### Added
