@@ -1,23 +1,22 @@
 # Built-in namespaces
 
-The libraries compiled into the Babashka binary, the aliases in `user`, the
-feature flags that vary by build, and how to override a built-in version.
-Project deps are in [bb-edn.md](bb-edn.md); pods are in [pods.md](pods.md).
+A selection of the libraries compiled into the Babashka binary, the aliases in
+`user`, the feature flags that vary by build, and how to override a built-in
+version. Project deps are in [bb-edn.md](bb-edn.md); pods are in
+[pods.md](pods.md).
 
 ## Ground rules
 
-- **Inventory before adding.** Check this table and `bb print-deps --format
-deps` before a `:deps` entry; a built-in namespace costs no resolution and no
-  startup download.
+- **Inventory before adding.** Check this table and `bb print-deps` before a
+  `:deps` entry; a built-in namespace costs no resolution and no startup
+  download.
 - **`bb describe` is the feature contract.** The `:feature/...` keys say which
   optional namespaces this binary has. Do not infer them from a version number
   or from another machine.
 - **A built-in is a version, not "latest".** `bb print-deps` names the version
   the binary ships. Override it only when the project needs a newer fix.
-- **`user` aliases are not script requires.** They exist in `-e` and the REPL.
-  A file writes every `:require` explicitly.
 
-## By job
+## By job (a selection)
 
 | Job                | Built-in namespace                                             | Notes                                               |
 | ------------------ | -------------------------------------------------------------- | --------------------------------------------------- |
@@ -25,12 +24,15 @@ deps` before a `:deps` entry; a built-in namespace costs no resolution and no
 | File system        | `babashka.fs`                                                  | preferred over `clojure.java.io` and `java.io.File` |
 | Child processes    | `babashka.process`                                             | preferred over `clojure.java.shell`                 |
 | HTTP               | `babashka.http-client`                                         | preferred over `babashka.curl` and http-kit         |
+| HTTP server        | `org.httpkit.server`                                           | same httpkit feature as the client                  |
 | JSON               | `cheshire.core`                                                | `clojure.data.json` also ships                      |
 | YAML               | `clj-yaml.core`                                                | feature flag; needs `:feature/yaml true`            |
 | EDN                | `clojure.edn`                                                  | safe reader; no eval tags                           |
 | CSV                | `clojure.data.csv`                                             | feature flag                                        |
 | XML                | `clojure.data.xml`                                             | feature flag                                        |
 | Transit            | `cognitect.transit`                                            | typed data between Clojure processes                |
+| Priority maps      | `clojure.data.priority-map`                                    | feature flag `:feature/priority-map`                |
+| Pattern matching   | `clojure.core.match`                                           | feature flag `:feature/core-match`                  |
 | Async              | `clojure.core.async`                                           | channels and go blocks                              |
 | Testing            | `clojure.test`, `clojure.test.check`, `clojure.test.junit`     | test.check is a feature flag                        |
 | Logging            | `clojure.tools.logging`, `taoensso.timbre`                     | feature flag                                        |
@@ -40,14 +42,20 @@ deps` before a `:deps` entry; a built-in namespace costs no resolution and no
 | Tasks              | `babashka.tasks`                                               | `run`, `shell`, `clojure`, `current-task`, `exec`   |
 | Signals and timing | `babashka.signal`, `babashka.wait`, `babashka.terminal`        | pipe signal, wait for port/path, `tty?`             |
 | nREPL              | `babashka.nrepl`, `nrepl.*`                                    | server and middleware                               |
+| Pod protocols      | `bencode.core`                                                 | message framing for pods and nREPL                  |
 | C libraries        | `babashka.ffi`                                                 | experimental                                        |
+
+This table is a selection, not a complete inventory. `bb print-deps` lists
+every artifact in the binary, and `bb describe` lists the feature flags of the
+running build.
 
 The Clojure side also includes `clojure.core`, `clojure.core.protocols`,
 `clojure.core.server`, `clojure.data`, `clojure.datafy`, `clojure.instant`,
 `clojure.math`, `clojure.pprint`, `clojure.reflect`, `clojure.repl`,
 `clojure.set`, `clojure.stacktrace`, `clojure.walk`, `clojure.zip`,
 `clojure.java.browse`, `clojure.java.javadoc`, `clojure.java.process`,
-`clojure.tools.reader`, `clojure.tools.deps`, and `clojure.tools.build.api`.
+`clojure.main`, `clojure.tools.reader`, `clojure.tools.deps`, and
+`clojure.tools.build.api`.
 
 ## `user` aliases
 

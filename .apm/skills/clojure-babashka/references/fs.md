@@ -10,8 +10,6 @@ processes are in [process.md](process.md); YAML and JSON files are in
 - **Use `babashka.fs`, not `java.io.File`.** It wraps `java.nio.file`, coerces
   strings, `File`s, and `Path`s, and works the same on Linux, macOS, and
   Windows.
-- **A shell glob is not a Clojure glob.** `fs/glob` matches paths; the shell is
-  not involved. Do not build a command string to list files.
 - **Delete the narrowest thing that is safe.** `fs/delete` removes one path;
   `fs/delete-tree` removes a directory tree and is not undoable.
 - **Resolve a relative path deliberately.** `fs/path` is relative to the

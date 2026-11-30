@@ -10,10 +10,8 @@ child-process details are in [process.md](process.md).
   `shell` for a program; do not turn the task body into a bash string.
 - **Dependencies belong in `:depends`.** A task that runs another with `run`
   hides the ordering from `bb tasks` and from `--parallel`.
-- **Arguments come from `*command-line-args*` or `:exec-fn`.** Use the CLI
-  integration for options; do not parse `System/getenv` or split a string.
-- **A failing child must fail the task.** `shell` throws by default; use
-  `:continue true` only when the caller handles `:exit`.
+- **Options belong to the CLI layer.** Use `:exec-fn` or `:cmd`; [cli.md](cli.md)
+  owns parsing and coercion.
 - **Hidden helpers start with `-`.** A task named `-target` is callable but not
   listed by `bb tasks`.
 
@@ -101,36 +99,28 @@ bb greet --name bb
 bb greet --help
 ```
 
-- `:exec-args` values are defaults and are not coerced; pass them in their
-  final form.
+- `:exec-args` supplies defaults for `:exec-fn` and `:cmd`; [cli.md](cli.md)
+  owns the coercion and inherited-options rules.
 - `:cmd` adds subcommands. A map is fine when order does not matter; a vector
   of `["name" {...}]` pairs preserves the displayed order.
 - `:cli` carries `babashka.cli` options such as `:epilog`; set it to a var when
   an option is a function.
-- `:depends` makes the dependency's options visible in `--help` under
-  "Inherited options"; `:restrict true` in the function metadata limits the map
-  to the options that function declares.
 - In a task body, `(exec 'my.tasks/fn)` calls the same CLI machinery with
   `:exec-args` from the task. See [cli.md](cli.md).
 
 ## `shell` and `clojure`
 
-Both helpers return a `babashka.process` record and throw on a non-zero exit
-unless `:continue true`:
+Both helpers return a `babashka.process` record. `shell` throws on a non-zero
+exit unless `:continue true`; [process.md](process.md) owns argv, tokenization,
+options, and glob handling:
 
 ```clojure
-(shell "npm install" "-g" "nbb")             ; first string is tokenized
+(shell "npm install" "-g" "nbb")
 (shell {:out :string} "git" "rev-parse" "HEAD")
 (shell {:dir "subproject" :extra-env {"FOO" "bar"}} "ls")
 (clojure "-M:test")                          ; the JVM Clojure CLI
 ```
 
-- Only the first string is tokenized; the remaining arguments are literal.
-  `(shell "npm install" "-g nbb")` is wrong; use two arguments.
-- `shell` does not invoke a shell. `(shell "rm -rf target/*")` does not expand
-  the glob; call `bash -c` only when that shell behavior is required.
-- `:out :string` captures output; `:out "file"` writes it; `:dir` sets the
-  working directory; `:extra-env` adds environment variables.
 - `clojure` runs the Clojure CLI through deps.clj; its arguments are the same
   as `clj`/`clojure`. Use it for a JVM test or build step, not to load a
   Babashka namespace.
@@ -142,9 +132,7 @@ unless `:continue true`:
 - Task names must be valid var names; `foo/bar` is not a task name. Use
   `foo-bar`, `foo:bar`, or `foo_bar` for grouping.
 - A leading `-` makes the task private to `bb tasks`.
-- A file name wins over a task, which wins over a built-in subcommand. Use
-  `bb ./foo`, `bb run foo`, or `bb --foo` to choose.
 - A task that shadows a built-in needs `:override-builtin true`; without it,
-  Babashka warns.
+  Babashka warns. Name resolution itself is in [runtime.md](runtime.md).
 - A task named like a `clojure.core` var works, but qualify the core var
   (`clojure.core/format`) inside `:enter`, `:leave`, and dependencies.

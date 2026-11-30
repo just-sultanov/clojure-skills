@@ -18,29 +18,29 @@ CC BY-SA 4.0, and MIT; see [NOTICE.md](NOTICE.md).
 
 ## Ground rules
 
-- **Check the binary before the feature.** Run `bb version` and `bb describe`;
-  a namespace or feature flag that the installed binary lacks is not a detail
-  to discover at runtime. Gate a project with `:min-bb-version`.
-- **Use what ships in the binary first.** `babashka.fs`, `babashka.process`,
-  `babashka.http-client`, `babashka.cli`, `cheshire.core`, `clj-yaml.core`, and
-  `clojure.test` are built in. Add a dependency only for what is missing; the
-  inventory and the override rule are in [builtins.md](references/builtins.md).
-- **Require explicitly in files; aliases are for one-liners.** The `user`
-  aliases (`fs`, `str`, `json`, `yaml`, `csv`, `xml`, `async`, ...) exist in
-  `-e` and the REPL, not in a script's `ns`. Write the `:require` form.
-- **`bb.edn` is the project, not a suggestion.** Paths, deps, pods, tasks, and
-  the minimum version belong there; `--classpath` and `-Sdeps` are one-off
-  overrides. See [bb-edn.md](references/bb-edn.md).
-- **No Java libraries in `bb.edn`.** The GraalVM classpath is closed; a pure
-  Clojure dep or a pod is the only way in. Native code needs a pod.
-- **Do not pretend `bb` is bash.** There is no implicit shell: `shell` and
-  `process` exec a program, so globs, pipes, and redirection need `bash -c` or
-  Clojure code.
-- **Startup is the product.** Keep top-level work small, prefer a one-liner for
-  a one-liner, and package a repeated script with `uberscript` or `uberjar`
-  instead of reloading the world each run.
-- **A non-zero exit is a failure.** An uncaught exception exits non-zero;
-  `shell` throws on a non-zero child; catch or `:continue` deliberately.
+- **Check the binary before the feature.** Run `bb version` and `bb describe`
+  before planning. [builtins.md](references/builtins.md) owns the feature
+  inventory and [bb-edn.md](references/bb-edn.md) owns `:min-bb-version`.
+- **Start with what the binary ships.** Prefer `babashka.fs`,
+  `babashka.process`, `babashka.http-client`, `babashka.cli`, `cheshire.core`,
+  `clojure.test`, and `clj-yaml.core` (when `bb describe` reports
+  `:feature/yaml true`) over a dependency; [builtins.md](references/builtins.md)
+  has the selection and the override rule.
+- **Files require explicitly.** The `user` aliases belong to `-e` and the REPL;
+  a script declares every namespace it uses. See
+  [builtins.md](references/builtins.md).
+- **`bb.edn` is the project.** Paths, deps, pods, tasks, and the minimum
+  version belong there; [bb-edn.md](references/bb-edn.md) owns discovery and
+  the one-off flags.
+- **`bb` is not bash.** Shell syntax belongs in `bash -c`; argv and glob
+  handling are in [process.md](references/process.md) and
+  [fs.md](references/fs.md).
+- **Startup is the product.** Keep top-level work small and package a repeated
+  script; [runtime.md](references/runtime.md) and
+  [packaging.md](references/packaging.md) own the mechanics.
+- **Exit codes are the contract.** Let a failure exit non-zero and handle a
+  child's exit deliberately; [runtime.md](references/runtime.md) and
+  [process.md](references/process.md) own the rules.
 
 ## Workflow
 
@@ -56,8 +56,9 @@ Done when you can name the entry point (`bb -e`, `bb file`, `bb -x`, `bb -m`,
 ### 2. Fix the runtime
 
 Run `bb version`, `bb describe`, and `bb tasks` in the project. Read
-[runtime.md](references/runtime.md) when the job needs a flag, stdin, an exit
-code, or a packaged artifact; read [builtins.md](references/builtins.md) when a
+[runtime.md](references/runtime.md) when the job needs a flag, stdin, or an
+exit code, [packaging.md](references/packaging.md) when it needs a
+self-contained artifact, and [builtins.md](references/builtins.md) when a
 namespace looks like it needs a dependency.
 
 Done when every require and flag you plan is present in the installed binary,
@@ -110,9 +111,10 @@ external process receives argv, not a spliced shell string.
 ### 6. Test and package
 
 Add a `test` task that runs `clojure.test`, exits non-zero on failure, and uses
-the built-in `clojure.test.check` when properties fit. Package only when the
-script must run without a project checkout. See
-[testing.md](references/testing.md) and [runtime.md](references/runtime.md).
+`clojure.test.check` when `bb describe` reports `:feature/test-check true` and
+properties fit. Package only when the script must run without a project
+checkout. See [testing.md](references/testing.md) and
+[packaging.md](references/packaging.md).
 
 Done when the test task fails on a deliberately broken assertion and the
 packaged artifact runs the same entry point.
@@ -126,7 +128,8 @@ packaged artifact runs the same entry point.
 - [ ] Tasks use `:doc`, `:depends`, and `:exec-fn`/`:cmd` instead of ad-hoc
       argv parsing.
 - [ ] Shell calls pass argv, use `:dir`/`:extra-env`, and handle non-zero exit.
-- [ ] The test task exits non-zero on failure; `clojure.test.check` is built in.
+- [ ] The test task exits non-zero on failure; `clojure.test.check` runs when
+      `bb describe` reports `:feature/test-check true`.
 - [ ] No top-level work that a one-liner or packaged artifact should avoid.
 
 ## Related skills
@@ -143,16 +146,19 @@ packaged artifact runs the same entry point.
 
 ## References
 
-| File                                  | Read when                                                                   |
-| ------------------------------------- | --------------------------------------------------------------------------- |
-| [runtime.md](references/runtime.md)   | exec modes, scripts, stdin, exit codes, REPL, packaging, SCI limits         |
-| [builtins.md](references/builtins.md) | choosing a built-in namespace, checking features, overriding a version      |
-| [bb-edn.md](references/bb-edn.md)     | paths, deps, pods, minimum version, config discovery                        |
-| [tasks.md](references/tasks.md)       | task maps, hooks, dependencies, `:exec-fn`, `:cmd`, shell and Clojure tasks |
-| [fs.md](references/fs.md)             | paths, globs, walking, copying, temp files                                  |
-| [process.md](references/process.md)   | child processes, pipelines, exit codes, environment                         |
-| [http.md](references/http.md)         | requests, status handling, streaming, timeouts                              |
-| [data.md](references/data.md)         | JSON, YAML, EDN, CSV, XML, transit                                          |
-| [cli.md](references/cli.md)           | `babashka.cli`, `-x`, `:exec-fn`, subcommands                               |
-| [testing.md](references/testing.md)   | `clojure.test`, fixtures, test.check, the test task                         |
-| [pods.md](references/pods.md)         | native or JVM-only libraries loaded as pods                                 |
+| File                                    | Read when                                                                   |
+| --------------------------------------- | --------------------------------------------------------------------------- |
+| [runtime.md](references/runtime.md)     | exec modes, scripts, stdin, exit codes, environment                         |
+| [repl.md](references/repl.md)           | `bb repl`, socket REPL, nREPL, history                                      |
+| [packaging.md](references/packaging.md) | `uberscript`, `uberjar`, `bb prepare`                                       |
+| [sci.md](references/sci.md)             | Java classes, performance, language limits, `clojure-version`               |
+| [builtins.md](references/builtins.md)   | choosing a built-in namespace, checking features, overriding a version      |
+| [bb-edn.md](references/bb-edn.md)       | paths, deps, pods, minimum version, config discovery                        |
+| [tasks.md](references/tasks.md)         | task maps, hooks, dependencies, `:exec-fn`, `:cmd`, shell and Clojure tasks |
+| [fs.md](references/fs.md)               | paths, globs, walking, copying, temp files                                  |
+| [process.md](references/process.md)     | child processes, pipelines, exit codes, environment                         |
+| [http.md](references/http.md)           | requests, status handling, streaming, timeouts                              |
+| [data.md](references/data.md)           | JSON, YAML, EDN, CSV, XML, transit                                          |
+| [cli.md](references/cli.md)             | `babashka.cli`, `-x`, `:exec-fn`, subcommands                               |
+| [testing.md](references/testing.md)     | `clojure.test`, fixtures, test.check, the test task                         |
+| [pods.md](references/pods.md)           | native or JVM-only libraries loaded as pods                                 |

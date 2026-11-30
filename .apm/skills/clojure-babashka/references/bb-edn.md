@@ -45,12 +45,11 @@ application source, test source, and any `bb/` helper namespace root here:
 {:paths ["src" "test" "bb"]}
 ```
 
-- `bb` reads `:paths` and `:deps` only when neither `--classpath` nor
-  `BABASHKA_CLASSPATH` supplies a classpath.
+- `bb` reads `:paths` and `:deps` only when no explicit classpath is supplied;
+  [Discovery and merge order](#discovery-and-merge-order) owns the flags and
+  the environment fallback.
 - A namespace `my.tool` lives at `my/tool.clj` under one of the roots; hyphens
   in the namespace become underscores in the file name.
-- `--classpath` overrides the config completely; use it for an experiment, not
-  as the project setup.
 
 ## `:deps`
 
@@ -86,8 +85,6 @@ application source, test source, and any `bb/` helper namespace root here:
   environment to resolve with `java`.
 - The default resolver does not support S3 repositories; switch to the JVM
   resolver for those.
-- `-Sdeps EDN` adds a deps map as the last source; `-Sforce` recomputes the
-  classpath instead of using the cache.
 
 ## `:pods`
 
@@ -97,9 +94,8 @@ Pods are native or JVM-only programs exposed as Clojure namespaces:
 {:pods {org.babashka/go-sqlite3 {:version "0.2.3"}}}
 ```
 
-A pod declared here is loaded when its `pod.*` namespace is required; no
-`load-pod` call is needed. See [pods.md](pods.md) for the registry, the
-namespace naming, and the startup cost.
+Declare pods here; [pods.md](pods.md) owns loading, namespace naming, the
+registry, and the startup cost.
 
 ## `:min-bb-version`
 
@@ -109,8 +105,8 @@ namespace naming, and the startup cost.
 
 An older binary prints a warning and continues; this is a warning, not a hard
 gate. Set the oldest version that actually provides every flag and namespace
-the project uses. Check the running binary with `bb version` and its features
-with `bb describe`.
+the project uses. [builtins.md](builtins.md) explains how to read the running
+binary's feature flags; `bb version` names the runtime.
 
 ## Discovery and merge order
 

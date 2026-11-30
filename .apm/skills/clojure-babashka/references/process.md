@@ -8,7 +8,8 @@ Task-level `shell` is in [tasks.md](tasks.md); files and paths are in
 ## Ground rules
 
 - **Pass argv, not a shell string.** `process` and `shell` exec a program
-  directly. A shell string needs `bash -c` and reintroduces quoting bugs.
+  directly. Globs, pipes, and redirection need `bash -c` or Clojure code such
+  as `babashka.fs/glob`; a shell string reintroduces quoting bugs.
 - **Choose the helper by the stream contract.** `p/sh` captures both streams,
   `p/shell` inherits them and throws on failure, `p/process` is the async
   primitive.
