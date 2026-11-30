@@ -4,6 +4,48 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.1] - 2026-11-30
+
+A correction release for the new Babashka skill.
+
+### Fixed
+
+- `clojure-babashka`: `cheshire.core/generate-string` takes its options map as
+  the second argument; the JSON reference now shows `:pretty` correctly.
+- `clojure-babashka`: pod messages are bencode with EDN, JSON, or transit
+  payloads, and stderr is logs; a valid EDN pod is no longer described as a
+  protocol error.
+- `clojure-babashka`: `bb describe` is not the SCI version source; the nREPL
+  default address is `localhost:1667`.
+- `clojure-babashka`: the `:exec-fn` task example uses `serve`, so it no longer
+  shadows the built-in `run` command.
+- `clojure-babashka`: YAML `:load-all` returns a sequence, not a vector.
+- `clojure-babashka`: the HTTP streaming example requires `clojure.java.io`.
+- `clojure-babashka`: `clojure.test.check` and `clj-yaml.core` are stated with
+  their `bb describe` feature gates.
+
+### Changed
+
+- `clojure-babashka`: adds MIT attribution for `babashka.cli` 0.12.92 and
+  `babashka/http-client` 0.4.26; the skill license is now
+  `EPL-1.0 AND CC-BY-SA-4.0 AND MIT`, and the sync task tracks both
+  repositories.
+- `clojure-babashka`: duplicated rules moved to one reference each; the
+  built-in table is labeled a selection and points to `bb print-deps` and
+  `bb describe`.
+- `clojure-babashka`: `runtime.md` is split into runtime, REPL, packaging, and
+  SCI references.
+
+### Install
+
+```bash
+apm install just-sultanov/clojure-skills#v0.9.1 --target agent-skills
+```
+
+**Full Changelog**: [v0.9.0...v0.9.1][0.9.0...0.9.1]
+
+[0.9.0...0.9.1]: https://github.com/just-sultanov/clojure-skills/compare/v0.9.0...v0.9.1
+
 ## [0.9.0] - 2026-11-30
 
 A new skill for Babashka scripting, built around the namespaces the binary
