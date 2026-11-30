@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/just-sultanov/clojure-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/just-sultanov/clojure-skills/actions/workflows/ci.yml)
 [![release](https://github.com/just-sultanov/clojure-skills/actions/workflows/release.yml/badge.svg)](https://github.com/just-sultanov/clojure-skills/actions/workflows/release.yml)
-[![license: Apache-2.0 AND CC-BY-3.0 AND CC-BY-SA-4.0 AND EPL-1.0 AND MIT](https://img.shields.io/badge/license-Apache--2.0%20AND%20CC--BY--3.0%20AND%20CC--BY--SA--4.0%20AND%20EPL--1.0%20AND%20MIT-blue)](#sources-and-license)
+[![license: Apache-2.0, CC-BY-3.0, CC-BY-SA-4.0, EPL-1.0, MIT](https://img.shields.io/badge/license-Apache--2.0%2C%20CC--BY--3.0%2C%20CC--BY--SA--4.0%2C%20EPL--1.0%2C%20MIT-blue)](#sources-and-license)
 
 Agent skills for working with Clojure. Each skill is a self-contained workflow
 plus the topic references an agent opens only when it needs the rationale.
@@ -19,58 +19,16 @@ those judgement calls and workflows, one skill per source of truth.
 
 | Skill                                                       | Use it when                                                                                                                                             |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`clojure-style`](.apm/skills/clojure-style/SKILL.md)       | Writing, reviewing, formatting, or refactoring Clojure code in any dialect; choosing idiomatic forms; applying the project's formatter and linter.      |
-| [`clojure-versions`](.apm/skills/clojure-versions/SKILL.md) | A project targets 1.12+; code may use 1.13 destructuring or another version-gated form; a Clojure or JDK version bump is planned.                       |
+| [`clojure-style`](.apm/skills/clojure-style/SKILL.md)       | Choosing an idiomatic form in any Clojure dialect, reviewing a diff, or running the project's formatter and linter.                                     |
+| [`clojure-versions`](.apm/skills/clojure-versions/SKILL.md) | Targeting Clojure 1.12+, using 1.13 destructuring or another version-gated form, or planning a Clojure or JDK upgrade.                                  |
 | [`clojure-tooling`](.apm/skills/clojure-tooling/SKILL.md)   | Setting up or repairing cljfmt, clj-kondo, clojure-lsp, EditorConfig, or the format and lint steps of CI.                                               |
-| [`clojure-deps`](.apm/skills/clojure-deps/SKILL.md)         | Changing `deps.edn` and the Clojure CLI; adding coordinates or aliases; choosing exec modes; inspecting the classpath; packaging jars and uberjars.     |
-| [`clojure-repl`](.apm/skills/clojure-repl/SKILL.md)         | Starting or connecting `clojure.main` or a socket REPL; reloading namespaces; inspecting state; adding a library interactively; debugging an exception. |
-| [`clojure-editing`](.apm/skills/clojure-editing/SKILL.md)   | Editing a whole form structurally; checking that a file parses and keeps pair parity; repairing brackets or layout after a hand edit.                   |
-| [`clojure-babashka`](.apm/skills/clojure-babashka/SKILL.md) | Writing a `bb` script or `bb.edn` task; choosing Babashka over the JVM; using a built-in namespace or pod; packaging with `uberscript` or `uberjar`.    |
+| [`clojure-deps`](.apm/skills/clojure-deps/SKILL.md)         | Editing `deps.edn` or the Clojure CLI: coordinates, aliases, exec modes, classpath inspection, or `tools.build` jars and uberjars.                      |
+| [`clojure-repl`](.apm/skills/clojure-repl/SKILL.md)         | Launching or connecting a REPL, reloading namespaces, inspecting state, adding a library interactively, or debugging an exception.                      |
+| [`clojure-editing`](.apm/skills/clojure-editing/SKILL.md)   | Replacing, inserting, or removing a whole form with the bundled `form` CLI, repairing brackets after a hand edit, or checking that a file parses.       |
+| [`clojure-babashka`](.apm/skills/clojure-babashka/SKILL.md) | Writing a `bb` script or `bb.edn` task, choosing Babashka over the JVM, using a built-in namespace or pod, or packaging with `uberscript` or `uberjar`. |
 
 Skills live in `.apm/skills/<skill-name>/`. `apm install --skill <skill-name>`
 installs one; without `--skill`, APM installs every skill in the package.
-
-## Examples
-
-`clojure-style` replaces a manual empty check with nil punning:
-
-```clojure
-;; before
-(if (not (empty? xs))
-  (do (println (first xs))
-      (recur (rest xs))))
-
-;; after
-(when (seq xs)
-  (println (first xs))
-  (recur (rest xs)))
-```
-
-`clojure-versions` records which release first has a form, so an agent does
-not propose a 1.13 alpha to a 1.12 project:
-
-```clojure
-;; 1.12: a Java method as a value, no wrapper function
-(mapv String/.toUpperCase ["a" "b"])  ; ["A" "B"]
-
-;; 1.13 alpha: required keys instead of silent nil
-(let [{:keys! [id]} {:id 1}] id)
-```
-
-`clojure-editing` owns whole-form edits through the bundled `form` CLI: the
-agent sends the text of one form, the tool owns brackets, layout, and
-validity:
-
-```bash
-bb <skill>/scripts/form.clj replace src/app/core.clj \
-  --in handler --at '(send-email (:user req) (:msg req))' \
-  --with '(retry 3 %0)'
-```
-
-`form` is one Babashka script, so `clojure-editing` needs `bb` on `PATH` and a
-POSIX filesystem for file modes, symlinks, and `ATOMIC_MOVE`. Formatting uses
-`cljfmt` when it is on `PATH` and is skipped with a warning otherwise;
-`--no-format` skips it explicitly. It does not edit `.bb` sources.
 
 ## Install
 
