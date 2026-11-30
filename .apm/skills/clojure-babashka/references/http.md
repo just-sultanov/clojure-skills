@@ -97,6 +97,8 @@ The default client follows redirects. Build a client to change that:
 ## Streaming and downloads
 
 ```clojure
+(require '[clojure.java.io :as io])
+
 (with-open [in (:body (http/get image-url {:as :stream}))]
   (io/copy in (io/file "image.png")))
 

@@ -94,13 +94,13 @@ bb --prn -x my.tool/run -p 3000
 The same spec drives a task through `:exec-fn`:
 
 ```clojure
-{:tasks {run {:exec-fn my.tool/run
-              :exec-args {:port 8080}}}}
+{:tasks {serve {:exec-fn my.tool/run
+                :exec-args {:port 8080}}}}
 ```
 
 ```bash
-bb run --port 3000
-bb run --help
+bb serve --port 3000
+bb serve --help
 ```
 
 - `:exec-fn` must be a fully qualified symbol; the function receives the

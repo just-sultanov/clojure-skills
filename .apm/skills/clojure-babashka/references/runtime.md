@@ -7,8 +7,8 @@ in [builtins.md](builtins.md); project config is in [bb-edn.md](bb-edn.md).
 ## Ground rules
 
 - **Check the binary first.** `bb version` prints the runtime version and
-  `bb describe` prints an EDN map with the SCI version, git sha, and feature
-  flags. A namespace that is absent there does not exist.
+  `bb describe` prints an EDN map with the git sha and feature flags. A
+  namespace that is absent there does not exist.
 - **A file is not a shell script.** `bb` evaluates Clojure; it does not run a
   shell. Invoke programs through [process.md](process.md), and use
   `bash -c` only when shell syntax is genuinely required.
@@ -123,7 +123,7 @@ In a script, write the equivalent explicitly:
 | -------------------------- | -------------------------------------------------- |
 | `bb repl`                  | interactive REPL with JLine history and completion |
 | `bb socket-repl [ADDR]`    | socket REPL, default `localhost:1666`              |
-| `bb nrepl-server [ADDR]`   | nREPL server, default `127.0.0.1:1667`             |
+| `bb nrepl-server [ADDR]`   | nREPL server, default `localhost:1667`             |
 | `bb repl --connect [ADDR]` | terminal client for an nREPL server                |
 
 - `bb nrepl-server` writes `.nrepl-port` and removes it on exit.

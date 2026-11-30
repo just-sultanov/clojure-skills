@@ -39,8 +39,13 @@ file require it explicitly.
   `false` or omitted leaves strings.
 - `json/parse-stream` and `json/generate-stream` avoid holding the whole
   document in memory when the shape allows it.
-- `json/generate-string` options include `:pretty`; pass a map as the third
-  argument.
+- `json/generate-string` options include `:pretty`; pass the options map as the
+  second argument:
+
+  ```clojure
+  (json/generate-string {:a 1} {:pretty true})
+  ;;=> "{\n  \"a\" : 1\n}"
+  ```
 
 ## YAML
 
@@ -62,7 +67,8 @@ file require it explicitly.
   preserved.
 - For untrusted YAML, leave `:unsafe` false (the default), set
   `:allow-duplicate-keys false`, and keep the nesting and size limits.
-- `:load-all true` parses a multi-document stream into a vector.
+- `:load-all true` parses a multi-document stream into a sequence, not a
+  vector; wrap it in `vec` when an index or `conj` at the end matters.
 
 ## EDN
 

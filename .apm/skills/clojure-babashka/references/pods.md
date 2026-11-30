@@ -78,8 +78,10 @@ libraries are in [builtins.md](builtins.md); project deps are in
   the caller.
 - A pod can hold a connection or a file handle. Stop it before deleting the
   resource it owns.
-- A pod output that is not transit is a protocol error; do not parse the
-  process's stderr as data.
+- stdout carries bencode messages; a message's payload fields (`args`, `value`,
+  `ex-data`) are usually EDN, or the `json`/`transit+json` format the pod
+  declares in its `describe` reply. Do not assume transit.
+- stderr is the pod's log, not protocol data; do not parse it.
 
 ## When not to use a pod
 
