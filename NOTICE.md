@@ -190,9 +190,11 @@ The upstream documentation was condensed into one skill for coding agents:
   have one reference file.
 - Prose was rewritten as imperative instructions; examples were shortened and
   the commands checked against the pinned revisions.
-- The examples use the current exec modes (`-M`, `-X`, `-T`). The guide's
-  REPL-only `-A` on non-REPL commands and its unqualified use of the
-  deprecated `:deps`/`:paths` synonyms were not carried over.
+- The examples use the current exec modes (`-M`, `-X`, `-T`). The `-A` rule
+  states the current CLI behavior, including the deprecated main that
+  `:main-opts` in an `-A` alias runs, which the upstream reference does not
+  mention; the deprecated `:deps`/`:paths` synonyms, documented upstream
+  without a warning, were not carried over.
 - `invoke-tool` is documented with its 1.12 gate; the version fact lives in
   `clojure-versions`.
 

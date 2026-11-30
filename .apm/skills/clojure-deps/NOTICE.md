@@ -45,9 +45,12 @@ references, the tools.deps README and API docstrings, and the tools.build
 README and task docstrings were condensed into one workflow, one checklist,
 and five topic references. Prose was rewritten as imperative instructions for
 coding agents and examples were shortened. The examples use the current exec
-modes (`-M`, `-X`, `-T`) and current alias keys; the upstream guide still
-shows the REPL-only `-A` on non-REPL commands and the deprecated
-`:deps`/`:paths` synonyms without a warning. The `invoke-tool` options and
+modes (`-M`, `-X`, `-T`) and current alias keys. The `-A` rule states the
+current CLI behavior: aliases apply in every mode, `-A` is the only exec
+opt the REPL takes, and `:main-opts` in an `-A` alias run as a deprecated
+main, which the upstream reference does not mention; it also documents the
+deprecated `:deps`/`:paths` synonyms without a warning.
+The `invoke-tool` options and
 behavior come from the `clojure.tools.deps.interop` docstring and the function
 execution protocol; the 1.12 gate belongs to `clojure-versions`.
 

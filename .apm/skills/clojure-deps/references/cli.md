@@ -7,7 +7,8 @@ quoting, classpath construction, and directories. The file format is in
 ## Ground rules
 
 - **One exec mode per run.** Choose `-M`, `-X`, or `-T` by what runs; with no
-  exec opt the CLI starts a REPL, which is `clojure-repl` territory.
+  exec opt the CLI starts a REPL, which is `clojure-repl` territory. `-A`
+  is not a mode: it adds aliases to whichever mode runs.
 - **CLI options come first.** Every `-S…`, `-J…`, and `-P` option goes before
   the exec opt. Everything after it is passed to the program.
 - **Prefer `clojure` in scripts.** `clj` adds `rlwrap` for interactive editing;
@@ -35,7 +36,7 @@ The merge is `merge-with merge`, except `:paths`: only the last source's
 
 | Mode          | Runs                                       | Reads                             |
 | ------------- | ------------------------------------------ | --------------------------------- |
-| none, `-A`    | REPL (`clojure.main`)                      | `:jvm-opts`, classpath keys       |
+| none          | REPL (`clojure.main`)                      | `:jvm-opts`, classpath keys       |
 | `-M[aliases]` | `clojure.main`: `-m`, `-e`, a script, args | `:main-opts`, classpath, JVM      |
 | `-X[aliases]` | one function, called with one map          | `:exec-fn`, `:exec-args`, `:ns-*` |
 | `-T[name]`    | one tool function outside the project      | tool `:deps`, `:ns-default`       |
@@ -50,8 +51,10 @@ clj -X my.ns/fn :key 1          # function named on the command line
 clj -T:build jar                # build function in :build
 ```
 
-- `-A` applies aliases to a REPL run only. `clj -A:test` starts a REPL with
-  the test paths; it does not run tests.
+- `-A` combines aliases into the run in every mode and is the only exec opt
+  the REPL takes. `clj -A:test` starts a REPL with the test paths unless
+  the aliases carry `:main-opts`, which then run as a deprecated main; the
+  CLI warns and points at `-M`.
 - `-M` aliases supply `:main-opts`; args after `-M` append to them.
 - `-X` passes one map: `:exec-args`, command-line key paths, then a trailing
   map. `:ns-default` resolves an unqualified `:exec-fn`, `:ns-aliases`
