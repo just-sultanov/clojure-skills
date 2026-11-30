@@ -4,6 +4,51 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.0] - 2026-12-01
+
+A launch polish release: a first-run README, a verified release bundle, and
+honest prerequisites.
+
+### Added
+
+- README: a concrete hook, four "Try it" prompts, a Skills catalog grouped by
+  workflow, explicit scope and limits, and per-skill license and upstream rows.
+- `skills:smoke`, a temp-directory install through the `skills` CLI; CI runs it
+  on every push and the release workflow repeats it at the tag.
+- `apm:bundle`, which rewrites the bundled README for the `skills/` layout,
+  points repository-only files at the tag, and fails on a missing relative
+  link.
+- A README banner and a 1280x640 social preview, a release badge, and links to
+  Discussions and the changelog.
+- `CONTRIBUTING.md`: a "Test a skill" recipe for recording before/after agent
+  behavior.
+
+### Changed
+
+- `clojure-editing` now states its requirements: Babashka, a POSIX filesystem,
+  optional `cljfmt`, and the Claude Code-only command pre-approval.
+- `clojure-versions`, `clojure-style`, and the README call 1.13 destructuring
+  what it is: an alpha.
+- The README install and status sections separate the APM, `skills` CLI, and
+  manual paths; CI now covers the APM bundle, the editing CLI, and the
+  `skills` CLI install path.
+
+### Fixed
+
+- The release bundle's README no longer links to `.apm/skills/`, `AGENTS.md`,
+  `apm.yml`, `NOTICE.md`, `CONTRIBUTING.md`, or `CODE_OF_CONDUCT.md` paths
+  that do not exist in the zip.
+
+### Install
+
+```bash
+apm install just-sultanov/clojure-skills#v0.11.0 --target agent-skills
+```
+
+**Full Changelog**: [v0.10.1...v0.11.0][0.10.1...0.11.0]
+
+[0.10.1...0.11.0]: https://github.com/just-sultanov/clojure-skills/compare/v0.10.1...v0.11.0
+
 ## [0.10.1] - 2026-12-01
 
 A heading fix that completes the pack's shared body shape.
