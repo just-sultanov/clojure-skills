@@ -1,0 +1,2 @@
+form: ambiguous address inside the --in scope: 2 matches: amb2.clj:6:3 (foo 1), amb2.clj:7:3 (foo 1); pass a narrower address
+form: --in level 2 is ambiguous: 2 vars named inner: amb2.clj:2:3 (defn inner [] 1), amb2.clj:3:3 (defn inner [] 2); pass a narrower scope

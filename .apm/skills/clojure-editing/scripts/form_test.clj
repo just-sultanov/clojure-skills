@@ -168,7 +168,8 @@
 (deftest eol-normalization
   (is (= "a\nb\n" (f/normalize-eol "a\r\nb\n" :keep-majority)))
   (is (= "a\r\nb\r\nc\r\n" (f/normalize-eol "a\r\nb\r\nc\n" :keep-majority)))
-  (is (= "a\nb\nc\n" (f/normalize-eol "a\r\nb\r\nc\n" :normalize))))
+  (is (= "a\r\nb\r\nc\r\n" (f/normalize-eol "a\r\nb\r\nc\r" :keep-majority)))
+  (is (= "a\nb\nc\n" (f/normalize-eol "a\r\nb\nc\r" :normalize))))
 
 (deftest feature-selection
   (let [text "#?(:clj (defn f [] 1)\n   :cljs (defn f [] 2))\n"

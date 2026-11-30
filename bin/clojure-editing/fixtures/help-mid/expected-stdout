@@ -1,0 +1,32 @@
+form: structural editing of one Clojure file
+
+Usage:
+  form check   <file>...
+  form replace <file> ADDR --with '<form>'
+  form insert  <file> ADDR (--before|--after) --with '<form>...'
+  form append  <file> ADDR --with '<form>...'
+  form remove  <file> ADDR
+  form --help
+
+ADDR is exactly one of:
+  --at '<form>'        match one form by tree equality
+  --line <n>           the shallowest form starting on line n
+  --var <name>         a top-level definition, or ns
+
+Narrowing:
+  --in <name|form>     narrow --at; repeat for nested scopes
+
+Flags:
+  --with '<form>'      the payload; - reads stdin
+  --before, --after    insert on one side of the address
+  --dry-run            print the diff; write nothing
+  --no-format          skip cljfmt
+  --include-uneval     address inside #_
+  --force              drop comments or #_ from the edited span
+  --eol <mode>         mixed EOL: keep-majority or normalize
+  --feature <name>     .cljc reader-conditional branch, e.g. :clj
+  --help               this text
+
+Exit codes: 0 ok, 1 parse or validity, 2 no match or ambiguous,
+            3 usage, 4 I/O, 5 refused.
+

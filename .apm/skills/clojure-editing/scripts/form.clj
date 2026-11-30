@@ -789,8 +789,10 @@
   (let [crlf (count (re-seq #"\r\n" text))
         lf (count (re-seq #"(?<!\r)\n" text))]
     (case mode
+      ;; A lone \r is a line ending too: fold it into the majority style.
       :keep-majority (if (> crlf lf)
-                       (-> text (str/replace #"\r\n" "\n")
+                       (-> text (str/replace #"\r(?!\n)" "\n")
+                           (str/replace #"\r\n" "\n")
                            (str/replace #"\n" "\r\n"))
                        (-> text (str/replace #"\r\n" "\n")
                            (str/replace #"\r" "\n")))
@@ -843,17 +845,21 @@
     (catch Exception _ false)))
 
 (defn run-hook! [path]
-  (case (System/getenv "FORM_TEST_HOOK")
-    "concurrent-change"
-    (let [real (str (fs/real-path path))]
-      (spit real (str (slurp real) ";; concurrent write\n")))
-    "repoint-symlink"
-    (when (fs/sym-link? path)
-      (let [target (fs/file (fs/parent path) "repointed.txt")]
-        (when-not (fs/exists? target) (spit target "repointed\n"))
-        (fs/delete path)
-        (fs/create-sym-link path "repointed.txt")))
-    nil))
+  ;; Fixture hooks. Armed only when the test runner also sets
+  ;; FORM_TEST_NONCE, so a stray FORM_TEST_HOOK in a user environment
+  ;; cannot touch the file.
+  (when (System/getenv "FORM_TEST_NONCE")
+    (case (System/getenv "FORM_TEST_HOOK")
+      "concurrent-change"
+      (let [real (str (fs/real-path path))]
+        (spit real (str (slurp real) ";; concurrent write\n")))
+      "repoint-symlink"
+      (when (fs/sym-link? path)
+        (let [target (fs/file (fs/parent path) "repointed.txt")]
+          (when-not (fs/exists? target) (spit target "repointed\n"))
+          (fs/delete path)
+          (fs/create-sym-link path "repointed.txt")))
+      nil)))
 
 (defn write-atomic!
   "Write text over path, following a symlink and preserving the mode.
@@ -941,7 +947,9 @@
                   parsed (try (forms-in out) (catch Exception _ nil))]
               (if (nil? parsed)
                 {:text edited :formatted false
-                 :error {:exit 1 :msg "cljfmt output does not parse; nothing was written"
+                 :error {:exit 1
+                         :msg (str "cljfmt output does not parse; nothing was written"
+                                   "; hint: pass --no-format to skip formatting")
                          :debug [out (:err fix)]}}
                 {:text out :formatted true}))))
 
@@ -1173,6 +1181,14 @@
   (or (entry-by-node index node)
       (throw (ex-info "no form to edit in this file" {:exit 2}))))
 
+(defn match-list [file found]
+  (str/join ", "
+            (map (fn [entry]
+                   (let [node (:node entry)]
+                     (str file ":" (:row (meta node)) ":"
+                          (:col (meta node)) " " (preview node))))
+                 found)))
+
 (defn resolve-at [index address include-uneval file]
   (let [found (filterv #(matches? (:node %) address)
                        (candidates index include-uneval))]
@@ -1191,13 +1207,7 @@
       (first found)
       :else
       (fail 2 (str "ambiguous address: " (count found) " matches: "
-                   (str/join ", "
-                             (map (fn [entry]
-                                    (let [node (:node entry)]
-                                      (str file ":" (:row (meta node)) ":"
-                                           (:col (meta node)) " "
-                                           (preview node))))
-                                  found))
+                   (match-list file found)
                    "; pass a narrower address")))))
 
 (defn resolve-line [index line include-uneval]
@@ -1245,7 +1255,7 @@
 (defn level-number [values levels]
   (inc (- (count values) (count levels))))
 
-(defn resolve-in-level [index doc include-uneval root value values levels]
+(defn resolve-in-level [index doc include-uneval root value values levels file]
   (if (name-value? value)
     (let [found (if (nil? root)
                   (filterv #(= value (:name %)) (var-candidates doc))
@@ -1261,7 +1271,9 @@
         (= 1 (count found)) (node->entry index (:node (first found)))
         :else
         (fail 2 (str "--in level " (level-number values levels)
-                     " is ambiguous: " (count found) " vars named " value))))
+                     " is ambiguous: " (count found) " vars named " value
+                     ": " (match-list file found)
+                     "; pass a narrower scope"))))
     (let [address (address-form value)
           scope (if (nil? root)
                   (candidates index include-uneval)
@@ -1277,15 +1289,17 @@
         (= 1 (count found)) (first found)
         :else
         (fail 2 (str "--in level " (level-number values levels)
-                     " is ambiguous: " (count found) " matches"))))))
+                     " is ambiguous: " (count found) " matches: "
+                     (match-list file found)
+                     "; pass a narrower scope"))))))
 
-(defn resolve-with-in [index doc include-uneval values address]
+(defn resolve-with-in [index doc include-uneval values address file]
   (let [root (loop [levels values root nil]
                (if (empty? levels)
                  root
                  (recur (rest levels)
                         (resolve-in-level index doc include-uneval root
-                                          (first levels) values levels))))]
+                                          (first levels) values levels file))))]
     (if (nil? root)
       nil
       (let [found (filterv #(matches? (:node %) address)
@@ -1298,13 +1312,14 @@
                 (fail 2 (str "no match for " (preview address)))))
           1 (first found)
           (fail 2 (str "ambiguous address inside the --in scope: "
-                       (count found) " matches")))))))
+                       (count found) " matches: " (match-list file found)
+                       "; pass a narrower address")))))))
 
 (defn resolve-anchor [index doc opts include-uneval file]
   (let [kind (require-address opts)]
     (if (seq (:in opts))
       (resolve-with-in index doc include-uneval (:in opts)
-                       (address-form (take-value opts :at)))
+                       (address-form (take-value opts :at)) file)
       (case kind
         :at (resolve-at index (address-form (take-value opts :at)) include-uneval file)
         :line (resolve-line index (take-value opts :line) include-uneval)
@@ -1373,6 +1388,8 @@
     "  --at '<form>'        match one form by tree equality"
     "  --line <n>           the shallowest form starting on line n"
     "  --var <name>         a top-level definition, or ns"
+    ""
+    "Narrowing:"
     "  --in <name|form>     narrow --at; repeat for nested scopes"
     ""
     "Flags:"
@@ -1774,14 +1791,16 @@
       (when-not command
         (usage! (str "unknown command: " (first args))))
       (let [{:keys [opts positional]} (parse-args (rest args))]
-        (when (:help opts) (print-help!))
-        (check-flags! command opts)
-        (case command
-          :check (check-command positional opts)
+        (if (:help opts)
+          (print-help!)
           (do
-            (when (not= 1 (count positional))
-              (usage! (str (name command) " needs exactly one file")))
-            (execute-edit (first positional) command opts)))))))
+            (check-flags! command opts)
+            (case command
+              :check (check-command positional opts)
+              (do
+                (when (not= 1 (count positional))
+                  (usage! (str (name command) " needs exactly one file")))
+                (execute-edit (first positional) command opts)))))))))
 
 (defn -main [& args]
   (let [start (System/nanoTime)

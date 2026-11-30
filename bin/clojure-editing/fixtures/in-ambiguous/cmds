@@ -1,0 +1,21 @@
+replace
+amb2.clj
+--in
+process
+--at
+(foo 1)
+--with
+2
+--no-format
+
+replace
+amb2.clj
+--in
+outer
+--in
+inner
+--at
+(defn inner [] 1)
+--with
+2
+--no-format

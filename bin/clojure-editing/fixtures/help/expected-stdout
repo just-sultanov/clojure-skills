@@ -12,6 +12,8 @@ ADDR is exactly one of:
   --at '<form>'        match one form by tree equality
   --line <n>           the shallowest form starting on line n
   --var <name>         a top-level definition, or ns
+
+Narrowing:
   --in <name|form>     narrow --at; repeat for nested scopes
 
 Flags:

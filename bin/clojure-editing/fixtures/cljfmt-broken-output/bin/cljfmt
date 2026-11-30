@@ -1,0 +1,4 @@
+#!/bin/sh
+while IFS= read -r _line; do :; done
+echo "not ( a form"
+exit 0
