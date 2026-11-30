@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="title desc">
+  <title id="title">clojure-skills</title>
+  <desc id="desc">Agent skills for working with Clojure: style, testing, versions, tooling, deps, REPL, editing, and Babashka.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#111827"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.12" cy="0.08" r="0.85">
+      <stop offset="0" stop-color="#63b132" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#63b132" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="url(#glow)"/>
+  <rect x="0" y="0" width="10" height="640" fill="#63b132"/>
+  <text x="72" y="248" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="86" font-weight="700" fill="#f8fafc">clojure-skills</text>
+  <text x="74" y="316" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="34" fill="#94a3b8">Agent skills for working with Clojure</text>
+  <text x="1208" y="170" text-anchor="end" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="28" font-weight="600" fill="#63b132">8 skills</text>
+  <g font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="20" font-weight="500">
+    <g transform="translate(72 408)">
+      <rect width="104" height="44" rx="22" fill="#1e293b" stroke="#334155"/>
+      <text x="52" y="29" text-anchor="middle" fill="#cbd5e1">style</text>
+    </g>
+    <g transform="translate(190 408)">
+      <rect width="122" height="44" rx="22" fill="#1e293b" stroke="#334155"/>
+      <text x="61" y="29" text-anchor="middle" fill="#cbd5e1">testing</text>
+    </g>
+    <g transform="translate(326 408)">
+      <rect width="128" height="44" rx="22" fill="#1e293b" stroke="#334155"/>
+      <text x="64" y="29" text-anchor="middle" fill="#cbd5e1">versions</text>
+    </g>
+    <g transform="translate(468 408)">
+      <rect width="116" height="44" rx="22" fill="#1e293b" stroke="#334155"/>
+      <text x="58" y="29" text-anchor="middle" fill="#cbd5e1">tooling</text>
+    </g>
+    <g transform="translate(598 408)">
+      <rect width="100" height="44" rx="22" fill="#1e293b" stroke="#334155"/>
+      <text x="50" y="29" text-anchor="middle" fill="#cbd5e1">deps</text>
+    </g>
+    <g transform="translate(712 408)">
+      <rect width="104" height="44" rx="22" fill="#1e293b" stroke="#334155"/>
+      <text x="52" y="29" text-anchor="middle" fill="#cbd5e1">REPL</text>
+    </g>
+    <g transform="translate(830 408)">
+      <rect width="116" height="44" rx="22" fill="#1e293b" stroke="#334155"/>
+      <text x="58" y="29" text-anchor="middle" fill="#cbd5e1">editing</text>
+    </g>
+    <g transform="translate(960 408)">
+      <rect width="136" height="44" rx="22" fill="#1e293b" stroke="#334155"/>
+      <text x="68" y="29" text-anchor="middle" fill="#cbd5e1">babashka</text>
+    </g>
+  </g>
+  <text x="72" y="568" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="24" fill="#64748b">github.com/just-sultanov/clojure-skills</text>
+</svg>

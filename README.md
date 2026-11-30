@@ -1,27 +1,34 @@
 # clojure-skills
 
+[![release](https://img.shields.io/github/v/release/just-sultanov/clojure-skills?label=release)](https://github.com/just-sultanov/clojure-skills/releases/latest)
 [![ci](https://github.com/just-sultanov/clojure-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/just-sultanov/clojure-skills/actions/workflows/ci.yml)
-[![release](https://github.com/just-sultanov/clojure-skills/actions/workflows/release.yml/badge.svg)](https://github.com/just-sultanov/clojure-skills/actions/workflows/release.yml)
-[![license: Apache-2.0, CC-BY-3.0, CC-BY-SA-4.0, EPL-1.0, EPL-2.0, MIT](https://img.shields.io/badge/license-Apache--2.0%2C%20CC--BY--3.0%2C%20CC--BY--SA--4.0%2C%20EPL--1.0%2C%20EPL--2.0%2C%20MIT-blue)](#sources-and-license)
+[![license: mixed](https://img.shields.io/badge/license-mixed-blue)](#sources-and-license)
 
-Agent skills for working with Clojure. Each skill is a self-contained workflow
-plus the topic references an agent opens only when it needs the rationale.
+[![clojure-skills: eight skills for Clojure coding agents](https://raw.githubusercontent.com/just-sultanov/clojure-skills/main/assets/banner.svg)](https://github.com/just-sultanov/clojure-skills)
 
-## Skills
+Agent skills for working with Clojure.
 
-| Skill                                                       | Use it when                                                                                                                                                             |
-| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`clojure-style`](.apm/skills/clojure-style/SKILL.md)       | Writing or reviewing any Clojure dialect: choosing an idiomatic form, or judging layout, naming, threading, and destructuring.                                          |
-| [`clojure-testing`](.apm/skills/clojure-testing/SKILL.md)   | Writing or running unit or property tests, adding fixtures, choosing or configuring a test runner, running one test from the CLI or REPL, or diagnosing a failing test. |
-| [`clojure-versions`](.apm/skills/clojure-versions/SKILL.md) | Checking whether a form is available in the project's Clojure or JDK version, using 1.12 interop or 1.13 destructuring, or planning an upgrade.                         |
-| [`clojure-tooling`](.apm/skills/clojure-tooling/SKILL.md)   | Installing, pinning, or repairing cljfmt, clj-kondo, clojure-lsp, or EditorConfig, or fixing a format or lint job that fails in CI or the editor.                       |
-| [`clojure-deps`](.apm/skills/clojure-deps/SKILL.md)         | Adding a dependency, library, or alias, choosing `-M`/`-X`/`-T` exec modes, inspecting the classpath or dependency tree, or building a jar or uberjar.                  |
-| [`clojure-repl`](.apm/skills/clojure-repl/SKILL.md)         | Starting or attaching to a REPL, loading or reloading namespaces, inspecting runtime state, adding a library interactively, or debugging an exception.                  |
-| [`clojure-editing`](.apm/skills/clojure-editing/SKILL.md)   | Adding, replacing, or deleting a whole form with the bundled `form` CLI; repairing brackets or parens; checking a file after a hand edit or when it no longer parses.   |
-| [`clojure-babashka`](.apm/skills/clojure-babashka/SKILL.md) | Writing or debugging a `bb` script or `bb.edn` task, choosing Babashka over the JVM, using a built-in namespace or pod, or packaging with `uberscript` or `uberjar`.    |
+Coding agents write Clojure from generic training data: they reach for `(m :k)`,
+assume the newest release, skip your test alias, and balance brackets by hand.
+These eight skills give the agent the project's actual workflow — style,
+versions, deps, REPL, testing, tooling, Babashka, and structural editing — with
+references it opens only when needed.
 
-Skills live in `.apm/skills/<skill-name>/`. `apm install --skill <skill-name>`
-installs one; without `--skill`, APM installs every skill in the package.
+Each skill is a Markdown file with YAML frontmatter that an agent loads when the
+task matches; it adds a workflow and references, not a runtime.
+
+[Install](#install) · [Try it](#try-it) · [Skills](#skills) ·
+[Discussions](https://github.com/just-sultanov/clojure-skills/discussions) ·
+[Changelog](CHANGELOG.md)
+
+## Try it
+
+| Ask your agent                                             | Skill              |
+| ---------------------------------------------------------- | ------------------ |
+| “Review this namespace against the community style guide.” | `clojure-style`    |
+| “This test fails only in CI; diagnose it.”                 | `clojure-testing`  |
+| “Can I use `:keys!` here?” — on a 1.12 project             | `clojure-versions` |
+| “Replace this `defn` with a retry wrapper.”                | `clojure-editing`  |
 
 ## Install
 
@@ -68,13 +75,62 @@ zip it is `skills/<skill-name>/`. For `clojure-style`, copy it to
 `.agents/skills/clojure-style/`, `.claude/skills/clojure-style/`, or the
 equivalent directory.
 
-The skills are plain Markdown with YAML frontmatter, so they work with Claude
-Code, OpenCode, Codex, Cursor, and any other agent that reads `SKILL.md`.
+The skills are Markdown with YAML frontmatter; `clojure-editing` also ships a
+Babashka script. They work with Claude Code, OpenCode, Codex, Cursor, and any
+other agent that reads `SKILL.md`.
 
-## Status
+## Skills
+
+### Write
+
+- [`clojure-style`](.apm/skills/clojure-style/SKILL.md) — idiomatic forms,
+  layout, naming, threading, and destructuring in any Clojure dialect.
+- [`clojure-editing`](.apm/skills/clojure-editing/SKILL.md) — whole-form edits
+  with the bundled `form` CLI; bracket repair and parse checks after a hand
+  edit.
+
+### Test and run
+
+- [`clojure-testing`](.apm/skills/clojure-testing/SKILL.md) — `clojure.test`
+  conventions, `test.check` properties, runners, selection, and failure
+  diagnosis.
+- [`clojure-repl`](.apm/skills/clojure-repl/SKILL.md) — start or attach to a
+  REPL, reload namespaces, inspect runtime state, and debug an exception.
+
+### Build and tool
+
+- [`clojure-deps`](.apm/skills/clojure-deps/SKILL.md) — `deps.edn`, aliases,
+  `-M`/`-X`/`-T` exec modes, classpath inspection, and `tools.build`.
+- [`clojure-babashka`](.apm/skills/clojure-babashka/SKILL.md) — `bb` scripts and
+  `bb.edn` tasks, built-in namespaces, pods, and packaging.
+- [`clojure-tooling`](.apm/skills/clojure-tooling/SKILL.md) — cljfmt, clj-kondo,
+  clojure-lsp, EditorConfig, and the format and lint steps of CI.
+
+### Keep current
+
+- [`clojure-versions`](.apm/skills/clojure-versions/SKILL.md) — the version
+  matrix, 1.12 interop, 1.13 alpha destructuring, and upgrade planning.
+
+Skills live in `.apm/skills/<skill-name>/` in this repository and
+`skills/<skill-name>/` in a release bundle. `apm install --skill <skill-name>`
+installs one; without `--skill`, APM installs every skill in the package.
+
+## Status and scope
 
 The package is 0.x: skill content can change between minor versions, so pin a
-tag. It is tested with APM 0.39 and the `skills` CLI.
+tag. CI checks the APM package, the editing CLI, and the `skills` CLI install
+path; the release workflow validates the packed bundle and repeats the install
+at the tag.
+
+Covers JVM Clojure and Babashka. `clojure-style` gives guidance for other
+dialects; there is no ClojureScript build tooling or library-specific API
+reference yet. `clojure-editing` needs Babashka (tested with 1.13.230) and a
+POSIX filesystem for file modes, symlinks, and atomic moves; formatting uses
+`cljfmt` when it is on `PATH`.
+
+Missing an area? Open a [skill-change
+issue](https://github.com/just-sultanov/clojure-skills/issues/new/choose) or
+start a discussion.
 
 ## Development
 
@@ -100,18 +156,29 @@ from an upstream guide keeps that license in a `LICENSE` next to its
 `SKILL.md` and an attribution in its own `NOTICE.md`, which ships with the
 skill.
 
-The package license in [apm.yml](apm.yml) is the union of the skill licenses —
-today `Apache-2.0 AND CC-BY-3.0 AND CC-BY-SA-4.0 AND EPL-1.0 AND EPL-2.0 AND
-MIT`, because seven of the eight skills adapt upstream documentation and keep
-its license. The per-skill map, the attribution, and the upstream change log
-are in [NOTICE.md](NOTICE.md).
+| Skill                                                       | License                             | Upstream                                                                                                               |
+| ----------------------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| [`clojure-style`](.apm/skills/clojure-style/SKILL.md)       | `CC-BY-3.0`                         | [bbatsov/clojure-style-guide](https://github.com/bbatsov/clojure-style-guide)                                          |
+| [`clojure-testing`](.apm/skills/clojure-testing/SKILL.md)   | `CC-BY-3.0 AND EPL-1.0 AND EPL-2.0` | clojure.test, test.check, test-runner, kaocha, lazytest, and the style guide                                           |
+| [`clojure-versions`](.apm/skills/clojure-versions/SKILL.md) | `EPL-1.0`                           | [clojure/clojure-site](https://github.com/clojure/clojure-site), [clojure/clojure](https://github.com/clojure/clojure) |
+| [`clojure-tooling`](.apm/skills/clojure-tooling/SKILL.md)   | `EPL-1.0 AND MIT`                   | cljfmt, clj-kondo, and clojure-lsp                                                                                     |
+| [`clojure-deps`](.apm/skills/clojure-deps/SKILL.md)         | `EPL-1.0`                           | [clojure/clojure-site](https://github.com/clojure/clojure-site), tools.deps, tools.build, and clojure/clojure          |
+| [`clojure-repl`](.apm/skills/clojure-repl/SKILL.md)         | `EPL-1.0`                           | [clojure/clojure-site](https://github.com/clojure/clojure-site) and clojure/clojure                                    |
+| [`clojure-editing`](.apm/skills/clojure-editing/SKILL.md)   | `Apache-2.0`                        | Original work                                                                                                          |
+| [`clojure-babashka`](.apm/skills/clojure-babashka/SKILL.md) | `EPL-1.0 AND CC-BY-SA-4.0 AND MIT`  | [babashka/babashka](https://github.com/babashka/babashka) and [babashka/book](https://github.com/babashka/book)        |
+
+The package license in [apm.yml](apm.yml) is the union of these:
+`Apache-2.0 AND CC-BY-3.0 AND CC-BY-SA-4.0 AND EPL-1.0 AND EPL-2.0 AND MIT`.
+Each skill ships its own `LICENSE` and `NOTICE.md`; the aggregate change log is
+in [NOTICE.md](NOTICE.md).
 
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the checks and the release flow,
 and [AGENTS.md](AGENTS.md) for the conventions a new skill must follow. Open an
 issue with the bug or skill-change template, and follow the
-[Code of Conduct](CODE_OF_CONDUCT.md).
+[Code of Conduct](CODE_OF_CONDUCT.md). Questions and skill requests belong in
+[Discussions](https://github.com/just-sultanov/clojure-skills/discussions).
 
 ## Disclaimer
 

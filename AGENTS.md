@@ -30,8 +30,8 @@ bin/notice/              shared NOTICE.md tasks: check, diff, test, and the
 ```
 
 The directory name and the `name` in frontmatter must match. Use lowercase
-letters, digits, and hyphens. Every skill also gets a row in the README
-Skills table.
+letters, digits, and hyphens. Every skill also gets an entry in the README
+Skills catalog.
 
 ## Licensing
 
@@ -242,7 +242,7 @@ Current adaptations:
   this together with the reference map, frontmatter, README catalog, and
   `NOTICE.md` blocks.
 - Every reference appears in the reference map.
-- Every skill has a row in the README Skills table.
+- Every skill has an entry in the README Skills catalog.
 - A non-Apache `license:` has a `LICENSE` next to `SKILL.md`.
 - Each skill's pinned revision appears in the root `NOTICE.md`; the skill's
   own `NOTICE.md` still matches the revision the rules come from.
