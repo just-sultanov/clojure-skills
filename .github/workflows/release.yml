@@ -1,7 +1,9 @@
 # Publish a release when a v* tag is pushed. The tag is created locally by
 # `mise run release`; this workflow re-runs the checks, packs the Agent Plugin
-# bundle, verifies its contents, writes a .sha256 sidecar, and creates the
-# GitHub release with the CHANGELOG section for the tag as its notes.
+# bundle, rewrites the bundled README for the `skills/` layout, verifies its
+# links and contents, smoke-tests the skills CLI at the tag, writes a .sha256
+# sidecar, and creates the GitHub release with the CHANGELOG section for the
+# tag as its notes.
 #
 # The format is explicit: `apm pack` defaults to the legacy Claude plugin
 # layout, which ships neither the root LICENSE nor README.md. The
@@ -44,6 +46,14 @@ jobs:
         run: >-
           mise exec -- apm pack --format agent-plugin
           --check-versions -o dist
+      - name: Prepare and check the bundled README
+        run: |
+          bundles=(dist/*/)
+          if [ "${#bundles[@]}" -ne 1 ] || [ ! -d "${bundles[0]}" ]; then
+            echo "expected exactly one bundle directory under dist/" >&2
+            exit 1
+          fi
+          ./bin/apm/bundle "${bundles[0]}"
       - name: Check the bundle contents
         run: |
           bundles=(dist/*/)
@@ -70,6 +80,10 @@ jobs:
               require "$bundle/skills/$skill/NOTICE.md"
             fi
           done
+      - name: Smoke-test the skills CLI at the tag
+        run: >-
+          ./bin/skills/smoke
+          "https://github.com/${GITHUB_REPOSITORY}/tree/${GITHUB_REF_NAME}/.apm/skills/clojure-style"
       - name: Archive and checksum
         run: |
           bundles=(dist/*/)

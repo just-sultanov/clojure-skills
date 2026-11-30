@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+#MISE description="Rewrite and validate the README in a packed APM bundle"
+set -euo pipefail
+
+bundle="${1:?usage: apm:bundle <bundle-dir>}"
+repo="${GITHUB_REPOSITORY:-just-sultanov/clojure-skills}"
+ref="${GITHUB_REF_NAME:-main}"
+
+test -f "$bundle/README.md" || {
+  echo "apm:bundle: missing $bundle/README.md" >&2
+  exit 1
+}
+
+node - "$bundle" "$repo" "$ref" <<'NODE'
+const fs = require("fs");
+const path = require("path");
+
+const [bundle, repo, ref] = process.argv.slice(2);
+const readme = path.join(bundle, "README.md");
+let text = fs.readFileSync(readme, "utf8");
+
+// The bundle keeps skills under skills/, not .apm/skills/.
+text = text.replaceAll("](.apm/skills/", "](skills/");
+
+// These files stay in the repository; point the bundled README at the tag.
+for (const file of [
+  "AGENTS.md",
+  "apm.yml",
+  "CONTRIBUTING.md",
+  "CODE_OF_CONDUCT.md",
+  "NOTICE.md",
+]) {
+  const url = `https://github.com/${repo}/blob/${ref}/${file}`;
+  text = text.replaceAll(`](${file})`, `](${url})`);
+}
+
+fs.writeFileSync(readme, text);
+
+const errors = [];
+for (const match of text.matchAll(/\]\(([^)\s]+)\)/g)) {
+  const link = match[1];
+  if (/^(https?:|mailto:|tel:|#)/.test(link)) continue;
+  const target = link.split("#")[0].split("?")[0];
+  if (!target || target.startsWith("/")) continue;
+  let decoded = target;
+  try {
+    decoded = decodeURIComponent(target);
+  } catch {
+    // Keep the raw target when it is not valid percent-encoding.
+  }
+  if (!fs.existsSync(path.resolve(bundle, decoded))) {
+    errors.push(`missing link target ${link}`);
+  }
+}
+
+if (errors.length) {
+  for (const error of errors) console.error(`apm:bundle: ${error}`);
+  process.exit(1);
+}
+
+console.log(`apm:bundle: README links ok in ${bundle}`);
+NODE

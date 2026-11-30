@@ -1,4 +1,5 @@
-# Repository CI: format, lint, and APM package validation in one task.
+# Repository CI: format, lint, and APM package validation in one task, plus
+# the editing CLI on two platforms and a skills CLI install smoke test.
 # `mise run check` depends on `fmt:check`, `lint`, and `apm:check`, so a
 # green run means all three pass. GitHub Actions sets CI=true, which makes
 # `apm install` (inside `apm:check`) refuse to rewrite a stale
@@ -37,3 +38,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
       - run: mise run clojure-editing:test
+
+  skills-cli:
+    # Smoke-tests the published URL shape against main; the release workflow
+    # repeats the install at the tag.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      - run: >-
+          ./bin/skills/smoke
+          "https://github.com/just-sultanov/clojure-skills/tree/main/.apm/skills/clojure-style"
