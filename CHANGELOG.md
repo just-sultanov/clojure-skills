@@ -4,6 +4,32 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.2] - 2026-12-01
+
+A documentation-only patch that improves when each skill activates.
+
+### Changed
+
+- Skill descriptions now name the task or symptom a user brings — `unbalanced
+parens`, `add a dependency`, `lint fails in CI`, `upgrade to 1.12` — instead
+  of restating the domain. `clojure-editing` leads with whole-form edits and
+  parse or bracket repair; `clojure-versions` asks whether a form is available
+  in the project's version rather than assuming 1.12+; `clojure-style` drops
+  its dialect list and leaves formatter and linter setup to `clojure-tooling`.
+- README: the Skills table rows follow the new descriptions, the `Examples`
+  section is removed, and the license badge separates the licenses with commas
+  instead of an SPDX `AND` chain. `apm.yml` keeps the SPDX union.
+
+### Install
+
+```bash
+apm install just-sultanov/clojure-skills#v0.9.2 --target agent-skills
+```
+
+**Full Changelog**: [v0.9.1...v0.9.2][0.9.1...0.9.2]
+
+[0.9.1...0.9.2]: https://github.com/just-sultanov/clojure-skills/compare/v0.9.1...v0.9.2
+
 ## [0.9.1] - 2026-11-30
 
 A correction release for the new Babashka skill.

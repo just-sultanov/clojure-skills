@@ -1,6 +1,6 @@
 ---
 name: clojure-deps
-description: Changing `deps.edn` and the Clojure CLI — use when adding coordinates or aliases, choosing exec modes, running tools, inspecting the classpath, or packaging jars and uberjars with `tools.build`.
+description: Clojure CLI and deps.edn — use when adding a dependency, library, or alias, choosing -M/-X/-T exec modes, inspecting the classpath or dependency tree, or building a jar or uberjar with tools.build.
 license: EPL-1.0
 ---
 

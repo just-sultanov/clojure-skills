@@ -1,6 +1,6 @@
 ---
 name: clojure-editing
-description: Structural Clojure editing with the bundled `form` CLI — use when replacing, inserting, appending or removing a whole form in a `.clj`, `.cljs`, `.cljc` or `.edn` file, when a hand edit left brackets or layout unbalanced, or when a file must be checked before or after an edit.
+description: Whole-form Clojure edits with the bundled form CLI — use when adding, replacing, or deleting a defn or any whole form in a .clj/.cljs/.cljc/.edn file, when brackets or parens are unbalanced, when a file no longer parses, or when checking a file after a hand edit.
 allowed-tools: Bash(bb ${CLAUDE_SKILL_DIR}/scripts/form.clj *)
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: clojure-style
-description: Clojure style and idiom checks — use when writing, reviewing, formatting, or refactoring Clojure code in any dialect (.clj, .cljs, .cljc, .cljx, .cljr, .bb, .cljd, .clje, .jank, .lg, .lpy), choosing between idiomatic forms, or applying the project's formatter and linter.
+description: Clojure style and idiom — use when writing or reviewing Clojure code in any dialect, choosing between idiomatic forms, or judging layout, naming, threading, and destructuring that cljfmt and clj-kondo cannot.
 license: CC-BY-3.0
 ---
 

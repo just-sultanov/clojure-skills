@@ -1,6 +1,6 @@
 ---
 name: clojure-babashka
-description: Babashka scripting and task running — use when writing or repairing a `bb` script, `bb.edn` project or task, choosing between Babashka and JVM Clojure, using a built-in namespace or pod, or packaging a script with `uberscript` or `uberjar`.
+description: Babashka scripting and task running — use when writing or debugging a bb script or bb.edn task, choosing Babashka over the JVM, using a built-in namespace or pod, or packaging with uberscript or uberjar.
 license: EPL-1.0 AND CC-BY-SA-4.0 AND MIT
 ---
 

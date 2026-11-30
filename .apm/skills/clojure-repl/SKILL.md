@@ -1,6 +1,6 @@
 ---
 name: clojure-repl
-description: Starting a Clojure REPL and working in it — use when launching or connecting `clojure.main` or a socket REPL, reloading namespaces, inspecting state, adding a library interactively, or debugging an exception at the REPL.
+description: Clojure REPL — use when starting a REPL or socket REPL, attaching to a running one, loading or reloading namespaces, inspecting runtime state, adding a library interactively, or debugging an exception at the REPL.
 license: EPL-1.0
 ---
 

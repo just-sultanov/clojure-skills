@@ -1,6 +1,6 @@
 ---
 name: clojure-tooling
-description: Installing and configuring Clojure formatting, linting, and editor tooling — use when setting up or repairing cljfmt, clj-kondo, clojure-lsp, EditorConfig, or the format and lint steps of CI.
+description: Clojure tooling setup — use when installing, pinning, or repairing cljfmt, clj-kondo, clojure-lsp, or EditorConfig, or when a format or lint job fails in CI or the editor.
 license: EPL-1.0 AND MIT
 ---
 
