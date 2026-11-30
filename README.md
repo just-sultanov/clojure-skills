@@ -9,11 +9,12 @@ plus the topic references an agent opens only when it needs the rationale.
 
 ## Why
 
-`cljfmt` and `clj-kondo` catch mechanical formatting and lint errors. They do
-not tell an agent which form is idiomatic, what an upgrade to Clojure 1.12
-changes, how to add a dependency or an alias, how to get from `deps.edn` to a
-jar, or which Babashka built-in replaces a dependency. The skills here cover
-those judgement calls and workflows, one skill per source of truth.
+`cljfmt` and `clj-kondo` keep formatting and lint clean. The skills cover the
+work around the code: which form is idiomatic, what a Clojure release changed,
+how to wire the formatter and linter into the editor and CI, how a dependency
+reaches the classpath and a jar, how to replace a whole form without breaking
+brackets, how to drive a REPL, and which Babashka built-in replaces a
+dependency. One skill per source of truth.
 
 ## Skills
 
@@ -80,7 +81,8 @@ Code, OpenCode, Codex, Cursor, and any other agent that reads `SKILL.md`.
 
 ## Scope
 
-- Not a formatter or linter: keep `cljfmt` and `clj-kondo`.
+- Not a formatter or linter: `clojure-tooling` sets up `cljfmt` and
+  `clj-kondo`; the skills do not replace them.
 - Not a substitute for project convention: a skill follows the code around it
   and names the deviation instead of reformatting it.
 - Not a guarantee: review the agent's diff before merging.
