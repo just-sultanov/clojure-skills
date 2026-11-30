@@ -4,6 +4,26 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.3] - 2026-12-01
+
+A wording fix to the style trigger.
+
+### Changed
+
+- `clojure-style`: the description no longer argues with `cljfmt` and
+  `clj-kondo`; it names the task — idiomatic forms, layout, naming, threading,
+  and destructuring. Tool setup stays with `clojure-tooling`.
+
+### Install
+
+```bash
+apm install just-sultanov/clojure-skills#v0.9.3 --target agent-skills
+```
+
+**Full Changelog**: [v0.9.2...v0.9.3][0.9.2...0.9.3]
+
+[0.9.2...0.9.3]: https://github.com/just-sultanov/clojure-skills/compare/v0.9.2...v0.9.3
+
 ## [0.9.2] - 2026-12-01
 
 A documentation-only patch that improves when each skill activates.
