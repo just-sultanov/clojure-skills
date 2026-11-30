@@ -22,7 +22,7 @@ mise run check   # format, lint, docs, APM audit and pack
 `mise run check` regenerates `apm.lock.yaml` when a skill changed. Commit the
 lockfile with the skill change; CI rejects a stale one. `docs:check` validates
 relative links, the `SKILL.md` name and description, the reference map, the
-README Skills table, a non-Apache license file, the NOTICE.md block format
+README Skills catalog, a non-Apache license file, the NOTICE.md block format
 (one block per adapted upstream, with `Upstream`, `Source`, `Author`,
 `License`, and `Pinned revision`), each pin inside that skill's section of
 the root [NOTICE.md](NOTICE.md), and the changelog section for the current
@@ -46,9 +46,23 @@ through its `notice:test` and `notice:check` dependencies; the parser lives in
   [NOTICE.md](NOTICE.md) aggregates the change logs: a `## <skill>` section
   with the same blocks at `###` level and the pin inside that section. Update
   both when a source or an adaptation changes.
-- Add a row to the README Skills table for a new skill.
+- Add an entry to the README Skills catalog for a new skill.
 - Add a `CHANGELOG.md` entry for every user-visible change. The release
   workflow publishes that file as the GitHub release notes.
+
+## Test a skill
+
+`mise run check` proves the structure; it does not prove that the skill changes
+what an agent does. Before a PR that adds or changes behavior:
+
+1. Use a scratch project with a real `deps.edn`, test alias, and source file.
+2. Install the skill with `apm install --skill <name> --target agent-skills`, or
+   copy `.apm/skills/<name>/` into `.agents/skills/`.
+3. Run three prompts that should trigger the skill and one that should not.
+4. Record the before/after in the PR: the prompt, the output without the
+   skill, and the output with it. Check the workflow's "Done when" criterion.
+5. For a skill that ships a CLI, add a `clojure.test` or shell check next to
+   the script; `mise run check` runs `clojure-editing:test`.
 
 ## Releases
 
