@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Show upstream commits since every revision pinned in this skill's NOTICE.md"
+set -euo pipefail
+# The pins live with the skill so that each adapted skill tracks its own
+# upstreams; bin/notice/diff parses them for this task and the sync workflow.
+exec "$(dirname "$0")/../notice/diff" clojure-testing
