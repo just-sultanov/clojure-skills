@@ -1,7 +1,7 @@
 ---
 name: clojure-babashka
 description: Babashka scripting and task running — use when writing or repairing a `bb` script, `bb.edn` project or task, choosing between Babashka and JVM Clojure, using a built-in namespace or pod, or packaging a script with `uberscript` or `uberjar`.
-license: EPL-1.0 AND CC-BY-SA-4.0
+license: EPL-1.0 AND CC-BY-SA-4.0 AND MIT
 ---
 
 # Clojure Babashka
@@ -12,8 +12,9 @@ and the built-in namespaces that replace a dependency. JVM `deps.edn`, aliases,
 and `tools.build` are `clojure-deps`; the JVM REPL is `clojure-repl`;
 formatting, linting, and editor setup are `clojure-tooling`; language-level
 style and version gates are `clojure-style` and `clojure-versions`. The text is
-adapted from the Babashka repository and the Babashka book under EPL 1.0 and
-CC BY-SA 4.0; see [NOTICE.md](NOTICE.md).
+adapted from the Babashka repository, the Babashka book, and the
+`babashka.cli` and `babashka.http-client` documentation under EPL 1.0,
+CC BY-SA 4.0, and MIT; see [NOTICE.md](NOTICE.md).
 
 ## Ground rules
 

@@ -184,7 +184,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:438ade06570714cce22f867bdff2d921c70b20c333b14147b8f733cb1cde4c0c
+  content_hash: sha256:31758ec3eb8231f813fa4c86b1c886c4edbf243b841e024789ab5b9a77f83c77
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/clojure-babashka/NOTICE.md
@@ -193,7 +193,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:38c6ea7d881b1f78c38c7db3513ee12691cc9f6a50dfa097a95d65dce798a1c3
+  content_hash: sha256:5ca9d32ff4d3177e85e686f9f79d0ecd8a59704296ed6e8e2abae776d5625b7a
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/clojure-babashka/SKILL.md
@@ -202,7 +202,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:32fd0d79f84a1adbc8e1c90bbb232ed6d8e3820857d1b07453a3fffebe361023
+  content_hash: sha256:cf06bc2c73a1cd2a248fb0fd8898ef7d39287df18da18f7b87f38d1bf74e2f80
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/clojure-babashka/references/bb-edn.md
@@ -1093,7 +1093,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:438ade06570714cce22f867bdff2d921c70b20c333b14147b8f733cb1cde4c0c
+  content_hash: sha256:31758ec3eb8231f813fa4c86b1c886c4edbf243b841e024789ab5b9a77f83c77
 - kind: project-relative
   target: claude
   value: .claude/skills/clojure-babashka/NOTICE.md
@@ -1102,7 +1102,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:38c6ea7d881b1f78c38c7db3513ee12691cc9f6a50dfa097a95d65dce798a1c3
+  content_hash: sha256:5ca9d32ff4d3177e85e686f9f79d0ecd8a59704296ed6e8e2abae776d5625b7a
 - kind: project-relative
   target: claude
   value: .claude/skills/clojure-babashka/SKILL.md
@@ -1111,7 +1111,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:32fd0d79f84a1adbc8e1c90bbb232ed6d8e3820857d1b07453a3fffebe361023
+  content_hash: sha256:cf06bc2c73a1cd2a248fb0fd8898ef7d39287df18da18f7b87f38d1bf74e2f80
 - kind: project-relative
   target: claude
   value: .claude/skills/clojure-babashka/references/bb-edn.md
@@ -2057,9 +2057,9 @@ local_deployed_files:
 - .claude/skills/clojure-versions/references/verification.md
 - .claude/skills/clojure-versions/references/versions.md
 local_deployed_file_hashes:
-  .agents/skills/clojure-babashka/LICENSE: sha256:438ade06570714cce22f867bdff2d921c70b20c333b14147b8f733cb1cde4c0c
-  .agents/skills/clojure-babashka/NOTICE.md: sha256:38c6ea7d881b1f78c38c7db3513ee12691cc9f6a50dfa097a95d65dce798a1c3
-  .agents/skills/clojure-babashka/SKILL.md: sha256:32fd0d79f84a1adbc8e1c90bbb232ed6d8e3820857d1b07453a3fffebe361023
+  .agents/skills/clojure-babashka/LICENSE: sha256:31758ec3eb8231f813fa4c86b1c886c4edbf243b841e024789ab5b9a77f83c77
+  .agents/skills/clojure-babashka/NOTICE.md: sha256:5ca9d32ff4d3177e85e686f9f79d0ecd8a59704296ed6e8e2abae776d5625b7a
+  .agents/skills/clojure-babashka/SKILL.md: sha256:cf06bc2c73a1cd2a248fb0fd8898ef7d39287df18da18f7b87f38d1bf74e2f80
   .agents/skills/clojure-babashka/references/bb-edn.md: sha256:61c5c2ad3d3b4a7b3d93c6de6d5d77df7cc7ccbe8b2363979c1a6cf991dae3e3
   .agents/skills/clojure-babashka/references/builtins.md: sha256:1fa82917301bae753452728cbb2548827ac3179547795e82dbad9e9ed7f38575
   .agents/skills/clojure-babashka/references/cli.md: sha256:681203d952870c584680de2dd8203f0d232c2312a25aad282295e8903349b242
@@ -2139,9 +2139,9 @@ local_deployed_file_hashes:
   .agents/skills/clojure-versions/references/serialization.md: sha256:48ac1eb8aab318c20e0e4cea9988fe3ef8d058be1bf30c503f429bbd1f0c0834
   .agents/skills/clojure-versions/references/verification.md: sha256:2bda88a0aa66fa45e314548621b5152b53976ef7ea758081560b3f0423d5eb8b
   .agents/skills/clojure-versions/references/versions.md: sha256:a06611ba862866c62f480a977e8ba1797a0ae1eccffe2f5881cee3d529534f9d
-  .claude/skills/clojure-babashka/LICENSE: sha256:438ade06570714cce22f867bdff2d921c70b20c333b14147b8f733cb1cde4c0c
-  .claude/skills/clojure-babashka/NOTICE.md: sha256:38c6ea7d881b1f78c38c7db3513ee12691cc9f6a50dfa097a95d65dce798a1c3
-  .claude/skills/clojure-babashka/SKILL.md: sha256:32fd0d79f84a1adbc8e1c90bbb232ed6d8e3820857d1b07453a3fffebe361023
+  .claude/skills/clojure-babashka/LICENSE: sha256:31758ec3eb8231f813fa4c86b1c886c4edbf243b841e024789ab5b9a77f83c77
+  .claude/skills/clojure-babashka/NOTICE.md: sha256:5ca9d32ff4d3177e85e686f9f79d0ecd8a59704296ed6e8e2abae776d5625b7a
+  .claude/skills/clojure-babashka/SKILL.md: sha256:cf06bc2c73a1cd2a248fb0fd8898ef7d39287df18da18f7b87f38d1bf74e2f80
   .claude/skills/clojure-babashka/references/bb-edn.md: sha256:61c5c2ad3d3b4a7b3d93c6de6d5d77df7cc7ccbe8b2363979c1a6cf991dae3e3
   .claude/skills/clojure-babashka/references/builtins.md: sha256:1fa82917301bae753452728cbb2548827ac3179547795e82dbad9e9ed7f38575
   .claude/skills/clojure-babashka/references/cli.md: sha256:681203d952870c584680de2dd8203f0d232c2312a25aad282295e8903349b242

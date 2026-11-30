@@ -8,7 +8,8 @@ A skill that is not Apache-2.0 carries its own license: `SKILL.md` declares it,
 and the license text sits in a `LICENSE` file next to that skill. Currently
 `clojure-style` is licensed under CC BY 3.0, `clojure-versions`,
 `clojure-deps`, and `clojure-repl` under EPL-1.0, `clojure-babashka` under
-EPL-1.0 AND CC-BY-SA-4.0, and `clojure-tooling` under EPL-1.0 AND MIT; see
+EPL-1.0 AND CC-BY-SA-4.0 AND MIT, and `clojure-tooling` under EPL-1.0 AND MIT;
+see
 [.apm/skills/clojure-style/LICENSE](.apm/skills/clojure-style/LICENSE),
 [.apm/skills/clojure-versions/LICENSE](.apm/skills/clojure-versions/LICENSE),
 [.apm/skills/clojure-deps/LICENSE](.apm/skills/clojure-deps/LICENSE),
@@ -236,8 +237,9 @@ agents:
 
 ## clojure-babashka
 
-The `clojure-babashka` skill is adapted from the Babashka repository and the
-Babashka book. It is licensed under EPL 1.0 and CC BY-SA 4.0.
+The `clojure-babashka` skill is adapted from the Babashka repository, the
+Babashka book, and the `babashka.cli` and `babashka.http-client`
+documentation. It is licensed under EPL 1.0, CC BY-SA 4.0, and MIT.
 
 ### babashka/babashka
 
@@ -255,11 +257,28 @@ Babashka book. It is licensed under EPL 1.0 and CC BY-SA 4.0.
 - License: CC-BY-SA-4.0
 - Pinned revision: a53c083c0fcf5a6e83dc57fa0c5028b7d373f6d3 (2026-11-16)
 
+### babashka/cli
+
+- Upstream: babashka/cli
+- Source: <https://github.com/babashka/cli>
+- Author: Michiel Borkent and contributors
+- License: MIT
+- Pinned revision: de8ab67615ca57c0fed4f6b462d1786ee0834268 (2026-10-26)
+
+### babashka/http-client
+
+- Upstream: babashka/http-client
+- Source: <https://github.com/babashka/http-client>
+- Author: Michiel Borkent and contributors
+- License: MIT
+- Pinned revision: 02a8af4a1f2844d4cbb6db1634b086b7eab63f49 (2026-10-25)
+
 ### Changes
 
-The upstream README, CLI help, repository documentation, and the book's
-usage, `bb.edn`, task runner, libraries, pods, and differences chapters were
-condensed into one skill for coding agents:
+The upstream README, CLI help, repository documentation, the book's usage,
+`bb.edn`, task runner, libraries, pods, and differences chapters, and the
+`babashka.cli` and `babashka.http-client` README/API pages were condensed into
+one skill for coding agents:
 
 - Running and packaging, built-in namespaces, `bb.edn`, tasks, files, child
   processes, HTTP, data formats, CLI arguments, testing, and pods each have one
@@ -270,8 +289,11 @@ condensed into one skill for coding agents:
   chapter; the `bb describe` feature flags and the `:reload` override rule were
   added because the installed binary, not the version number, decides what is
   available.
-- The book is CC BY-SA 4.0, so the skill carries that license beside the
-  EPL 1.0 text from the Babashka repository; the full texts are in
+- The CLI and HTTP rules were checked against the versions shipped in
+  Babashka 1.13.230: `babashka/cli` 0.12.92 and `babashka/http-client` 0.4.26.
+- The book is CC BY-SA 4.0 and the two libraries are MIT, so the skill carries
+  those licenses beside the EPL 1.0 text from the Babashka repository; the full
+  texts are in
   [.apm/skills/clojure-babashka/LICENSE](.apm/skills/clojure-babashka/LICENSE).
 
 ## Status
