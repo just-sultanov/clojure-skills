@@ -6,6 +6,9 @@ alpha ([versions.md](versions.md)) and still provisional: the syntax moved in
 alpha4, alpha6, and alpha10. Never put these forms in a project on 1.12 or
 older.
 
+clj-kondo parses this syntax from 2026.10.26; older versions report false
+findings on valid forms, so update the linter, not the code.
+
 `:defaults` is not in this file. It shipped in alpha4 and was removed in
 alpha9; an upstream page that still shows it is out of date.
 
