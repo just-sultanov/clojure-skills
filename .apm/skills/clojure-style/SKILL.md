@@ -152,7 +152,7 @@ apply the row only when its precondition holds. Rows naming Java classes,
 `clojure.math`, or `with-open` are JVM guidance. On other dialects, use the
 host's interop and error types; see [dialects.md](references/dialects.md).
 
-## Review checklist
+## Checklist
 
 - [ ] No tabs, trailing whitespace, or missing final newline.
 - [ ] Lines fit the project limit; long forms wrap at argument boundaries.
