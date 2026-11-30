@@ -4,13 +4,13 @@
 [![ci](https://github.com/just-sultanov/clojure-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/just-sultanov/clojure-skills/actions/workflows/ci.yml)
 [![license: mixed](https://img.shields.io/badge/license-mixed-blue)](#sources-and-license)
 
-[![clojure-skills: eight skills for Clojure coding agents](https://raw.githubusercontent.com/just-sultanov/clojure-skills/main/assets/banner.svg)](https://github.com/just-sultanov/clojure-skills)
+[![clojure-skills: agent skills for working with Clojure](https://raw.githubusercontent.com/just-sultanov/clojure-skills/main/assets/banner.svg)](https://github.com/just-sultanov/clojure-skills)
 
 Agent skills for working with Clojure.
 
 Coding agents write Clojure from generic training data: they reach for `(m :k)`,
 assume the newest release, skip your test alias, and balance brackets by hand.
-These eight skills give the agent the project's actual workflow — style,
+These skills give the agent the project's actual workflow — style,
 versions, deps, REPL, testing, tooling, Babashka, and structural editing — with
 references it opens only when needed.
 
