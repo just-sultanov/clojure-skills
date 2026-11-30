@@ -4,6 +4,25 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.1] - 2026-12-01
+
+A heading fix that completes the pack's shared body shape.
+
+### Changed
+
+- `clojure-style`: the checklist heading is `## Checklist`, like every other
+  skill; `## Review checklist` was the last outlier in the shared shape.
+
+### Install
+
+```bash
+apm install just-sultanov/clojure-skills#v0.10.1 --target agent-skills
+```
+
+**Full Changelog**: [v0.10.0...v0.10.1][0.10.0...0.10.1]
+
+[0.10.0...0.10.1]: https://github.com/just-sultanov/clojure-skills/compare/v0.10.0...v0.10.1
+
 ## [0.10.0] - 2026-12-01
 
 A new testing skill that consolidates the testing topic from three other
