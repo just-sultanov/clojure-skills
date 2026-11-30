@@ -4,6 +4,29 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.5] - Unreleased
+
+### Fixed
+
+- `clojure-deps`, `clojure-repl`: `-A` applies aliases in every exec mode,
+  not only to a REPL. A lone `clj -A:alias` starts a REPL unless the alias
+  carries `:main-opts`, which run as a deprecated main that the CLI warns
+  about; `clojure-repl` documents the REPL slice of the same behavior.
+- `clojure-versions`: the 1.13 destructuring reference names the minimum
+  clj-kondo that parses the new forms, 2026.10.26; older versions report
+  false findings on valid forms, so update the linter.
+- `clojure-tooling`: the clojure-lsp global settings path is
+  `~/.config/clojure-lsp/config.edn`; the legacy `~/.lsp/config.edn` is
+  still read but deprecated.
+- The `clojure-deps` and root `NOTICE.md` change logs no longer claim the
+  upstream guide shows a REPL-only `-A`; they record the deprecated `-A`
+  main, which the upstream reference does not mention.
+
+### Changed
+
+- `clojure-deps`: the implicit-main rule lives in the CLI reference only;
+  the duplicate in the troubleshooting reference is gone.
+
 ## [0.8.4] - 2026-11-30
 
 ### Fixed
