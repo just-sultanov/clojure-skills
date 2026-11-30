@@ -45,8 +45,9 @@ repository `NOTICE.md` is not part of the bundle, the copy inside the skill
 directory is.
 
 The manifest's `license:` is the union of the skill licenses. It is currently
-`Apache-2.0 AND CC-BY-3.0 AND EPL-1.0 AND MIT` because `clojure-style` is
-CC BY 3.0, `clojure-versions`, `clojure-deps`, and `clojure-repl` are EPL 1.0,
+`Apache-2.0 AND CC-BY-3.0 AND CC-BY-SA-4.0 AND EPL-1.0 AND MIT` because
+`clojure-style` is CC BY 3.0, `clojure-versions`, `clojure-deps`, and
+`clojure-repl` are EPL 1.0, `clojure-babashka` is EPL 1.0 and CC BY-SA 4.0,
 and `clojure-tooling` is EPL 1.0 and MIT. When a skill adds a license, update
 `apm.yml`, the README license section, and the README badge.
 
@@ -213,6 +214,7 @@ Current adaptations:
 | `clojure-tooling`  | [weavejester/cljfmt][cljfmt], [clj-kondo/clj-kondo][clj-kondo], [clojure-lsp/clojure-lsp][clojure-lsp]                                        | `.github/workflows/clojure-tooling-sync.yml`, `mise run clojure-tooling:diff`   |
 | `clojure-deps`     | [clojure/clojure-site][clojure-site], [clojure/tools.deps][tools-deps], [clojure/tools.build][tools-build], [clojure/clojure][clojure-source] | `.github/workflows/clojure-deps-sync.yml`, `mise run clojure-deps:diff`         |
 | `clojure-repl`     | [clojure/clojure-site][clojure-site], [clojure/clojure][clojure-source]                                                                       | `.github/workflows/clojure-repl-sync.yml`, `mise run clojure-repl:diff`         |
+| `clojure-babashka` | [babashka/babashka][babashka-source], [babashka/book][babashka-book]                                                                          | `.github/workflows/clojure-babashka-sync.yml`, `mise run clojure-babashka:diff` |
 
 [style-guide-source]: https://github.com/bbatsov/clojure-style-guide
 [clojure-site]: https://github.com/clojure/clojure-site
@@ -222,6 +224,8 @@ Current adaptations:
 [clojure-lsp]: https://github.com/clojure-lsp/clojure-lsp
 [tools-deps]: https://github.com/clojure/tools.deps
 [tools-build]: https://github.com/clojure/tools.build
+[babashka-source]: https://github.com/babashka/babashka
+[babashka-book]: https://github.com/babashka/book
 
 ## Before committing
 

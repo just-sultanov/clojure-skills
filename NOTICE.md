@@ -7,12 +7,13 @@ This repository is licensed under the Apache License 2.0; see [LICENSE](LICENSE)
 A skill that is not Apache-2.0 carries its own license: `SKILL.md` declares it,
 and the license text sits in a `LICENSE` file next to that skill. Currently
 `clojure-style` is licensed under CC BY 3.0, `clojure-versions`,
-`clojure-deps`, and `clojure-repl` under EPL-1.0, and `clojure-tooling` under
-EPL-1.0 AND MIT; see
+`clojure-deps`, and `clojure-repl` under EPL-1.0, `clojure-babashka` under
+EPL-1.0 AND CC-BY-SA-4.0, and `clojure-tooling` under EPL-1.0 AND MIT; see
 [.apm/skills/clojure-style/LICENSE](.apm/skills/clojure-style/LICENSE),
 [.apm/skills/clojure-versions/LICENSE](.apm/skills/clojure-versions/LICENSE),
 [.apm/skills/clojure-deps/LICENSE](.apm/skills/clojure-deps/LICENSE),
 [.apm/skills/clojure-repl/LICENSE](.apm/skills/clojure-repl/LICENSE),
+[.apm/skills/clojure-babashka/LICENSE](.apm/skills/clojure-babashka/LICENSE),
 and
 [.apm/skills/clojure-tooling/LICENSE](.apm/skills/clojure-tooling/LICENSE).
 
@@ -232,6 +233,46 @@ agents:
   `clojure.main` and the socket REPL.
 - The 1.12 gate for `add-lib` and the 1.12.7 function serialization change
   are named in one line each; the version facts live in `clojure-versions`.
+
+## clojure-babashka
+
+The `clojure-babashka` skill is adapted from the Babashka repository and the
+Babashka book. It is licensed under EPL 1.0 and CC BY-SA 4.0.
+
+### babashka/babashka
+
+- Upstream: babashka/babashka
+- Source: <https://github.com/babashka/babashka>
+- Author: Michiel Borkent and contributors
+- License: EPL-1.0
+- Pinned revision: eeddba4fe10ff53c2bc20b98d57ae8ed0e0eb40c (2026-11-30)
+
+### babashka/book
+
+- Upstream: babashka/book
+- Source: <https://github.com/babashka/book>
+- Author: Michiel Borkent and contributors
+- License: CC-BY-SA-4.0
+- Pinned revision: a53c083c0fcf5a6e83dc57fa0c5028b7d373f6d3 (2026-11-16)
+
+### Changes
+
+The upstream README, CLI help, repository documentation, and the book's
+usage, `bb.edn`, task runner, libraries, pods, and differences chapters were
+condensed into one skill for coding agents:
+
+- Running and packaging, built-in namespaces, `bb.edn`, tasks, files, child
+  processes, HTTP, data formats, CLI arguments, testing, and pods each have one
+  reference file.
+- Prose was rewritten as imperative instructions; examples were shortened and
+  checked against Babashka 1.13.230.
+- The built-in inventory and the `user` aliases come from the book's libraries
+  chapter; the `bb describe` feature flags and the `:reload` override rule were
+  added because the installed binary, not the version number, decides what is
+  available.
+- The book is CC BY-SA 4.0, so the skill carries that license beside the
+  EPL 1.0 text from the Babashka repository; the full texts are in
+  [.apm/skills/clojure-babashka/LICENSE](.apm/skills/clojure-babashka/LICENSE).
 
 ## Status
 

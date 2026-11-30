@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/just-sultanov/clojure-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/just-sultanov/clojure-skills/actions/workflows/ci.yml)
 [![release](https://github.com/just-sultanov/clojure-skills/actions/workflows/release.yml/badge.svg)](https://github.com/just-sultanov/clojure-skills/actions/workflows/release.yml)
-[![license: Apache-2.0 AND CC-BY-3.0 AND EPL-1.0 AND MIT](https://img.shields.io/badge/license-Apache--2.0%20AND%20CC--BY--3.0%20AND%20EPL--1.0%20AND%20MIT-blue)](#sources-and-license)
+[![license: Apache-2.0 AND CC-BY-3.0 AND CC-BY-SA-4.0 AND EPL-1.0 AND MIT](https://img.shields.io/badge/license-Apache--2.0%20AND%20CC--BY--3.0%20AND%20CC--BY--SA--4.0%20AND%20EPL--1.0%20AND%20MIT-blue)](#sources-and-license)
 
 Agent skills for working with Clojure. Each skill is a self-contained workflow
 plus the topic references an agent opens only when it needs the rationale.
@@ -11,9 +11,9 @@ plus the topic references an agent opens only when it needs the rationale.
 
 `cljfmt` and `clj-kondo` catch mechanical formatting and lint errors. They do
 not tell an agent which form is idiomatic, what an upgrade to Clojure 1.12
-changes, how to add a dependency or an alias, or how to get from `deps.edn`
-to a jar. The skills here cover those judgement calls and workflows, one
-skill per source of truth.
+changes, how to add a dependency or an alias, how to get from `deps.edn` to a
+jar, or which Babashka built-in replaces a dependency. The skills here cover
+those judgement calls and workflows, one skill per source of truth.
 
 ## Skills
 
@@ -25,6 +25,7 @@ skill per source of truth.
 | [`clojure-deps`](.apm/skills/clojure-deps/SKILL.md)         | Changing `deps.edn` and the Clojure CLI; adding coordinates or aliases; choosing exec modes; inspecting the classpath; packaging jars and uberjars.     |
 | [`clojure-repl`](.apm/skills/clojure-repl/SKILL.md)         | Starting or connecting `clojure.main` or a socket REPL; reloading namespaces; inspecting state; adding a library interactively; debugging an exception. |
 | [`clojure-editing`](.apm/skills/clojure-editing/SKILL.md)   | Editing a whole form structurally; checking that a file parses and keeps pair parity; repairing brackets or layout after a hand edit.                   |
+| [`clojure-babashka`](.apm/skills/clojure-babashka/SKILL.md) | Writing a `bb` script or `bb.edn` task; choosing Babashka over the JVM; using a built-in namespace or pod; packaging with `uberscript` or `uberjar`.    |
 
 Skills live in `.apm/skills/<skill-name>/`. `apm install --skill <skill-name>`
 installs one; without `--skill`, APM installs every skill in the package.
@@ -158,9 +159,10 @@ from an upstream guide keeps that license in a `LICENSE` next to its
 skill.
 
 The package license in [apm.yml](apm.yml) is the union of the skill licenses —
-today `Apache-2.0 AND CC-BY-3.0 AND EPL-1.0 AND MIT`, because five of the six
-skills adapt upstream documentation and keep its license. The per-skill map,
-the attribution, and the upstream change log are in [NOTICE.md](NOTICE.md).
+today `Apache-2.0 AND CC-BY-3.0 AND CC-BY-SA-4.0 AND EPL-1.0 AND MIT`, because
+six of the seven skills adapt upstream documentation and keep its license. The
+per-skill map, the attribution, and the upstream change log are in
+[NOTICE.md](NOTICE.md).
 
 ## Contributing
 

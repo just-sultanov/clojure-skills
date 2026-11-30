@@ -4,6 +4,38 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.0] - 2026-11-30
+
+A new skill for Babashka scripting, built around the namespaces the binary
+already ships.
+
+### Added
+
+- `clojure-babashka`: Babashka runtime and project workflow — exec modes,
+  scripts, `bb.edn` paths/deps/pods, tasks, the built-in libraries, child
+  processes, HTTP, data formats, CLI arguments, testing, and packaging. The
+  skill treats a built-in namespace as the default and adds a dependency only
+  for what the binary lacks.
+- `clojure-babashka` source sync: `mise run clojure-babashka:diff` and
+  `.github/workflows/clojure-babashka-sync.yml` track `babashka/babashka` and
+  `babashka/book`.
+
+### Changed
+
+- The package license union adds `CC-BY-SA-4.0` because the new skill adapts
+  the Babashka book; the skill carries the EPL 1.0 and CC BY-SA 4.0 texts and
+  the attribution in its own `NOTICE.md`.
+
+### Install
+
+```bash
+apm install just-sultanov/clojure-skills#v0.9.0 --target agent-skills
+```
+
+**Full Changelog**: [v0.8.5...v0.9.0][0.8.5...0.9.0]
+
+[0.8.5...0.9.0]: https://github.com/just-sultanov/clojure-skills/compare/v0.8.5...v0.9.0
+
 ## [0.8.5] - 2026-11-30
 
 ### Fixed
