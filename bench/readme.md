@@ -136,7 +136,8 @@ OpenAI-compatible `/v1` endpoint) and either `BENCH_PI_API_KEY` (a value Pi
 interpolates into `models.json`) or `BENCH_PI_API_KEY_FILE` (a `0600` file Pi
 reads with `!cat` at request time). It declares one model shape for every model
 id — `reasoning`, a 262144-token context, 32768 output tokens — and sends the
-temperature, `top-p` and `top-k` the harness passes.
+temperature, `top-p` and `top-k` the harness passes. The agent is pinned in
+`mise.toml`; `meta.json` still records the resolved version the report measured.
 
 Isolation is a hard requirement, not a suggestion: an adapter must hide every
 skill outside `BENCH_SKILLS`, including user-level and project-level discovery.
@@ -227,9 +228,9 @@ duplicate cannot make two runs overwrite one result directory. A case
 without `:versions` runs once against the fixture as it is. `:behavior` is a
 list of commands; each runs in the run directory after the agent and must
 exit 0. `:temperature` and `:runs` name the run mode; see
-[Run modes](#run-modes). `:reading` is optional: one sentence naming what the
-report should look for, rendered above the generated diagnosis. A case
-without it falls back to the checks it defines.
+[Run modes](#run-modes). `:reading` is required: one sentence naming what a
+pass needs, rendered above the generated diagnosis. A case without it fails
+`bench:check`.
 
 `:min-version` compares with a fixed ordering, never with string comparison:
 numeric per component (`1.9` is below `1.10`), a pre-release sorts below its
@@ -330,8 +331,11 @@ skill in each model; a per-model page links back to the combined root when it
 exists. Links are relative to the page, so a report can move with its
 `bench/results` tree and never contains an absolute path. The canned golden
 under `bench/canned/_report/` is rendered without filesystem links because its
-artifacts live in a temporary directory; `bench:test` compares the whole tree
-and the unit tests cover the links.
+artifacts live in a temporary directory; `bench:test` compares `index.md` byte
+for byte and every HTML page as a normalized structure (comments, CSS,
+JavaScript, and class/style attributes are dropped; tags, links, ids, data
+attributes, and text stay), so a visual change does not churn the golden and a
+broken link still does. The unit tests cover the links.
 
 ## CLI
 
@@ -478,7 +482,9 @@ compact `bench/results/index.md` carries the same headline and per-task
 matrices for a PR or release note; the HTML is the artifact to read and the
 Markdown is the artifact to paste. A claim pass means the run completed and
 every check the task defines passed; a timeout or an error is a failed
-attempt, not a wrong answer.
+attempt, not a wrong answer. The forced answer card uses the highest version
+with a forced run; the by-version table and the diagnosis carry the other
+versions.
 
 | Observation                                   | Conclusion                                                       |
 | --------------------------------------------- | ---------------------------------------------------------------- |
@@ -553,11 +559,14 @@ with neither is scored by nothing offline.
 **`bench:test`** tests the harness, not a skill. Each entry in
 `bench/canned/` is one canned run: a transcript, the final workdir snapshot
 the scorer needs, and the `score.json` it must produce; the aggregate
-`_report/` tree (index.md, index.html, and one page per skill) is the golden
-for the generator. The `replay` adapter writes the canned run instead of
-calling an agent, and the real scorer and report generator process it. A
-change to a regex, the version ordering, an aggregation, or the report layout
-fails here. No model, no key; the same `~/.m2` cache and `jq` serve it.
+`_report/` tree (`index.md`, `index.structure`, and one
+`skills/<skill>.structure` per skill) is the golden for the generator.
+`index.md` is compared exactly; a `.structure` file is the semantic view of
+its HTML page, so CSS and class changes do not require an update. The `replay`
+adapter writes the canned run instead of calling an agent, and the real scorer
+and report generator process it. A change to a regex, the version ordering, an
+aggregation, or the report content fails here. No model, no key; the same
+`~/.m2` cache and `jq` serve it.
 
 Model runs are never in CI. `mise run bench:run` needs a model, a local
 server or a key, takes minutes, costs money, and is non-deterministic; a
@@ -583,13 +592,15 @@ shape above: a row carries either a scenario, a pointer to existing tests, or
 an explicit deferral with a reason. A skill added to `.apm/skills/` without
 a row fails the check.
 
-## Open questions
+## Decisions
 
-1. Do we pin the agent (e.g. `pi 1.7.0`) in `mise.toml`, or record the version
-   in `meta.json` only? Pinning makes numbers reproducible but adds a tool for
-   a task most contributors never run.
-2. Is `forced` a standard condition for every skill, or only where auto-load
-   is flaky? Both numbers matter: load rate and effect.
+- The `pi` agent is pinned in `mise.toml`; `meta.json` still records the
+  resolved version, so a report states the agent it measured. Pinning makes the
+  numbers reproducible; a contributor who never runs the bench still installs it
+  with the rest of the toolchain.
+- `forced` stays a per-case condition. A case adds it where auto-load or the
+  trigger rate is the question; a gate-only case does not need it. The report
+  prints load rate and effect next to each other either way.
 
 ## Delivery
 

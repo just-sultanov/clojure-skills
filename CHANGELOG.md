@@ -29,6 +29,15 @@ All notable changes to this package are documented here. The format follows
   the scenarios and replays the canned runs through the real scorer without a
   model; design and contracts in [bench/readme.md](bench/readme.md).
 
+### Changed
+
+- Benchmark harness: `:reading` is now required in `case.edn`; the canned
+  golden keeps `index.md` exact and stores each HTML page as a normalized
+  structure, so CSS and class changes do not churn it; `pi` is pinned in
+  `mise.toml`; single-model report filters use the model label; the forced
+  answer card shows the newest version; and Markdown tables and links handle
+  escaped pipes and nested parentheses.
+
 ## [0.11.0] - 2026-12-01
 
 A launch polish release: a first-run README, a verified release bundle, and
