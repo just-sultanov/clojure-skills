@@ -39,6 +39,25 @@ jobs:
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
       - run: mise run clojure-editing:test
 
+  bench:
+    # Scenario validation and harness self-tests; never calls a model. The
+    # JDK, the Clojure CLI, and bb all come from mise, like everywhere else;
+    # only the Maven artifacts need a ~/.m2 cache. Deliberately not part of
+    # `mise run check`, whose dependencies the pre-commit hook runs on every
+    # commit.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: m2-${{ runner.os }}-${{ hashFiles('bench/scenarios/**/deps.edn') }}
+          restore-keys: m2-${{ runner.os }}-
+      - run: mise run bench:check
+      - run: mise run bench:test
+
   skills-cli:
     # Smoke-tests the published URL shape against main; the release workflow
     # repeats the install at the tag.

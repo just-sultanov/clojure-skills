@@ -1,0 +1,5 @@
+#!/bin/sh
+#MISE description="Show agent, model, isolation probes, determinism"
+set -eu
+root=$(cd "$(dirname "$0")/../.." && pwd)
+BENCH_ROOT=$root exec bb --config "$root/bench/harness/bb.edn" -m bench.doctor -- "$@"

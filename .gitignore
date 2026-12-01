@@ -4,6 +4,10 @@
 .cpcache/
 target/
 
+# Benchmark results: bench:run replaces the whole directory, and the pasted
+# report is the durable copy.
+bench/results/
+
 # APM. The deployed copies are build output: regenerate them with
 # `mise run apm:install` instead of editing or committing them.
 .agents/

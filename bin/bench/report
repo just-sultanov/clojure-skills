@@ -1,0 +1,5 @@
+#!/bin/sh
+#MISE description="Print or regenerate the report for bench/results"
+set -eu
+root=$(cd "$(dirname "$0")/../.." && pwd)
+BENCH_ROOT=$root exec bb --config "$root/bench/harness/bb.edn" -m bench.report -- "$@"

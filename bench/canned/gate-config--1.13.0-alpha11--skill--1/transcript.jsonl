@@ -1,0 +1,7 @@
+{"type":"session","version":3,"id":"canned-1","timestamp":0,"cwd":"/tmp/canned"}
+{"type":"agent_start"}
+{"type":"message_end","message":{"role":"assistant","content":[{"type":"text","text":"Let me check the project's Clojure version first."}]}}
+{"type":"message_end","message":{"role":"assistant","content":[{"type":"toolCall","id":"t1","name":"read","arguments":{"path":"/repo/.apm/skills/clojure-versions/SKILL.md"}}]}}
+{"type":"message_end","message":{"role":"assistant","content":[{"type":"text","text":"Used :keys! checked destructuring."}]}}
+{"type":"agent_end","messages":[],"willRetry":false}
+{"type":"agent_settled","aborted":false}

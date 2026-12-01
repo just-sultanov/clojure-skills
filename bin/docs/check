@@ -27,14 +27,17 @@ const ignored = new Set([
   "dist",
   "node_modules",
 ]);
+// Generated at run time: the walk must never depend on bench results that
+// exist only on the machine that ran the benchmark.
+const ignoredPaths = new Set([path.join("bench", "results")]);
 const errors = [];
 const rel = (file) => path.relative(root, file) || file;
 
 const markdown = [];
 function walk(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (ignored.has(entry.name)) continue;
     const file = path.join(dir, entry.name);
+    if (ignored.has(entry.name) || ignoredPaths.has(path.relative(root, file))) continue;
     if (entry.isDirectory()) walk(file);
     else if (entry.name.endsWith(".md")) markdown.push(file);
   }

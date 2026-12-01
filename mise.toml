@@ -11,8 +11,14 @@ taplo = "latest"
 "github:clojure-lsp/clojure-lsp" = "latest"
 "github:microsoft/apm" = "latest"
 babashka = "1.13.230"
+# The bench CI job and scenario work need a JDK and the Clojure CLI; the
+# harness runs the :behavior checks through `clojure`.
+java = "temurin-21"
+clojure = "1.12.7.1681"
 # Keep in sync with the package version in hk.pkl.
 hk = "2.14.0"
+# jq backs the pi adapter's event and answer extraction (bin/bench/agents/pi).
+jq = "latest"
 
 # Task scripts live in bin/. The path below bin/ is the task name with `/`
 # mapped to `:` (bin/apm/check is `apm:check`); a file named `_default` takes

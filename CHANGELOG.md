@@ -6,6 +6,22 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Repository tooling, not shipped in the package: a benchmark harness
+  (`bench:run`, `bench:report`, `bench:check`, `bench:test`, `bench:doctor`)
+  that measures whether a skill changes what an agent does. It runs each
+  scenario with and without the skill on real Clojure versions, scores
+  behavior, gated code forms, answers, and untouched files, and writes a
+  before/after report with the trigger rate next to the effect.
+  `bench:run --out` keeps one results directory per model and `bench:report`
+  combines them into one table. Ships the `pi` adapter with skill isolation,
+  a `replay` adapter for CI, and the first scenarios (`clojure-versions`
+  `gate-config` and `review-trap`, `clojure-style` `rewrite-antipatterns`).
+  CI validates the scenarios and replays the canned runs through the real
+  scorer without a model; design and contracts in
+  [bench/readme.md](bench/readme.md).
+
 ## [0.11.0] - 2026-12-01
 
 A launch polish release: a first-run README, a verified release bundle, and

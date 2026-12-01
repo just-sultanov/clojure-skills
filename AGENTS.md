@@ -106,7 +106,9 @@ install it by tag. Keep these rules:
    of `.github/workflows/sync-skill.yml` that reads the pins from the skill's
    own `NOTICE.md`.
 8. Run `mise run check`; commit the regenerated `apm.lock.yaml` and a
-   `CHANGELOG.md` entry for a user-visible change.
+   `CHANGELOG.md` entry for a user-visible change. A new or renamed skill also
+   needs a row in the Coverage table of [bench/readme.md](bench/readme.md); the
+   `bench:check` task enforces it, and only CI runs that task.
 
 ## Changelog
 
@@ -252,7 +254,19 @@ Current adaptations:
 - No skill restates another skill's rules.
 - `CHANGELOG.md` has a section for the version in `apm.yml`, with an entry for
   every user-visible change.
+- `mise run bench:check` passes when a skill, a scenario, or the Coverage table
+  changed; `mise run bench:test` passes when the harness, a scenario, or a
+  canned run changed. Neither runs in `mise run check`, so the pre-commit hook
+  does not cover them; both are in the CI `bench` job.
 
 The [hk](https://github.com/jdx/hk) pre-commit hook (see [hk.pkl](hk.pkl)) runs
 `mise run check` automatically before each commit; install it with
 `hk install --mise`.
+
+## Benchmark harness
+
+The harness (`bench/`, `bin/bench/`) measures whether a skill changes what an
+agent does. It is repository-only, never packaged. Real runs need `pi`; both
+real and offline runs need `jq` on the pi adapter path and `timeout`/`gtimeout`;
+the offline checks also need the JDK and the Clojure CLI. Design, contracts,
+and the reading guide: [bench/readme.md](bench/readme.md).

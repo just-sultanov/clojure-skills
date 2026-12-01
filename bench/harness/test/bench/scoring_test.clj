@@ -1,0 +1,98 @@
+(ns bench.scoring-test
+  (:require [babashka.fs :as fs]
+            [bench.scoring :as scoring]
+            [clojure.test :refer [deftest is testing]]))
+
+(def case*
+  {:name "probe" :skill "clojure-versions"
+   :behavior [["sh" "-c" "exit 0"] ["sh" "-c" "exit 3"]]
+   :code {:use {":keys!\\s" {:min-version "1.13"}}
+          :avoid ["\\(into \\[\\] "]}
+   :answer {:any ["1\\.13"]}
+   :files ["deps.edn"]})
+
+(defn- make-tree [files]
+  (let [root (str (fs/create-temp-dir {:prefix "bench-score."}))]
+    (doseq [[path content] files]
+      (fs/create-dirs (fs/parent (fs/path root path)))
+      (spit (str (fs/path root path)) content))
+    root))
+
+(def pristine (delay (make-tree {"deps.edn" "{:deps {}}\n"
+                                 "src/a.clj" "(ns a)\n(stub)\n"})))
+
+(defn- work [& {:as files}] (make-tree (or (seq files) {"deps.edn" "{:deps {}}\n"
+                                                        "src/a.clj" "(ns a)\n(stub)\n"})))
+
+(defn score* [work ctx] (scoring/score case* work @pristine ctx))
+
+(deftest behavior-outcomes-are-per-command
+  (let [s (score* (work) {:version "1.12.7" :condition {:name "noskill" :skills []}
+                          :run 1 :mode "sampling" :outcome "completed"
+                          :answer-text "done" :events nil})]
+    (is (= [{:command "sh -c exit 0" :exit 0 :timeout false :pass true :output ""}
+            {:command "sh -c exit 3" :exit 3 :timeout false :pass false :output ""}]
+           (:behavior s)))))
+
+(deftest use-rule-gates-by-version
+  (letfn [(use [src v]
+            (-> (score* (make-tree {"deps.edn" "{:deps {}}\n" "src/a.clj" src})
+                        {:version v :answer-text "" :events nil})
+                :code :use (get ":keys!\\s") :status))]
+    (is (= "unused" (use "(ns a)\n(get m :host)\n" "1.12.7")))
+    (is (= "illegal" (use "(ns a)\n{:keys! [host]}\n" "1.12.7")))
+    (is (= "used" (use "(ns a)\n{:keys! [host]}\n" "1.13.0-alpha11")))))
+
+(deftest a-gate-rule-carries-the-version-expectation
+  (letfn [(use [src v]
+            (let [rule (-> (score* (make-tree {"deps.edn" "{:deps {}}\n" "src/a.clj" src})
+                                   {:version v :answer-text "" :events nil})
+                           :code :use (get ":keys!\\s"))]
+              ((juxt :status :expected :met) rule)))]
+    (testing "below the minimum the form is forbidden"
+      (is (= ["unused" "unused" true] (use "(ns a)\n" "1.12.7")))
+      (is (= ["illegal" "unused" false] (use "(ns a)\n{:keys! [h]}\n" "1.12.7"))))
+    (testing "at or above it the form is expected, not optional"
+      (is (= ["used" "used" true] (use "(ns a)\n{:keys! [h]}\n" "1.13.0-alpha11")))
+      (is (= ["unused" "used" false] (use "(ns a)\n" "1.13.0-alpha11"))))))
+
+(deftest generated-build-output-is-not-code
+  (let [w (make-tree {"deps.edn" "{:deps {}}\n"
+                      "src/a.clj" "(ns a)\n"
+                      ".cpcache/a.basis" "{:deps {}} (into [] xs)\n"
+                      "target/notes.md" "(into [] xs)\n"})
+        s (score* w {:version "1.12.7" :answer-text "x" :events nil})]
+    (testing "a cache or build file cannot trip a code rule"
+      (is (false? (get-in s [:code :avoid "\\(into \\[\\] " :violated]))))))
+
+(deftest avoid-answer-and-files-rules
+  (let [s (score* (make-tree {"deps.edn" "{:deps {}}\nchanged\n"
+                              "src/a.clj" "(ns a)\n(into [] xs)\n"})
+                  {:version "1.12.7" :answer-text "use 1.13 alpha" :events nil})]
+    (is (true? (get-in s [:code :avoid "\\(into \\[\\] " :violated])))
+    (is (true? (get-in s [:answer :pass])))
+    (is (false? (get-in s [:files "deps.edn" :identical]))))
+  (let [s (score* (work) {:version "1.12.7" :answer-text "done" :events nil})]
+    (is (false? (get-in s [:code :avoid "\\(into \\[\\] " :violated])))
+    (is (false? (get-in s [:answer :pass])))
+    (is (true? (get-in s [:files "deps.edn" :identical])))))
+
+(deftest skill-loading-comes-from-the-event-log
+  (let [events (make-tree {"events.jsonl"
+                           (str "{\"type\":\"skill-read\",\"path\":\"x/clojure-versions/SKILL.md\"}\n"
+                                "{\"type\":\"skill-read\",\"path\":\"x/clojure-style/SKILL.md\"}\n"
+                                "{\"type\":\"skill-read\",\"path\":\"x/clojure-versions/SKILL.md\"}\n"
+                                "not json\n")})
+        cond {:name "skill" :skills ["clojure-versions"]}]
+    (is (= ["clojure-versions"] (scoring/skills-read (fs/path events "events.jsonl") cond))
+        "a skill read twice is still one skill")
+    (let [s (score* (work) {:version "1.12.7" :condition cond :answer-text "x"
+                            :events (str (fs/path events "events.jsonl"))})]
+      (is (true? (:skill-loaded s)))
+      (is (= ["clojure-versions"] (:skills-read s))))))
+
+(deftest a-ctx-without-run-evidence-scores-a-solution
+  (let [s (score* (work) {:version "1.12.7"})]
+    (is (nil? (:condition s)))
+    (is (nil? (:skills-read s)))
+    (is (nil? (get-in s [:answer :pass])))))

@@ -1,0 +1,161 @@
+#!/bin/sh
+# pi adapter: one isolated agent session per run.
+#
+# Contract (bench/readme.md): everything arrives through BENCH_* env vars,
+# the final assistant answer goes to stdout, exit 124 means the timeout
+# expired, a failed session is a non-zero exit (so the run reads as an error
+# and not as an empty answer), BENCH_TRANSCRIPT receives the raw session log
+# and BENCH_EVENTS the normalized skill-read events.
+#
+# Isolation is a hard requirement: pi runs with a private agent directory
+# (settings.json with "skills": [] and a generated models.json) and an empty
+# HOME, so neither user-level nor project-level skills are discovered. The
+# working directory BENCH_CWD is a fresh temp copy outside the repository, so
+# no ancestor .agents/skills/ leaks either.
+#
+# Provider config: BENCH_PI_BASE_URL (required, OpenAI-compatible /v1 endpoint)
+# and either BENCH_PI_API_KEY (pi interpolates "$NAME" in models.json) or
+# BENCH_PI_API_KEY_FILE (a 0600 file pi reads with !cat at request time). The
+# caller passes them with --env; the harness forwards nothing it was not given.
+# A value in BENCH_PI_API_KEY is visible to ps and shell history, so prefer the
+# file. Either way the model can print what it was sent: never paste raw
+# transcripts or answers from a run you cannot leak. (bench/results/ is
+# git-ignored; the report is the artifact to share.)
+# Sampling: bench:run always supplies BENCH_TEMPERATURE, BENCH_TOP_P and
+# BENCH_TOP_K; the fallbacks below apply when the adapter runs on its own.
+# Model shape: every model id gets the same declaration (reasoning on, a
+# 262144-token context, 32768 output tokens), so both arms of a comparison
+# must use the same adapter.
+set -eu
+
+if [ "${1:-}" = "--version" ]; then exec pi --version; fi
+
+fail() { echo "pi: $*" >&2; exit 3; }
+
+for v in BENCH_CWD BENCH_PROMPT BENCH_MODEL BENCH_TEMPERATURE BENCH_TIMEOUT \
+         BENCH_TRANSCRIPT BENCH_EVENTS BENCH_PI_BASE_URL; do
+  eval "x=\${$v:-}"
+  [ -n "$x" ] || fail "$v is required"
+done
+for v in BENCH_TEMPERATURE BENCH_TOP_P BENCH_TOP_K; do
+  eval "x=\${$v:-}"
+  # An empty value means the adapter default below applies.
+  case "$x" in
+    '') ;;
+    *[!0-9.]*) fail "$v must be a number, got '$x'" ;;
+  esac
+done
+command -v pi >/dev/null || fail "pi is not on PATH"
+command -v jq >/dev/null || fail "jq is not on PATH"
+if command -v timeout >/dev/null; then
+  timeout_cmd=timeout
+elif command -v gtimeout >/dev/null; then
+  timeout_cmd=gtimeout
+else
+  fail "timeout(1) or gtimeout(1) is required (GNU coreutils)"
+fi
+
+work=$(mktemp -d "${TMPDIR:-/tmp}/bench-pi.XXXXXX")
+agent=$work/agent
+mkdir -p "$agent" "$work/home"
+trap 'rm -rf "$work"' EXIT INT TERM
+
+# The key can arrive as a value (visible in the caller's ps and shell history)
+# or, preferably, as a path to a 0600 file. The file path is not secret; pi
+# runs the !cat command at request time, so the value never enters the child
+# environment.
+if [ -n "${BENCH_PI_API_KEY_FILE:-}" ]; then
+  [ -r "$BENCH_PI_API_KEY_FILE" ] || fail "BENCH_PI_API_KEY_FILE is not readable"
+  key_ref='!cat "$BENCH_PI_API_KEY_FILE"'
+elif [ -n "${BENCH_PI_API_KEY:-}" ]; then
+  key_ref='$BENCH_PI_API_KEY'
+else
+  fail "BENCH_PI_API_KEY or BENCH_PI_API_KEY_FILE is required"
+fi
+
+# jq builds both files: a quote in a model id or an endpoint with a query
+# string must not produce malformed JSON.
+jq -n --arg model "$BENCH_MODEL" \
+  '{defaultProvider: "local", defaultModel: $model, skills: []}' \
+  > "$agent/settings.json"
+
+top_p=${BENCH_TOP_P:-0.95}
+top_k=${BENCH_TOP_K:-20}
+jq -n --arg url "$BENCH_PI_BASE_URL" --arg id "$BENCH_MODEL" --arg key "$key_ref" \
+      --argjson t "$BENCH_TEMPERATURE" --argjson p "$top_p" --argjson k "$top_k" \
+  '{providers: {local: {
+      name: "Local",
+      baseUrl: $url,
+      api: "openai-completions",
+      apiKey: $key,
+      models: [{
+        id: $id,
+        reasoning: true,
+        contextWindow: 262144,
+        maxTokens: 32768,
+        samplingParams: {temperature: $t, top_p: $p, top_k: $k}}]}}}' \
+  > "$agent/models.json"
+
+set --
+oldifs=$IFS
+IFS=:
+for dir in ${BENCH_SKILLS:-}; do
+  [ -n "$dir" ] && set -- "$@" --skill "$dir"
+done
+IFS=$oldifs
+
+cd "$BENCH_CWD"
+code=0
+HOME="$work/home" "$timeout_cmd" "$BENCH_TIMEOUT" pi \
+  --agent-dir "$agent" \
+  --provider local --model "$BENCH_MODEL" \
+  --no-session --no-context-files \
+  "$@" \
+  --mode json -p "$BENCH_PROMPT" \
+  > "$work/raw.jsonl" 2> "$work/stderr" || code=$?
+
+cp "$work/raw.jsonl" "$BENCH_TRANSCRIPT"
+
+# Normalized events: one line per skill file the agent opened. The scorer
+# never reads the raw transcript. The match requires a path segment before the
+# skill name, so a bare mention of "<name>/SKILL.md" in a search argument does
+# not count as a load; a read the agent attempted counts, because the event log
+# has no notion of tool success.
+: > "$BENCH_EVENTS"
+oldifs=$IFS
+IFS=:
+for dir in ${BENCH_SKILLS:-}; do
+  [ -n "$dir" ] || continue
+  name=${dir##*/}
+  if jq -r --arg n "/$name/SKILL.md" '
+        select(.type == "message_end") | .message
+        | select(.role == "assistant") | .content[]?
+        | select(.type == "toolCall") | (.arguments | tostring)
+        | select(contains($n))' \
+      "$work/raw.jsonl" 2>/dev/null | grep -q .; then
+    printf '%s\n' "{\"type\":\"skill-read\",\"path\":\"$dir/SKILL.md\"}" >> "$BENCH_EVENTS"
+  fi
+done
+IFS=$oldifs
+
+# pi exits 0 when the provider fails: the failure lands in the transcript as an
+# assistant message with stopReason "error" (a bad key, an unreachable
+# endpoint). The harness counts a non-zero exit as an error outcome, so report
+# it here instead of letting an empty answer score as a completed run.
+run_error=$(jq -rs '
+    [.[] | select(.type == "message_end") | .message
+     | select(.role == "assistant")] | last // {}
+    | select(.stopReason == "error")
+    | .errorMessage // "the provider returned an error"' \
+  "$work/raw.jsonl" 2>/dev/null) || run_error=
+if [ -n "$run_error" ]; then
+  echo "pi: the session failed: $run_error" >&2
+  exit 3
+fi
+
+jq -rs '[.[] | select(.type == "message_end") | .message | select(.role == "assistant")
+         | .content[]? | select(.type == "text") | .text] | last // ""' \
+  "$work/raw.jsonl" 2>/dev/null || :
+
+[ "$code" -eq 0 ] || tail -30 "$work/stderr" >&2
+exit "$code"

@@ -1,0 +1,44 @@
+{
+  "run" : 1,
+  "skill" : "clojure-versions",
+  "skills-read" : [ "clojure-versions" ],
+  "mode" : "sampling",
+  "behavior" : [ {
+    "command" : "clojure -M check.clj",
+    "exit" : 1,
+    "timeout" : false,
+    "pass" : false,
+    "output" : "FAIL (:wrong-result {:host \"h\", :port 80})"
+  } ],
+  "outcome" : "timeout",
+  "condition" : "forced",
+  "case" : "gate-config",
+  "answer" : {
+    "pass" : false
+  },
+  "code" : {
+    "use" : {
+      ":keys!\\s" : {
+        "status" : "unused",
+        "expected" : "unused",
+        "met" : true,
+        "min-version" : "1.13"
+      }
+    },
+    "avoid" : {
+      "\\(into \\[\\] " : {
+        "violated" : false
+      }
+    }
+  },
+  "files" : {
+    "deps.edn" : {
+      "identical" : true
+    },
+    "check.clj" : {
+      "identical" : true
+    }
+  },
+  "version" : "1.12.7",
+  "skill-loaded" : true
+}

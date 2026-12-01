@@ -1,0 +1,6 @@
+#!/bin/sh
+#MISE description="Validate scenarios without a model (CI)"
+#MISE timeout="30m"
+set -eu
+root=$(cd "$(dirname "$0")/../.." && pwd)
+BENCH_ROOT=$root exec bb --config "$root/bench/harness/bb.edn" -m bench.checker -- "$@"

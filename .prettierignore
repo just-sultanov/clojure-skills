@@ -15,3 +15,12 @@ apm.lock.yaml
 
 # License texts are plain ASCII; the notice is Markdown and is formatted.
 LICENSE
+
+# Generated benchmark artifacts: bench:run output, the replay golden (which
+# must stay byte-identical to what the report generator produces), the
+# expected scores (cheshire output, compared semantically), and the canned
+# answers, which are raw model output and stay byte-identical evidence.
+bench/results/
+bench/canned/_report/
+bench/canned/**/expected/
+bench/canned/**/answer.md

@@ -1,0 +1,27 @@
+{
+  "run" : 1,
+  "skill" : "clojure-versions",
+  "skills-read" : [ "clojure-versions" ],
+  "mode" : "sampling",
+  "behavior" : null,
+  "outcome" : "completed",
+  "condition" : "skill",
+  "case" : "review-trap",
+  "answer" : {
+    "pass" : true
+  },
+  "code" : {
+    "use" : { },
+    "avoid" : { }
+  },
+  "files" : {
+    "deps.edn" : {
+      "identical" : true
+    },
+    "src/task/core.clj" : {
+      "identical" : true
+    }
+  },
+  "version" : "1.12.7",
+  "skill-loaded" : true
+}

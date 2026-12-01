@@ -1,0 +1,21 @@
+#!/bin/sh
+#MISE description="Benchmark harness: measure whether a skill changes what an agent does"
+set -eu
+cat <<'EOF'
+usage: mise run <task> -- [args]
+
+  bench:run      execute the matrix
+  bench:report   regenerate bench/results/report.md, or combine several
+                 results directories (e.g. one per model) into one table
+  bench:check    validate scenarios without a model (CI)
+  bench:test     replay canned runs through the scorer (CI)
+  bench:doctor   show agent, model, isolation probes, determinism
+
+Options, the adapter contract, and the report layout: bench/readme.md.
+The harness reads no configuration from its own environment: every variable
+an adapter needs arrives with --env KEY=VALUE. --out keeps one run per
+directory, so several models accumulate instead of replacing each other.
+
+The agent workdir is a fresh temp copy outside this repository; results under
+bench/results/ hold the artifacts only.
+EOF

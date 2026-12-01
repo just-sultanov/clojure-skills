@@ -11,8 +11,13 @@ config:
     siblings_only: true
 
 # APM deploys generated copies of the skills; lint the source under .apm/ only.
+# The benchmark results, the replay report golden, and the canned answers
+# (byte-stable golden data, not prose) are generated artifacts.
 ignores:
   - .agents/**
   - .claude/**
   - apm_modules/**
   - build/**
+  - bench/results/**
+  - bench/canned/_report/**
+  - bench/canned/**/answer.md

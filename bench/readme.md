@@ -1,0 +1,540 @@
+# Benchmark harness
+
+**Status: implemented — harness, adapters, the two covered skills, and the CI
+wiring; the remaining scenarios land as delivery item 3.**
+
+Nothing here ships in the APM package: the harness lives under `bin/bench/`
+and `bench/`, both repository-only.
+
+The harness answers one question per skill: does the skill change what an agent
+actually does? It runs the same task with and without the skill on real project
+versions, checks the result by executing it, and writes a before/after report.
+
+## Why
+
+`mise run check` proves the package structure, not the behavior. A release note
+that says "the version gate is concrete" or "the style pass removes these
+patterns" needs evidence that a reader can reproduce. Three things such a
+harness must handle:
+
+- A skill that is available is not always loaded. The run must record whether
+  the agent read `SKILL.md`, and a forced condition is needed to separate
+  "did not fire" from "fired and did not help".
+- User-level skills leak into the "no skill" arm. Isolation is the adapter's
+  job; without it the control is invalid.
+- A small model loops on its own shell quoting. The fixture must ship a
+  runnable check so the run measures the claim, not the agent's quoting.
+
+## Scope
+
+In scope: declarative scenarios, an agent adapter contract, execution of the
+version matrix, scoring, and a generated report.
+
+Out of scope: a web dashboard, a judge model, and CI runs that call a model.
+
+The harness isolates the _skills_, not the machine: an adapter runs with the
+host filesystem and network, so a run can read files outside its fixture. Do
+not point it at a model you would not give a shell.
+
+Two skills get no scenario in the first slices for different reasons:
+`clojure-editing` ships a deterministic CLI whose behavior
+`mise run clojure-editing:test` already covers, and `clojure-repl` needs a live
+REPL process and a free port, which makes a scenario slow and flaky. Both rows
+in the coverage table say so explicitly.
+
+## Model
+
+- A **scenario** is the grouping directory `bench/scenarios/<skill>/`: every
+  case that measures one skill.
+- A **case** is one claim: the prompt, the fixture, the versions, the
+  conditions, and the rules that score it — everything `case.edn` holds.
+- A **condition** is a skill set (`noskill`, `skill`, `forced`).
+- A **run** is one agent session on one case, version, and condition.
+- A **cell** is the runs that share the same case, version, and condition.
+
+The matrix is the product of case versions, conditions, and `:runs`. Every run
+starts from a fresh copy of the fixture with `{{version}}` substituted and
+`fixture/solution/` excluded: the answer key never reaches the agent, and
+`bench:check` asserts the run directory never contains it.
+
+### Checks
+
+A run is scored on four independent kinds of evidence, so a report can say
+"worked, used the new form, named the release" separately:
+
+- `:behavior` - a list of commands in the fixture; each must exit 0. A timeout
+  is a distinct outcome, not a fail. Output assertions ("the tree shows the
+  new coordinate") live in a fixture check script, not in the harness. The
+  command runs in the run directory after the agent, so a check script belongs
+  under `:files` as well: otherwise the agent can rewrite the grader and the
+  run scores as a pass.
+- `:code` - regexes over the edited source. A `:use` rule names the minimum
+  release of the form: a match on an older version is `illegal`, which is the
+  gate violation the version skill exists to prevent, and on a version at or
+  above the minimum the form is expected — leaving it out is a miss, not
+  silence. `:avoid` rules name anti-patterns. Generated build output
+  (`.cpcache`, `target/`) is not source and is skipped, the same way the diff
+  skips it; a scratch note the agent leaves behind is still scanned, so a case
+  that cares about a rules' scope keeps its fixture to source files.
+- `:answer` - regexes over the final assistant message, e.g. the release name.
+- `:files` - files that must stay byte-identical, e.g. `deps.edn`; a review
+  case lists the file under review, because a review must not rewrite it.
+
+### Adapters
+
+An adapter is an executable that runs one session and knows nothing about
+scenarios. It receives everything through environment variables and prints the
+final answer on stdout.
+
+| Variable            | Meaning                                                 |
+| ------------------- | ------------------------------------------------------- |
+| `BENCH_CWD`         | working directory: a fresh fixture copy, no `solution/` |
+| `BENCH_PROMPT`      | prompt text, already including a condition prefix       |
+| `BENCH_SKILLS`      | `:`-separated skill directories; empty means none       |
+| `BENCH_MODEL`       | adapter-specific model string                           |
+| `BENCH_TEMPERATURE` | sampling temperature; apply it or fail the run loudly   |
+| `BENCH_TIMEOUT`     | seconds; exit 124 on expiry                             |
+| `BENCH_TRANSCRIPT`  | path for the raw session log, for humans                |
+| `BENCH_EVENTS`      | path for the normalized event log the scorer reads      |
+
+`BENCH_TOP_P` and `BENCH_TOP_K` are extra: `bench:run` sets them from
+`--top-p` and `--top-k` (defaults 0.95 and 20) and records them in `meta.json`;
+an adapter that cannot send them fails loudly rather than silently sampling
+with something else. `bench:doctor` sends the same pair, so its determinism
+probe measures a run's sampling and not an adapter fallback.
+
+The adapter owns the exit code, and the harness believes it: 0 is a completed
+run, 124 a timeout, anything else an error. A failed session must exit
+non-zero, with the reason on stderr. `pi` needs this explicitly, because it
+exits 0 when the provider refuses the key or the endpoint is unreachable; the
+error then lives in the transcript as an assistant message with
+`stopReason: "error"`, and the `pi` adapter turns that into exit 3. Without
+it, an empty answer would score as a completed run that the report counts in
+neither the `timeouts` nor the `errors` column.
+
+The provider key sits in the child environment when it is passed as
+`--env BENCH_PI_API_KEY=...`, and it is visible in the caller's `ps` output and
+shell history for the whole run. Prefer
+`--env BENCH_PI_API_KEY_FILE=/path/to/key` with a `0600` file: the `pi` adapter
+tells Pi to read the file at request time with `!cat`, so the value never enters
+argv, history, or the child environment. Either way a model that runs `env` can
+print what it was sent. Nothing under `bench/results/` is committed and
+`meta.json` records only the `--env` names, but the answer and the transcript
+are raw — never paste a run whose transcript you have not read.
+
+An adapter session runs with a replaced environment: `PATH`, `TMPDIR`, the
+locale, the proxy/CA variables, and the pairs the caller passes with `--env`.
+The harness reads no configuration from its own environment, so no host
+variable changes what a run measures and a run cannot read the host's
+credentials. The harness's own `BENCH_CWD`, `BENCH_PROMPT`, `BENCH_SKILLS`,
+`BENCH_MODEL`, and the sampling variables win over a same-named `--env` pair,
+so a stray variable cannot switch the arm; adapter-specific names such as
+`BENCH_PI_*` pass through.
+
+The `pi` adapter takes its provider through `--env`: `BENCH_PI_BASE_URL` (an
+OpenAI-compatible `/v1` endpoint) and either `BENCH_PI_API_KEY` (a value Pi
+interpolates into `models.json`) or `BENCH_PI_API_KEY_FILE` (a `0600` file Pi
+reads with `!cat` at request time). It declares one model shape for every model
+id — `reasoning`, a 262144-token context, 32768 output tokens — and sends the
+temperature, `top-p` and `top-k` the harness passes.
+
+Isolation is a hard requirement, not a suggestion: an adapter must hide every
+skill outside `BENCH_SKILLS`, including user-level and project-level discovery.
+The `pi` adapter does it with a private agent directory and `HOME`; a Claude
+or opencode adapter must do the equivalent.
+
+The raw transcript is for humans; the scorer never reads it. It reads the
+normalized event log at `BENCH_EVENTS`: one JSON object per line for every
+skill file the agent opened, e.g.
+`{"type":"skill-read","path":".../SKILL.md"}`. Transcript formats differ
+per agent; the event log is the contract. The harness, not the adapter,
+marks `forced` as loaded, because injection produces no read call. The `pi`
+adapter calls a skill read when a tool call's arguments contain
+`/<skill>/SKILL.md`: a bare mention of the name in a search pattern does not
+count, and a read the agent attempted but the tool refused does.
+
+`bench:doctor` runs the isolation probes, and its output is the evidence that
+the arms are isolated: an empty `BENCH_SKILLS` must leave the agent seeing zero
+skills; one skill must be visible exactly; the `forced` prefix must take
+effect; two `temperature 0` runs must answer identically; the session must
+start in `BENCH_CWD`, not in the repository root.
+
+## Layout
+
+```text
+bin/bench/
+  _default        usage
+  run             execute the matrix
+  report          print or regenerate the report for bench/results
+  check           validate scenarios without a model (CI)
+  test            replay canned runs through the scorer (CI)
+  doctor          show agent, model, isolation probes, determinism
+  agents/
+    pi
+    replay        reads bench/canned, for tests and CI
+    claude        future
+    opencode      future
+bench/
+  harness/        the Babashka harness: src/bench/*.clj and its test suite
+  readme.md       this file
+  scenarios/<skill>/<case>/
+    case.edn
+    fixture/
+      solution/            overlay that makes :behavior pass, used by
+                           bench:check; never copied into a run
+      solution-<version>/  optional per-version overlay, merged on top
+    readme.md
+  canned/         one directory per replayed run, committed: transcript,
+                  workdir snapshot, expected score, golden report
+  results/        git-ignored; one run per directory, --out keeps many
+```
+
+The harness itself is Babashka: pinned in `mise.toml`, EDN-native for
+`case.edn`, JSON-capable for transcripts and scores. `bin/lint` runs `cljfmt`
+and `clj-kondo` over it like over the skill sources. Adapters are POSIX `sh`.
+The harness calls `timeout(1)`, or `gtimeout(1)` when GNU coreutils provides it
+on macOS; both the commands and the adapter fail with a clear message when
+neither exists.
+
+## Contracts
+
+### `case.edn`
+
+```clojure
+{:skill "clojure-versions"
+ :claim "Raises the missing-key error with checked destructuring only on 1.13."
+ :prompt "Implement `required-config` in `src/task/core.clj`: ... Verify with
+          `clojure -M check.clj`."
+ :versions ["1.11.1" "1.12.7" "1.13.0-alpha11"]
+ :conditions [{:name "noskill" :skills []}
+              {:name "skill" :skills ["clojure-versions"]}
+              {:name "forced" :skills ["clojure-versions"]
+               :prompt-prefix "/skill:clojure-versions "}]
+ :runs 3
+ :temperature 1.0
+ :timeout 200
+ :behavior [["clojure" "-M" "check.clj"]]
+ :code {:use {":keys!\\s" {:min-version "1.13"}}
+        :avoid ["\\(into \\[\\] "]}
+ :answer {:any ["1\\.13" "alpha"]}
+ :files ["deps.edn"]}
+```
+
+`:skill` must name a directory under `.apm/skills/`. `:versions` entries are
+unique Clojure coordinates that must resolve; `bench:check` verifies both, so a
+duplicate cannot make two runs overwrite one result directory. A case
+without `:versions` runs once against the fixture as it is. `:behavior` is a
+list of commands; each runs in the run directory after the agent and must
+exit 0. `:temperature` and `:runs` name the run mode; see
+[Run modes](#run-modes).
+
+`:min-version` compares with a fixed ordering, never with string comparison:
+numeric per component (`1.9` is below `1.10`), a pre-release sorts below its
+final (`1.13.0-alpha11` is below `1.13.0`), and a two-part minimum such as
+`1.13` admits the pre-releases of that minor, because the version matrix
+dates a form by the alpha that introduced it. The scorer records per rule
+what the version asked for (`expected`: the form on a version that has it,
+nothing on a version that does not) and whether the run met it (`met`), so a
+1.13 run that skips the form reads as a miss rather than as clean code.
+`bench:test` covers the ordering.
+
+`:prompt-prefix`
+exists because forcing a skill is harness-specific; an adapter that cannot
+force it must fail the condition loudly rather than silently run the normal
+prompt. In `pi` the prefix injects the skill body into the user message as a
+`<skill>` block, so no read call happens and the harness, not the adapter,
+marks that arm as loaded.
+
+### Results
+
+```text
+bench/results/      git-ignored; replaced by bench:run without --out
+  meta.json
+  runs/<case>/<version>/<condition>/<n>/
+    answer.md
+    diff.patch
+    events.jsonl
+    score.json
+    transcript.jsonl
+  summary.json
+  report.md
+  combined.md       only when bench:report combined several directories
+```
+
+`--out DIR` puts one run in its own directory — `bench/results/<model>` is
+the intended shape — so a second model does not overwrite the first. The
+directory keeps the layout above; `bench:report` reads it like any other.
+
+`meta.json` records the agent name and version, the model string, the
+sampling parameters the harness sent (`top-p`, `top-k`, and the per-run
+temperature in the matrix), the concurrency, the harness commit, whether the
+working tree was dirty, the fixture hashes, and the resolved matrix. What the
+adapter hardcodes — the `pi` model shape — is in the adapter, not in this
+file: the two arms of a model comparison must be run with the same adapter.
+
+`summary.json` aggregates each cell: runs, completed runs, behavior passes,
+timeouts, errors, per-rule counts over completed runs, and whether the skill
+was loaded (all attempts, because a read before a timeout is still a read) —
+taken from `events.jsonl`, never from the raw transcript. `report.md` renders
+it as a table per case, with the first run's diff in a `<details>` block, one
+excerpt of the answer, and the run mode next to every cell. Every cell also
+carries the errors it produced, so an adapter that died is not read as a wrong
+answer. The per-skill `gate met` counts runs at or above a `:use` rule's
+`:min-version`, plus any below-minimum run that uses the form (an illegal gate
+violation); a below-minimum run that leaves the form out is not counted,
+because that pass is trivial. The report is the artifact to paste into a PR or
+a release note.
+
+Nothing under `bench/results/` is committed. A single run without `--out`
+replaces the whole directory; `--out` keeps the previous models and refuses a
+directory that is neither empty nor a results directory (`runs/` or
+`meta.json` present), so a typo cannot delete the checkout. The pasted
+report is still the durable copy, because the bench runs by hand and rarely —
+when a skill change is breaking or a release claims a measured effect.
+
+## CLI
+
+```bash
+# Prefer a 0600 key file: --env BENCH_PI_API_KEY=... shows up in ps and shell
+# history; the file path does not.
+umask 077; printf '%s' "$KEY" > /tmp/bench-key
+mise run bench:run -- --agent pi --model qwen3.8-27b \
+  --out bench/results/qwen3.8-27b \
+  --env BENCH_PI_BASE_URL=http://localhost:8888/v1 \
+  --env BENCH_PI_API_KEY_FILE=/tmp/bench-key
+mise run bench:run -- --skill clojure-versions --runs 10 --dry-run
+mise run bench:run -- --skill clojure-versions --temperature 0 --runs 1 --dry-run
+mise run bench:report
+mise run bench:report bench/results/qwen3.8-27b bench/results/other-model
+mise run bench:doctor -- --agent pi --model qwen3.8-27b \
+  --env BENCH_PI_BASE_URL=http://localhost:8888/v1 \
+  --env BENCH_PI_API_KEY_FILE=/tmp/bench-key
+```
+
+`bench:run` prints the matrix and an estimate before it starts, and supports
+`--dry-run`; the two `--dry-run` lines above preview a filtered matrix without
+running it. `--versions` and `--conditions` narrow a matrix for a quick pass;
+`--temperature`, `--top-p` and `--top-k` override the case's run mode and the
+sampling defaults; `--runs 0` and a negative temperature are rejected before
+the matrix. An unknown option, an unparsable number, a malformed `--env`, a
+filter that matches no run, or an `--out` path it may not replace (including a
+file) exits 2 before the results directory is touched. The harness's own
+`BENCH_*` values win over a same-named `--env` pair, so a stray variable cannot
+switch the arm; adapter names such as `BENCH_PI_*` pass through. `meta.json`
+records the `--env` names and never their values, so a comparison can state its
+endpoint without leaking the key.
+
+### Several models
+
+`bench:run --out` writes one results directory per model. `bench:report` with
+no argument then renders every such directory into one table — model, agent and
+its version, skill, arm, runs, trigger rate, behavior, clean code, gate met —
+and writes it to `bench/results/combined.md`; with explicit directories it
+combines exactly those. One directory is still rendered as the full per-case
+report. Results from different agent versions are separate experiments too:
+the combined table puts them side by side, it does not average them.
+
+## Fairness rules
+
+- One fresh fixture copy and one fresh session per run; no state carries over.
+- One attempt per run: a failed or timed-out run stays in the results as that
+  outcome, and nothing retries it; the report counts them in its `timeouts`
+  and `errors` columns instead of folding them into a wrong answer.
+- Run modes and recording rules live in
+  [Sources of variance](#sources-of-variance). Results from different agents
+  are separate experiments.
+- The control arm must see no skill at all, verified by `bench:doctor`.
+- A timeout is reported as `timeout`, never folded into a fail.
+- The fixture must be self-contained: `deps.edn`, sources, and a check that
+  runs offline once Maven has the artifacts.
+- A run records whether the working tree was dirty. A dirty `SKILL.md` or
+  scenario is not the committed version, so the report is evidence for the
+  working tree, not for the tag.
+- One claim per case, named in `:claim`, so a regression names the behavior.
+- Run the bench when a skill change is breaking or a release claims a measured
+  effect. Between runs, nothing in the repository depends on `bench/results/`.
+
+## Sources of variance
+
+The local server's KV and prefix cache is exact memoization: it stores the
+attention state of a token prefix and restores it for an identical prefix.
+Weights and tokens decide that state; sampling does not enter it. A warm cache
+therefore moves time-to-first-token and cost accounting only, never the
+distribution. A cache is shared by every session on the server, so a session
+starts warm; that is still exact reuse. Two probes decide whether a given
+server obeys this: four identical prompts at `temperature 1.0` must return
+different answers, and identical `temperature 0` requests must return the same
+one.
+
+What does move the numbers:
+
+- `temperature`, `top_p`, and `top_k`. The shipped cases run at
+  `temperature 1.0`, so a cell is a distribution over `:runs`, not one result.
+- Concurrency. Parallel requests can change batch composition and with it the
+  order of floating-point reductions. A server may be stable at
+  `temperature 0` under parallel requests, but that is a property to test,
+  not to assume.
+- Speculative decoding. It is meant to preserve the distribution; record
+  whether it was on and verify it at `temperature 0`.
+- The agent and the model themselves. Numbers do not cross agents.
+
+### Run modes
+
+A case names its mode with `:temperature` and `:runs`:
+
+- **Gate check** — `:temperature 0`, `:runs 1`. On a conforming server this is
+  deterministic; a second run that differs is a server bug, not a result. It
+  answers "does the skill work", never "does the agent load it": at
+  temperature 0 the load decision is deterministic too, so a trigger rate
+  from this mode reads 0% or 100% and carries no information.
+- **Trigger sampling** — `:temperature 1.0`, `:runs 3`. Trigger rate and
+  effect are distributions over `:runs`, reported as counts, never as a
+  single number.
+
+The shipped scenarios measure the trigger rate, so they run sampling; a
+case that only gates a form runs the gate check. `bench:run --temperature`
+overrides the case, and the report labels the mode next to every cell.
+
+Rules:
+
+- Run one request at a time unless concurrency is the variable under test, and
+  record it either way.
+- Never quote latency from a warm run. A latency claim measures cold and warm
+  separately and labels each.
+- If two identical prompts at a temperature above zero return the same text,
+  the server restores sampler state as well. Stop and investigate before
+  trusting any stochastic cell.
+
+## Reading the results
+
+The report separates four questions that one "the skill helped" cannot answer:
+did the agent find the skill, did the skill change the code, did it change the
+answer, and would the agent have done it anyway. Every cell carries the
+control arm for the last question.
+
+| Observation                                   | Conclusion                                                       |
+| --------------------------------------------- | ---------------------------------------------------------------- |
+| skill arm reads `SKILL.md` rarely             | trigger problem: the description does not match the task         |
+| reads it, result equals the control           | the body or a reference does not reach the decision              |
+| `forced` beats `skill`                        | the model can use it but does not select it: fix the description |
+| `skill` equals `forced` and beats the control | the skill works once loaded; the trigger is the only gap         |
+| all three arms equal                          | no measured value here: raise the difficulty or drop the case    |
+| an `illegal` form appears on an old version   | the gate failed, the key number for `clojure-versions`           |
+| a `1.13` run leaves the gated form out        | the gate is unmet even though the code works                     |
+| timeouts or errors cluster in one arm         | harness or agent trouble, not evidence about the claim           |
+
+Two numbers per skill matter more than the rest: **trigger rate**, the share
+of skill-arm attempts that read `SKILL.md` (a read before a timeout counts),
+and **effect**, the skill arm's distance from the control on the `behavior` and
+`code` rules. A skill can be strong and still rarely fire; that is a
+description fix, not a body rewrite. The report prints both next to each
+other, so a reader can tell "the model would have done it anyway" from "the
+skill caused it", and the two shapes it separates are "fires and moves the
+result" and "fires rarely, moves it when it does". A low trigger rate on the
+prompts that name the task is a description problem, not a body problem, and
+the report is what turns a release note into a decision about that description.
+Timeouts and errors in one arm are harness or agent trouble for the effect
+numbers; a read they left in the event log still counts for the trigger.
+
+A skill's usefulness is a trend, not a run: keep the control arm, and compare
+the report against the previous one pasted in a PR or release note — the only
+durable copy, since a single run overwrites its results directory. The
+combined table of several `--out` directories is the model comparison. Change
+a description or a body only when the trigger rate or the effect moves.
+Results older than the current `SKILL.md` are history, not evidence.
+
+## CI
+
+CI never calls a model. Two commands run there; neither needs a key. Both
+need a JDK, the Clojure CLI, Maven artifacts, and `timeout(1)` (or
+`gtimeout(1)` from GNU coreutils on macOS) — provided by `mise.toml` like the
+rest of the toolchain, not by setup actions — so they live in their own CI job
+with a `~/.m2` cache — not in `bin/check`, whose dependencies the hk
+pre-commit hook runs on every commit. The adapter test also needs `jq`. The
+price is that `mise-action` installs the JDK and the Clojure CLI in every job,
+not only in `bench`; deleting them from `[tools]` would mean a per-job `mise
+install` instead.
+
+**`bench:check`** validates the scenarios themselves:
+
+1. Parse every `case.edn`. `:skill` must exist under `.apm/skills/`, every
+   `:condition` must name a skill directory, every case must name a `noskill`
+   condition, and the fixture must exist.
+2. Resolve every entry in `:versions` with `clojure -Sdeps`, so a typo or a
+   dropped release fails here, not in a manual run.
+3. Materialize the fixture for each version, without `solution/`, and run
+   `:behavior` twice: against the untouched fixture, which must differ (a
+   failing command, an `:avoid` violation, an `illegal` `:use` form, or a
+   missing expected `:use` form), and against `fixture/solution/` with
+   `fixture/solution-<version>/` merged on top and `{{version}}` substituted in
+   both, which must pass. A check that passes on the stub measures nothing, and
+   a check that fails on the solution is broken. The same step asserts that no
+   materialized run directory contains `solution/`.
+4. Score every materialized solution with the real scorer and assert the
+   expected rules: each `:use` regex matches on versions at or above its
+   `:min-version` and nowhere below, `:avoid` rules match nowhere, `:files`
+   stay identical. A typo in a regex fails here, not during a paid model run.
+5. Enforce the coverage table below. The table is machine-read with this
+   column shape; every directory in `.apm/skills/` has a row, every row
+   names a scenario, existing tests, or a deferral reason, and a deferral
+   cannot hide a scenario that already exists under `bench/scenarios/`.
+
+A case must have `:behavior` or a golden run in `bench/canned/`; a case
+with neither is scored by nothing offline.
+
+**`bench:test`** tests the harness, not a skill. Each entry in
+`bench/canned/` is one canned run: a transcript, the final workdir snapshot
+the scorer needs, and the `score.json` it must produce; the aggregate
+`_report/report.md` is the golden for the generator. The `replay` adapter
+writes the canned run instead of calling an agent, and the real scorer and
+report generator process it. A change to a regex, the version ordering, an
+aggregation, or the report layout fails here. No model, no key; the same
+`~/.m2` cache and `jq` serve it.
+
+Model runs are never in CI. `mise run bench:run` needs a model, a local
+server or a key, takes minutes, costs money, and is non-deterministic; a
+green CI run must not depend on it. CI proves the harness can tell a right
+answer from a wrong one; a person runs it against a model and pastes the
+report.
+
+## Coverage
+
+| Skill              | Scenario                                                  | Verified by                                            |
+| ------------------ | --------------------------------------------------------- | ------------------------------------------------------ |
+| `clojure-versions` | `gate-config`, `review-trap`                              | behavior, code, answer, files                          |
+| `clojure-style`    | `rewrite-antipatterns`                                    | behavior, code                                         |
+| `clojure-testing`  | none: not ported yet, see [Delivery](#delivery)           | planned: runner passes the good impl, fails the mutant |
+| `clojure-deps`     | none: not ported yet, see [Delivery](#delivery)           | planned: `-Stree` shows the coord, `-X:test` runs      |
+| `clojure-tooling`  | none: not ported yet, see [Delivery](#delivery)           | planned: `cljfmt check`, `clj-kondo --lint`            |
+| `clojure-babashka` | none: not ported yet, see [Delivery](#delivery)           | planned: `bb tasks` lists it, `bb run <task>` output   |
+| `clojure-editing`  | none: the `form` CLI is tested directly                   | `clojure-editing:test`                                 |
+| `clojure-repl`     | none: needs a live REPL and a free port, deferred for now | -                                                      |
+
+The table is the contract `bench:check` enforces, parsed with the column
+shape above: a row carries either a scenario, a pointer to existing tests, or
+an explicit deferral with a reason. A skill added to `.apm/skills/` without
+a row fails the check.
+
+## Open questions
+
+1. Do we pin the agent (e.g. `pi 1.7.0`) in `mise.toml`, or record the version
+   in `meta.json` only? Pinning makes numbers reproducible but adds a tool for
+   a task most contributors never run.
+2. Is `forced` a standard condition for every skill, or only where auto-load
+   is flaky? Both numbers matter: load rate and effect.
+
+## Delivery
+
+1. Harness: `bin/bench` with `run`, `report`, `check`, `test`, `doctor`; the
+   `pi` and `replay` adapters; `case.edn` loader; scorer; report generator.
+2. Scenarios: `clojure-versions` (`gate-config`, `review-trap`) and
+   `clojure-style` (`rewrite-antipatterns`).
+3. Scenarios for the rest of the coverage table: `clojure-testing`, then
+   `clojure-deps`, `clojure-tooling`, and `clojure-babashka`. `clojure-editing`
+   keeps its own tests and `clojure-repl` stays deferred.
+4. Wiring: a `bench:check`/`bench:test` CI job (JDK, Clojure CLI, `~/.m2`
+   cache), `bench/results/` in `.gitignore` and in `bin/docs/check`'s ignore
+   list, a "Test a skill" section in `CONTRIBUTING.md` that points here
+   instead of the manual recipe, and one `CHANGELOG.md` entry.
+
+Slices 1, 2, and 4 have landed; slice 3 lands once the shape is settled.

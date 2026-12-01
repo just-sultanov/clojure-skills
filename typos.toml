@@ -3,6 +3,8 @@
 [default.extend-words]
 # Clojure's extensible data notation, not the word "end".
 edn = "edn"
+# clojure.core/juxt, used by the bench report aggregation.
+juxt = "juxt"
 
 [files]
 # The CC BY 3.0 legal text is reproduced verbatim and contains the historical

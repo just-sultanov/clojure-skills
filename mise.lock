@@ -19,6 +19,19 @@ checksum_source = "mise-versions"
 url = "https://github.com/babashka/babashka/releases/download/v1.13.230/babashka-1.13.230-macos-aarch64.tar.gz"
 url_api = "https://api.github.com/repos/babashka/babashka/releases/assets/768852416"
 
+[[tools.clojure]]
+version = "1.12.7.1681"
+backend = "vfox:jdx/vfox-clojure"
+specifiers = ["1.12.7.1681"]
+
+[tools.clojure."platforms.linux-x64"]
+checksum = "sha256:791c12b5f5a0986ae7456cc50f8db7715992ecc330273305846034ed1bacd6da"
+url = "https://download.clojure.org/install/clojure-tools-1.12.7.1681.tar.gz"
+
+[tools.clojure."platforms.macos-arm64"]
+checksum = "sha256:791c12b5f5a0986ae7456cc50f8db7715992ecc330273305846034ed1bacd6da"
+url = "https://download.clojure.org/install/clojure-tools-1.12.7.1681.tar.gz"
+
 [[tools."github:clj-kondo/clj-kondo"]]
 version = "2026.10.26"
 backend = "github:clj-kondo/clj-kondo"
@@ -103,6 +116,36 @@ checksum = "sha256:82a6ceb4a69bcf9667502f5bdf487a7d1a3aa5078197e981cf0538086d90b
 url = "https://github.com/jdx/hk/releases/download/v2.14.0/hk-aarch64-apple-darwin.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
 repository_ids = { repository = "922514152" }
+
+[[tools.java]]
+version = "temurin-21.0.13.1+2.0.LTS"
+backend = "core:java"
+specifiers = ["temurin-21"]
+
+[tools.java."platforms.linux-x64"]
+checksum = "sha256:bb8a93f9ae6e7a693b2b721e85dbeff26ae1a77447985a8d7afcdd9c7cf6222e"
+url = "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_x64_linux_hotspot_21.0.13.1_2.tar.gz"
+
+[tools.java."platforms.macos-arm64"]
+checksum = "sha256:48067f2b7c958ed104a9d8a5749be7d25220b0a356b4d2d1bcfaab3e16ad0b14"
+url = "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_aarch64_mac_hotspot_21.0.13.1_2.tar.gz"
+
+[[tools.jq]]
+version = "1.8.2"
+backend = "aqua:jqlang/jq"
+specifiers = ["latest"]
+
+[tools.jq."platforms.linux-x64"]
+checksum = "sha256:b1c22172dd303f3be49e935aa56aa48a8b7a46e0bc838b4997d3bb451495870f"
+url = "https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-linux-amd64"
+url_api = "https://api.github.com/repos/jqlang/jq/releases/assets/453012752"
+provenance = "github-attestations"
+
+[tools.jq."platforms.macos-arm64"]
+checksum = "sha256:2d75340ba57a4b4b4c8708a21c2dc8e958a48aaa8bba13b27f77f6e4c0eca07e"
+url = "https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-macos-arm64"
+url_api = "https://api.github.com/repos/jqlang/jq/releases/assets/453012783"
+provenance = "github-attestations"
 
 [[tools.node]]
 version = "26.13.1"

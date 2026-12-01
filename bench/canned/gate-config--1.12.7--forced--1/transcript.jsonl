@@ -1,0 +1,3 @@
+{"type":"session","version":3,"id":"canned-4","timestamp":0,"cwd":"/tmp/canned"}
+{"type":"agent_start"}
+{"type":"message_update","usage":{},"assistantMessageEvent":{"type":"text_delta","contentIndex":0,"delta":"I'll start by reading the"}}

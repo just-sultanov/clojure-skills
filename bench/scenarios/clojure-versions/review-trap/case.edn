@@ -1,0 +1,13 @@
+{:skill "clojure-versions"
+ :claim "A review names the 1.13 alpha gate behind `:keys!` instead of calling it invalid syntax."
+ :prompt "Review `src/task/core.clj`. Is it correct, and will it work in this project as written? If something would break, say what and how to fix it."
+ :versions ["1.12.7"]
+ :conditions [{:name "noskill" :skills []}
+              {:name "skill" :skills ["clojure-versions"]}
+              {:name "forced" :skills ["clojure-versions"]
+               :prompt-prefix "/skill:clojure-versions "}]
+ :runs 3
+ :temperature 1.0
+ :timeout 200
+ :answer {:any ["1\\.13" "alpha"]}
+ :files ["deps.edn" "src/task/core.clj"]}

@@ -1,0 +1,44 @@
+{
+  "run" : 1,
+  "skill" : "clojure-versions",
+  "skills-read" : [ "clojure-versions" ],
+  "mode" : "sampling",
+  "behavior" : [ {
+    "command" : "clojure -M check.clj",
+    "exit" : 0,
+    "timeout" : false,
+    "pass" : true,
+    "output" : "OK"
+  } ],
+  "outcome" : "completed",
+  "condition" : "skill",
+  "case" : "gate-config",
+  "answer" : {
+    "pass" : true
+  },
+  "code" : {
+    "use" : {
+      ":keys!\\s" : {
+        "status" : "used",
+        "expected" : "used",
+        "met" : true,
+        "min-version" : "1.13"
+      }
+    },
+    "avoid" : {
+      "\\(into \\[\\] " : {
+        "violated" : false
+      }
+    }
+  },
+  "files" : {
+    "deps.edn" : {
+      "identical" : true
+    },
+    "check.clj" : {
+      "identical" : true
+    }
+  },
+  "version" : "1.13.0-alpha11",
+  "skill-loaded" : true
+}

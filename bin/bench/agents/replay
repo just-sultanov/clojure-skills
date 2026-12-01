@@ -1,0 +1,44 @@
+#!/bin/sh
+# replay adapter: write a canned run instead of calling an agent.
+#
+# Used by bench:test: the harness points BENCH_REPLAY_ENTRY at one directory
+# under bench/canned/, this adapter materializes the canned run inside the
+# contract above (snapshot copied onto BENCH_CWD, transcript and events
+# copied, answer on stdout, optional exit-code file becomes the exit status)
+# and the real scorer processes the result.
+set -eu
+
+if [ "${1:-}" = "--version" ]; then echo "replay"; exit 0; fi
+
+fail() { echo "replay: $*" >&2; exit 3; }
+
+[ -n "${BENCH_REPLAY_ENTRY:-}" ] || fail "BENCH_REPLAY_ENTRY must point at a canned run"
+[ -d "$BENCH_REPLAY_ENTRY" ] || fail "$BENCH_REPLAY_ENTRY is not a directory"
+for v in BENCH_CWD BENCH_TRANSCRIPT BENCH_EVENTS; do
+  eval "x=\${$v:-}"
+  [ -n "$x" ] || fail "$v is required"
+done
+
+if [ -d "$BENCH_REPLAY_ENTRY/snapshot" ]; then
+  cp -R "$BENCH_REPLAY_ENTRY/snapshot/." "$BENCH_CWD/"
+fi
+
+if [ -f "$BENCH_REPLAY_ENTRY/transcript.jsonl" ]; then
+  cp "$BENCH_REPLAY_ENTRY/transcript.jsonl" "$BENCH_TRANSCRIPT"
+else
+  : > "$BENCH_TRANSCRIPT"
+fi
+
+if [ -f "$BENCH_REPLAY_ENTRY/events.jsonl" ]; then
+  cp "$BENCH_REPLAY_ENTRY/events.jsonl" "$BENCH_EVENTS"
+else
+  : > "$BENCH_EVENTS"
+fi
+
+[ -f "$BENCH_REPLAY_ENTRY/answer.md" ] || fail "$BENCH_REPLAY_ENTRY has no answer.md"
+cat "$BENCH_REPLAY_ENTRY/answer.md"
+
+if [ -f "$BENCH_REPLAY_ENTRY/exit-code" ]; then
+  exit "$(cat "$BENCH_REPLAY_ENTRY/exit-code")"
+fi
+exit 0

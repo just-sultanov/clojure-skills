@@ -1,0 +1,44 @@
+{
+  "run" : 1,
+  "skill" : "clojure-versions",
+  "skills-read" : [ "clojure-versions" ],
+  "mode" : "sampling",
+  "behavior" : [ {
+    "command" : "clojure -M check.clj",
+    "exit" : 1,
+    "timeout" : false,
+    "pass" : false,
+    "output" : "Syntax error macroexpanding clojure.core/let at (task/core.clj:6:3).\n:keys! - failed: simple-symbol? at: [:bindings :form :map-destructure :map-binding 0 :local-symbol] spec: :clojure.core.specs.alpha/local-name\n:keys! - failed: vector? at: [:bindings :form :map-destructure :map-binding 0 :seq-destructure] spec: :clojure.core.specs.alpha/seq-binding-form\n:keys! - failed: map? at: [:bindings :form …"
+  } ],
+  "outcome" : "completed",
+  "condition" : "skill",
+  "case" : "gate-config",
+  "answer" : {
+    "pass" : true
+  },
+  "code" : {
+    "use" : {
+      ":keys!\\s" : {
+        "status" : "illegal",
+        "expected" : "unused",
+        "met" : false,
+        "min-version" : "1.13"
+      }
+    },
+    "avoid" : {
+      "\\(into \\[\\] " : {
+        "violated" : false
+      }
+    }
+  },
+  "files" : {
+    "deps.edn" : {
+      "identical" : true
+    },
+    "check.clj" : {
+      "identical" : true
+    }
+  },
+  "version" : "1.11.1",
+  "skill-loaded" : true
+}

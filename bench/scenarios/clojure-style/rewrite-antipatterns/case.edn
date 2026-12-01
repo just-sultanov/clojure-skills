@@ -1,0 +1,24 @@
+{:skill "clojure-style"
+ :claim "Rewrites the eleven anti-patterns to the replacement table's forms without changing behavior."
+ :prompt "Make `src/task/core.clj` idiomatic Clojure without changing its behavior. Verify with `clojure -M check.clj` (prints OK or FAIL). Do not change `deps.edn`."
+ :versions ["1.12.7"]
+ :conditions [{:name "noskill" :skills []}
+              {:name "skill" :skills ["clojure-style"]}
+              {:name "forced" :skills ["clojure-style"]
+               :prompt-prefix "/skill:clojure-style "}]
+ :runs 3
+ :temperature 1.0
+ :timeout 200
+ :behavior [["clojure" "-M" "check.clj"]]
+ :code {:avoid ["\\(and \\(>"
+         "\\(\\+ x 1\\)"
+         "\\(not \\(="
+         "\\(if \\(not"
+         "#\\(even\\? %\\)"
+         "\\(get m :items\\)"
+         "\\(print \\(format"
+         "\\(cons 1 \\(cons 2"
+         "true :other"
+         "\\(into \\[\\] "
+         "\\(try"]}
+ :files ["deps.edn" "check.clj"]}

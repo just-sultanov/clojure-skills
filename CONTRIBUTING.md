@@ -53,25 +53,48 @@ through its `notice:test` and `notice:check` dependencies; the parser lives in
 ## Test a skill
 
 `mise run check` proves the structure; it does not prove that the skill changes
-what an agent does. Before a PR that adds or changes behavior:
+what an agent does. The benchmark harness measures that: it runs the same
+task with and without the skill on real project versions, checks the result
+by executing it, and writes a before/after report.
 
-1. Use a scratch project with a real `deps.edn`, test alias, and source file.
-2. Install the skill with `apm install --skill <name> --target agent-skills`, or
-   copy `.apm/skills/<name>/` into `.agents/skills/`.
-3. Run three prompts that should trigger the skill and one that should not.
-4. Record the before/after in the PR: the prompt, the output without the
-   skill, and the output with it. Check the workflow's "Done when" criterion.
-5. For a skill that ships a CLI, add a `clojure.test` or shell check next to
-   the script; `mise run check` runs `clojure-editing:test`.
+```bash
+# The harness reads no configuration from your shell: pass what the adapter
+# needs with --env, once per variable. Prefer a 0600 key file: a value in
+# --env BENCH_PI_API_KEY=... shows up in ps and shell history; the path does
+# not. The harness's own BENCH_* values win over a same-named --env pair.
+umask 077; printf '%s' "$KEY" > /tmp/bench-key
+mise run bench:doctor -- --agent pi --model <model> \
+  --env BENCH_PI_BASE_URL=http://localhost:8888/v1 \
+  --env BENCH_PI_API_KEY_FILE=/tmp/bench-key
+mise run bench:run -- --skill <name> --agent pi --model <model> \
+  --out bench/results/<model> \
+  --env BENCH_PI_BASE_URL=http://localhost:8888/v1 \
+  --env BENCH_PI_API_KEY_FILE=/tmp/bench-key
+mise run bench:report
+```
+
+`--out` keeps one results directory per model, and `bench:report` renders them
+as one combined table (`bench/results/combined.md`) next to the full report of
+each; without `--out` a run replaces `bench/results/`. Run the bench when a
+skill change is breaking or a release claims a measured effect, and paste the
+report into the PR or release note — it is the durable copy. The scenario
+fixtures are validated without a model by `mise run bench:check`, and the
+scorer itself is tested by `mise run bench:test` replaying the canned runs
+under `bench/canned/`; both run in the CI `bench` job, so run `bench:test`
+yourself before pushing a harness change — it needs no key and no model.
+Contracts, fairness rules, and the reading guide: [bench/readme.md](bench/readme.md).
+
+For a skill that ships a CLI, also add a `clojure.test` or shell check next to
+the script; `mise run check` runs `clojure-editing:test`.
 
 ## Releases
 
-Write the `## [<version>] - YYYY-MM-DD` section in
-[CHANGELOG.md](CHANGELOG.md) first: `mise run release <version>` refuses to
-tag without it, and the release workflow uses that section as the GitHub
-release notes. Then push with `mise run publish`. The release rules,
-including that a published tag is never moved, are in
-[AGENTS.md](AGENTS.md).
+Write the release notes under `## [Unreleased]` in
+[CHANGELOG.md](CHANGELOG.md); `mise run release <version>` renames that
+heading to the version and the date, refuses to tag when there is nothing to
+release, and the release workflow uses the section as the GitHub release
+notes. Then push with `mise run publish`. The release rules, including that a
+published tag is never moved, are in [AGENTS.md](AGENTS.md).
 
 ## License
 
