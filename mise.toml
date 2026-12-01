@@ -19,6 +19,9 @@ clojure = "1.12.7.1681"
 hk = "2.14.0"
 # jq backs the pi adapter's event and answer extraction (bin/bench/agents/pi).
 jq = "latest"
+# The bench records the resolved agent version in meta.json; pin the one the
+# shipped reports were produced with.
+"github:earendil-works/pi" = "1.7.0"
 
 # Task scripts live in bin/. The path below bin/ is the task name with `/`
 # mapped to `:` (bin/apm/check is `apm:check`); a file named `_default` takes
