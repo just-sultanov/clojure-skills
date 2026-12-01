@@ -75,7 +75,10 @@ mise run bench:report
 
 `--out` keeps one results directory per model, and `bench:report` renders them
 as one combined table (`bench/results/combined.md`) next to the full report of
-each; without `--out` a run replaces `bench/results/`. Run the bench when a
+each; without `--out` a run replaces `bench/results/`.
+`--concurrency N` runs N sessions at once and records N in `meta.json`; use
+the same N for every model you compare, because a concurrent run is a different
+experiment from a sequential one. Run the bench when a
 skill change is breaking or a release claims a measured effect, and paste the
 report into the PR or release note — it is the durable copy. The scenario
 fixtures are validated without a model by `mise run bench:check`, and the

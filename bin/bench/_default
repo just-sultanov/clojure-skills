@@ -15,6 +15,7 @@ Options, the adapter contract, and the report layout: bench/readme.md.
 The harness reads no configuration from its own environment: every variable
 an adapter needs arrives with --env KEY=VALUE. --out keeps one run per
 directory, so several models accumulate instead of replacing each other.
+--concurrency N runs N sessions at once (default 1) and records N in meta.json.
 
 The agent workdir is a fresh temp copy outside this repository; results under
 bench/results/ hold the artifacts only.

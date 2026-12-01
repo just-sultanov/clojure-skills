@@ -14,6 +14,24 @@
   (testing "a temperature of zero is the gate mode, not an error"
     (is (nil? (runner/overrides-error nil 0.0)))))
 
+(deftest concurrency-is-a-positive-integer
+  (is (nil? (runner/concurrency-error nil)) "the default is sequential")
+  (is (nil? (runner/concurrency-error 1)))
+  (is (nil? (runner/concurrency-error 4)))
+  (is (string? (runner/concurrency-error 0)))
+  (is (string? (runner/concurrency-error -2))))
+
+(deftest the-concurrency-option-parses
+  (is (= 4 (:concurrency (#'runner/parse-args ["--concurrency" "4"]))))
+  (is (nil? (:concurrency (#'runner/parse-args []))))
+  (is (thrown? Exception (#'runner/parse-args ["--concurrency" "many"]))))
+
+(deftest a-concurrent-matrix-runs-every-entry
+  (let [seen (atom [])]
+    (#'runner/run-matrix (range 5) 2 (fn [i entry] (swap! seen conj [i entry])))
+    (is (= 5 (count @seen)))
+    (is (= (set (range 5)) (set (map first @seen))))))
+
 (deftest sampling-keeps-the-defaults-and-applies-the-overrides
   (is (= {:top-p 0.95 :top-k 20} (runner/sampling)))
   (is (= {:top-p 0.5 :top-k 20} (runner/sampling :top-p 0.5)))

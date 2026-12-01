@@ -3,24 +3,28 @@
   run, no state carries over. The agent works in a temp directory outside
   the repository (an ancestor .agents/skills/ would leak into the control
   arm); bench/results/ keeps the artifacts only. bench:run replaces the
-  whole results directory; the pasted report is the durable copy."
+  whole results directory; the pasted report is the durable copy. Runs are
+  sequential by default; --concurrency N is recorded in meta.json as part of
+  the experiment."
   (:require [babashka.fs :as fs]
             [bench.case :as case*]
             [bench.report :as report]
             [bench.scoring :as scoring]
             [bench.util :as u]
-            [clojure.string :as str]))
+            [clojure.string :as str])
+  (:import [java.util.concurrent Callable Executors]))
 
 (def usage
   "usage: mise run bench:run -- --model <id> [--agent name] [options]
 
   Options, the adapter contract, and the report layout: bench/readme.md#cli.
   --env KEY=VALUE (repeatable) passes a variable to the adapter session; the
-  harness reads no configuration from the ambient environment.")
+  harness reads no configuration from the ambient environment.
+  --concurrency N runs N sessions at once (default 1; recorded in meta.json).")
 
 (def ^:private value-opts
   #{"--skill" "--agent" "--model" "--runs" "--temperature" "--top-p" "--top-k"
-    "--versions" "--conditions" "--out"})
+    "--versions" "--conditions" "--out" "--concurrency"})
 
 (def ^:private flag-opts #{"--dry-run"})
 
@@ -43,6 +47,12 @@
     (and temperature (neg? temperature)) "--temperature must be >= 0"
     :else nil))
 
+(defn concurrency-error
+  "How many sessions may run at once? nil means the sequential default."
+  [n]
+  (when (and n (not (pos-int? n)))
+    "--concurrency must be a positive integer"))
+
 (defn matrix-entries
   "The product of case versions, conditions, and runs."
   [cases version-set cond-set]
@@ -53,6 +63,22 @@
         :when (or (nil? cond-set) (contains? cond-set (:name cond)))
         n (range 1 (inc (:runs c)))]
     {:case c :version v :condition cond :run n}))
+
+(defn- run-matrix
+  "Run every entry, at most concurrency sessions at once, and call f with the
+  matrix index and the entry. Sequential at concurrency 1."
+  [entries concurrency f]
+  (if (= 1 concurrency)
+    (doseq [[i entry] (map-indexed vector entries)]
+      (f i entry))
+    (let [pool (Executors/newFixedThreadPool (int concurrency))]
+      (try
+        (let [futures (mapv (fn [[i entry]]
+                              (.submit pool ^Callable (fn [] (f i entry))))
+                            (map-indexed vector entries))]
+          (doseq [fut futures] (.get fut)))
+        (finally
+          (.shutdown pool))))))
 
 (defn- diff-patch
   "Unified diff pristine → work with stable paths and no timestamps.
@@ -179,6 +205,7 @@
      :temperature (u/opt-double opts "--temperature")
      :top-p (u/opt-double opts "--top-p")
      :top-k (u/opt-long opts "--top-k")
+     :concurrency (u/opt-long opts "--concurrency")
      :agent-env (u/env-pairs values)}))
 
 (defn- describe-path
@@ -190,7 +217,7 @@
 
 (defn -main
   [& args]
-  (let [{:keys [opts flags runs temperature top-p top-k agent-env]}
+  (let [{:keys [opts flags runs temperature top-p top-k concurrency agent-env]}
         (try (parse-args args)
              (catch Exception e
                (binding [*out* *err*]
@@ -199,6 +226,7 @@
                (System/exit 2)))
         sampling (sampling :top-p top-p :top-k top-k)
         dry-run (contains? flags "--dry-run")
+        concurrency (or concurrency 1)
         root (u/repo-root)
         agent (or (get opts "--agent") "pi")
         model (get opts "--model")
@@ -214,10 +242,14 @@
       (binding [*out* *err*]
         (println "bench:run:" problem))
       (System/exit 2))
+    (when-some [problem (concurrency-error concurrency)]
+      (binding [*out* *err*]
+        (println "bench:run:" problem))
+      (System/exit 2))
     (if (empty? cases)
       (do (println "bench:run: no scenarios under" (str (u/scenarios-dir root))) (System/exit 1))
       (println "bench:run:" (count entries) "runs across" (count cases) "case(s),"
-               "sequential (concurrency 1)"))
+               "concurrency" concurrency))
     (doseq [{:keys [case version condition run]} entries]
       (printf "  %-38s %-16s %-8s run %-2d %s\n"
               (str (:skill case) "/" (:name case))
@@ -227,9 +259,10 @@
       (binding [*out* *err*]
         (println "bench:run: no run matches the filters; check --skill, --versions and --conditions"))
       (System/exit 2))
-    (println "estimate: at most"
-             (reduce + (map #(-> % :case :timeout) entries))
-             "seconds (per-case timeouts, sequential)")
+    (let [serial (reduce + (map #(-> % :case :timeout) entries))]
+      (println "estimate: at most" serial "seconds serial;"
+               (long (Math/ceil (/ (double serial) concurrency)))
+               "seconds at concurrency" concurrency))
     (when dry-run (System/exit 0))
     (u/require-timeout!)
     (when (str/blank? model)
@@ -251,23 +284,31 @@
         (System/exit 2))
       (fs/delete-tree results)
       (fs/create-dirs results)
-      (doseq [[i {:keys [case version condition run]}] (map-indexed vector entries)
-              :let [res (execute-run {:root root :case case :version version
-                                      :condition condition :run run
-                                      :agent agent :model model
-                                      :sampling sampling :agent-env agent-env
-                                      :results-base results
-                                      :tmp (str (fs/path tmp (str "run-" i)))
-                                      :state state})
-                    score (:score res)
-                    b (:behavior score)
-                    behavior (if (nil? b) "—"
-                                 (str (count (filter :pass b)) "/" (count b)))]]
-        (printf "[%d/%d] %s %s %s run %d → %s; behavior %s; loaded %s\n"
-                (inc i) (count entries) (:name case) (or version "default")
-                (:name condition) run (:outcome score) behavior
-                (if (contains? score :skill-loaded) (if (:skill-loaded score) "yes" "no") "—"))
-        (flush))
+      (let [total (count entries)
+            done (atom 0)
+            print-lock (Object.)
+            run-one (fn [i {:keys [case version condition run]}]
+                      (let [res (execute-run {:root root :case case :version version
+                                              :condition condition :run run
+                                              :agent agent :model model
+                                              :sampling sampling :agent-env agent-env
+                                              :results-base results
+                                              :tmp (str (fs/path tmp (str "run-" i)))
+                                              :state state})
+                            score (:score res)
+                            b (:behavior score)
+                            behavior (if (nil? b) "—"
+                                         (str (count (filter :pass b)) "/" (count b)))]
+                        (locking print-lock
+                          (swap! done inc)
+                          (printf "[%d/%d] %s %s %s run %d → %s; behavior %s; loaded %s\n"
+                                  @done total (:name case) (or version "default")
+                                  (:name condition) run (:outcome score) behavior
+                                  (if (contains? score :skill-loaded)
+                                    (if (:skill-loaded score) "yes" "no")
+                                    "—"))
+                          (flush))))]
+        (run-matrix entries concurrency run-one))
       (u/json-write (fs/path results "meta.json")
                     {:agent agent
                      :agent-version (adapter-version root agent)
@@ -276,7 +317,7 @@
                      :top-p (:top-p sampling)
                      :top-k (:top-k sampling)
                      :agent-env (vec (sort (keys agent-env)))
-                     :concurrency 1
+                     :concurrency concurrency
                      :harness-commit (git-commit root)
                      :dirty (dirty? root)
                      :fixture-hashes (:hashes @state)

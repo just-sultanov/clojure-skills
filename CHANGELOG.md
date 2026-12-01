@@ -14,6 +14,7 @@ All notable changes to this package are documented here. The format follows
   scenario with and without the skill on real Clojure versions, scores
   behavior, gated code forms, answers, and untouched files, and writes a
   before/after report with the trigger rate next to the effect.
+  `--concurrency N` runs N sessions at once and records N in `meta.json`.
   `bench:run --out` keeps one results directory per model and `bench:report`
   combines them into one table. Ships the `pi` adapter with skill isolation,
   a `replay` adapter for CI, and the first scenarios (`clojure-versions`

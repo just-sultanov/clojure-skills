@@ -315,8 +315,10 @@ mise run bench:doctor -- --agent pi --model qwen3.8-27b \
 `--dry-run`; the two `--dry-run` lines above preview a filtered matrix without
 running it. `--versions` and `--conditions` narrow a matrix for a quick pass;
 `--temperature`, `--top-p` and `--top-k` override the case's run mode and the
-sampling defaults; `--runs 0` and a negative temperature are rejected before
-the matrix. An unknown option, an unparsable number, a malformed `--env`, a
+sampling defaults; `--concurrency N` runs N sessions at once (default 1) and
+records N in `meta.json`, so it is part of the experiment rather than a free
+speedup; `--runs 0` and a negative temperature are rejected before the matrix.
+An unknown option, an unparsable number, a malformed `--env`, a
 filter that matches no run, or an `--out` path it may not replace (including a
 file) exits 2 before the results directory is touched. The harness's own
 `BENCH_*` values win over a same-named `--env` pair, so a stray variable cannot
@@ -373,7 +375,10 @@ What does move the numbers:
 - Concurrency. Parallel requests can change batch composition and with it the
   order of floating-point reductions. A server may be stable at
   `temperature 0` under parallel requests, but that is a property to test,
-  not to assume.
+  not to assume. The runner defaults to one session at a time;
+  `--concurrency N` records N in `meta.json`, so a concurrent run is a
+  different experiment from a sequential one. Use the same N for every model
+  and arm in a comparison.
 - Speculative decoding. It is meant to preserve the distribution; record
   whether it was on and verify it at `temperature 0`.
 - The agent and the model themselves. Numbers do not cross agents.
@@ -397,8 +402,10 @@ overrides the case, and the report labels the mode next to every cell.
 
 Rules:
 
-- Run one request at a time unless concurrency is the variable under test, and
-  record it either way.
+- Run one request at a time unless you deliberately run a concurrency
+  experiment. `--concurrency N` records N in `meta.json`; results with
+  different N are different experiments, and a comparison uses the same N for
+  every model and arm.
 - Never quote latency from a warm run. A latency claim measures cold and warm
   separately and labels each.
 - If two identical prompts at a temperature above zero return the same text,
