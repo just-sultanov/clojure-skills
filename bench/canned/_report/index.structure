@@ -1,0 +1,437 @@
+<html>
+<head>
+<meta>
+<meta content="width=device-width, initial-scale=1" name="viewport">
+<title>
+replay — Clojure skills benchmark
+</title>
+</head>
+<body>
+<div>
+<aside>
+<span>
+<span>
+</span>
+<span>
+<b>
+Clojure skills
+</b>
+<span>
+benchmark
+</span>
+</span>
+</span>
+<div>
+<div>
+Report
+</div>
+<span>
+Overview
+</span>
+clojure-styleclojure-versions
+<span>
+Method &amp; caveats
+</span>
+</div>
+<div>
+replay
+<br>
+8 runs · replay
+<br>
+</div>
+</aside>
+<main>
+<header>
+<div>
+Model report · replay
+</div>
+<h1>
+One model, every skill, every task
+</h1>
+<p>
+The same report as the combined page, filtered to one model. It answers a narrower question: with this model, where did a skill load by itself, and what changed when it did?
+</p>
+<div>
+<span>
+<b>
+Models
+</b>
+<span>
+replay
+</span>
+</span>
+<span>
+<b>
+Agent
+</b>
+replay
+</span>
+<span>
+<b>
+Scope
+</b>
+2 skills · 3 tasks · 8 runs
+</span>
+<span>
+<b>
+Sampling
+</b>
+temp — · top-p — · top-k —
+</span>
+<span>
+<b>
+Date
+</b>
+</span>
+</div>
+</header>
+<section id="overview">
+<div>
+<div>
+Finding
+</div>
+<p>
+Auto-loaded, the skills passed
+<b>
+3/4
+</b>
+runs (75%). Without a skill,
+<b>
+0/3
+</b>
+passed (0%). Only 4/4 automatic attempts (100%) opened one.
+</p>
+</div>
+<div>
+<div>
+<span>
+Auto-loaded
+</span>
+<span>
+100%
+</span>
+<span>
+4/4 automatic runs opened SKILL.md
+</span>
+</div>
+<div>
+<span>
+Passed when loaded
+</span>
+<span>
+75%
+<small>
+(3/4)
+</small>
+</span>
+<span>
+every task check passed
+</span>
+</div>
+<div>
+<span>
+Control passed
+</span>
+<span>
+0%
+<small>
+(0/3)
+</small>
+</span>
+<span>
+no skill at all
+</span>
+</div>
+<div>
+<span>
+Forced passed
+</span>
+<span>
+0%
+<small>
+(0/1)
+</small>
+</span>
+<span>
+skill injected into the prompt
+</span>
+</div>
+</div>
+<div>
+<div>
+<h3>
+Pass rate by arm
+</h3>
+<div>
+<div>
+<div>
+Control
+<span>
+no skill
+</span>
+</div>
+<div>
+<div>
+</div>
+</div>
+<div>
+0/3
+<span>
+0%
+</span>
+</div>
+</div>
+<div>
+<div>
+Auto
+<span>
+skill available
+</span>
+</div>
+<div>
+<div>
+</div>
+</div>
+<div>
+3/4
+<span>
+75%
+</span>
+</div>
+</div>
+<div>
+<div>
+Auto, loaded
+<span>
+read event seen
+</span>
+</div>
+<div>
+<div>
+</div>
+</div>
+<div>
+3/4
+<span>
+75%
+</span>
+</div>
+</div>
+<div>
+<div>
+Forced
+<span>
+injected
+</span>
+</div>
+<div>
+<div>
+</div>
+</div>
+<div>
+0/1
+<span>
+0%
+</span>
+</div>
+</div>
+</div>
+<div>
+Forced trails the loaded arm because a forced run can still miss the body.
+</div>
+<div>
+Each bar uses its own denominator; the count and percentage sit to the right.
+</div>
+</div>
+<div>
+<h3>
+How to read one task
+</h3>
+<ul>
+<li>
+<b>
+Read the dots.
+</b>
+One dot is one run. A filled dot means the agent opened
+<code>
+SKILL.md
+</code>
+; an empty one means it did not.
+</li>
+<li>
+<b>
+Read the answer cards.
+</b>
+They put one run from each arm side by side, so the difference is visible without opening a transcript.
+</li>
+<li>
+<b>
+Read the ledger.
+</b>
+Every run is listed with its read state, outcome, failed checks, and the raw artifacts.
+</li>
+</ul>
+<div>
+Pass means every check the task defines passed. A timeout is a failed attempt, not a wrong answer.
+</div>
+</div>
+</div>
+<div>
+<div>
+Skills
+</div>
+<h2>
+Skills at a glance
+</h2>
+</div>
+<div>
+<div>
+<h3>
+clojure-style
+</h3>
+<span>
+2 runs
+</span>
+</div>
+<p>
+Clojure style and idiom — use when writing or reviewing Clojure code in any dialect, choosing between idiomatic forms, or judging layout, naming, threading, and destructuring.
+</p>
+<div>
+<span>
+Auto-loaded
+</span>
+<b>
+1/1 · 100%
+</b>
+</div>
+<div>
+<div>
+</div>
+</div>
+<div>
+<span>
+replay 1/1
+</span>
+<span>
+control 0% · forced —
+</span>
+</div>
+<div>
+<h3>
+clojure-versions
+</h3>
+<span>
+6 runs
+</span>
+</div>
+<p>
+Clojure version features and upgrades — use when checking whether a form is available in the project&#39;s Clojure or JDK version, when using 1.12 interop or 1.13 alpha destructuring, or when planning an upgrade.
+</p>
+<div>
+<span>
+Auto-loaded
+</span>
+<b>
+3/3 · 100%
+</b>
+</div>
+<div>
+<div>
+</div>
+</div>
+<div>
+<span>
+replay 3/3
+</span>
+<span>
+control 0% · forced 0%
+</span>
+</div>
+</div>
+</section>
+<section id="method">
+<div>
+<div>
+Method
+</div>
+<h2>
+How to read the numbers
+</h2>
+<p>
+The report is an evidence table, not a leaderboard. Three runs per cell at temperature 1.0 are a sample, not a significance test.
+</p>
+</div>
+<div>
+<div>
+<h3>
+Arms
+</h3>
+<ul>
+<li>
+<b>
+Control
+</b>
+— no skill is visible. It answers “what would the model do anyway?”
+</li>
+<li>
+<b>
+Auto
+</b>
+— the skill is installed; the agent decides whether to open it. This is the experience a user gets.
+</li>
+<li>
+<b>
+Forced
+</b>
+— the skill body is injected, so loading is guaranteed. It is the ceiling for “the skill was read”.
+</li>
+</ul>
+</div>
+<div>
+<h3>
+Claim pass
+</h3>
+<p>
+A run passes when it completes and every check the task defines passes: behavior, gate, answer, style, files. A timeout is a failed attempt, not a wrong answer.
+</p>
+<p>
+The overview bars use attempts as the denominator. The per-task table also shows the loaded-only denominator, because that is where the skill actually had a chance to act.
+</p>
+</div>
+<div>
+<h3>
+Limits
+</h3>
+<ul>
+<li>
+3 runs per cell at temperature 1.0; read the counts, not a single percentage.
+</li>
+<li>
+Small sample: three runs per cell are evidence, not a significance test.
+</li>
+</ul>
+</div>
+</div>
+<div>
+<b>
+Run metadata
+</b>
+<ul>
+<li>
+replay: replay/meta.json · harness ?
+</li>
+</ul>
+Data: bench/readme.md · rewrite-antipatterns/case.edn · gate-config/case.edn · review-trap/case.edn · clojure-style/SKILL.md · clojure-versions/SKILL.md
+</div>
+</section>
+<footer>
+<span>
+Generated from the results tree · 8 runs
+</span>
+<span>
+</span>
+</footer>
+</main>
+</div>
+</body>
+</html>

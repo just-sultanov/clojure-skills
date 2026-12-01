@@ -189,8 +189,10 @@
   Prefer the first version where the automatic arm has both a loaded and an
   unloaded run; if no version has both, use the first version with an auto
   run. Within that version take the first completed run (lowest number), or
-  the first run when none completed. A missing control/forced run in the
-  preferred version falls back to its first run in any version."
+  the first run when none completed. The forced card uses the highest version
+  with a forced run, because the newest form is the one the skill must gate;
+  a missing control run in the preferred version falls back to its first run
+  in any version."
   [runs case-def]
   (let [runs (vec runs)
         order (version-order (:versions case-def) runs)
@@ -214,11 +216,23 @@
                      pool (if (seq same) same candidates)]
                  (->> pool
                       (sort-by (juxt #(if (:completed? %) 0 1) :run))
-                      first)))]
+                      first)))
+        forced-version (some (fn [v]
+                               (when (some #(and (= :forced (:arm %))
+                                                 (= v (version-of %)))
+                                           runs)
+                                 v))
+                             (reverse order))
+        forced-pool (filter #(and (= :forced (:arm %))
+                                  (or (nil? forced-version)
+                                      (= forced-version (version-of %))))
+                            runs)]
     {:control (pick :control nil)
      :auto-unloaded (pick :auto false)
      :auto-loaded (pick :auto true)
-     :forced (pick :forced nil)}))
+     :forced (->> forced-pool
+                  (sort-by (juxt #(if (:completed? %) 0 1) :run))
+                  first)}))
 
 (defn skill-tags
   "The two gaps a skill page can name: the description did not fire, or the

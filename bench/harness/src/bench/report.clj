@@ -371,7 +371,9 @@
          (println "bench:report: no runs under" (str results-dir)
                   "; run mise run bench:run first"))
        (System/exit 1))
-     (let [slug (str (fs/file-name (fs/normalize (str results-dir))))
+     (let [meta* (dir-meta results-dir)
+           slug (or (:model meta*)
+                    (str (fs/file-name (fs/normalize (str results-dir)))))
            model (model-of results-dir cases slug collected)
            site (site-for root results-dir cases [model] false ctx)]
        (u/json-write (fs/path results-dir "summary.json")

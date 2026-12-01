@@ -5,9 +5,9 @@
   the aggregate report tree compared with the golden in _report/. No model,
   no key; the same ~/.m2 cache serves the behavior checks.
 
-  --update regenerates expected/score.json and the _report tree (index.md,
-  index.html, and skills/*.html) after a deliberate change; review the diff
-  before committing it."
+  --update regenerates expected/score.json and the _report tree (index.md
+  exact, HTML as normalized structure files) after a deliberate change;
+  review the diff before committing it."
   (:require [babashka.fs :as fs]
             [bench.adapter-test]
             [bench.case :as case*]
@@ -23,6 +23,7 @@
             [bench.util-test]
             [bench.version-test]
             [clojure.edn :as edn]
+            [clojure.string :as str]
             [clojure.test :as t]))
 
 (defn- unit-tests
@@ -83,6 +84,69 @@
                      (str "skills/" (fs/file-name f)))))
          sort
          vec)))
+
+(defn- golden-name
+  "The golden file for a produced report file: Markdown stays exact, HTML is
+  stored as its normalized structure so a CSS or class change is not a diff."
+  [rel]
+  (str/replace rel #"\.html$" ".structure"))
+
+(defn- strip-block [text tag]
+  (str/replace text
+               (re-pattern (str "(?is)<" tag "\\b[^>]*>.*?</" tag ">"))
+               ""))
+
+(def ^:private kept-attrs
+  "Attributes that carry the report's meaning; class and style are visual and
+  must not force a golden update."
+  #{"href" "id" "role" "type" "value" "for" "name" "content" "aria-label"})
+
+(defn- keep-attr? [k]
+  (or (contains? kept-attrs k)
+      (str/starts-with? k "data-")
+      (str/starts-with? k "aria-")))
+
+(defn- tag-token [raw]
+  (let [closing? (boolean (re-find #"(?i)^<\s*/" raw))
+        name (some-> (re-find #"(?i)^<\s*/?\s*([a-z0-9:-]+)" raw) second str/lower-case)
+        attrs (when-not closing?
+                (->> (re-seq #"(?i)([a-z0-9:_-]+)\s*=\s*\"([^\"]*)\"" raw)
+                     (keep (fn [[_ k v]]
+                             (let [k (str/lower-case k)]
+                               (when (keep-attr? k)
+                                 (str k "=\"" v "\"")))))
+                     sort
+                     (str/join " ")))]
+    (cond
+      (nil? name) ""
+      closing? (str "</" name ">")
+      (str/blank? attrs) (str "<" name ">")
+      :else (str "<" name " " attrs ">"))))
+
+(defn- normalize-html
+  "A deterministic semantic view of a page: comments, CSS, and JavaScript are
+  dropped; tags and meaningful attributes stay; text keeps its order and
+  whitespace is collapsed."
+  [html]
+  (let [cleaned (-> (str html)
+                    (str/replace #"(?s)<!--.*?-->" "")
+                    (strip-block "script")
+                    (strip-block "style"))
+        tokenized (str/replace cleaned #"(?s)<[^>]*>"
+                               (fn [tag] (str "\n" (tag-token tag) "\n")))]
+    (->> (str/split-lines tokenized)
+         (map #(str/replace % #"\s+" " "))
+         (map str/trim)
+         (remove str/blank?)
+         (str/join "\n"))))
+
+(defn- report-content
+  "The compared form of one produced file."
+  [dir rel]
+  (let [text (slurp (str (fs/path dir rel)))]
+    (if (str/ends-with? rel ".html")
+      (normalize-html text)
+      text)))
 
 (defn- tree-files
   "Every regular file under dir, relative to it; the golden tree must not
@@ -161,32 +225,34 @@
             produced (fs/parent index)
             golden (fs/path (u/canned-dir root) "_report")
             produced-files (report-files produced)
+            expected-files (->> produced-files (map golden-name) sort vec)
             golden-files (tree-files golden)]
         (if update
           (do (when (fs/exists? golden) (fs/delete-tree golden))
               (fs/create-dirs golden)
               (doseq [rel produced-files]
-                (let [from (fs/path produced rel)
-                      to (fs/path golden rel)]
+                (let [to (fs/path golden (golden-name rel))]
                   (fs/create-dirs (fs/parent to))
-                  (fs/copy from to)))
-              (println "generated _report report tree"))
-          (if (and (= produced-files golden-files)
-                   (every? #(= (slurp (str (fs/path produced %)))
-                               (slurp (str (fs/path golden %))))
+                  (spit (str to) (report-content produced rel))))
+              (println "generated _report report tree (Markdown exact, HTML structure)"))
+          (if (and (= expected-files golden-files)
+                   (every? #(= (report-content produced %)
+                               (slurp (str (fs/path golden (golden-name %)))))
                            produced-files))
-            (println "ok        golden report tree")
+            (println "ok        golden report tree (Markdown exact, HTML structure)")
             (do (println "FAIL      golden report tree"
                          (if (fs/exists? golden) "differs" "is missing")
                          "(run with --update, then review)")
                 (println "  produced:" (pr-str produced-files))
+                (println "  expected:" (pr-str expected-files))
                 (println "  golden:  " (pr-str golden-files))
                 (doseq [rel produced-files
-                        :when (fs/exists? (fs/path golden rel))
-                        :let [a (slurp (str (fs/path produced rel)))
-                              b (slurp (str (fs/path golden rel)))]
+                        :let [g (golden-name rel)]
+                        :when (fs/exists? (fs/path golden g))
+                        :let [a (report-content produced rel)
+                              b (slurp (str (fs/path golden g)))]
                         :when (not= a b)]
-                  (println "  differs:" rel))
+                  (println "  differs:" rel "vs" g))
                 (swap! fails inc)))))
       (fs/delete-tree tmp)
       (if (pos? @fails)

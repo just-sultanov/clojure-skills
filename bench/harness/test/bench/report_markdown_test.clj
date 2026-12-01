@@ -27,6 +27,11 @@
     (is (str/includes? html "<th>a</th>"))
     (is (str/includes? html "<td>2</td>"))))
 
+(deftest an-escaped-pipe-stays-in-one-cell
+  (let [html (md/->html "| a | b |\n| --- | --- |\n| x \\| y | z |")]
+    (is (str/includes? html "<td>x | y</td>"))
+    (is (str/includes? html "<td>z</td>"))))
+
 (deftest nested-bullet-lists-render
   (let [html (md/->html "- one\n  - two\n- three")]
     (is (str/includes? html "<ul><li>one"))
@@ -49,6 +54,10 @@
 (deftest safe-links-render
   (is (str/includes? (md/->html "[docs](https://example.com/x)")
                      "<a href=\"https://example.com/x\">docs</a>")))
+
+(deftest a-link-target-may-contain-parentheses
+  (is (str/includes? (md/->html "[docs](https://example.com/a_(b))")
+                     "<a href=\"https://example.com/a_(b)\">docs</a>")))
 
 (deftest images-are-dropped
   (let [html (md/->html "before ![alt](https://example.com/x.png) after")]

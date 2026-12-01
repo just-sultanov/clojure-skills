@@ -28,14 +28,26 @@
          (or (re-find #"^(?:https?|mailto):" compact)
              (not (re-find #"^[a-z][a-z0-9+.-]*:" compact))))))
 
+(defn- link-end
+  "The index of the `)` that closes a link target, respecting nested
+  parentheses; nil when the link never closes."
+  [s start]
+  (loop [i start depth 0]
+    (when (< i (count s))
+      (let [c (.charAt s i)]
+        (cond
+          (= c \() (recur (inc i) (inc depth))
+          (= c \)) (if (zero? depth) i (recur (inc i) (dec depth)))
+          :else (recur (inc i) depth))))))
+
 (defn- parse-link
-  "A `[label](url)` starting at i, or nil. The URL ends at the first `)`;
-  the answers do not use titles."
+  "A `[label](url)` starting at i, or nil. The URL ends at the matching `)`;
+  nested parentheses belong to the target, and the answers do not use titles."
   [s i]
   (when (= \[ (.charAt s i))
     (when-let [close (str/index-of s "]" (inc i))]
       (when (and (< (inc close) (count s)) (= \( (.charAt s (inc close))))
-        (when-let [end (str/index-of s ")" (+ 2 close))]
+        (when-let [end (link-end s (+ 2 close))]
           {:label (subs s (inc i) close)
            :url (str/trim (subs s (+ 2 close) end))
            :end (inc end)})))))
@@ -158,12 +170,32 @@
      :text text
      :ordered? (boolean (re-matches #"\d+[.)]" marker))}))
 
-(defn- split-row [line]
-  (-> line
-      str/trim
-      (str/replace #"^\|" "")
-      (str/replace #"\|$" "")
-      (str/split #"\|" -1)))
+(defn- split-row
+  "Split a pipe-table row on unescaped `|`; `\\|` is a literal pipe."
+  [line]
+  (let [trimmed (str/trim line)
+        left (if (and (str/starts-with? trimmed "|")
+                      (not (str/starts-with? trimmed "\\|")))
+               (subs trimmed 1)
+               trimmed)
+        s (if (and (str/ends-with? left "|")
+                   (not (str/ends-with? left "\\|")))
+            (subs left 0 (dec (count left)))
+            left)
+        n (count s)]
+    (loop [i 0 start 0 cells []]
+      (if (>= i n)
+        (mapv #(str/replace % "\\|" "|") (conj cells (subs s start)))
+        (let [c (.charAt s i)]
+          (cond
+            (and (= c \\) (< (inc i) n) (= (.charAt s (inc i)) \|))
+            (recur (+ i 2) start cells)
+
+            (= c \|)
+            (recur (inc i) (inc i) (conj cells (subs s start i)))
+
+            :else
+            (recur (inc i) start cells)))))))
 
 (defn- table-delimiter? [line]
   (let [cells (map str/trim (split-row line))]

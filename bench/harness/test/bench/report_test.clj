@@ -79,6 +79,16 @@
     (is (= {:run 1 :version "1.13"} (select-keys (:forced picks) [:run :version]))
         "a missing forced run in the preferred version falls back")))
 
+(deftest the-forced-card-uses-the-newest-version
+  (let [runs [(run "1.12" :control false 1 true true)
+              (run "1.12" :auto true 1 true true)
+              (run "1.12" :auto false 1 true true)
+              (run "1.12" :forced true 1 true true)
+              (run "1.13" :forced true 1 true false)]
+        picks (model/representatives runs {:versions ["1.12" "1.13"]})]
+    (is (= {:run 1 :version "1.13"} (select-keys (:forced picks) [:run :version]))
+        "the newest form is the one the skill must gate")))
+
 (deftest skill-tags-name-the-two-gaps
   (let [auto-miss [(run "1.12" :auto false 1 true true)]
         body-miss [(run "1.12" :auto true 1 true false)]]
@@ -226,12 +236,26 @@
         results (report-root! root)
         qwen (fs/path results "qwen")]
     (report/write-combined! root [qwen (fs/path results "deepseek")] results cases)
-    (let [page (slurp (str (fs/path qwen "skills" "clojure-versions.html")))]
-      (is (str/includes? page "data-model=\"qwen\""))
+    (let [combined (slurp (str (fs/path results "skills" "clojure-versions.html")))
+          page (slurp (str (fs/path qwen "skills" "clojure-versions.html")))]
+      (is (str/includes? combined "data-model=\"qwen\"")
+          "the combined page filters by the model directory")
+      (is (str/includes? page "data-model=\"qwen3.8-27b\"")
+          "a per-model page filters by its label")
       (is (str/includes? page "data-arm=\"auto\""))
       (is (str/includes? page "data-loaded=\"yes\""))
       (is (str/includes? page "id=\"filter-count\""))
       (is (str/includes? page "data-group=\"arm\"")))))
+
+(deftest a-single-model-root-uses-the-model-label
+  (let [root (str (fs/create-temp-dir {:prefix "bench-report-single."}))
+        cases (fixture! root)
+        results (report-root! root)
+        qwen (fs/path results "qwen")]
+    (report/write! root qwen {:cases cases})
+    (let [page (slurp (str (fs/path qwen "skills" "clojure-versions.html")))]
+      (is (str/includes? page "data-model=\"qwen3.8-27b\""))
+      (is (not (str/includes? page "data-model=\"qwen\""))))))
 
 (deftest rewriting-removes-stale-skill-pages-but-keeps-runs
   (let [root (fs/create-temp-dir {:prefix "bench-report-stale."})
