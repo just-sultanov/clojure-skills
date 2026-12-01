@@ -16,6 +16,7 @@ config:
 ignores:
   - .agents/**
   - .claude/**
+  - .plans/**
   - apm_modules/**
   - build/**
   - bench/results/**

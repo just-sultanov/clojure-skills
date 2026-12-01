@@ -9,6 +9,7 @@ node_modules/
 # APM build output and the generated lockfile.
 .agents/
 .claude/
+.plans/
 apm_modules/
 build/
 apm.lock.yaml
