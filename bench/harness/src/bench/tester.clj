@@ -13,6 +13,7 @@
             [bench.case-test]
             [bench.checker-test]
             [bench.report :as report]
+            [bench.report-markdown-test]
             [bench.report-test]
             [bench.runner :as runner]
             [bench.runner-test]
@@ -31,7 +32,8 @@
   (let [{:keys [fail error]}
         (t/run-tests 'bench.version-test 'bench.case-test
                      'bench.scoring-test 'bench.checker-test 'bench.util-test
-                     'bench.runner-test 'bench.report-test 'bench.adapter-test)]
+                     'bench.runner-test 'bench.report-test 'bench.report-markdown-test
+                     'bench.adapter-test)]
     (+ (or fail 0) (or error 0))))
 
 (defn- entries
