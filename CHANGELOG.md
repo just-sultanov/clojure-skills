@@ -37,6 +37,10 @@ All notable changes to this package are documented here. The format follows
   `mise.toml`; single-model report filters use the model label; the forced
   answer card shows the newest version; and Markdown tables and links handle
   escaped pipes and nested parentheses.
+- Benchmark harness: report pages are rendered with `hiccup2.core` instead of
+  hand-built strings, so text is escaped by construction; the table scroll
+  wrappers also close correctly now, keeping the following notes out of the
+  overflow container.
 
 ## [0.11.0] - 2026-12-01
 

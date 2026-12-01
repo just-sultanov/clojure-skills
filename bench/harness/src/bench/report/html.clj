@@ -5,7 +5,8 @@
   (:require [babashka.fs :as fs]
             [bench.report.markdown :as md]
             [bench.report.model :as model]
-            [clojure.string :as str]))
+            [clojure.string :as str]
+            [hiccup2.core :as h2]))
 
 (def ^:private css "
 :root {
@@ -699,9 +700,14 @@ pre.diff .meta { color: var(--soft); }
 })();
 ")
 
-(defn- esc [value] (md/escape-html (or value "")))
-
-(defn- attr [value] (esc value))
+(defn- classes
+  "Join non-blank class names; accepts strings, nil, and nested collections."
+  [& parts]
+  (->> parts
+       (mapcat #(cond (nil? %) [] (coll? %) % :else [%]))
+       (remove #(str/blank? (str %)))
+       (map str)
+       (str/join " ")))
 
 (defn url-path [path]
   (->> (str/split (str path) #"/" -1)
@@ -720,10 +726,10 @@ pre.diff .meta { color: var(--soft); }
     (url-path (fs/relativize (fs/absolutize (page-dir site)) (fs/absolutize target)))))
 
 (defn- a
-  ([site target label] (a site target label ""))
+  ([site target label] (a site target label nil))
   ([site target label attrs]
    (if-let [h (href site target)]
-     (str "<a href=\"" (attr h) "\"" attrs ">" label "</a>")
+     [:a (merge {:href h} attrs) label]
      label)))
 
 (defn- run-dir [run]
@@ -794,19 +800,15 @@ pre.diff .meta { color: var(--soft); }
     (str (count skills) " skills · " (count tasks) " tasks · " (count runs) " runs")))
 
 (defn- model-chip [model]
-  (str "<span class=\"model-chip\" title=\"" (attr (:label model)) "\">"
-       (esc (model-name model)) "</span>"))
+  [:span.model-chip {:title (:label model)} (model-name model)])
 
 (defn- meta-strip [site]
-  (str "<div class=\"meta-strip\">"
-       "<span><b>Models</b> "
-       (apply str (map model-chip (:models site)))
-       "</span>"
-       "<span><b>Agent</b> " (esc (agent-label site)) "</span>"
-       "<span><b>Scope</b> " (esc (scope-label site)) "</span>"
-       "<span><b>Sampling</b> " (esc (sampling-label site)) "</span>"
-       "<span><b>Date</b> " (esc (date-label site)) "</span>"
-       "</div>"))
+  [:div.meta-strip
+   [:span [:b "Models"] " " (map model-chip (:models site))]
+   [:span [:b "Agent"] " " (agent-label site)]
+   [:span [:b "Scope"] " " (scope-label site)]
+   [:span [:b "Sampling"] " " (sampling-label site)]
+   [:span [:b "Date"] " " (date-label site)]])
 
 (defn- pct-width [a b]
   (let [p (or (model/pct a b) 0.0)]
@@ -816,32 +818,32 @@ pre.diff .meta { color: var(--soft); }
 
 (defn- stat-cell [claims n & {:keys [loaded timeouts]}]
   (if (zero? n)
-    "<span class=\"cell-num muted\">—</span>"
-    (let [cls (cond (= claims n) "ok" (zero? claims) "bad" :else "")
+    [:span.cell-num.muted "—"]
+    (let [cls (cond (= claims n) "ok" (zero? claims) "bad")
           sub (->> [(when (and loaded (pos? loaded)) (str loaded " loaded"))
                     (model/fmt-pct claims n)
                     (when (pos? (or timeouts 0))
                       (str timeouts " timeout" (when (> (or timeouts 0) 1) "s")))]
                    (remove nil?)
                    (str/join " · "))]
-      (str "<span class=\"cell-num " cls "\">" (model/frac claims n) "</span>"
-           "<span class=\"cell-sub\">" (esc sub) "</span>"))))
+      (list [:span {:class (classes "cell-num" cls)} (model/frac claims n)]
+            [:span.cell-sub sub]))))
 
 (defn- loaded-cell [stats]
   (if (zero? (:loaded stats))
-    "<span class=\"cell-num muted\">—</span>"
+    [:span.cell-num.muted "—"]
     (stat-cell (:loaded-claims stats) (:loaded stats)
                :loaded (:loaded stats)
                :timeouts (:timeouts stats))))
 
 (defn- bar [label sub cls claims n]
-  (str "<div class=\"arm-row\">"
-       "<div class=\"arm-name\">" (esc label) "<span>" (esc sub) "</span></div>"
-       "<div class=\"bar-track\"><div class=\"bar " (esc cls) "\" style=\"width:"
-       (pct-width claims n) "\"></div></div>"
-       "<div class=\"arm-value\">" (model/frac claims n)
-       " <span>" (model/fmt-pct claims n) "</span></div>"
-       "</div>"))
+  [:div.arm-row
+   [:div.arm-name label [:span sub]]
+   [:div.bar-track
+    [:div {:class (classes "bar" cls)
+           :style (str "width:" (pct-width claims n))}]]
+   [:div.arm-value (model/frac claims n)
+    " " [:span (model/fmt-pct claims n)]]])
 
 (defn- arm-chart [site]
   (let [auto (model/stats (model/by-arm (:runs site) :auto))
@@ -857,193 +859,185 @@ pre.diff .meta { color: var(--soft); }
                "The loaded bar is where the skill works; the auto bar is what a user actually gets."
 
                :else "The loaded bar is where the skill works; the control bar is what the model does without it.")]
-    (str "<div class=\"panel\">"
-         "<h3>Pass rate by arm</h3>"
-         "<div class=\"arm-chart\">"
-         (bar "Control" "no skill" "control" (:claims control) (:n control))
-         (bar "Auto" "skill available" "auto" (:claims auto) (:n auto))
-         (bar "Auto, loaded" "read event seen" "loaded"
-              (:loaded-claims auto) (:loaded auto))
-         (bar "Forced" "injected" "forced" (:claims forced) (:n forced))
-         "</div>"
-         "<div class=\"how-note\">" (esc note) "</div>"
-         "<div class=\"ledger-help\" style=\"margin-top:.55rem\">"
-         "Each bar uses its own denominator; the count and percentage sit to the right."
-         "</div></div>")))
+    [:div.panel
+     [:h3 "Pass rate by arm"]
+     [:div.arm-chart
+      (bar "Control" "no skill" "control" (:claims control) (:n control))
+      (bar "Auto" "skill available" "auto" (:claims auto) (:n auto))
+      (bar "Auto, loaded" "read event seen" "loaded"
+           (:loaded-claims auto) (:loaded auto))
+      (bar "Forced" "injected" "forced" (:claims forced) (:n forced))]
+     [:div.how-note note]
+     [:div.ledger-help {:style "margin-top:.55rem"}
+      "Each bar uses its own denominator; the count and percentage sit to the right."]]))
 
 (defn- kpis [site]
   (let [auto (model/stats (model/by-arm (:runs site) :auto))
         control (model/stats (model/by-arm (:runs site) :control))
         forced (model/stats (model/by-arm (:runs site) :forced))]
-    (str "<div class=\"kpis\">"
-         "<div class=\"kpi accent\"><span class=\"label\">Auto-loaded</span>"
-         "<span class=\"num\">" (model/fmt-pct (:loaded auto) (:n auto)) "</span>"
-         "<span class=\"sub\">" (:loaded auto) "/" (:n auto)
-         " automatic runs opened SKILL.md</span></div>"
-         "<div class=\"kpi\"><span class=\"label\">Passed when loaded</span>"
-         "<span class=\"num\">" (model/fmt-pct (:loaded-claims auto) (:loaded auto))
-         "<small> (" (model/frac (:loaded-claims auto) (:loaded auto)) ")</small></span>"
-         "<span class=\"sub\">every task check passed</span></div>"
-         "<div class=\"kpi\"><span class=\"label\">Control passed</span>"
-         "<span class=\"num\">" (model/fmt-pct (:claims control) (:n control))
-         "<small> (" (model/frac (:claims control) (:n control)) ")</small></span>"
-         "<span class=\"sub\">no skill at all</span></div>"
-         "<div class=\"kpi\"><span class=\"label\">Forced passed</span>"
-         "<span class=\"num\">" (model/fmt-pct (:claims forced) (:n forced))
-         "<small> (" (model/frac (:claims forced) (:n forced)) ")</small></span>"
-         "<span class=\"sub\">skill injected into the prompt</span></div>"
-         "</div>")))
+    [:div.kpis
+     [:div.kpi.accent
+      [:span.label "Auto-loaded"]
+      [:span.num (model/fmt-pct (:loaded auto) (:n auto))]
+      [:span.sub (:loaded auto) "/" (:n auto)
+       " automatic runs opened SKILL.md"]]
+     [:div.kpi
+      [:span.label "Passed when loaded"]
+      [:span.num (model/fmt-pct (:loaded-claims auto) (:loaded auto))
+       [:small " (" (model/frac (:loaded-claims auto) (:loaded auto)) ")"]]
+      [:span.sub "every task check passed"]]
+     [:div.kpi
+      [:span.label "Control passed"]
+      [:span.num (model/fmt-pct (:claims control) (:n control))
+       [:small " (" (model/frac (:claims control) (:n control)) ")"]]
+      [:span.sub "no skill at all"]]
+     [:div.kpi
+      [:span.label "Forced passed"]
+      [:span.num (model/fmt-pct (:claims forced) (:n forced))
+       [:small " (" (model/frac (:claims forced) (:n forced)) ")"]]
+      [:span.sub "skill injected into the prompt"]]]))
 
 (defn- finding [site]
   (let [auto (model/stats (model/by-arm (:runs site) :auto))
         control (model/stats (model/by-arm (:runs site) :control))]
-    (str "<div class=\"finding\">"
-         "<div class=\"f-label\">Finding</div>"
-         "<p>Auto-loaded, the skills passed <b>"
-         (model/frac (:loaded-claims auto) (:loaded auto)) "</b> runs ("
-         (model/fmt-pct (:loaded-claims auto) (:loaded auto))
-         "). Without a skill, <b>" (model/frac (:claims control) (:n control))
-         "</b> passed (" (model/fmt-pct (:claims control) (:n control))
-         "). Only " (model/frac (:loaded auto) (:n auto))
-         " automatic attempts (" (model/fmt-pct (:loaded auto) (:n auto))
-         ") opened one.</p></div>")))
+    [:div.finding
+     [:div.f-label "Finding"]
+     [:p "Auto-loaded, the skills passed "
+      [:b (model/frac (:loaded-claims auto) (:loaded auto))] " runs ("
+      (model/fmt-pct (:loaded-claims auto) (:loaded auto))
+      "). Without a skill, " [:b (model/frac (:claims control) (:n control))]
+      " passed (" (model/fmt-pct (:claims control) (:n control))
+      "). Only " (model/frac (:loaded auto) (:n auto))
+      " automatic attempts (" (model/fmt-pct (:loaded auto) (:n auto))
+      ") opened one."]]))
 
 (defn- how-to-read []
-  (str "<div class=\"panel\"><h3>How to read one task</h3>"
-       "<ul class=\"how-list\">"
-       "<li><b>Read the dots.</b> One dot is one run. A filled dot means the agent opened "
-       "<code>SKILL.md</code>; an empty one means it did not.</li>"
-       "<li><b>Read the answer cards.</b> They put one run from each arm side by side, "
-       "so the difference is visible without opening a transcript.</li>"
-       "<li><b>Read the ledger.</b> Every run is listed with its read state, outcome, "
-       "failed checks, and the raw artifacts.</li></ul>"
-       "<div class=\"how-note\">Pass means every check the task defines passed. "
-       "A timeout is a failed attempt, not a wrong answer.</div></div>"))
+  [:div.panel
+   [:h3 "How to read one task"]
+   [:ul.how-list
+    [:li [:b "Read the dots."] " One dot is one run. A filled dot means the agent opened "
+     [:code "SKILL.md"] "; an empty one means it did not."]
+    [:li [:b "Read the answer cards."] " They put one run from each arm side by side, "
+     "so the difference is visible without opening a transcript."]
+    [:li [:b "Read the ledger."] " Every run is listed with its read state, outcome, "
+     "failed checks, and the raw artifacts."]]
+   [:div.how-note "Pass means every check the task defines passed. "
+    "A timeout is a failed attempt, not a wrong answer."]])
 
 (defn- skill-cards [site]
-  (let [skills (:skills site)]
-    (str "<div class=\"skill-teasers\">"
-         (apply str
-                (for [skill skills
-                      :let [runs (filter #(= skill (get-in % [:case-def :skill]))
-                                         (:runs site))
-                            auto (model/stats (model/by-arm runs :auto))
-                            control (model/stats (model/by-arm runs :control))
-                            forced (model/stats (model/by-arm runs :forced))
-                            per-model (for [m (:models site)
-                                            :let [ms (model/stats
-                                                      (model/by-arm
-                                                       (filter #(= (:slug m) (:model-slug %)) runs)
-                                                       :auto))]
-                                            :when (pos? (:n ms))]
-                                        (str (esc (model-name m)) " "
-                                             (model/frac (:loaded ms) (:n ms))))
-                            body (str "<div class=\"teaser-top\"><h3>" (esc skill) "</h3>"
-                                      "<span class=\"runs\">" (count runs) " runs</span></div>"
-                                      "<p>" (esc (get-in site [:descriptions skill] "")) "</p>"
-                                      "<div class=\"teaser-stat\"><span>Auto-loaded</span><b>"
-                                      (model/frac (:loaded auto) (:n auto)) " · "
-                                      (model/fmt-pct (:loaded auto) (:n auto)) "</b></div>"
-                                      "<div class=\"mini-track\"><div class=\"mini-bar\" style=\"width:"
-                                      (pct-width (:loaded auto) (:n auto)) "\"></div></div>"
-                                      "<div class=\"teaser-foot\"><span>"
-                                      (esc (str/join " · " per-model)) "</span><span>control "
-                                      (model/fmt-pct (:claims control) (:n control)) " · forced "
-                                      (model/fmt-pct (:claims forced) (:n forced)) "</span></div>")]]
-                  (a site (fs/path (:base site) "skills" (str skill ".html"))
-                     body " class=\"skill-teaser\"")))
-         "</div>")))
+  [:div.skill-teasers
+   (for [skill (:skills site)
+         :let [runs (filter #(= skill (get-in % [:case-def :skill]))
+                            (:runs site))
+               auto (model/stats (model/by-arm runs :auto))
+               control (model/stats (model/by-arm runs :control))
+               forced (model/stats (model/by-arm runs :forced))
+               per-model (for [m (:models site)
+                               :let [ms (model/stats
+                                         (model/by-arm
+                                          (filter #(= (:slug m) (:model-slug %)) runs)
+                                          :auto))]
+                               :when (pos? (:n ms))]
+                           (str (model-name m) " "
+                                (model/frac (:loaded ms) (:n ms))))
+               body (list
+                     [:div.teaser-top [:h3 skill]
+                      [:span.runs (count runs) " runs"]]
+                     [:p (get-in site [:descriptions skill] "")]
+                     [:div.teaser-stat [:span "Auto-loaded"] [:b
+                                                              (model/frac (:loaded auto) (:n auto)) " · "
+                                                              (model/fmt-pct (:loaded auto) (:n auto))]]
+                     [:div.mini-track
+                      [:div.mini-bar {:style (str "width:" (pct-width (:loaded auto) (:n auto)))}]]
+                     [:div.teaser-foot
+                      [:span (str/join " · " per-model)]
+                      [:span "control "
+                       (model/fmt-pct (:claims control) (:n control)) " · forced "
+                       (model/fmt-pct (:claims forced) (:n forced))]])]]
+     (a site (fs/path (:base site) "skills" (str skill ".html"))
+        body {:class "skill-teaser"}))])
 
 (defn- model-comparison [site]
-  (str "<div class=\"section-head\" style=\"margin-top:2.4rem\">"
-       "<div class=\"eyebrow\">Models</div><h2>One row per model</h2></div>"
-       "<table class=\"matrix\"><thead><tr><th>Model</th><th>Auto-loaded</th>"
-       "<th>Pass when loaded</th><th>Control</th><th>Forced</th></tr></thead><tbody>"
-       (apply str
-              (for [m (:models site)
-                    :let [runs (filter #(= (:slug m) (:model-slug %)) (:runs site))
-                          auto (model/stats (model/by-arm runs :auto))
-                          control (model/stats (model/by-arm runs :control))
-                          forced (model/stats (model/by-arm runs :forced))
-                          target (fs/path (:dir m) "index.html")
-                          label (str "<td class=\"model\">" (esc (model-name m)) "</td>")]]
-                (str "<tr>"
-                     (if (= (str (:base site)) (str (:dir m)))
-                       label
-                       (str "<td class=\"model\">"
-                            (a site target (esc (model-name m))) "</td>"))
-                     "<td>" (stat-cell (:loaded auto) (:n auto)) "</td>"
-                     "<td>" (loaded-cell auto) "</td>"
-                     "<td>" (stat-cell (:claims control) (:n control)
-                                       :timeouts (:timeouts control)) "</td>"
-                     "<td>" (stat-cell (:claims forced) (:n forced)
-                                       :timeouts (:timeouts forced)) "</td>"
-                     "</tr>")))
-       "</tbody></table>"))
+  (list
+   [:div.section-head {:style "margin-top:2.4rem"}
+    [:div.eyebrow "Models"] [:h2 "One row per model"]]
+   [:table.matrix
+    [:thead
+     [:tr [:th "Model"] [:th "Auto-loaded"] [:th "Pass when loaded"]
+      [:th "Control"] [:th "Forced"]]]
+    [:tbody
+     (for [m (:models site)
+           :let [runs (filter #(= (:slug m) (:model-slug %)) (:runs site))
+                 auto (model/stats (model/by-arm runs :auto))
+                 control (model/stats (model/by-arm runs :control))
+                 forced (model/stats (model/by-arm runs :forced))
+                 target (fs/path (:dir m) "index.html")]]
+       [:tr
+        (if (= (str (:base site)) (str (:dir m)))
+          [:td.model (model-name m)]
+          [:td.model (a site target (model-name m))])
+        [:td (stat-cell (:loaded auto) (:n auto))]
+        [:td (loaded-cell auto)]
+        [:td (stat-cell (:claims control) (:n control)
+                        :timeouts (:timeouts control))]
+        [:td (stat-cell (:claims forced) (:n forced)
+                        :timeouts (:timeouts forced))]])]]))
 
 (defn- skill-header [site skill runs]
   (let [cases (filter #(= skill (:skill %)) (:ordered-cases site))
         models (filter (fn [m] (some #(= (:slug m) (:model-slug %)) runs))
                        (:models site))
-        tags (model/skill-tags runs)]
-    (str "<header class=\"hero\">"
-         "<div class=\"eyebrow\">Skill · " (count runs) " runs"
-         (when-not (:combined? site)
-           (str " · " (esc (model-name (first (:models site))))))
-         "</div>"
-         "<h1>" (esc skill) "</h1>"
-         "<p class=\"lede\">" (esc (get-in site [:descriptions skill] "")) "</p>"
-         "<div class=\"skill-links\">"
-         (a site (skill-file site skill) "SKILL.md" " title=\"The skill under test\"")
-         " · "
-         (a site (fs/path (:base site) "index.html") "Overview")
-         (when (and (:combined? site) (:combined-dir site))
-           (str " · " (a site (fs/path (:combined-dir site) "index.html") "Combined overview")))
-         (when (and (not (:combined? site)) (:combined-dir site))
-           (str " · " (a site (fs/path (:combined-dir site) "skills" (str skill ".html"))
-                         "Combined skill page")))
-         (when (seq models)
-           (str " · "
-                (str/join " · "
-                          (for [m models
-                                :let [target (fs/path (:dir m) "skills" (str skill ".html"))]]
-                            (a site target (str (esc (model-name m)) " skill page"))))))
-         (when (seq cases)
-           (str " · "
-                (str/join " · "
-                          (for [c cases
-                                :let [target (str "#task-" (:name c))]]
-                            (if (:links? site)
-                              (str "<a href=\"" (attr target) "\">"
-                                   (esc (:name c)) "</a>")
-                              (esc (:name c)))))))
-         "</div>"
-         "<div class=\"tags\">"
-         (apply str (for [{:keys [kind label]} tags]
-                      (str "<span class=\"tag " (esc kind) "\">" (esc label) "</span>")))
-         "</div></header>")))
+        tags (model/skill-tags runs)
+        links (concat
+               [(a site (skill-file site skill) "SKILL.md"
+                   {:title "The skill under test"})]
+               [(a site (fs/path (:base site) "index.html") "Overview")]
+               (when (and (:combined? site) (:combined-dir site))
+                 [(a site (fs/path (:combined-dir site) "index.html")
+                     "Combined overview")])
+               (when (and (not (:combined? site)) (:combined-dir site))
+                 [(a site (fs/path (:combined-dir site) "skills" (str skill ".html"))
+                     "Combined skill page")])
+               (for [m models]
+                 (a site (fs/path (:dir m) "skills" (str skill ".html"))
+                    (str (model-name m) " skill page")))
+               (for [c cases]
+                 (if (:links? site)
+                   [:a {:href (str "#task-" (:name c))} (:name c)]
+                   (:name c))))]
+    [:header.hero
+     [:div.eyebrow "Skill · " (count runs) " runs"
+      (when-not (:combined? site)
+        (str " · " (model-name (first (:models site)))))]
+     [:h1 skill]
+     [:p.lede (get-in site [:descriptions skill] "")]
+     [:div.skill-links (interpose " · " links)]
+     [:div.tags
+      (for [{:keys [kind label]} tags]
+        [:span {:class (classes "tag" kind)} label])]]))
 
 (defn- per-model-table [site _skill runs]
   (let [models (filter (fn [m] (some #(= (:slug m) (:model-slug %)) runs))
                        (:models site))]
-    (str "<div class=\"table-scroll\"><table class=\"matrix\"><thead><tr><th>Model</th>"
-         "<th>Auto-loaded</th><th>Pass when loaded</th><th>Control</th><th>Forced</th>"
-         "</tr></thead><tbody>"
-         (apply str
-                (for [m models
-                      :let [mrs (filter #(= (:slug m) (:model-slug %)) runs)
-                            auto (model/stats (model/by-arm mrs :auto))
-                            control (model/stats (model/by-arm mrs :control))
-                            forced (model/stats (model/by-arm mrs :forced))]]
-                  (str "<tr><td class=\"model\">" (esc (model-name m)) "</td>"
-                       "<td>" (stat-cell (:loaded auto) (:n auto)) "</td>"
-                       "<td>" (loaded-cell auto) "</td>"
-                       "<td>" (stat-cell (:claims control) (:n control)
-                                         :timeouts (:timeouts control)) "</td>"
-                       "<td>" (stat-cell (:claims forced) (:n forced)
-                                         :timeouts (:timeouts forced)) "</td>"
-                       "</tr>")))
-         "</tbody></table>")))
+    [:div.table-scroll
+     [:table.matrix
+      [:thead
+       [:tr [:th "Model"] [:th "Auto-loaded"] [:th "Pass when loaded"]
+        [:th "Control"] [:th "Forced"]]]
+      [:tbody
+       (for [m models
+             :let [mrs (filter #(= (:slug m) (:model-slug %)) runs)
+                   auto (model/stats (model/by-arm mrs :auto))
+                   control (model/stats (model/by-arm mrs :control))
+                   forced (model/stats (model/by-arm mrs :forced))]]
+         [:tr
+          [:td.model (model-name m)]
+          [:td (stat-cell (:loaded auto) (:n auto))]
+          [:td (loaded-cell auto)]
+          [:td (stat-cell (:claims control) (:n control)
+                          :timeouts (:timeouts control))]
+          [:td (stat-cell (:claims forced) (:n forced)
+                          :timeouts (:timeouts forced))]])]]]))
 
 (defn- skill-reading [_site _skill runs]
   (let [auto (model/stats (model/by-arm runs :auto))
@@ -1059,39 +1053,36 @@ pre.diff .meta { color: var(--soft); }
 
                 (< (:loaded-claims auto) (:loaded auto))
                 " Some loaded runs still missed a check.")]
-    (str "<div class=\"note\"><div class=\"reading\">"
-         "The automatic arm read the skill in <b>" (:loaded auto) "/" (:n auto)
-         "</b> attempts (" (model/fmt-pct (:loaded auto) (:n auto)) "). "
-         "When it read it, <b>" (:loaded-claims auto) "/" (:loaded auto)
-         "</b> runs passed (" (model/fmt-pct (:loaded-claims auto) (:loaded auto)) "). "
-         "The control passed " (model/fmt-pct (:claims control) (:n control))
-         "; the forced arm passed " (model/fmt-pct (:claims forced) (:n forced)) "."
-         (esc extra) "</div></div>")))
+    [:div.note
+     [:div.reading
+      "The automatic arm read the skill in " [:b (:loaded auto) "/" (:n auto)]
+      " attempts (" (model/fmt-pct (:loaded auto) (:n auto)) "). "
+      "When it read it, " [:b (:loaded-claims auto) "/" (:loaded auto)]
+      " runs passed (" (model/fmt-pct (:loaded-claims auto) (:loaded auto)) "). "
+      "The control passed " (model/fmt-pct (:claims control) (:n control))
+      "; the forced arm passed " (model/fmt-pct (:claims forced) (:n forced)) "."
+      extra]]))
 
 (defn- checks-chips [case-def]
   (let [use (get-in case-def [:code :use])
         avoid (get-in case-def [:code :avoid])
         answer (get-in case-def [:answer :any])]
-    (str "<div class=\"checks\">"
-         (when (:behavior case-def)
-           (str "<span class=\"check-chip\"><b>behavior</b> "
-                (esc (str/join " / " (map #(str/join " " %) (:behavior case-def))))
-                "</span>"))
-         (apply str
-                (for [[rule spec] use]
-                  (str "<span class=\"check-chip\"><b>gate</b> <code>"
-                       (esc rule) "</code> ≥ " (esc (or (:min-version spec) "?"))
-                       "</span>")))
-         (when (seq avoid)
-           (str "<span class=\"check-chip\"><b>style</b> " (count avoid)
-                " anti-pattern rules</span>"))
-         (when (seq answer)
-           (str "<span class=\"check-chip\"><b>answer</b> /"
-                (esc (str/join " | " answer)) "/</span>"))
-         (when (seq (:files case-def))
-           (str "<span class=\"check-chip\"><b>files</b> "
-                (esc (str/join ", " (:files case-def))) "</span>"))
-         "</div>")))
+    [:div.checks
+     (when (:behavior case-def)
+       [:span.check-chip [:b "behavior"] " "
+        (str/join " / " (map #(str/join " " %) (:behavior case-def)))])
+     (for [[rule spec] use]
+       [:span.check-chip [:b "gate"] " " [:code rule] " ≥ "
+        (or (:min-version spec) "?")])
+     (when (seq avoid)
+       [:span.check-chip [:b "style"] " " (count avoid)
+        " anti-pattern rules"])
+     (when (seq answer)
+       [:span.check-chip [:b "answer"] " /"
+        (str/join " | " answer) "/"])
+     (when (seq (:files case-def))
+       [:span.check-chip [:b "files"] " "
+        (str/join ", " (:files case-def))])]))
 
 (defn- versions-of [case-def runs]
   (let [declared (vec (or (seq (:versions case-def)) ["default"]))
@@ -1104,92 +1095,91 @@ pre.diff .meta { color: var(--soft); }
 
 (defn- trigger-map [_site case-def runs models]
   (let [versions (versions-of case-def runs)]
-    (str "<div class=\"trigger-map\" style=\"--versions:" (count versions) "\">"
-         "<div class=\"tm-title\">Did the skill load by itself?</div>"
-         "<div class=\"tm-row head\"><div class=\"m\">Model</div>"
-         (apply str (for [v versions]
-                      (str "<div class=\"m\">" (esc v) "</div>")))
-         "</div>"
-         (apply str
-                (for [m models
-                      :let [mrs (filter #(= (:slug m) (:model-slug %)) runs)]
-                      :when (seq mrs)]
-                  (str "<div class=\"tm-row\"><div class=\"m\">"
-                       (esc (model-name m)) "</div>"
-                       (apply str
-                              (for [v versions
-                                    :let [vr (sort-by :run
-                                                      (filter #(and (= :auto (:arm %))
-                                                                    (= v (or (:version %) "default")))
-                                                              mrs))]]
-                                (if (empty? vr)
-                                  "<div class=\"tm-cell\">—</div>"
-                                  (str "<div class=\"tm-cell\">"
-                                       (apply str
-                                              (for [r vr
-                                                    :let [title (str (model-name m) " · " v
-                                                                     " · run " (:run r) " · "
-                                                                     (if (:loaded r) "read" "not read"))]]
-                                                (str "<span class=\"dot"
-                                                     (when (:loaded r) " on")
-                                                     "\" title=\"" (attr title) "\"></span>")))
-                                       " <span>" (count (filter :loaded vr)) "/"
-                                       (count vr) "</span></div>"))))
-                       "</div>")))
-         "<div class=\"tm-legend\"><span><span class=\"dot on\"></span> read SKILL.md</span>"
-         "<span><span class=\"dot\"></span> not read</span></div></div>")))
+    [:div.trigger-map {:style (str "--versions:" (count versions))}
+     [:div.tm-title "Did the skill load by itself?"]
+     [:div.tm-row.head
+      [:div.m "Model"]
+      (for [v versions]
+        [:div.m v])]
+     (for [m models
+           :let [mrs (filter #(= (:slug m) (:model-slug %)) runs)]
+           :when (seq mrs)]
+       [:div.tm-row
+        [:div.m (model-name m)]
+        (for [v versions
+              :let [vr (sort-by :run
+                                (filter #(and (= :auto (:arm %))
+                                              (= v (or (:version %) "default")))
+                                        mrs))]]
+          (if (empty? vr)
+            [:div.tm-cell "—"]
+            [:div.tm-cell
+             (for [r vr
+                   :let [title (str (model-name m) " · " v
+                                    " · run " (:run r) " · "
+                                    (if (:loaded r) "read" "not read"))]]
+               [:span {:class (classes "dot" (when (:loaded r) "on"))
+                       :title title}])
+             " "
+             [:span (count (filter :loaded vr)) "/" (count vr)]]))])
+     [:div.tm-legend
+      [:span [:span.dot.on] " read SKILL.md"]
+      [:span [:span.dot] " not read"]]]))
 
 (defn- task-matrix [_site runs models]
-  (str "<div class=\"table-scroll\"><table class=\"matrix\"><thead><tr><th>Model</th>"
-       "<th>Auto-loaded</th><th>Control</th><th>Auto (all)</th><th>Auto, loaded only</th>"
-       "<th>Forced</th></tr></thead><tbody>"
-       (apply str
-              (for [m models
-                    :let [mrs (filter #(= (:slug m) (:model-slug %)) runs)]
-                    :when (seq mrs)
-                    :let [auto (model/stats (model/by-arm mrs :auto))
-                          control (model/stats (model/by-arm mrs :control))
-                          forced (model/stats (model/by-arm mrs :forced))]]
-                (str "<tr><td class=\"model\">" (esc (model-name m)) "</td>"
-                     "<td>" (stat-cell (:loaded auto) (:n auto)) "</td>"
-                     "<td>" (stat-cell (:claims control) (:n control)
-                                       :timeouts (:timeouts control)) "</td>"
-                     "<td>" (stat-cell (:claims auto) (:n auto)
-                                       :timeouts (:timeouts auto)) "</td>"
-                     "<td>" (loaded-cell auto) "</td>"
-                     "<td>" (stat-cell (:claims forced) (:n forced)
-                                       :timeouts (:timeouts forced)) "</td>"
-                     "</tr>")))
-       "</tbody></table>"))
+  [:div.table-scroll
+   [:table.matrix
+    [:thead
+     [:tr [:th "Model"] [:th "Auto-loaded"] [:th "Control"]
+      [:th "Auto (all)"] [:th "Auto, loaded only"] [:th "Forced"]]]
+    [:tbody
+     (for [m models
+           :let [mrs (filter #(= (:slug m) (:model-slug %)) runs)]
+           :when (seq mrs)
+           :let [auto (model/stats (model/by-arm mrs :auto))
+                 control (model/stats (model/by-arm mrs :control))
+                 forced (model/stats (model/by-arm mrs :forced))]]
+       [:tr
+        [:td.model (model-name m)]
+        [:td (stat-cell (:loaded auto) (:n auto))]
+        [:td (stat-cell (:claims control) (:n control)
+                        :timeouts (:timeouts control))]
+        [:td (stat-cell (:claims auto) (:n auto)
+                        :timeouts (:timeouts auto))]
+        [:td (loaded-cell auto)]
+        [:td (stat-cell (:claims forced) (:n forced)
+                        :timeouts (:timeouts forced))]])]]])
 
 (defn- version-matrix [_site case-def runs models]
   (let [versions (versions-of case-def runs)]
     (when (> (count versions) 1)
-      (str "<div class=\"subhead\">By version</div>"
-           "<div class=\"table-scroll\"><table class=\"matrix compact\"><thead><tr>"
-           "<th>Model</th><th>Version</th><th>Control</th><th>Auto (all)</th>"
-           "<th>Auto, loaded only</th><th>Forced</th></tr></thead><tbody>"
-           (apply str
-                  (for [m models
-                        v versions
-                        :let [mrs (filter #(and (= (:slug m) (:model-slug %))
-                                                (= v (or (:version %) "default")))
-                                          runs)]
-                        :when (seq mrs)
-                        :let [auto (model/stats (model/by-arm mrs :auto))
-                              control (model/stats (model/by-arm mrs :control))
-                              forced (model/stats (model/by-arm mrs :forced))]]
-                    (str "<tr><td class=\"model\">" (esc (model-name m)) "</td>"
-                         "<td class=\"mono-cell\">" (esc v) "</td>"
-                         "<td>" (stat-cell (:claims control) (:n control)
-                                           :timeouts (:timeouts control)) "</td>"
-                         "<td>" (stat-cell (:claims auto) (:n auto)
-                                           :timeouts (:timeouts auto)) "</td>"
-                         "<td>" (loaded-cell auto) "</td>"
-                         "<td>" (stat-cell (:claims forced) (:n forced)
-                                           :timeouts (:timeouts forced)) "</td>"
-                         "</tr>")))
-           "</tbody></table>"))))
+      (list
+       [:div.subhead "By version"]
+       [:div.table-scroll
+        [:table.matrix.compact
+         [:thead
+          [:tr [:th "Model"] [:th "Version"] [:th "Control"]
+           [:th "Auto (all)"] [:th "Auto, loaded only"] [:th "Forced"]]]
+         [:tbody
+          (for [m models
+                v versions
+                :let [mrs (filter #(and (= (:slug m) (:model-slug %))
+                                        (= v (or (:version %) "default")))
+                                  runs)]
+                :when (seq mrs)
+                :let [auto (model/stats (model/by-arm mrs :auto))
+                      control (model/stats (model/by-arm mrs :control))
+                      forced (model/stats (model/by-arm mrs :forced))]]
+            [:tr
+             [:td.model (model-name m)]
+             [:td.mono-cell v]
+             [:td (stat-cell (:claims control) (:n control)
+                             :timeouts (:timeouts control))]
+             [:td (stat-cell (:claims auto) (:n auto)
+                             :timeouts (:timeouts auto))]
+             [:td (loaded-cell auto)]
+             [:td (stat-cell (:claims forced) (:n forced)
+                             :timeouts (:timeouts forced))]])]]]))))
 
 (defn- reading-of [case-def]
   (or (:reading case-def)
@@ -1211,10 +1201,11 @@ pre.diff .meta { color: var(--soft); }
                         :when (seq mrs)]
                     (model/diagnosis (model-name m) mrs (:name case-def)
                                      (versions-of case-def runs)))]
-    (str "<div class=\"note\"><div class=\"reading\"><b>What to look for.</b> "
-         (md/inline->html (reading-of case-def)) "</div>"
-         "<div style=\"margin-top:.45rem\">" (esc (str/join " " diagnosis)) "</div>"
-         "</div>")))
+    [:div.note
+     [:div.reading
+      [:b "What to look for."] " "
+      (h2/raw (md/inline->html (reading-of case-def)))]
+     [:div {:style "margin-top:.45rem"} (str/join " " diagnosis)]]))
 
 (defn- diff-html [diff]
   (when-not (str/blank? diff)
@@ -1227,10 +1218,11 @@ pre.diff .meta { color: var(--soft); }
                               (str/starts-with? line "-") "del"
                               (str/starts-with? line "@@") "hunk")]
                     (if cls
-                      (str "<span class=\"" cls "\">" (esc line) "</span>")
-                      (esc line))))]
-      (str "<details class=\"diff-wrap\"><summary>Diff</summary>"
-           "<pre class=\"diff\">" (str/join "\n" lines) "</pre></details>"))))
+                      [:span {:class cls} line]
+                      line)))]
+      [:details.diff-wrap
+       [:summary "Diff"]
+       [:pre.diff (interpose "\n" lines)]])))
 
 (defn- verdict [run]
   (let [outcome (get-in run [:score :outcome])]
@@ -1247,11 +1239,11 @@ pre.diff .meta { color: var(--soft); }
 
 (defn- answer-card [site run]
   (if-not run
-    ""
+    nil
     (let [[cls label] (verdict run)
           failed (when (seq (:failed run))
-                   (str "<span class=\"ac-failed\">missed "
-                        (esc (str/join ", " (map name (:failed run)))) "</span>"))
+                   [:span.ac-failed "missed "
+                    (str/join ", " (map name (:failed run)))])
           card (cond
                  (:loaded run) "read"
                  (= :auto (:arm run)) "notread"
@@ -1259,48 +1251,46 @@ pre.diff .meta { color: var(--soft); }
           dir (run-dir run)
           artifact (fn [file label*]
                      (a site (fs/path dir file) label*))]
-      (str "<article class=\"answer-card " card "\">"
-           "<div class=\"ac-head\">"
-           "<span class=\"arm-badge " (name (:arm run)) "\">"
-           (esc (model/arm-label (:arm run))) "</span>"
-           (cond
-             (= :control (:arm run)) "<span class=\"load-badge none\">no skill</span>"
-             (= :forced (:arm run)) "<span class=\"load-badge injected\">injected</span>"
-             (:loaded run) "<span class=\"load-badge read\">read SKILL.md</span>"
-             :else "<span class=\"load-badge notread\">not read</span>")
-           "<span class=\"ac-run\">run " (:run run) " · "
-           (esc (or (:version run) "default")) "</span></div>"
-           "<div class=\"ac-result\"><span class=\"verdict " cls "\">" label "</span>"
-           failed "</div>"
-           (if (str/blank? (str (:answer run)))
-             "<p class=\"empty-answer\">No answer — the run produced no final message.</p>"
-             (str "<div class=\"answer-body\">" (md/->html (:answer run)) "</div>"))
-           "<div class=\"ac-foot\">"
-           (artifact "answer.md" "answer.md") " "
-           (artifact "score.json" "score.json") " "
-           (artifact "transcript.jsonl" "transcript") " "
-           (artifact "diff.patch" "diff")
-           "</div>"
-           (diff-html (:diff run))
-           "</article>"))))
+      [:article {:class (classes "answer-card" card)}
+       [:div.ac-head
+        [:span {:class (classes "arm-badge" (name (:arm run)))}
+         (model/arm-label (:arm run))]
+        (cond
+          (= :control (:arm run)) [:span.load-badge.none "no skill"]
+          (= :forced (:arm run)) [:span.load-badge.injected "injected"]
+          (:loaded run) [:span.load-badge.read "read SKILL.md"]
+          :else [:span.load-badge.notread "not read"])
+        [:span.ac-run "run " (:run run) " · "
+         (or (:version run) "default")]]
+       [:div.ac-result
+        [:span {:class (classes "verdict" cls)} label]
+        failed]
+       (if (str/blank? (str (:answer run)))
+         [:p.empty-answer "No answer — the run produced no final message."]
+         [:div.answer-body (h2/raw (md/->html (:answer run)))])
+       [:div.ac-foot
+        (artifact "answer.md" "answer.md") " "
+        (artifact "score.json" "score.json") " "
+        (artifact "transcript.jsonl" "transcript") " "
+        (artifact "diff.patch" "diff")]
+       (diff-html (:diff run))])))
 
 (defn- answer-grid [site case-def runs models]
-  (apply str
-         (for [m models
-               :let [mrs (filter #(= (:slug m) (:model-slug %)) runs)
-                     reps (model/representatives mrs case-def)
-                     auto (model/stats (model/by-arm mrs :auto))]
-               :when (seq mrs)]
-           (str "<div class=\"model-block\"><div class=\"model-block-head\">"
-                "<span class=\"m-name\">" (esc (model-name m)) "</span>"
-                "<span class=\"m-stat\">auto-load " (:loaded auto) "/" (:n auto)
-                " · representative runs, all runs in the ledger</span></div>"
-                "<div class=\"answer-grid\">"
-                (answer-card site (:control reps))
-                (answer-card site (:auto-unloaded reps))
-                (answer-card site (:auto-loaded reps))
-                (answer-card site (:forced reps))
-                "</div></div>"))))
+  (for [m models
+        :let [mrs (filter #(= (:slug m) (:model-slug %)) runs)
+              reps (model/representatives mrs case-def)
+              auto (model/stats (model/by-arm mrs :auto))]
+        :when (seq mrs)]
+    [:div.model-block
+     [:div.model-block-head
+      [:span.m-name (model-name m)]
+      [:span.m-stat "auto-load " (:loaded auto) "/" (:n auto)
+       " · representative runs, all runs in the ledger"]]
+     [:div.answer-grid
+      (answer-card site (:control reps))
+      (answer-card site (:auto-unloaded reps))
+      (answer-card site (:auto-loaded reps))
+      (answer-card site (:forced reps))]]))
 
 (defn- claim-label [run]
   (let [outcome (get-in run [:score :outcome])]
@@ -1325,35 +1315,33 @@ pre.diff .meta { color: var(--soft); }
                :else ["off" "not read"])
         dir (run-dir run)
         run-link (a site (fs/path dir "answer.md") (str (:run run)))]
-    (str "<tr class=\"run-row\" data-model=\"" (attr (:model-slug run))
-         "\" data-arm=\"" (name (:arm run)) "\" data-loaded=\""
-         (if (:loaded run) "yes" "no") "\">"
-         "<td class=\"run-no\">" run-link "</td>"
-         "<td><span class=\"arm-badge sm " (name (:arm run)) "\">"
-         (esc (model/arm-label (:arm run))) "</span></td>"
-         "<td class=\"read-cell " (first read) "\"><span class=\"dot"
-         (when (= "on" (first read)) " on") "\"></span>"
-         (second read) "</td>"
-         "<td><span class=\"outcome\">" (esc (or outcome "?"))
-         "</span><span class=\"claim " claim-cls "\">" claim-text "</span></td>"
-         "<td>" (apply str (map #(str "<span class=\"chk "
-                                      (if (:ok %) "ok" "bad")
-                                      "\" title=\""
-                                      (attr (str (name (:name %)) ": "
-                                                 (if (:ok %) "pass" "fail") " — "
-                                                 (:detail %)))
-                                      "\">" (esc (:label %)) "</span>")
-                                (:checks run)))
-         "</td>"
-         "<td class=\"answer-excerpt\">"
-         (if (str/blank? (str (:answer run)))
-           "—"
-           (esc (model/plain-excerpt (:answer run)))) "</td>"
-         "<td class=\"run-links\">"
-         (a site (fs/path dir "answer.md") "answer") " "
-         (a site (fs/path dir "diff.patch") "diff") " "
-         (a site (fs/path dir "score.json") "score")
-         "</td></tr>")))
+    [:tr.run-row
+     {:data-model (:model-slug run)
+      :data-arm (name (:arm run))
+      :data-loaded (if (:loaded run) "yes" "no")}
+     [:td.run-no run-link]
+     [:td [:span {:class (classes "arm-badge sm" (name (:arm run)))}
+           (model/arm-label (:arm run))]]
+     [:td {:class (classes "read-cell" (first read))}
+      [:span {:class (classes "dot" (when (= "on" (first read)) "on"))}]
+      (second read)]
+     [:td [:span.outcome (or outcome "?")]
+      [:span {:class (classes "claim" claim-cls)} claim-text]]
+     [:td
+      (for [check (:checks run)]
+        [:span {:class (classes "chk" (if (:ok check) "ok" "bad"))
+                :title (str (name (:name check)) ": "
+                            (if (:ok check) "pass" "fail") " — "
+                            (:detail check))}
+         (:label check)])]
+     [:td.answer-excerpt
+      (if (str/blank? (str (:answer run)))
+        "—"
+        (model/plain-excerpt (:answer run)))]
+     [:td.run-links
+      (a site (fs/path dir "answer.md") "answer") " "
+      (a site (fs/path dir "diff.patch") "diff") " "
+      (a site (fs/path dir "score.json") "score")]]))
 
 (defn- ledger [site case-def runs models]
   (let [versions (versions-of case-def runs)
@@ -1364,54 +1352,62 @@ pre.diff .meta { color: var(--soft); }
                      :let [vrs (filter #(= v (or (:version %) "default")) mrs)]
                      :when (seq vrs)]
                  [m v vrs])]
-    (str "<details class=\"ledger\"><summary>All " (count runs)
-         " runs · open the ledger</summary>"
-         "<p class=\"ledger-help\">Checks: B behavior · G gate · A answer · "
-         "S style · F files. Green = pass, red = fail. Filters in the sidebar "
-         "apply here.</p>"
-         (apply str
-                (for [[m v vrs] groups
-                      :let [ordered (sort-by (juxt #(case (:arm %)
-                                                      :control 0 :auto 1 :forced 2 3)
-                                                   :run)
-                                             vrs)]]
-                  (str "<details class=\"ledger-group\"><summary>"
-                       (esc (model-name m)) " · " (esc v) " · " (count vrs)
-                       " runs</summary><div class=\"table-scroll\"><table class=\"runs\">"
-                       "<thead><tr><th>#</th><th>Arm</th><th>Read</th><th>Result</th>"
-                       "<th>Checks</th><th>Answer</th><th>Artifacts</th></tr></thead><tbody>"
-                       (apply str (map #(ledger-row site %) ordered))
-                       "</tbody></table></div></details>")))
-         "</details>")))
+    [:details.ledger
+     [:summary "All " (count runs) " runs · open the ledger"]
+     [:p.ledger-help "Checks: B behavior · G gate · A answer · "
+      "S style · F files. Green = pass, red = fail. Filters in the sidebar "
+      "apply here."]
+     (for [[m v vrs] groups
+           :let [ordered (sort-by (juxt #(case (:arm %)
+                                           :control 0 :auto 1 :forced 2 3)
+                                        :run)
+                                  vrs)]]
+       [:details.ledger-group
+        [:summary (model-name m) " · " v " · " (count vrs) " runs"]
+        [:div.table-scroll
+         [:table.runs
+          [:thead
+           [:tr [:th "#"] [:th "Arm"] [:th "Read"] [:th "Result"]
+            [:th "Checks"] [:th "Answer"] [:th "Artifacts"]]]
+          [:tbody (map #(ledger-row site %) ordered)]]]])]))
 
 (defn- task-section [site case-def runs models]
   (let [crs (filter #(= (:name case-def) (:case %)) runs)
         versions (versions-of case-def crs)]
     (when (seq crs)
-      (str "<section class=\"task-section\" id=\"task-" (attr (:name case-def)) "\">"
-           "<div class=\"task-head\"><div><div class=\"eyebrow\">Task · "
-           (esc (:skill case-def)) "</div><h3>" (esc (:name case-def))
-           "</h3></div><div class=\"task-meta\">"
-           (if (seq (:versions case-def))
-             (esc (str/join ", " versions))
-             "single fixture")
-           "<br>" (or (:runs case-def) 1) " runs per cell · temp "
-           (esc (or (:temperature case-def) "—")) "</div></div>"
-           "<p class=\"claim\">" (esc (:claim case-def)) "</p>"
-           "<div class=\"skill-links\">"
-           (a site (case-file case-def) "case.edn") " · "
-           (a site (readme-file case-def) "readme.md")
-           "</div>"
-           "<div class=\"prompt\"><div class=\"p-label\">Task prompt</div>"
-           "<div class=\"p-body\">" (md/->html (:prompt case-def)) "</div></div>"
-           (checks-chips case-def)
-           (trigger-map site case-def crs models)
-           (task-matrix site crs models)
-           (or (version-matrix site case-def crs models) "")
-           (task-note site case-def crs models)
-           (answer-grid site case-def crs models)
-           (ledger site case-def crs models)
-           "</section>"))))
+      [:section.task-section {:id (str "task-" (:name case-def))}
+       [:div.task-head
+        [:div
+         [:div.eyebrow "Task · " (:skill case-def)]
+         [:h3 (:name case-def)]]
+        [:div.task-meta
+         (if (seq (:versions case-def))
+           (str/join ", " versions)
+           "single fixture")
+         [:br]
+         (or (:runs case-def) 1) " runs per cell · temp "
+         (or (:temperature case-def) "—")]]
+       [:p.claim (:claim case-def)]
+       [:div.skill-links
+        (a site (case-file case-def) "case.edn") " · "
+        (a site (readme-file case-def) "readme.md")]
+       [:div.prompt
+        [:div.p-label "Task prompt"]
+        [:div.p-body (h2/raw (md/->html (:prompt case-def)))]]
+       (checks-chips case-def)
+       (trigger-map site case-def crs models)
+       (task-matrix site crs models)
+       (version-matrix site case-def crs models)
+       (task-note site case-def crs models)
+       (answer-grid site case-def crs models)
+       (ledger site case-def crs models)])))
+
+(defn- brand [site overview]
+  (let [content (list [:span.brand-mark]
+                      [:span [:b "Clojure skills"] [:span "benchmark"]])]
+    (if (:links? site)
+      [:a.brand {:href overview} content]
+      [:span.brand content])))
 
 (defn- sidebar [site opts]
   (let [current (:skill opts)
@@ -1424,133 +1420,128 @@ pre.diff .meta { color: var(--soft); }
         method (if skill-page? "../index.html#method" "#method")
         skills (:skills site)
         models (:models site)]
-    (str "<aside class=\"sidebar\">"
-         (if (:links? site)
-           (str "<a class=\"brand\" href=\"" (attr overview) "\">")
-           "<span class=\"brand\">")
-         "<span class=\"brand-mark\"></span>"
-         "<span><b>Clojure skills</b><span>benchmark</span></span>"
-         (if (:links? site) "</a>" "</span>")
-         "<div class=\"nav\"><div class=\"nav-title\">Report</div>"
-         (if (:links? site)
-           (str "<a href=\"" (attr overview) "\">Overview</a>")
-           "<span>Overview</span>")
-         (apply str
-                (for [s skills
-                      :let [active? (= s current)]]
-                  (str (a site (fs/path base "skills" (str s ".html"))
-                          (esc s)
-                          (str " class=\"" (if active? "active" "") "\""))
-                       (when (and skill-page? active?)
-                         (apply str
-                                (for [c (filter #(= s (:skill %)) (:ordered-cases site))]
-                                  (if (:links? site)
-                                    (str "<a class=\"sub\" href=\"#task-"
-                                         (attr (:name c)) "\">"
-                                         (esc (:name c)) "</a>")
-                                    (str "<span class=\"sub\">"
-                                         (esc (:name c)) "</span>"))))))))
-         (when (and (:combined? site)
-                    (not skill-page?)
-                    (seq models))
-           (str "<div class=\"nav-title\">Model reports</div>"
-                (apply str
-                       (for [m models
-                             :let [target (fs/path (:dir m) "index.html")]
-                             :when (not= (str (:dir m)) (str base))]
-                         (a site target (esc (model-name m)))))))
-         (if (:links? site)
-           (str "<a href=\"" (attr method) "\">Method &amp; caveats</a>")
-           "<span>Method &amp; caveats</span>")
-         "</div>"
-         (when skill-page?
-           (str "<div class=\"filter-head\">Run ledger</div>"
-                (when (and (:combined? site)
-                           (> (count (distinct (map :model-slug skill-runs))) 1))
-                  (str "<div class=\"filter-head\">Model</div>"
-                       "<div class=\"filter-group\">"
-                       "<button class=\"filter-btn active\" data-group=\"model\" data-value=\"all\">All</button>"
-                       (apply str
-                              (for [m models
-                                    :when (some #(= (:slug m) (:model-slug %))
-                                                skill-runs)]
-                                (str "<button class=\"filter-btn\" data-group=\"model\" data-value=\""
-                                     (attr (:slug m)) "\">"
-                                     (esc (model-name m)) "</button>")))
-                       "</div>"))
-                "<div class=\"filter-group\">"
-                "<button class=\"filter-btn active\" data-group=\"arm\" data-value=\"all\">All arms</button>"
-                "<button class=\"filter-btn\" data-group=\"arm\" data-value=\"auto\">Auto</button>"
-                "<button class=\"filter-btn\" data-group=\"arm\" data-value=\"forced\">Forced</button>"
-                "<button class=\"filter-btn\" data-group=\"arm\" data-value=\"control\">Control</button>"
-                "</div>"
-                "<div class=\"filter-group\">"
-                "<button class=\"filter-btn active\" data-group=\"loaded\" data-value=\"all\">Any read state</button>"
-                "<button class=\"filter-btn\" data-group=\"loaded\" data-value=\"yes\">Read</button>"
-                "<button class=\"filter-btn\" data-group=\"loaded\" data-value=\"no\">Not read</button>"
-                "</div>"
-                "<div id=\"filter-count\" class=\"filter-count\">"
-                (count skill-runs) " runs shown</div>"
-                "<button class=\"filter-reset\">Reset filters</button>"))
-         "<div class=\"nav-foot\">"
-         (esc (str/join " · " (map model-name models))) "<br>"
-         (count (:runs site)) " runs · " (esc (agent-label site)) "<br>"
-         (when (:combined-dir site)
-           (a site (fs/path (:combined-dir site) "index.html") "Combined"))
-         "</div></aside>")))
+    [:aside.sidebar
+     (brand site overview)
+     [:div.nav
+      [:div.nav-title "Report"]
+      (if (:links? site)
+        [:a {:href overview} "Overview"]
+        [:span "Overview"])
+      (for [s skills
+            :let [active? (= s current)]]
+        (list
+         (a site (fs/path base "skills" (str s ".html")) s
+            {:class (when active? "active")})
+         (when (and skill-page? active?)
+           (for [c (filter #(= s (:skill %)) (:ordered-cases site))]
+             (if (:links? site)
+               [:a.sub {:href (str "#task-" (:name c))} (:name c)]
+               [:span.sub (:name c)])))))
+      (when (and (:combined? site)
+                 (not skill-page?)
+                 (seq models))
+        (list
+         [:div.nav-title "Model reports"]
+         (for [m models
+               :let [target (fs/path (:dir m) "index.html")]
+               :when (not= (str (:dir m)) (str base))]
+           (a site target (model-name m)))))
+      (if (:links? site)
+        [:a {:href method} "Method & caveats"]
+        [:span "Method & caveats"])]
+     (when skill-page?
+       (list
+        [:div.filter-head "Run ledger"]
+        (when (and (:combined? site)
+                   (> (count (distinct (map :model-slug skill-runs))) 1))
+          (list
+           [:div.filter-head "Model"]
+           [:div.filter-group
+            [:button.filter-btn.active {:data-group "model" :data-value "all"} "All"]
+            (for [m models
+                  :when (some #(= (:slug m) (:model-slug %))
+                              skill-runs)]
+              [:button.filter-btn {:data-group "model" :data-value (:slug m)}
+               (model-name m)])]))
+        [:div.filter-group
+         [:button.filter-btn.active {:data-group "arm" :data-value "all"} "All arms"]
+         [:button.filter-btn {:data-group "arm" :data-value "auto"} "Auto"]
+         [:button.filter-btn {:data-group "arm" :data-value "forced"} "Forced"]
+         [:button.filter-btn {:data-group "arm" :data-value "control"} "Control"]]
+        [:div.filter-group
+         [:button.filter-btn.active {:data-group "loaded" :data-value "all"}
+          "Any read state"]
+         [:button.filter-btn {:data-group "loaded" :data-value "yes"} "Read"]
+         [:button.filter-btn {:data-group "loaded" :data-value "no"} "Not read"]]
+        [:div#filter-count.filter-count (count skill-runs) " runs shown"]
+        [:button.filter-reset "Reset filters"]))
+     [:div.nav-foot
+      (str/join " · " (map model-name models))
+      [:br]
+      (count (:runs site)) " runs · " (agent-label site)
+      [:br]
+      (when (:combined-dir site)
+        (a site (fs/path (:combined-dir site) "index.html") "Combined"))]]))
 
 (defn- footer [site]
   (let [models (:models site)
         rel (str (fs/relativize (fs/absolutize (:root site))
                                 (fs/absolutize (:base site))))
         source (if (str/starts-with? rel "..") "the results tree" rel)]
-    (str "<footer class=\"footer\"><span>Generated from "
-         (esc source)
-         " · " (count (:runs site)) " runs</span><span>"
-         (if (:combined? site)
-           (str/join " · "
-                     (for [m models
-                           :let [target (fs/path (:dir m) "index.html")]
-                           :when (not= (str (:dir m)) (str (:base site)))]
-                       (a site target (esc (model-name m)))))
-           (if (= :skill (:page site))
-             (a site (fs/path (:base site) "index.html") "Overview")
-             ""))
-         (when (and (not (:combined? site)) (:combined-dir site))
-           (str " · " (a site (fs/path (:combined-dir site) "index.html") "Combined")))
-         "</span></footer>")))
+    [:footer.footer
+     [:span "Generated from " source " · " (count (:runs site)) " runs"]
+     [:span
+      (if (:combined? site)
+        (interpose " · "
+                   (for [m models
+                         :let [target (fs/path (:dir m) "index.html")]
+                         :when (not= (str (:dir m)) (str (:base site)))]
+                     (a site target (model-name m))))
+        (if (= :skill (:page site))
+          (a site (fs/path (:base site) "index.html") "Overview")
+          ""))
+      (when (and (not (:combined? site)) (:combined-dir site))
+        (list " · " (a site (fs/path (:combined-dir site) "index.html") "Combined")))]]))
 
-(defn- page [site opts content]
-  (str "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n"
-       "<meta charset=\"utf-8\">\n"
-       "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
-       "<title>" (esc (:title opts)) "</title>\n<style>" css "</style>\n</head>\n"
-       "<body>\n<div class=\"shell\">\n"
-       (sidebar site opts) "\n<main>\n" content "\n</main>\n</div>\n"
-       "<script>" script "</script>\n</body>\n</html>\n"))
+(defn- page [site opts & content]
+  (str "<!DOCTYPE html>\n"
+       (h2/html
+        [:html {:lang "en"}
+         [:head
+          [:meta {:charset "utf-8"}]
+          [:meta {:name "viewport"
+                  :content "width=device-width, initial-scale=1"}]
+          [:title (:title opts)]
+          [:style (h2/raw css)]]
+         [:body
+          [:div.shell
+           (sidebar site opts)
+           [:main content]]
+          [:script (h2/raw script)]]])
+       "\n"))
 
 (defn- overview-header [site]
   (let [combined? (:combined? site)
         model (first (:models site))]
-    (str "<header class=\"hero\">"
-         "<div class=\"eyebrow\">"
-         (if combined?
-           "Benchmark report · trigger &amp; effect"
-           (str "Model report · " (esc (:label model))))
-         "</div>"
-         "<h1>" (if combined? "Do the skills load themselves?"
-                    "One model, every skill, every task") "</h1>"
-         "<p class=\"lede\">"
-         (if combined?
-           (str "A skill only helps if the agent finds it. Each task runs in three arms: "
-                "<strong>control</strong> (no skill), <strong>auto</strong> (the skill is "
-                "available and the agent decides), and <strong>forced</strong> (the skill "
-                "is injected). The report groups every run by skill, then task, and shows "
-                "the answer next to the read event.")
-           (str "The same report as the combined page, filtered to one model. It answers "
-                "a narrower question: with this model, where did a skill load by itself, "
-                "and what changed when it did?"))
-         "</p>" (meta-strip site) "</header>")))
+    [:header.hero
+     [:div.eyebrow
+      (if combined?
+        "Benchmark report · trigger & effect"
+        (str "Model report · " (:label model)))]
+     [:h1 (if combined?
+            "Do the skills load themselves?"
+            "One model, every skill, every task")]
+     [:p.lede
+      (if combined?
+        (list "A skill only helps if the agent finds it. Each task runs in three arms: "
+              [:strong "control"] " (no skill), "
+              [:strong "auto"] " (the skill is available and the agent decides), and "
+              [:strong "forced"] " (the skill is injected). The report groups every "
+              "run by skill, then task, and shows the answer next to the read event.")
+        (str "The same report as the combined page, filtered to one model. It answers "
+             "a narrower question: with this model, where did a skill load by itself, "
+             "and what changed when it did?"))]
+     (meta-strip site)]))
 
 (defn- method-section [site]
   (let [runs (:runs site)
@@ -1585,48 +1576,52 @@ pre.diff .meta { color: var(--soft); }
                             "working tree, not a tag."))
 
                  :always (conj "Small sample: three runs per cell are evidence, not a significance test."))]
-    (str "<section class=\"section\" id=\"method\">"
-         "<div class=\"section-head\"><div class=\"eyebrow\">Method</div>"
-         "<h2>How to read the numbers</h2>"
-         "<p class=\"section-desc\">The report is an evidence table, not a leaderboard. "
-         "Three runs per cell at temperature 1.0 are a sample, not a significance test.</p></div>"
-         "<div class=\"method-grid\">"
-         "<div class=\"panel\"><h3>Arms</h3><ul>"
-         "<li><b>Control</b> — no skill is visible. It answers “what would the model do anyway?”</li>"
-         "<li><b>Auto</b> — the skill is installed; the agent decides whether to open it. "
-         "This is the experience a user gets.</li>"
-         "<li><b>Forced</b> — the skill body is injected, so loading is guaranteed. "
-         "It is the ceiling for “the skill was read”.</li></ul></div>"
-         "<div class=\"panel\"><h3>Claim pass</h3>"
-         "<p>A run passes when it completes and every check the task defines passes: "
-         "behavior, gate, answer, style, files. A timeout is a failed attempt, not a "
-         "wrong answer.</p><p style=\"margin-top:.5rem\">The overview bars use attempts "
-         "as the denominator. The per-task table also shows the loaded-only denominator, "
-         "because that is where the skill actually had a chance to act.</p></div>"
-         "<div class=\"panel\"><h3>Limits</h3><ul>"
-         (apply str (for [line limits] (str "<li>" (esc line) "</li>")))
-         "</ul></div></div>"
-         "<div class=\"source-links\"><b>Run metadata</b><ul style=\"margin:.3rem 0 0 1rem;padding:0\">"
-         (apply str
-                (for [m (:models site)
-                      :let [meta (model-meta m)]]
-                  (str "<li>" (esc (:label m)) ": "
-                       (a site (fs/path (:dir m) "meta.json")
-                          (esc (str (:slug m) "/meta.json")))
-                       " · harness " (esc (subs (str (or (:harness-commit meta) "?"))
-                                                0 (min 10 (count (str (or (:harness-commit meta) "?"))))))
-                       (when (:dirty meta) " · dirty tree") "</li>")))
-         "</ul>Data: "
-         (a site (fs/path (:root site) "bench" "readme.md") "bench/readme.md")
-         (apply str
-                (for [case-def (:ordered-cases site)]
-                  (str " · " (a site (case-file case-def)
-                                (str (esc (:name case-def)) "/case.edn")))))
-         (apply str
-                (for [skill (:skills site)]
-                  (str " · " (a site (skill-file site skill)
-                                (str (esc skill) "/SKILL.md")))))
-         "</div></section>")))
+    [:section#method.section
+     [:div.section-head
+      [:div.eyebrow "Method"]
+      [:h2 "How to read the numbers"]
+      [:p.section-desc "The report is an evidence table, not a leaderboard. "
+       "Three runs per cell at temperature 1.0 are a sample, not a significance test."]]
+     [:div.method-grid
+      [:div.panel
+       [:h3 "Arms"]
+       [:ul
+        [:li [:b "Control"] " — no skill is visible. It answers “what would the model do anyway?”"]
+        [:li [:b "Auto"] " — the skill is installed; the agent decides whether to open it. "
+         "This is the experience a user gets."]
+        [:li [:b "Forced"] " — the skill body is injected, so loading is guaranteed. "
+         "It is the ceiling for “the skill was read”."]]]
+      [:div.panel
+       [:h3 "Claim pass"]
+       [:p "A run passes when it completes and every check the task defines passes: "
+        "behavior, gate, answer, style, files. A timeout is a failed attempt, not a "
+        "wrong answer."]
+       [:p {:style "margin-top:.5rem"} "The overview bars use attempts "
+        "as the denominator. The per-task table also shows the loaded-only denominator, "
+        "because that is where the skill actually had a chance to act."]]
+      [:div.panel
+       [:h3 "Limits"]
+       [:ul (for [line limits] [:li line])]]]
+     [:div.source-links
+      [:b "Run metadata"]
+      [:ul {:style "margin:.3rem 0 0 1rem;padding:0"}
+       (for [m (:models site)
+             :let [meta (model-meta m)]]
+         [:li (:label m) ": "
+          (a site (fs/path (:dir m) "meta.json")
+             (str (:slug m) "/meta.json"))
+          " · harness "
+          (subs (str (or (:harness-commit meta) "?"))
+                0 (min 10 (count (str (or (:harness-commit meta) "?")))))
+          (when (:dirty meta) " · dirty tree")])]
+      "Data: "
+      (a site (fs/path (:root site) "bench" "readme.md") "bench/readme.md")
+      (for [case-def (:ordered-cases site)]
+        (list " · " (a site (case-file case-def)
+                       (str (:name case-def) "/case.edn"))))
+      (for [skill (:skills site)]
+        (list " · " (a site (skill-file site skill)
+                       (str skill "/SKILL.md"))))]]))
 
 (defn render-overview
   "The overview page for a site: combined, or one model."
@@ -1638,17 +1633,18 @@ pre.diff .meta { color: var(--soft); }
                 "Clojure skills benchmark"
                 (str (model-name model) " — Clojure skills benchmark"))]
     (page site {:page :overview :title title}
-          (str (overview-header site)
-               "<section class=\"section\" id=\"overview\">"
-               (finding site) (kpis site)
-               "<div class=\"overview-grid\">" (arm-chart site) (how-to-read) "</div>"
-               "<div class=\"section-head\" style=\"margin-top:2.4rem\">"
-               "<div class=\"eyebrow\">Skills</div><h2>Skills at a glance</h2></div>"
-               (skill-cards site)
-               (when combined? (model-comparison site))
-               "</section>"
-               (method-section site)
-               (footer site)))))
+          (overview-header site)
+          [:section.section {:id "overview"}
+           (finding site)
+           (kpis site)
+           [:div.overview-grid (arm-chart site) (how-to-read)]
+           [:div.section-head {:style "margin-top:2.4rem"}
+            [:div.eyebrow "Skills"]
+            [:h2 "Skills at a glance"]]
+           (skill-cards site)
+           (when combined? (model-comparison site))]
+          (method-section site)
+          (footer site))))
 
 (defn render-skill
   "One skill page: all its tasks, all page models, answer cards, ledger."
@@ -1663,8 +1659,8 @@ pre.diff .meta { color: var(--soft); }
                          (str skill " — Clojure skills benchmark")
                          (str skill " — " (model-name (first (:models site)))
                               " — Clojure skills benchmark"))}
-          (str (skill-header site skill runs)
-               (per-model-table site skill runs)
-               (skill-reading site skill runs)
-               (apply str (map #(task-section site % runs models) cases))
-               (footer site)))))
+          (skill-header site skill runs)
+          (per-model-table site skill runs)
+          (skill-reading site skill runs)
+          (map #(task-section site % runs models) cases)
+          (footer site))))

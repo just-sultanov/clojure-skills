@@ -156,6 +156,7 @@ replay
 </tr>
 </tbody>
 </table>
+</div>
 <div>
 <div>
 The automatic arm read the skill in
@@ -186,7 +187,7 @@ rewrite-antipatterns
 </div>
 </div>
 <p>
-Rewrites the eleven anti-patterns to the replacement table&#39;s forms without changing behavior.
+Rewrites the eleven anti-patterns to the replacement table&apos;s forms without changing behavior.
 </p>
 <div>
 case.edn · readme.md
@@ -339,6 +340,7 @@ replay
 </tr>
 </tbody>
 </table>
+</div>
 <div>
 <div>
 <b>

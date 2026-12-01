@@ -89,7 +89,7 @@ Skill · 6 runs · replay
 clojure-versions
 </h1>
 <p>
-Clojure version features and upgrades — use when checking whether a form is available in the project&#39;s Clojure or JDK version, when using 1.12 interop or 1.13 alpha destructuring, or when planning an upgrade.
+Clojure version features and upgrades — use when checking whether a form is available in the project&apos;s Clojure or JDK version, when using 1.12 interop or 1.13 alpha destructuring, or when planning an upgrade.
 </p>
 <div>
 SKILL.md · Overview · replay skill page · gate-config · review-trap
@@ -161,6 +161,7 @@ replay
 </tr>
 </tbody>
 </table>
+</div>
 <div>
 <div>
 The automatic arm read the skill in
@@ -394,6 +395,7 @@ replay
 </tr>
 </tbody>
 </table>
+</div>
 <div>
 By version
 </div>
@@ -526,6 +528,7 @@ replay
 </tr>
 </tbody>
 </table>
+</div>
 <div>
 <div>
 <b>
@@ -1217,6 +1220,7 @@ replay
 </tr>
 </tbody>
 </table>
+</div>
 <div>
 <div>
 <b>
