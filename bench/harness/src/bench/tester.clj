@@ -2,11 +2,12 @@
   "Test the harness, not a skill: the unit suites for ordering, loading and
   scoring, then every canned run under bench/canned replayed through the
   real runner and scorer and compared with its expected score.json, and
-  the aggregate report compared with the golden in _report/. No model, no
-  key; the same ~/.m2 cache serves the behavior checks.
+  the aggregate report tree compared with the golden in _report/. No model,
+  no key; the same ~/.m2 cache serves the behavior checks.
 
-  --update regenerates expected/score.json and _report/report.md after a
-  deliberate change; review the diff before committing it."
+  --update regenerates expected/score.json and the _report tree (index.md,
+  index.html, and skills/*.html) after a deliberate change; review the diff
+  before committing it."
   (:require [babashka.fs :as fs]
             [bench.adapter-test]
             [bench.case :as case*]
@@ -22,7 +23,6 @@
             [bench.util-test]
             [bench.version-test]
             [clojure.edn :as edn]
-            [clojure.string :as str]
             [clojure.test :as t]))
 
 (defn- unit-tests
@@ -68,6 +68,32 @@
   [expected-file produced]
   (let [expected (u/json-read expected-file)]
     (= expected produced)))
+
+(defn- report-files
+  "The files a report root owns: index.md, index.html, and its skill pages."
+  [dir]
+  (let [dir (fs/path dir)
+        index (fs/path dir "index.md")
+        html (fs/path dir "index.html")
+        skills (fs/path dir "skills")]
+    (->> (concat (when (fs/exists? index) ["index.md"])
+                 (when (fs/exists? html) ["index.html"])
+                 (when (fs/exists? skills)
+                   (for [f (fs/glob (str skills) "*.html")]
+                     (str "skills/" (fs/file-name f)))))
+         sort
+         vec)))
+
+(defn- tree-files
+  "Every regular file under dir, relative to it; the golden tree must not
+  hide a stale page next to the expected ones."
+  [dir]
+  (let [dir (fs/path dir)]
+    (->> (fs/glob (str dir) "**" {:hidden false})
+         (filter fs/regular-file?)
+         (map #(str (fs/relativize dir %)))
+         sort
+         vec)))
 
 (defn -main
   [& args]
@@ -131,22 +157,36 @@
                                             :condition (:condition (:spec e))
                                             :run (or (:run (:spec e)) 1)})
                                    es)})
-      (let [text (report/write! root results)
-            golden (fs/path (u/canned-dir root) "_report" "report.md")]
+      (let [index (report/write! root results {:links? false})
+            produced (fs/parent index)
+            golden (fs/path (u/canned-dir root) "_report")
+            produced-files (report-files produced)
+            golden-files (tree-files golden)]
         (if update
-          (do (fs/create-dirs (fs/parent golden))
-              (spit (str golden) text)
-              (println "generated _report/report.md"))
-          (if (and (fs/exists? golden) (= (str/trim (slurp (str golden))) (str/trim text)))
-            (println "ok        golden report.md")
-            (do (println "FAIL      golden report.md"
+          (do (when (fs/exists? golden) (fs/delete-tree golden))
+              (fs/create-dirs golden)
+              (doseq [rel produced-files]
+                (let [from (fs/path produced rel)
+                      to (fs/path golden rel)]
+                  (fs/create-dirs (fs/parent to))
+                  (fs/copy from to)))
+              (println "generated _report report tree"))
+          (if (and (= produced-files golden-files)
+                   (every? #(= (slurp (str (fs/path produced %)))
+                               (slurp (str (fs/path golden %))))
+                           produced-files))
+            (println "ok        golden report tree")
+            (do (println "FAIL      golden report tree"
                          (if (fs/exists? golden) "differs" "is missing")
                          "(run with --update, then review)")
-                (when (fs/exists? golden)
-                  (println "--- expected (golden) ---")
-                  (println (slurp (str golden)))
-                  (println "--- produced ---")
-                  (println text))
+                (println "  produced:" (pr-str produced-files))
+                (println "  golden:  " (pr-str golden-files))
+                (doseq [rel produced-files
+                        :when (fs/exists? (fs/path golden rel))
+                        :let [a (slurp (str (fs/path produced rel)))
+                              b (slurp (str (fs/path golden rel)))]
+                        :when (not= a b)]
+                  (println "  differs:" rel))
                 (swap! fails inc)))))
       (fs/delete-tree tmp)
       (if (pos? @fails)

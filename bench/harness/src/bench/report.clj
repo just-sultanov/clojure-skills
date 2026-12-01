@@ -1,15 +1,19 @@
 (ns bench.report
-  "Aggregate the runs under a results directory into summary.json and
-  render report.md: a table per case with the run mode next to every cell,
-  per-rule code counts by condition, the representative run's answer and
-  diff in a details block, and per skill the trigger rate next to the
-  effect so a reader can tell 'the skill caused it' from 'the model would
-  have done it anyway'."
+  "Aggregate the runs under a results directory into summary.json and a
+  report tree: index.html, index.md, and skills/<skill>.html. The report
+  groups every run by skill then task, shows whether the agent read SKILL.md,
+  what it answered, and which checks it missed. Several results directories
+  combine into one root: the combined pages sit in the parent of the per-model
+  directories, and each model keeps its own copy under its directory."
   (:require [babashka.fs :as fs]
             [bench.case :as case*]
+            [bench.report.html :as html]
+            [bench.report.markdown]
+            [bench.report.model :as model]
             [bench.util :as u]
-            [bench.version :as version]
             [clojure.string :as str]))
+
+;; --- collection ---------------------------------------------------------
 
 (defn- run-attempts
   "One entry per run under runs/<case>/<version>/<condition>/<n>; anything
@@ -36,18 +40,16 @@
          :diff (when (fs/exists? diff-file) (slurp (str diff-file)))}))))
 
 (defn collect
-  "Every run under the results directory."
+  "Every run under the results directory, annotated with its checks and
+  claim. The arm is added when the case definitions are known."
   [results-dir]
-  (vec (run-attempts results-dir)))
+  (mapv model/evaluate (run-attempts results-dir)))
+
+;; --- summary.json -------------------------------------------------------
 
 (defn- behavior-pass? [score]
   (when (some? (:behavior score))
     (boolean (and (seq (:behavior score)) (every? :pass (:behavior score))))))
-
-(defn- clean-code? [score]
-  (let [{:keys [use avoid]} (:code score)]
-    (and (every? #(not (:violated %)) (vals avoid))
-         (every? #(not= "illegal" (:status %)) (vals use)))))
 
 (defn- answer-pass? [score]
   (boolean (get-in score [:answer :pass])))
@@ -55,42 +57,13 @@
 (defn- files-ok? [score]
   (and (seq (:files score)) (every? :identical (vals (:files score)))))
 
-(defn- gate-measured?
-  "Does the run carry the version expectation? Results scored before the key
-  existed cannot say whether the gate was met, so they stay out of the
-  denominator instead of reading as a miss."
-  [score]
-  (let [use (get-in score [:code :use])]
-    (and (seq use) (every? #(contains? % :met) (vals use)))))
-
-(defn- gate-met?
-  "Every :use rule of the run met the version's expectation: the form on a
-  version that has it, nothing on a version that does not."
-  [score]
-  (and (gate-measured? score)
-       (every? #(true? (:met %)) (vals (get-in score [:code :use])))))
-
-(defn- gate-exercised?
-  "Does the run either reach the minimum of a :use rule or break the gate
-  below it? A below-minimum run that leaves the form out only shows what the
-  rule expects everywhere; a below-minimum run that uses the form is the
-  illegal match the version skill exists to prevent, so it must enter the
-  denominator."
-  [case-def version score]
-  (let [rules (vals (get-in case-def [:code :use]))
-        illegal? (some #(= "illegal" (:status %))
-                       (vals (get-in score [:code :use])))]
-    (and (seq rules)
-         (gate-measured? score)
-         (or illegal?
-             (some #(version/at-least? version (:min-version %)) rules)))))
-
 (defn summarize
-  "One summary entry per cell: attempts, completed runs, behavior passes,
-  timeouts, per-rule counts over the completed runs, and whether the skill
-  was loaded — taken from the events, never from the raw transcript. A
-  timed-out run still has a read event, so the skill-loaded count covers
-  every attempt; the other evidence counts only completed runs."
+  "One summary entry per cell: attempts, completed runs, claim passes,
+  behavior passes, timeouts, per-rule counts over completed runs, and whether
+  the skill was loaded. A timed-out run still has a read event, so the
+  skill-loaded count covers every attempt; the evidence counts only completed
+  runs. `:claim-passes` requires a completed run and every check the case
+  defines; `:claim-assessed` counts runs that carry at least one check."
   [collected]
   (->> collected
        (group-by (juxt :case :version :condition))
@@ -101,7 +74,8 @@
                      has-behavior? (some (comp some? :behavior) completed)
                      has-answer? (some (comp some? :answer) completed)
                      has-files? (some (comp seq :files) completed)
-                     has-condition? (some (comp some? :condition) scores)
+                     has-loaded? (or (some #(contains? % :skill-loaded) scores)
+                                     (some (comp some? :condition) scores))
                      use-rules (distinct (mapcat #(keys (get-in % [:code :use])) completed))
                      avoid-rules (distinct (mapcat #(keys (get-in % [:code :avoid])) completed))]
                  {:case case-name
@@ -110,11 +84,13 @@
                   :mode (some :mode scores)
                   :runs (count rs)
                   :completed (count completed)
+                  :claim-passes (count (filter #(true? (:claim %)) rs))
+                  :claim-assessed (count (filter #(seq (:checks %)) rs))
                   :behavior-passes (when has-behavior?
                                      (count (filter behavior-pass? completed)))
                   :timeouts (count (filter #(= "timeout" (:outcome %)) scores))
                   :errors (count (filter #(= "error" (:outcome %)) scores))
-                  :skill-loaded (when has-condition?
+                  :skill-loaded (when has-loaded?
                                   (count (filter :skill-loaded scores)))
                   :answer-passes (when has-answer?
                                    (count (filter answer-pass? completed)))
@@ -124,207 +100,18 @@
                                          [re {:used (count (filter #(= "used" (get-in % [:code :use re :status])) completed))
                                               :illegal (count (filter #(= "illegal" (get-in % [:code :use re :status])) completed))
                                               :unused (count (filter #(= "unused" (get-in % [:code :use re :status])) completed))
-                                              :met (count (filter #(true? (get-in % [:code :use re :met])) completed))}]))
+                                              :met (count (filter #(model/gate-rule-met?
+                                                                    (:version %)
+                                                                    (get-in % [:code :use re]))
+                                                                  completed))}]))
                          :avoid (into {} (for [re avoid-rules]
                                            [re {:violated (count (filter #(get-in % [:code :avoid re :violated]) completed))}]))}})))))
 
-;; --- rendering ----------------------------------------------------------
-
-(defn- fmt-cell [x] (if (nil? x) "—" (str x)))
-
-(defn- excerpt [answer]
-  (let [text (str/join " " (str/split-lines (str/trim (or answer ""))))]
-    (if (<= (count text) 240)
-      text
-      (let [head (subs text 0 240)
-            cut (str/last-index-of head " ")]
-        (str (if cut (subs head 0 cut) head) "…")))))
-
-(defn- blockquote [text]
-  (->> (str/split-lines text)
-       (map #(str "> " %))
-       (str/join "\n")))
-
-(defn- cell-row [cell]
-  (let [runs (:runs cell)
-        completed (:completed cell)]
-    (str/join " | "
-              [(:version cell)
-               (:condition cell)
-               (fmt-cell (:mode cell))
-               runs
-               completed
-               (if (nil? (:behavior-passes cell)) "—" (str (:behavior-passes cell) "/" completed))
-               (:timeouts cell)
-               (:errors cell)
-               (if (nil? (:skill-loaded cell)) "—" (str (:skill-loaded cell) "/" runs))
-               (if (nil? (:answer-passes cell)) "—" (str (:answer-passes cell) "/" completed))
-               (if (nil? (:files-ok cell)) "—" (str (:files-ok cell) "/" completed))])))
-
-(defn- frac [num den] (if (zero? den) "n/a" (str num "/" den)))
-
-(defn- case-code-rules? [case-def]
-  (boolean (or (seq (get-in case-def [:code :use]))
-               (seq (get-in case-def [:code :avoid])))))
-
-(defn- skill-arm-of [case-def condition-name]
-  (some #(and (= (:name %) condition-name) (case*/skill-arm? %)) (:conditions case-def)))
-
-(defn- control-arm-of [case-def condition-name]
-  (some #(and (= (:name %) condition-name) (case*/control-arm? %)) (:conditions case-def)))
-
-(defn arm-stats
-  "Per-skill aggregates for one arm: how many attempts read SKILL.md, how many
-  completed runs passed behavior, stayed clean, and met the version's gate.
-  The event log decides the read even when the run later times out, so the
-  trigger rate counts every attempt; a timeout or an adapter error stays in
-  :n and in the cells' errors column and cannot judge the result. A completed
-  run counts toward clean or gate only when its case carries such a rule, so
-  a review case cannot inflate the code denominator."
-  [collected case-defs skill arm?]
-  (let [picks (->> collected
-                   (keep (fn [r]
-                           (when-let [c (get case-defs (:case r))]
-                             (when (and (= skill (:skill c)) (arm? c (:condition r)))
-                               r)))))
-        completed (filter #(= "completed" (get-in % [:score :outcome])) picks)
-        code-picks (filter #(case-code-rules? (get case-defs (:case %))) completed)
-        behavior-picks (filter #(some? (get-in % [:score :behavior])) completed)
-        gate-picks (filter #(gate-exercised? (get case-defs (:case %)) (:version %) (:score %))
-                           completed)]
-    {:n (count picks)
-     :loaded (count (filter #(get-in % [:score :skill-loaded]) picks))
-     :behavior [(count (filter #(behavior-pass? (:score %)) behavior-picks))
-                (count behavior-picks)]
-     :clean [(count (filter #(clean-code? (:score %)) code-picks)) (count code-picks)]
-     :gate [(count (filter #(gate-met? (:score %)) gate-picks)) (count gate-picks)]}))
-
-(defn- order-index [coll x]
-  (let [i (count (take-while #(not= % x) coll))] (if (< i (count coll)) i (count coll))))
-
-(defn- cell-version
-  "runs/<case>/default/ holds a case without :versions."
-  [cell]
-  (when-not (= "default" (:version cell)) (:version cell)))
-
-(defn- representative
-  "The run the details block shows: the skill arm's run 1, lowest version,
-  falling back to the first run found."
-  [collected case-def]
-  (let [versions (case*/versions-of case-def)
-        conds (map :name (:conditions case-def))
-        pick (fn [pred]
-               (->> collected
-                    (filter #(and (= (:case %) (:name case-def)) (pred %)))
-                    (sort-by (juxt #(order-index conds (:condition %))
-                                   #(order-index versions (cell-version %))
-                                   :run))
-                    first))]
-    (or (pick #(contains? (set (map :name (filter case*/skill-arm? (:conditions case-def)))) (:condition %)))
-        (pick (constantly true)))))
-
-(defn- rule-key
-  "score.json is read back with keywordized keys, so a case.edn rule string
-  joins the parsed cells under its keyword."
-  [re]
-  (keyword re))
-
-(defn- per-rule-rows [case-def cells]
-  (let [conds (map :name (:conditions case-def))
-        by-cond (group-by :condition cells)
-        cell-for (fn [cond rule use?]
-                   (let [cs (get by-cond cond)
-                         n (reduce + (map :completed cs))]
-                     (when (pos? n)
-                       (if use?
-                         (let [used (reduce + (map #(get-in % [:code :use (rule-key rule) :used]) cs))
-                               illegal (reduce + (map #(get-in % [:code :use (rule-key rule) :illegal]) cs))
-                               met (reduce + (map #(get-in % [:code :use (rule-key rule) :met]) cs))]
-                           (str "met " met "/" n ", used " used "/" n ", illegal " illegal "/" n))
-                         (let [violated (reduce + (map #(get-in % [:code :avoid (rule-key rule) :violated]) cs))]
-                           (str "clean " (- n violated) "/" n))))))]
-    (concat
-     (for [rule (keys (get-in case-def [:code :use]))]
-       [(str "`" rule "` ≥ " (get-in case-def [:code :use rule :min-version]))
-        (map #(fmt-cell (cell-for % rule true)) conds)])
-     (for [rule (get-in case-def [:code :avoid])]
-       [(str "`" rule "`") (map #(fmt-cell (cell-for % rule false)) conds)]))))
-
-(defn render
-  "The report.md text for one results directory. case-defs carries the
-  loaded scenarios for claim text, condition order, and the rule list."
-  [collected case-defs meta*]
-  (let [cells (summarize collected)
-        by-skill (group-by (fn [c] (get-in case-defs [(:case c) :skill])) cells)
-        lines (atom [])
-        add (fn [& ls] (swap! lines into ls))]
-    (add "# Skill benchmark report" "")
-    (when meta*
-      (add (str "Agent: " (or (:agent meta*) "?")
-                (when (:agent-version meta*) (str " " (:agent-version meta*)))
-                " · model: " (or (:model meta*) "?")
-                (when (:harness-commit meta*) (str " · harness: " (:harness-commit meta*)))
-                (when (:dirty meta*) " · dirty tree"))
-           ""
-           "Mode per cell: gate = temperature 0, sampling = the case's temperature."
-           ""))
-    (doseq [skill (sort (remove nil? (keys by-skill)))]
-      (let [skill-cells (get by-skill skill)
-            skill-arm (arm-stats collected case-defs skill skill-arm-of)
-            control (arm-stats collected case-defs skill control-arm-of)]
-        (add (str "## " skill) "")
-        (add (str "Trigger rate: " (frac (:loaded skill-arm) (:n skill-arm))
-                  " skill-arm runs read SKILL.md. Effect (skill arm vs control): behavior "
-                  (frac (first (:behavior skill-arm)) (second (:behavior skill-arm)))
-                  " vs " (frac (first (:behavior control)) (second (:behavior control)))
-                  " · clean code " (frac (first (:clean skill-arm)) (second (:clean skill-arm)))
-                  " vs " (frac (first (:clean control)) (second (:clean control)))
-                  " · gate met " (frac (first (:gate skill-arm)) (second (:gate skill-arm)))
-                  " vs " (frac (first (:gate control)) (second (:gate control)))
-                  ".")
-             "")
-        (doseq [case-name (distinct (map :case skill-cells))]
-          (let [case-def* (get case-defs case-name)
-                versions (case*/versions-of case-def*)
-                conds (map :name (:conditions case-def*))
-                case-cells (->> cells
-                                (filter #(= case-name (:case %)))
-                                (sort-by (juxt #(order-index versions (cell-version %))
-                                               #(order-index conds (:condition %)))))]
-            (add (str "### " case-name) "")
-            (add (str "Claim: " (:claim case-def*)) "")
-            (add "| version | condition | mode | runs | completed | behavior | timeouts | errors | skill loaded | answer | files |")
-            (add "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
-            (doseq [cell case-cells]
-              (add (str "| " (cell-row cell) " |")))
-            (add "")
-            (when (or (seq (get-in case-def* [:code :use])) (seq (get-in case-def* [:code :avoid])))
-              (add "Per-rule counts by condition:")
-              (add "")
-              (add (str "| rule | " (str/join " | " (map :name (:conditions case-def*))) " |"))
-              (add (str "| --- | " (str/join " | " (repeat (count (:conditions case-def*)) "---")) " |"))
-              (doseq [[label vals] (per-rule-rows case-def* case-cells)]
-                (add (str "| " label " | " (str/join " | " vals) " |")))
-              (add ""))
-            (let [rep (representative collected case-def*)]
-              (when rep
-                (add (str "<details><summary>Answer and diff — " (:case rep) ", "
-                          (:condition rep) ", " (:version rep) ", run " (:run rep)
-                          "</summary>") "")
-                (add "**Answer**" "")
-                (add (blockquote (excerpt (:answer rep))) "")
-                (add "**Diff** (a = fixture, b = run)" "")
-                (add "```diff")
-                (if (str/blank? (:diff rep)) (add "(no changes)") (add (str/trim (:diff rep))))
-                (add "```")
-                (add "")
-                (add "</details>")
-                (add "")))))))
-    (str/join "\n" (concat @lines [""]))))
+;; --- case and model loading --------------------------------------------
 
 (defn- case-defs-of
   "The loaded scenarios keyed by case name: claim text, condition order,
-  rules."
+  rules, and the optional reading."
   [root]
   (when (fs/exists? (u/scenarios-dir root))
     (->> (case*/load-all root) :cases (map (fn [c] [(:name c) c])) (into {}))))
@@ -339,99 +126,379 @@
   [dir meta*]
   (or (:model meta*) (str (fs/file-name (fs/normalize (str dir))))))
 
-(defn- agent-label
-  "Agent name with its version: numbers do not cross agent versions either."
-  [meta*]
-  (str (or (:agent meta*) "?")
-       (when (:agent-version meta*) (str " " (:agent-version meta*)))))
+(defn- skill-description [root skill]
+  (let [f (fs/path (u/skill-dir root skill) "SKILL.md")]
+    (when (fs/exists? f)
+      (some-> (re-find #"(?m)^description:\s*(.+)$" (slurp (str f)))
+              second
+              str/trim
+              (str/replace #"^[\"']|[\"']$" "")))))
+
+(defn- model-of
+  "One results directory as a model: its meta, label, and runs. The slug is
+  the directory name in a combined report and the label in a single-model
+  report."
+  [dir cases slug runs]
+  (let [meta* (dir-meta dir)
+        label (label-of dir meta*)]
+    {:slug slug
+     :label label
+     :dir dir
+     :meta meta*
+     :runs (mapv (fn [run]
+                   (let [case-def (get cases (:case run))
+                         condition (case*/condition-by-name case-def (:condition run))]
+                     (assoc run
+                            :model label
+                            :model-slug slug
+                            :model-label label
+                            :results-dir dir
+                            :case-def case-def
+                            :arm (model/arm-kind condition))))
+                 runs)}))
+
+(defn- site-for
+  [root base cases models combined? ctx]
+  (let [runs (vec (mapcat :runs models))
+        ordered-cases (vec (sort-by (juxt :skill :name) (vals cases)))
+        skills (->> runs (keep #(get-in % [:case-def :skill])) distinct sort vec)
+        descriptions (into {} (for [skill skills]
+                                [skill (or (skill-description root skill) "")]))]
+    (merge {:root root
+            :base base
+            :combined? combined?
+            :combined-dir (:combined-dir ctx)
+            :links? (if (contains? ctx :links?) (:links? ctx) true)
+            :models (mapv #(dissoc % :runs) models)
+            :runs runs
+            :cases cases
+            :ordered-cases ordered-cases
+            :skills skills
+            :descriptions descriptions}
+           (select-keys ctx [:cases]))))
+
+;; --- compact Markdown ---------------------------------------------------
+
+(defn- md-link [site target label]
+  (if (:links? site)
+    (str "[" label "](" (html/url-path (fs/relativize (fs/absolutize (:base site)) (fs/absolutize target))) ")")
+    label))
+
+(defn- md-cell [value]
+  (-> (str (or value "—"))
+      (str/replace "|" "\\|")
+      (str/replace #"\s+" " ")
+      str/trim))
+
+(defn- md-rate [claims n]
+  (if (zero? n)
+    "—"
+    (str (model/frac claims n) " (" (model/fmt-pct claims n) ")")))
+
+(defn- model-name [model]
+  (let [label (str (or (:label model) (:slug model) "?"))]
+    (if-let [i (str/last-index-of label "/")]
+      (subs label (inc i))
+      label)))
+
+(defn- skill-finding-table [site]
+  (str "| skill | model | auto-loaded | pass when loaded | control | forced |\n"
+       "| --- | --- | --- | --- | --- | --- |\n"
+       (apply str
+              (for [skill (:skills site)
+                    model (:models site)
+                    :let [runs (filter #(and (= skill (get-in % [:case-def :skill]))
+                                             (= (:slug model) (:model-slug %)))
+                                       (:runs site))]
+                    :when (seq runs)
+                    :let [auto (model/stats (model/by-arm runs :auto))
+                          control (model/stats (model/by-arm runs :control))
+                          forced (model/stats (model/by-arm runs :forced))
+                          loaded (model/frac (:loaded auto) (:n auto))
+                          loaded-pass (md-rate (:loaded-claims auto) (:loaded auto))
+                          control-pass (md-rate (:claims control) (:n control))
+                          forced-pass (md-rate (:claims forced) (:n forced))]]
+                (str "| " (md-cell skill) " | " (md-cell (model-name model)) " | "
+                     loaded " | " loaded-pass " | " control-pass " | " forced-pass " |\n")))))
+
+(defn- run-dir [run]
+  (fs/path (:results-dir run) "runs" (:case run)
+           (or (:version run) "default") (:condition run) (str (:run run))))
+
+(defn- md-run
+  ([site run] (md-run site run (model/arm-label (:arm run))))
+  ([site run label]
+   (let [base (:base site)
+         outcome (get-in run [:score :outcome])
+         excerpt (cond
+                   (not (str/blank? (str (:answer run))))
+                   (model/excerpt (:answer run))
+
+                   (= "timeout" outcome) "TIMEOUT — no answer"
+
+                   (= "error" outcome) "ERROR — no answer"
+
+                   :else "—")
+         artifacts (if (:links? site)
+                     (str " ([answer](" (html/url-path (fs/relativize (fs/absolutize base) (fs/absolutize (fs/path (run-dir run) "answer.md"))))
+                          "), [score](" (html/url-path (fs/relativize (fs/absolutize base) (fs/absolutize (fs/path (run-dir run) "score.json")))) "))")
+                     "")]
+     (str "**" label "** (run " (:run run) ", "
+          (or (:version run) "default") "): " excerpt artifacts))))
+
+(defn- md-task [site case-def]
+  (let [runs (filter #(= (:name case-def) (:case %)) (:runs site))
+        models (filter (fn [m] (some #(= (:slug m) (:model-slug %)) runs))
+                       (:models site))]
+    (when (seq runs)
+      (str "### " (:name case-def) "\n\n"
+           "Claim: " (:claim case-def) "\n\n"
+           "Reading: " (or (:reading case-def) "the checks the task defines") "\n\n"
+           "| model | auto-load | control | auto | loaded only | forced |\n"
+           "| --- | --- | --- | --- | --- | --- |\n"
+           (apply str
+                  (for [m models
+                        :let [mrs (filter #(= (:slug m) (:model-slug %)) runs)
+                              auto (model/stats (model/by-arm mrs :auto))
+                              control (model/stats (model/by-arm mrs :control))
+                              forced (model/stats (model/by-arm mrs :forced))
+                              loaded (model/frac (:loaded auto) (:n auto))
+                              control-cell (md-rate (:claims control) (:n control))
+                              auto-cell (md-rate (:claims auto) (:n auto))
+                              loaded-cell (md-rate (:loaded-claims auto) (:loaded auto))
+                              forced-cell (md-rate (:claims forced) (:n forced))]]
+                    (str "| " (md-cell (model-name m)) " | " loaded " | " control-cell
+                         " | " auto-cell " | " loaded-cell " | " forced-cell " |\n")))
+           "\n"
+           (apply str
+                  (for [m models
+                        :let [mrs (filter #(= (:slug m) (:model-slug %)) runs)
+                              reps (model/representatives mrs case-def)]]
+                    (str (when-let [r (:control reps)] (str (md-run site r) "\n\n"))
+                         (when-let [r (:auto-unloaded reps)]
+                           (str (md-run site r "Auto, not read") "\n\n"))
+                         (when-let [r (:auto-loaded reps)]
+                           (str (md-run site r "Auto, read") "\n\n"))
+                         (when-let [r (:forced reps)] (str (md-run site r) "\n\n")))))))))
+
+(defn render-md
+  "The compact Markdown summary at a report root. Same representative runs
+  as the HTML; not a dump of every answer."
+  [site]
+  (let [auto (model/stats (model/by-arm (:runs site) :auto))
+        control (model/stats (model/by-arm (:runs site) :control))
+        combined? (:combined? site)
+        head (str "# Skill benchmark\n\n"
+                  (when-not combined?
+                    (str (when (:combined-dir site)
+                           (str "Combined: "
+                                (md-link site (fs/path (:combined-dir site) "index.md")
+                                         "index.md")
+                                " / "
+                                (md-link site (fs/path (:combined-dir site) "index.html")
+                                         "index.html")
+                                "\n\n"))
+                         "Model: " (model-name (first (:models site))) "\n\n"))
+                  (when combined?
+                    (str "Model reports: "
+                         (str/join " · "
+                                   (for [m (:models site)]
+                                     (str (md-link site (fs/path (:dir m) "index.md")
+                                                   (model-name m)) " / "
+                                          (md-link site (fs/path (:dir m) "index.html") "HTML"))))
+                         "\n\n"))
+                  "Finding: auto-loaded " (model/frac (:loaded-claims auto) (:loaded auto))
+                  " (" (model/fmt-pct (:loaded-claims auto) (:loaded auto))
+                  "); control " (model/frac (:claims control) (:n control))
+                  " (" (model/fmt-pct (:claims control) (:n control))
+                  "); auto-load " (model/frac (:loaded auto) (:n auto))
+                  " (" (model/fmt-pct (:loaded auto) (:n auto)) ").\n\n"
+                  (skill-finding-table site))]
+    (str head
+         (apply str
+                (for [skill (:skills site)]
+                  (str "\n## " skill "\n\n"
+                       "Full page: "
+                       (md-link site (fs/path (:base site) "skills" (str skill ".html"))
+                                (str "skills/" skill ".html"))
+                       "\n\n"
+                       (apply str
+                              (for [case-def (:ordered-cases site)
+                                    :when (= skill (:skill case-def))]
+                                (md-task site case-def))))))
+         "\nFull report: " (md-link site (fs/path (:base site) "index.html") "index.html")
+         "\n\n")))
+
+;; --- writing ------------------------------------------------------------
+
+(defn- clean-site!
+  "Remove the previous report pages, including the names older versions
+  wrote, but never runs, meta.json, or summary.json. A renamed or removed
+  skill must not leave a stale page, and a published report root must not
+  keep a stale combined.md or report.md next to index.html."
+  [base]
+  (fs/create-dirs base)
+  (doseq [name ["index.html" "index.md" "combined.html" "combined.md"
+                "report.html" "report.md"]]
+    (when (fs/exists? (fs/path base name))
+      (fs/delete (fs/path base name))))
+  (when (fs/exists? (fs/path base "skills"))
+    (fs/delete-tree (fs/path base "skills"))))
+
+(defn- write-site! [site]
+  (let [base (:base site)]
+    (clean-site! base)
+    (spit (str (fs/path base "index.html")) (html/render-overview site))
+    (spit (str (fs/path base "index.md")) (render-md site))
+    (fs/create-dirs (fs/path base "skills"))
+    (doseq [skill (:skills site)]
+      (spit (str (fs/path base "skills" (str skill ".html")))
+            (html/render-skill site skill)))
+    (str (fs/path base "index.html"))))
 
 (defn write!
-  "Regenerate summary.json and report.md under the results directory;
-  returns the report text."
-  [root results-dir]
-  (let [collected (collect results-dir)
-        cases (case-defs-of root)
-        meta* (dir-meta results-dir)]
-    (when (empty? collected)
-      (binding [*out* *err*]
-        (println "bench:report: no runs under" (str results-dir) "; run mise run bench:run first"))
-      (System/exit 1))
-    (u/json-write (fs/path results-dir "summary.json") {:cells (summarize collected)})
-    (let [text (render collected cases meta*)]
-      (spit (str (fs/path results-dir "report.md")) text)
-      text)))
+  "Regenerate summary.json, index.html, index.md, and skills/ under the
+  results directory; returns the index path. ctx may carry :links?,
+  :combined-dir, :cases, and a logical :base for a report rendered somewhere
+  else (the canned golden)."
+  ([root results-dir] (write! root results-dir nil))
+  ([root results-dir ctx]
+   (let [ctx (merge {:root root :base results-dir :links? true} ctx)
+         collected (collect results-dir)
+         cases (or (:cases ctx) (case-defs-of root))]
+     (when (empty? collected)
+       (binding [*out* *err*]
+         (println "bench:report: no runs under" (str results-dir)
+                  "; run mise run bench:run first"))
+       (System/exit 1))
+     (let [slug (str (fs/file-name (fs/normalize (str results-dir))))
+           model (model-of results-dir cases slug collected)
+           site (site-for root results-dir cases [model] false ctx)]
+       (u/json-write (fs/path results-dir "summary.json")
+                     {:cells (summarize collected)})
+       (write-site! site)))))
 
-(defn combined
-  "The table several results directories need: `bench:run --out` keeps one
-  directory per model, and the numbers only compare when they sit side by
-  side. One row per directory, skill, and arm."
+(defn- combined-target
+  "Where the combined report root belongs: the default results directory
+  when it is the only one, otherwise the parent all directories share."
   [root dirs]
-  (let [cases (case-defs-of root)
-        head ["# Skill benchmark combined report" ""
-              (str "Directories: "
-                   (str/join ", " (map #(str (fs/relativize root %)) dirs)))
-              ""]
-        rows (for [dir dirs
-                   :let [collected (collect dir)
-                         meta* (dir-meta dir)
-                         label (label-of dir meta*)
-                         agent (agent-label meta*)
-                         skills (sort (distinct (keep #(get-in cases [(:case %) :skill]) collected)))]
-                   skill skills
-                   [arm-name arm?] [["skill" skill-arm-of] ["control" control-arm-of]]
-                   :let [s (arm-stats collected cases skill arm?)]
-                   :when (pos? (:n s))]
-               (str "| " label " | " agent " | " skill " | " arm-name " | " (:n s)
-                    " | " (if (= "skill" arm-name) (frac (:loaded s) (:n s)) "—")
-                    " | " (frac (first (:behavior s)) (second (:behavior s)))
-                    " | " (frac (first (:clean s)) (second (:clean s)))
-                    " | " (frac (first (:gate s)) (second (:gate s))) " |"))]
-    (str/join "\n" (concat head
-                           ["| model | agent | skill | arm | runs | trigger rate | behavior | clean code | gate met |"
-                            "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
-                           rows [""]))))
+  (let [default (u/results-dir root)]
+    (cond
+      (and (= 1 (count dirs)) (= (str (first dirs)) (str default))) (first dirs)
+      (and (seq dirs) (apply = (map #(str (fs/parent %)) dirs))) (fs/parent (first dirs))
+      (and (seq dirs) (every? #(str/starts-with? (str %) (str default)) dirs)) default
+      :else nil)))
+
+(defn refresh!
+  "Regenerate each per-model report so its links point at the combined root."
+  [root dirs combined-dir cases]
+  (doseq [dir dirs
+          :when (and (not= (str dir) (str combined-dir))
+                     (fs/exists? (fs/path dir "runs")))]
+    (write! root dir {:combined-dir combined-dir :cases cases})))
+
+(defn write-combined!
+  "Write the combined report for dirs to target/index.html, target/index.md,
+  and target/skills/, then refresh each per-model report so its links point
+  back. Returns the combined index path."
+  ([root dirs target] (write-combined! root dirs target (case-defs-of root)))
+  ([root dirs target cases] (write-combined! root dirs target cases nil))
+  ([root dirs target cases ctx]
+   (let [ctx (merge {:root root :base target :links? true} ctx)
+         models (->> dirs
+                     (map (fn [dir]
+                            (model-of dir cases
+                                      (str (fs/file-name (fs/normalize (str dir))))
+                                      (collect dir))))
+                     (filter #(seq (:runs %)))
+                     vec)
+         _ (when (empty? models)
+             (binding [*out* *err*]
+               (println "bench:report: no runs under"
+                        (str/join ", " (map str dirs))))
+             (System/exit 1))
+         site (site-for root target cases models true ctx)
+         index (write-site! site)]
+     (when (:links? ctx)
+       (refresh! root (mapv :dir models) target cases))
+     index)))
+
+(defn expand-dirs
+  "Expand each path: a results directory stays, a parent directory contributes
+  its per-model results directories, and a path with no runs expands to
+  nothing."
+  [dirs]
+  (vec
+   (mapcat (fn [dir]
+             (cond
+               (fs/exists? (fs/path dir "runs")) [dir]
+               (fs/directory? dir) (->> (fs/list-dir dir)
+                                        (filter fs/directory?)
+                                        (filter #(fs/exists? (fs/path % "runs")))
+                                        (sort-by str))
+               :else []))
+           dirs)))
 
 (defn- default-dirs
   "bench/results itself, or its per-model subdirectories when a run used
   --out: `mise run bench:report` then shows every model."
   [root]
   (let [d (u/results-dir root)]
-    (cond
-      (fs/exists? (fs/path d "runs")) [d]
-      (fs/exists? d) (->> (fs/list-dir d)
-                          (filter fs/directory?)
-                          (filter #(fs/exists? (fs/path % "runs")))
-                          (sort-by str)
-                          vec)
-      :else [])))
+    (if (fs/exists? d) (expand-dirs [d]) [])))
+
+(def ^:private report-usage
+  "usage: mise run bench:report -- [--merge] [results-dir...]
+
+  Writes index.html and index.md at each report root, plus skills/<skill>.html.
+  --merge combines the given directories (or every --out directory under
+  bench/results) even when only one carries runs, and writes the combined
+  report in their parent; each model keeps its own index.* and skill pages.")
+
+(defn- parse-report-args [args]
+  (let [merge? (boolean (some #{"--merge"} args))
+        paths (vec (remove #{"--merge"} args))
+        bad (first (filter #(str/starts-with? % "--") paths))]
+    (when bad
+      (throw (ex-info (str "unknown option " bad) {:usage true})))
+    {:merge? merge? :paths paths}))
 
 (defn -main
   "Regenerate the report for bench/results, or combine the given results
-  directories into one table (written next to them as combined.md when they
-  share a parent)."
+  directories into one root. --merge combines even one directory and accepts
+  a parent holding per-model results directories; index.html and index.md are
+  written at the target root."
   [& args]
-  (let [root (u/repo-root)
-        given (->> args (remove str/blank?) (mapv #(fs/path root %)))
-        dirs (if (seq given) given (default-dirs root))]
+  (let [{:keys [merge? paths]}
+        (try (parse-report-args args)
+             (catch Exception e
+               (binding [*out* *err*]
+                 (println report-usage)
+                 (println "bench:report:" (.getMessage e)))
+               (System/exit 2)))
+        root (u/repo-root)
+        given (mapv #(fs/path root %) (remove str/blank? paths))
+        dirs (if (seq given) (expand-dirs given) (default-dirs root))]
     (when (empty? dirs)
       (binding [*out* *err*]
-        (println "bench:report: no runs under" (str (u/results-dir root))
+        (println "bench:report: no runs under"
+                 (if (seq given)
+                   (str/join ", " (map str given))
+                   (str (u/results-dir root)))
                  "; run mise run bench:run first"))
       (System/exit 1))
-    (doseq [d dirs
-            :when (not (fs/exists? (fs/path d "runs")))]
+    (doseq [d given
+            :when (empty? (expand-dirs [d]))]
       (binding [*out* *err*]
         (println "bench:report: no runs under" (str d)))
       (System/exit 1))
-    (if (= 1 (count dirs))
+    (if (and (not merge?) (= 1 (count dirs)))
       (do (println (write! root (first dirs)))
           (System/exit 0))
-      (let [text (combined root dirs)
-            shared (when (apply = (map #(str (fs/parent %)) dirs))
-                     (fs/parent (first dirs)))]
-        (println text)
-        (when shared
-          (let [f (fs/path shared "combined.md")]
-            (spit (str f) text)
-            (println "bench:report: wrote" (str f))))
+      (let [target (combined-target root dirs)]
+        (when-not target
+          (binding [*out* *err*]
+            (println "bench:report: the directories have no shared report root;"
+                     "name their parent or run them under bench/results"))
+          (System/exit 2))
+        (println (write-combined! root dirs target))
         (System/exit 0)))))

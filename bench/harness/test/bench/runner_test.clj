@@ -14,6 +14,14 @@
   (testing "a temperature of zero is the gate mode, not an error"
     (is (nil? (runner/overrides-error nil 0.0)))))
 
+(deftest a-merge-needs-an-out-directory
+  (is (nil? (runner/merge-error false nil)))
+  (is (nil? (runner/merge-error false "bench/results/qwen")))
+  (is (nil? (runner/merge-error true "bench/results/qwen")))
+  (is (string? (runner/merge-error true nil))
+      "--merge without --out would have no per-model siblings")
+  (is (string? (runner/merge-error true ""))))
+
 (deftest concurrency-is-a-positive-integer
   (is (nil? (runner/concurrency-error nil)) "the default is sequential")
   (is (nil? (runner/concurrency-error 1)))
@@ -44,7 +52,7 @@
     (is (true? (runner/replaceable-results? default default)) "the default directory")
     (is (true? (runner/replaceable-results? default (fs/path root "new"))) "absent")
     (fs/create-dirs default)
-    (is (true? (runner/replaceable-results? default default)) "bench/results may hold combined.md alone")
+    (is (true? (runner/replaceable-results? default default)) "bench/results may hold the combined report alone")
     (fs/create-dirs model)
     (is (false? (runner/replaceable-results? default root)) "--out . must not delete the checkout")
     (is (false? (runner/replaceable-results? default (fs/path root "bench"))) "--out bench must not delete the tooling")

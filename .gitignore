@@ -4,8 +4,8 @@
 .cpcache/
 target/
 
-# Benchmark results: bench:run replaces the whole directory, and the pasted
-# report is the durable copy.
+# Benchmark results: git-ignored. The generated tree is self-contained and
+# uses relative links, so a future GitHub Pages job can publish it as-is.
 bench/results/
 
 # APM. The deployed copies are build output: regenerate them with

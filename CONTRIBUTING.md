@@ -67,25 +67,29 @@ mise run bench:doctor -- --agent pi --model <model> \
   --env BENCH_PI_BASE_URL=http://localhost:8888/v1 \
   --env BENCH_PI_API_KEY_FILE=/tmp/bench-key
 mise run bench:run -- --skill <name> --agent pi --model <model> \
-  --out bench/results/<model> \
+  --out bench/results/<model> --merge \
   --env BENCH_PI_BASE_URL=http://localhost:8888/v1 \
   --env BENCH_PI_API_KEY_FILE=/tmp/bench-key
-mise run bench:report
+mise run bench:report -- --merge
 ```
 
-`--out` keeps one results directory per model, and `bench:report` renders them
-as one combined table (`bench/results/combined.md`) next to the full report of
-each; without `--out` a run replaces `bench/results/`.
+`--out` keeps one results directory per model, and `bench:report --merge`
+renders them as one HTML report root (`bench/results/index.html`) next to the
+per-model report under each directory. The combined overview links every
+skill page and every model report; each skill page puts all models' tasks side
+by side, with the prompt, checks, trigger dots, answer cards, and full run
+ledger. `bench:run --merge` refreshes that report after the run and keeps every
+per-model page. Without `--out` a run replaces `bench/results/`.
 `--concurrency N` runs N sessions at once and records N in `meta.json`; use
 the same N for every model you compare, because a concurrent run is a different
-experiment from a sequential one. Run the bench when a
-skill change is breaking or a release claims a measured effect, and paste the
-report into the PR or release note — it is the durable copy. The scenario
-fixtures are validated without a model by `mise run bench:check`, and the
-scorer itself is tested by `mise run bench:test` replaying the canned runs
-under `bench/canned/`; both run in the CI `bench` job, so run `bench:test`
-yourself before pushing a harness change — it needs no key and no model.
-Contracts, fairness rules, and the reading guide: [bench/readme.md](bench/readme.md).
+experiment from a sequential one. Run the bench when a skill change is breaking
+or a release claims a measured effect, and paste the report into the PR or
+release note — it is the durable copy. The scenario fixtures are validated
+without a model by `mise run bench:check`, and the scorer itself is tested by
+`mise run bench:test` replaying the canned runs under `bench/canned/`; both run
+in the CI `bench` job, so run `bench:test` yourself before pushing a harness
+change — it needs no key and no model. Contracts, fairness rules, and the
+reading guide: [bench/readme.md](bench/readme.md).
 
 For a skill that ships a CLI, also add a `clojure.test` or shell check next to
 the script; `mise run check` runs `clojure-editing:test`.

@@ -13,15 +13,21 @@ All notable changes to this package are documented here. The format follows
   that measures whether a skill changes what an agent does. It runs each
   scenario with and without the skill on real Clojure versions, scores
   behavior, gated code forms, answers, and untouched files, and writes a
-  before/after report with the trigger rate next to the effect.
-  `--concurrency N` runs N sessions at once and records N in `meta.json`.
-  `bench:run --out` keeps one results directory per model and `bench:report`
-  combines them into one table. Ships the `pi` adapter with skill isolation,
-  a `replay` adapter for CI, and the first scenarios (`clojure-versions`
-  `gate-config` and `review-trap`, `clojure-style` `rewrite-antipatterns`).
-  CI validates the scenarios and replays the canned runs through the real
-  scorer without a model; design and contracts in
-  [bench/readme.md](bench/readme.md).
+  self-contained HTML report grouped by skill and task: the trigger dots,
+  per-check claim pass, answer cards, and the full run ledger, plus a compact
+  `index.md` for a PR or release note. `bench:run --out` keeps one results
+  directory per model and `bench:report` combines them into a shared report
+  root; `--merge` (on `bench:run` with `--out`, or on `bench:report`) writes
+  `index.html` and `index.md` with one page per skill and keeps every
+  per-model report. A built-in Markdown renderer escapes model output, drops
+  raw HTML and script-capable links, and needs no pandoc or CDN. Every report
+  links its skill and scenario sources, run artifacts, and sibling reports
+  with relative paths. `--concurrency N` runs N sessions at once and records
+  N in `meta.json`. Ships the `pi` adapter with skill isolation, a `replay`
+  adapter for CI, and the first scenarios (`clojure-versions` `gate-config`
+  and `review-trap`, `clojure-style` `rewrite-antipatterns`). CI validates
+  the scenarios and replays the canned runs through the real scorer without a
+  model; design and contracts in [bench/readme.md](bench/readme.md).
 
 ## [0.11.0] - 2026-12-01
 

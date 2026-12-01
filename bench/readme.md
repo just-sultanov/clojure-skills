@@ -185,8 +185,8 @@ bench/
       solution-<version>/  optional per-version overlay, merged on top
     readme.md
   canned/         one directory per replayed run, committed: transcript,
-                  workdir snapshot, expected score, golden report
-  results/        git-ignored; one run per directory, --out keeps many
+                  workdir snapshot, expected score, golden report tree
+  results/        git-ignored; one report root per model, --out keeps many
 ```
 
 The harness itself is Babashka: pinned in `mise.toml`, EDN-native for
@@ -251,18 +251,29 @@ marks that arm as loaded.
 ### Results
 
 ```text
-bench/results/      git-ignored; replaced by bench:run without --out
-  meta.json
-  runs/<case>/<version>/<condition>/<n>/
-    answer.md
-    diff.patch
-    events.jsonl
-    score.json
-    transcript.jsonl
-  summary.json
-  report.md
-  combined.md       only when bench:report combined several directories
+bench/results/                the combined report root when models use --out
+  index.html                  overview: finding, KPIs, arm bars, skill cards
+  index.md                    compact summary for a PR or release note
+  skills/<skill>.html         one skill, every task, every model
+  <model>/                    a per-model report root
+    index.html                the same overview, filtered to this model
+    index.md                  compact per-model summary
+    skills/<skill>.html       the skill page, filtered to this model
+    meta.json
+    summary.json
+    runs/<case>/<version>/<condition>/<n>/
+      answer.md
+      diff.patch
+      events.jsonl
+      score.json
+      transcript.jsonl
 ```
+
+A run without `--out` writes the same `index.html`, `index.md`, and `skills/`
+directly into `bench/results`; that directory is then both the model root and
+the report root. Results are git-ignored. The tree is self-contained: inline
+CSS and JavaScript, no external assets, and relative links only, so a future
+GitHub Pages job can publish a report root as it stands.
 
 `--out DIR` puts one run in its own directory — `bench/results/<model>` is
 the intended shape — so a second model does not overwrite the first. The
@@ -275,25 +286,52 @@ working tree was dirty, the fixture hashes, and the resolved matrix. What the
 adapter hardcodes — the `pi` model shape — is in the adapter, not in this
 file: the two arms of a model comparison must be run with the same adapter.
 
-`summary.json` aggregates each cell: runs, completed runs, behavior passes,
-timeouts, errors, per-rule counts over completed runs, and whether the skill
-was loaded (all attempts, because a read before a timeout is still a read) —
-taken from `events.jsonl`, never from the raw transcript. `report.md` renders
-it as a table per case, with the first run's diff in a `<details>` block, one
-excerpt of the answer, and the run mode next to every cell. Every cell also
-carries the errors it produced, so an adapter that died is not read as a wrong
-answer. The per-skill `gate met` counts runs at or above a `:use` rule's
-`:min-version`, plus any below-minimum run that uses the form (an illegal gate
-violation); a below-minimum run that leaves the form out is not counted,
-because that pass is trivial. The report is the artifact to paste into a PR or
-a release note.
+`summary.json` aggregates each cell: runs, completed runs, claim passes,
+behavior passes, timeouts, errors, per-rule counts over completed runs, and
+whether the skill was loaded (all attempts, because a read before a timeout is
+still a read) — taken from `events.jsonl`, never from the raw transcript.
+`index.html` renders the report as an overview plus one page per skill: the
+finding, the pass rate by arm, skill cards, and then every task with its prompt,
+checks, trigger map, answer cards, and full run ledger. A claim pass means the
+run completed and every check the task defines passed: behavior, gate, answer,
+style, and files. A timeout or an error is a failed attempt, not a wrong
+answer, and it stays in the denominator. The per-skill `gate met` counts runs
+at or above a `:use` rule's `:min-version`, plus any below-minimum run that uses
+the form (an illegal gate violation); a below-minimum run that leaves the form
+out is not counted, because that pass is trivial. Results scored before the
+`met` key existed are recomputed from the recorded status and say so in the
+method section. `index.md` is the compact summary: the finding, one table per
+skill, the per-task matrix, brief answer excerpts, and links to the full pages.
 
 Nothing under `bench/results/` is committed. A single run without `--out`
 replaces the whole directory; `--out` keeps the previous models and refuses a
 directory that is neither empty nor a results directory (`runs/` or
-`meta.json` present), so a typo cannot delete the checkout. The pasted
-report is still the durable copy, because the bench runs by hand and rarely —
-when a skill change is breaking or a release claims a measured effect.
+`meta.json` present), so a typo cannot delete the checkout. The generated
+report tree is still the durable copy, because the bench runs by hand and
+rarely — when a skill change is breaking or a release claims a measured
+effect.
+
+`bench:report --merge` combines the per-model directories under
+`bench/results` (or the directories given on the command line) even when only
+one carries runs, writes `index.html` and `index.md` at their shared root, and
+refreshes every `<model>/index.html`, `<model>/index.md`, and
+`<model>/skills/` so its links point back at the combined report.
+`bench:run --out ... --merge` does the same after a run. The combined overview
+carries the finding, KPI cards, arm bars, one card per skill, and a model
+comparison table; the combined skill pages put every model's tasks side by
+side. Full answers and diffs stay on the run pages linked from the cards and
+the ledger.
+
+Every generated report links its sources: the skill's `SKILL.md`, the scenario
+readme and `case.edn`, the run's `answer.md`, `diff.patch`,
+`transcript.jsonl`, `events.jsonl` and `score.json`, the model's `meta.json`,
+and the bench guide. The combined pages link each per-model report and the same
+skill in each model; a per-model page links back to the combined root when it
+exists. Links are relative to the page, so a report can move with its
+`bench/results` tree and never contains an absolute path. The canned golden
+under `bench/canned/_report/` is rendered without filesystem links because its
+artifacts live in a temporary directory; `bench:test` compares the whole tree
+and the unit tests cover the links.
 
 ## CLI
 
@@ -302,13 +340,18 @@ when a skill change is breaking or a release claims a measured effect.
 # history; the file path does not.
 umask 077; printf '%s' "$KEY" > /tmp/bench-key
 mise run bench:run -- --agent pi --model qwen3.8-27b \
-  --out bench/results/qwen3.8-27b \
+  --out bench/results/qwen3.8-27b --merge \
   --env BENCH_PI_BASE_URL=http://localhost:8888/v1 \
   --env BENCH_PI_API_KEY_FILE=/tmp/bench-key
+mise run bench:run -- --agent pi --model deepseek/deepseek-v4.1-flash-1017 \
+  --out bench/results/deepseek-v4.1-flash-1017 --merge \
+  --env BENCH_PI_BASE_URL=https://openrouter.ai/api/v1 \
+  --env BENCH_PI_API_KEY_FILE=/tmp/bench-openrouter-key
 mise run bench:run -- --skill clojure-versions --runs 10 --dry-run
 mise run bench:run -- --skill clojure-versions --temperature 0 --runs 1 --dry-run
 mise run bench:report
-mise run bench:report bench/results/qwen3.8-27b bench/results/other-model
+mise run bench:report -- --merge
+mise run bench:report bench/results/qwen3.8-27b bench/results/deepseek-v4.1-flash-1017
 mise run bench:doctor -- --agent pi --model qwen3.8-27b \
   --env BENCH_PI_BASE_URL=http://localhost:8888/v1 \
   --env BENCH_PI_API_KEY_FILE=/tmp/bench-key
@@ -321,23 +364,29 @@ running it. `--versions` and `--conditions` narrow a matrix for a quick pass;
 sampling defaults; `--concurrency N` runs N sessions at once (default 1) and
 records N in `meta.json`, so it is part of the experiment rather than a free
 speedup; `--runs 0` and a negative temperature are rejected before the matrix.
-An unknown option, an unparsable number, a malformed `--env`, a
-filter that matches no run, or an `--out` path it may not replace (including a
-file) exits 2 before the results directory is touched. The harness's own
-`BENCH_*` values win over a same-named `--env` pair, so a stray variable cannot
-switch the arm; adapter names such as `BENCH_PI_*` pass through. `meta.json`
-records the `--env` names and never their values, so a comparison can state its
-endpoint without leaking the key.
+`--merge` needs `--out`, because the sibling directories are the unit it
+combines; it rewrites `bench/results/index.html` and `bench/results/index.md`
+after the run and refreshes every per-model page. An unknown option, an
+unparsable number, a malformed `--env`, a filter that matches no run, or an
+`--out` path it may not replace (including a file) exits 2 before the results
+directory is touched. The harness's own `BENCH_*` values win over a same-named
+`--env` pair, so a stray variable cannot switch the arm; adapter names such as
+`BENCH_PI_*` pass through. `meta.json` records the `--env` names and never
+their values, so a comparison can state its endpoint without leaking the key.
 
 ### Several models
 
 `bench:run --out` writes one results directory per model. `bench:report` with
-no argument then renders every such directory into one table — model, agent and
-its version, skill, arm, runs, trigger rate, behavior, clean code, gate met —
-and writes it to `bench/results/combined.md`; with explicit directories it
-combines exactly those. One directory is still rendered as the full per-case
-report. Results from different agent versions are separate experiments too:
-the combined table puts them side by side, it does not average them.
+no argument then renders every such directory into one report root — the
+combined finding, the skill cards, the model comparison table, and one skill
+page with every model's tasks — and writes `index.html` and `index.md` to
+`bench/results`; `--merge` does the same explicitly and also accepts the parent
+directory. With explicit directories it combines exactly those. Every
+`<model>/index.html`, `<model>/index.md`, and `<model>/skills/` stays in place
+and is refreshed to link back. One directory without `--merge` is still
+rendered as its own per-model report. Results from different agent versions are
+separate experiments too: the combined table puts them side by side, it does
+not average them.
 
 ## Fairness rules
 
@@ -422,6 +471,15 @@ did the agent find the skill, did the skill change the code, did it change the
 answer, and would the agent have done it anyway. Every cell carries the
 control arm for the last question.
 
+Open `bench/results/index.html` first: it shows the finding, the pass rate by
+arm, one card per skill, and the model comparison. Each card opens a skill
+page with its tasks, trigger dots, answer cards, and the full ledger. The
+compact `bench/results/index.md` carries the same headline and per-task
+matrices for a PR or release note; the HTML is the artifact to read and the
+Markdown is the artifact to paste. A claim pass means the run completed and
+every check the task defines passed; a timeout or an error is a failed
+attempt, not a wrong answer.
+
 | Observation                                   | Conclusion                                                       |
 | --------------------------------------------- | ---------------------------------------------------------------- |
 | skill arm reads `SKILL.md` rarely             | trigger problem: the description does not match the task         |
@@ -495,11 +553,11 @@ with neither is scored by nothing offline.
 **`bench:test`** tests the harness, not a skill. Each entry in
 `bench/canned/` is one canned run: a transcript, the final workdir snapshot
 the scorer needs, and the `score.json` it must produce; the aggregate
-`_report/report.md` is the golden for the generator. The `replay` adapter
-writes the canned run instead of calling an agent, and the real scorer and
-report generator process it. A change to a regex, the version ordering, an
-aggregation, or the report layout fails here. No model, no key; the same
-`~/.m2` cache and `jq` serve it.
+`_report/` tree (index.md, index.html, and one page per skill) is the golden
+for the generator. The `replay` adapter writes the canned run instead of
+calling an agent, and the real scorer and report generator process it. A
+change to a regex, the version ordering, an aggregation, or the report layout
+fails here. No model, no key; the same `~/.m2` cache and `jq` serve it.
 
 Model runs are never in CI. `mise run bench:run` needs a model, a local
 server or a key, takes minutes, costs money, and is non-deterministic; a

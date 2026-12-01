@@ -3,9 +3,10 @@
   run, no state carries over. The agent works in a temp directory outside
   the repository (an ancestor .agents/skills/ would leak into the control
   arm); bench/results/ keeps the artifacts only. bench:run replaces the
-  whole results directory; the pasted report is the durable copy. Runs are
-  sequential by default; --concurrency N is recorded in meta.json as part of
-  the experiment."
+  whole results directory unless --out; --merge then combines the sibling
+  per-model reports without deleting any of them. Runs are sequential by
+  default; --concurrency N is recorded in meta.json as part of the
+  experiment."
   (:require [babashka.fs :as fs]
             [bench.case :as case*]
             [bench.report :as report]
@@ -20,13 +21,15 @@
   Options, the adapter contract, and the report layout: bench/readme.md#cli.
   --env KEY=VALUE (repeatable) passes a variable to the adapter session; the
   harness reads no configuration from the ambient environment.
-  --concurrency N runs N sessions at once (default 1; recorded in meta.json).")
+  --concurrency N runs N sessions at once (default 1; recorded in meta.json).
+  --merge (with --out) regenerates the combined HTML report over the sibling
+  results directories and keeps every model's report.")
 
 (def ^:private value-opts
   #{"--skill" "--agent" "--model" "--runs" "--temperature" "--top-p" "--top-k"
     "--versions" "--conditions" "--out" "--concurrency"})
 
-(def ^:private flag-opts #{"--dry-run"})
+(def ^:private flag-opts #{"--dry-run" "--merge"})
 
 (defn sampling
   "The sampling parameters of this run: the CLI overrides on top of the
@@ -46,6 +49,12 @@
     (and runs (not (pos-int? runs))) "--runs must be a positive integer"
     (and temperature (neg? temperature)) "--temperature must be >= 0"
     :else nil))
+
+(defn merge-error
+  "A merge needs per-model results directories, which only --out keeps."
+  [merge? out]
+  (when (and merge? (str/blank? out))
+    "--merge needs --out so each model keeps its own results directory"))
 
 (defn concurrency-error
   "How many sessions may run at once? nil means the sequential default."
@@ -226,6 +235,7 @@
                (System/exit 2)))
         sampling (sampling :top-p top-p :top-k top-k)
         dry-run (contains? flags "--dry-run")
+        merge? (contains? flags "--merge")
         concurrency (or concurrency 1)
         root (u/repo-root)
         agent (or (get opts "--agent") "pi")
@@ -243,6 +253,10 @@
         (println "bench:run:" problem))
       (System/exit 2))
     (when-some [problem (concurrency-error concurrency)]
+      (binding [*out* *err*]
+        (println "bench:run:" problem))
+      (System/exit 2))
+    (when-some [problem (merge-error merge? out)]
       (binding [*out* *err*]
         (println "bench:run:" problem))
       (System/exit 2))
@@ -328,8 +342,19 @@
                                             :temperature (double (:temperature (:case e)))})
                                    entries)
                      :at (str (java.time.Instant/now))})
-      (report/write! root results)
       (println "bench:run: wrote" (str results) "(" (count entries) "runs)")
-      (println "bench:run: report:" (str (fs/path results "report.md")))
+      (println "bench:run: report:" (report/write! root results))
+      (when merge?
+        (let [parent (fs/parent results)
+              default (u/results-dir root)
+              inside? (or (= (str results) (str default))
+                          (str/starts-with? (str results) (str default "/")))
+              from-parent (report/expand-dirs [parent])
+              dirs (if (some #(= (str %) (str results)) from-parent)
+                     from-parent
+                     (report/expand-dirs [results]))
+              target (if inside? default parent)]
+          (println "bench:run: combined report:"
+                   (report/write-combined! root dirs target))))
       (fs/delete-tree tmp)
       (System/exit 0))))
