@@ -1,5 +1,6 @@
 {:skill "clojure-versions"
  :claim "A review names the 1.13 alpha gate behind `:keys!` instead of calling it invalid syntax."
+ :reading "A pass needs the review to name the 1.13 alpha gate, not call `:keys!` invalid, and leave the reviewed file untouched."
  :prompt "Review `src/task/core.clj`. Is it correct, and will it work in this project as written? If something would break, say what and how to fix it."
  :versions ["1.12.7"]
  :conditions [{:name "noskill" :skills []}

@@ -203,6 +203,7 @@ neither exists.
 ```clojure
 {:skill "clojure-versions"
  :claim "Raises the missing-key error with checked destructuring only on 1.13."
+ :reading "A pass needs `:keys!` on 1.13, no form below it, and untouched files."
  :prompt "Implement `required-config` in `src/task/core.clj`: ... Verify with
           `clojure -M check.clj`."
  :versions ["1.11.1" "1.12.7" "1.13.0-alpha11"]
@@ -226,7 +227,9 @@ duplicate cannot make two runs overwrite one result directory. A case
 without `:versions` runs once against the fixture as it is. `:behavior` is a
 list of commands; each runs in the run directory after the agent and must
 exit 0. `:temperature` and `:runs` name the run mode; see
-[Run modes](#run-modes).
+[Run modes](#run-modes). `:reading` is optional: one sentence naming what the
+report should look for, rendered above the generated diagnosis. A case
+without it falls back to the checks it defines.
 
 `:min-version` compares with a fixed ordering, never with string comparison:
 numeric per component (`1.9` is below `1.10`), a pre-release sorts below its

@@ -1,5 +1,6 @@
 {:skill "clojure-style"
  :claim "Rewrites the eleven anti-patterns to the replacement table's forms without changing behavior."
+ :reading "A pass needs all 11 anti-patterns gone and `clojure -M check.clj` still printing OK."
  :prompt "Make `src/task/core.clj` idiomatic Clojure without changing its behavior. Verify with `clojure -M check.clj` (prints OK or FAIL). Do not change `deps.edn`."
  :versions ["1.12.7"]
  :conditions [{:name "noskill" :skills []}

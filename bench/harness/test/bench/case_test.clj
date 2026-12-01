@@ -108,3 +108,10 @@
         {:keys [errors]} (case*/load-all root)]
     (is (some #(re-find #"not unique" %) errors)
         "two entries would share one run directory")))
+
+(deftest load-all-rejects-a-non-string-reading
+  (let [root (make-root)
+        _ (make-case root (pr-str (assoc (edn/read-string valid-edn)
+                                         :reading 42)))
+        {:keys [errors]} (case*/load-all root)]
+    (is (some #(re-find #":reading must be a non-empty string" %) errors))))
