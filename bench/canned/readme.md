@@ -1,16 +1,17 @@
 # Canned runs
 
-One directory per replayed run: the `replay` adapter writes the canned run
-instead of calling an agent, and the real scorer and report generator
-process it. `bench:test` compares each produced `score.json` with
-`expected/score.json` and the aggregate report tree with `_report/`
-(`index.md`, `index.structure`, and one `skills/<skill>.structure` per skill;
-all regenerated and reviewed with `bench:test -- --update`). `index.md` is
-compared byte for byte; a `.structure` file is a normalized view of its HTML
-page with comments, CSS, JavaScript, and class/style attributes dropped, so a
-visual change does not churn the golden. The golden report is rendered without
-filesystem links because the replayed artifacts live in a temporary directory;
-the report unit tests cover link generation.
+Test fixtures, not benchmark results to read: one directory per replayed run.
+The `replay` adapter writes the canned run instead of calling an agent, and the
+real scorer and report generator process it. `bench:test` compares each
+produced `score.json` with `expected/score.json` and the aggregate report tree
+with `_report/` (`index.md`, `index.structure`, and one
+`skills/<skill>.structure` per skill; all regenerated and reviewed with
+`bench:test -- --update`). `index.md` is compared byte for byte; a `.structure`
+file is a normalized view of its HTML page with comments, CSS, JavaScript, and
+class/style attributes dropped, so a visual change does not churn the golden.
+The golden report is rendered without filesystem links because the replayed
+artifacts live in a temporary directory; the report unit tests cover link
+generation.
 
 An entry holds `entry.edn` (`:case`, `:version`, `:condition`, `:run`), an
 optional `snapshot/` copied onto the materialized fixture (the agent's

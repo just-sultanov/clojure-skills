@@ -1,7 +1,8 @@
 # Benchmark harness
 
-**Status: implemented — harness, adapters, the two covered skills, and the CI
-wiring; the remaining scenarios land as delivery item 3.**
+Two skills have scenarios: `clojure-versions` (`gate-config`, `review-trap`)
+and `clojure-style` (`rewrite-antipatterns`); the [Coverage](#coverage) table
+lists every skill and what verifies it.
 
 Nothing here ships in the APM package: the harness lives under `bin/bench/`
 and `bench/`, both repository-only.
@@ -36,7 +37,7 @@ The harness isolates the _skills_, not the machine: an adapter runs with the
 host filesystem and network, so a run can read files outside its fixture. Do
 not point it at a model you would not give a shell.
 
-Two skills get no scenario in the first slices for different reasons:
+Two skills will not get a scenario, for different reasons:
 `clojure-editing` ships a deterministic CLI whose behavior
 `mise run clojure-editing:test` already covers, and `clojure-repl` needs a live
 REPL process and a free port, which makes a scenario slow and flaky. Both rows
@@ -137,7 +138,7 @@ interpolates into `models.json`) or `BENCH_PI_API_KEY_FILE` (a `0600` file Pi
 reads with `!cat` at request time). It declares one model shape for every model
 id — `reasoning`, a 262144-token context, 32768 output tokens — and sends the
 temperature, `top-p` and `top-k` the harness passes. The agent is pinned in
-`mise.toml`; `meta.json` still records the resolved version the report measured.
+`mise.toml`; `meta.json` records the resolved version the report measured.
 
 Isolation is a hard requirement, not a suggestion: an adapter must hide every
 skill outside `BENCH_SKILLS`, including user-level and project-level discovery.
@@ -173,8 +174,6 @@ bin/bench/
   agents/
     pi
     replay        reads bench/canned, for tests and CI
-    claude        future
-    opencode      future
 bench/
   harness/        the Babashka harness: src/bench/*.clj and its test suite
   readme.md       this file
@@ -247,7 +246,9 @@ exists because forcing a skill is harness-specific; an adapter that cannot
 force it must fail the condition loudly rather than silently run the normal
 prompt. In `pi` the prefix injects the skill body into the user message as a
 `<skill>` block, so no read call happens and the harness, not the adapter,
-marks that arm as loaded.
+marks that arm as loaded. `forced` is a per-case condition, not a standard arm:
+a case adds it when auto-load or the trigger rate is the question, and a
+gate-only case can omit it.
 
 ### Results
 
@@ -299,10 +300,9 @@ style, and files. A timeout or an error is a failed attempt, not a wrong
 answer, and it stays in the denominator. The per-skill `gate met` counts runs
 at or above a `:use` rule's `:min-version`, plus any below-minimum run that uses
 the form (an illegal gate violation); a below-minimum run that leaves the form
-out is not counted, because that pass is trivial. Results scored before the
-`met` key existed are recomputed from the recorded status and say so in the
-method section. `index.md` is the compact summary: the finding, one table per
-skill, the per-task matrix, brief answer excerpts, and links to the full pages.
+out is not counted, because that pass is trivial. `index.md` is the compact
+summary: the finding, one table per skill, the per-task matrix, brief answer
+excerpts, and links to the full pages.
 
 Nothing under `bench/results/` is committed. A single run without `--out`
 replaces the whole directory; `--out` keeps the previous models and refuses a
@@ -576,44 +576,18 @@ report.
 
 ## Coverage
 
-| Skill              | Scenario                                                  | Verified by                                            |
-| ------------------ | --------------------------------------------------------- | ------------------------------------------------------ |
-| `clojure-versions` | `gate-config`, `review-trap`                              | behavior, code, answer, files                          |
-| `clojure-style`    | `rewrite-antipatterns`                                    | behavior, code                                         |
-| `clojure-testing`  | none: not ported yet, see [Delivery](#delivery)           | planned: runner passes the good impl, fails the mutant |
-| `clojure-deps`     | none: not ported yet, see [Delivery](#delivery)           | planned: `-Stree` shows the coord, `-X:test` runs      |
-| `clojure-tooling`  | none: not ported yet, see [Delivery](#delivery)           | planned: `cljfmt check`, `clj-kondo --lint`            |
-| `clojure-babashka` | none: not ported yet, see [Delivery](#delivery)           | planned: `bb tasks` lists it, `bb run <task>` output   |
-| `clojure-editing`  | none: the `form` CLI is tested directly                   | `clojure-editing:test`                                 |
-| `clojure-repl`     | none: needs a live REPL and a free port, deferred for now | -                                                      |
+| Skill              | Scenario                                | Verified by                   |
+| ------------------ | --------------------------------------- | ----------------------------- |
+| `clojure-versions` | `gate-config`, `review-trap`            | behavior, code, answer, files |
+| `clojure-style`    | `rewrite-antipatterns`                  | behavior, code                |
+| `clojure-testing`  | none: no scenario yet                   | —                             |
+| `clojure-deps`     | none: no scenario yet                   | —                             |
+| `clojure-tooling`  | none: no scenario yet                   | —                             |
+| `clojure-babashka` | none: no scenario yet                   | —                             |
+| `clojure-editing`  | none: the `form` CLI is tested directly | `clojure-editing:test`        |
+| `clojure-repl`     | none: needs a live REPL and a free port | —                             |
 
 The table is the contract `bench:check` enforces, parsed with the column
 shape above: a row carries either a scenario, a pointer to existing tests, or
 an explicit deferral with a reason. A skill added to `.apm/skills/` without
 a row fails the check.
-
-## Decisions
-
-- The `pi` agent is pinned in `mise.toml`; `meta.json` still records the
-  resolved version, so a report states the agent it measured. Pinning makes the
-  numbers reproducible; a contributor who never runs the bench still installs it
-  with the rest of the toolchain.
-- `forced` stays a per-case condition. A case adds it where auto-load or the
-  trigger rate is the question; a gate-only case does not need it. The report
-  prints load rate and effect next to each other either way.
-
-## Delivery
-
-1. Harness: `bin/bench` with `run`, `report`, `check`, `test`, `doctor`; the
-   `pi` and `replay` adapters; `case.edn` loader; scorer; report generator.
-2. Scenarios: `clojure-versions` (`gate-config`, `review-trap`) and
-   `clojure-style` (`rewrite-antipatterns`).
-3. Scenarios for the rest of the coverage table: `clojure-testing`, then
-   `clojure-deps`, `clojure-tooling`, and `clojure-babashka`. `clojure-editing`
-   keeps its own tests and `clojure-repl` stays deferred.
-4. Wiring: a `bench:check`/`bench:test` CI job (JDK, Clojure CLI, `~/.m2`
-   cache), `bench/results/` in `.gitignore` and in `bin/docs/check`'s ignore
-   list, a "Test a skill" section in `CONTRIBUTING.md` that points here
-   instead of the manual recipe, and one `CHANGELOG.md` entry.
-
-Slices 1, 2, and 4 have landed; slice 3 lands once the shape is settled.
