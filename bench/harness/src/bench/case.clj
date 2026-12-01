@@ -69,12 +69,9 @@
     (when (and (string? skill) (not= skill (str (fs/file-name (fs/parent (:dir c))))))
       (swap! errors conj (str label ": :skill " (pr-str skill) " must match its directory "
                               (pr-str (str (fs/file-name (fs/parent (:dir c))))))))
-    (doseq [k [:claim :prompt]]
+    (doseq [k [:claim :prompt :reading]]
       (when (or (not (string? (get c k))) (str/blank? (str (get c k))))
         (swap! errors conj (str label ": :" (name k) " must be a non-empty string"))))
-    (when (contains? c :reading)
-      (when (or (not (string? (:reading c))) (str/blank? (:reading c)))
-        (swap! errors conj (str label ": :reading must be a non-empty string when present"))))
     (when-not (and (vector? (:conditions c)) (seq (:conditions c)))
       (swap! errors conj (str label ": :conditions must be a non-empty vector")))
     (let [names (mapv :name (:conditions c))]

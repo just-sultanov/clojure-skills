@@ -29,6 +29,7 @@
 (def valid-edn
   (pr-str {:skill "clojure-versions"
            :claim "probe claim"
+           :reading "probe reading"
            :prompt "do the thing"
            :versions ["1.12" "1.13.0-alpha11"]
            :conditions [{:name "noskill" :skills []}
@@ -115,3 +116,10 @@
                                          :reading 42)))
         {:keys [errors]} (case*/load-all root)]
     (is (some #(re-find #":reading must be a non-empty string" %) errors))))
+
+(deftest load-all-rejects-a-case-without-reading
+  (let [root (make-root)
+        _ (make-case root (pr-str (dissoc (edn/read-string valid-edn) :reading)))
+        {:keys [errors]} (case*/load-all root)]
+    (is (some #(re-find #":reading must be a non-empty string" %) errors)
+        "every case names what a pass needs")))
