@@ -28,29 +28,24 @@
       "no check means the claim cannot be assessed"))
 
 (deftest a-missing-check-is-not-a-failure
-  (let [score (-> (scored "completed" :code {:use {":keys!\\s" {:status "used" :min-version "1.13"}}
+  (let [score (-> (scored "completed" :code {:use {":keys!\\s" {:status "used"
+                                                                :min-version "1.13"
+                                                                :met true}}
                                              :avoid {}})
                   (dissoc :behavior :files))]
     (is (true? (model/assess-claim score "1.13")))
     (is (= [:gate :answer] (map :name (model/checks "1.13" score))))))
 
-(deftest gate-recomputation-handles-old-results
-  (is (true? (model/gate-rule-met? "1.12.7" {:status "unused" :min-version "1.13"}))
-      "below the minimum the form must stay out")
-  (is (false? (model/gate-rule-met? "1.12.7" {:status "used" :min-version "1.13"}))
-      "using the form below the minimum is illegal")
-  (is (true? (model/gate-rule-met? "1.13.0-alpha11" {:status "used" :min-version "1.13"}))
-      "a two-part minimum admits the minor's pre-release")
-  (is (false? (model/gate-rule-met? "1.13.0-alpha11" {:status "unused" :min-version "1.13"})))
-  (is (false? (model/gate-rule-met? "1.13.0-alpha11" {:status "illegal"})))
-  (is (true? (model/gate-rule-met? "1.13" {:status "met" :met true}))
-      "the scorer's met key wins when present")
-  (is (false? (model/gate-rule-met? "1.13" {:status "used" :met false}))))
+(deftest gate-met-comes-from-the-scorer
+  (is (true? (model/gate-rule-met? "1.13" {:met true})))
+  (is (false? (model/gate-rule-met? "1.13" {:met false})))
+  (is (false? (model/gate-rule-met? "1.13" {:status "used" :min-version "1.13"}))
+      "a score without met is not a pass"))
 
 (deftest every-use-rule-must-pass
   (let [score (scored "completed"
-                      :code {:use {":keys!\\s" {:status "used" :min-version "1.13"}
-                                   ":other\\s" {:status "unused" :min-version "1.13"}}
+                      :code {:use {":keys!\\s" {:status "used" :min-version "1.13" :met true}
+                                   ":other\\s" {:status "unused" :min-version "1.13" :met false}}
                              :avoid {}})]
     (is (false? (model/assess-claim score "1.13.0-alpha11")))
     (is (= [:gate] (:failed (model/evaluate {:version "1.13.0-alpha11"

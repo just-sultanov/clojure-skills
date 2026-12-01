@@ -902,14 +902,14 @@ pre.diff .meta { color: var(--soft); }
         control (model/stats (model/by-arm (:runs site) :control))]
     [:div.finding
      [:div.f-label "Finding"]
-     [:p "Auto-loaded, the skills passed "
-      [:b (model/frac (:loaded-claims auto) (:loaded auto))] " runs ("
+     [:p "Loaded runs passed "
+      [:b (model/frac (:loaded-claims auto) (:loaded auto))] " ("
       (model/fmt-pct (:loaded-claims auto) (:loaded auto))
       "). Without a skill, " [:b (model/frac (:claims control) (:n control))]
       " passed (" (model/fmt-pct (:claims control) (:n control))
-      "). Only " (model/frac (:loaded auto) (:n auto))
+      "). " (model/frac (:loaded auto) (:n auto))
       " automatic attempts (" (model/fmt-pct (:loaded auto) (:n auto))
-      ") opened one."]]))
+      ") opened a skill."]]))
 
 (defn- how-to-read []
   [:div.panel
@@ -1544,16 +1544,11 @@ pre.diff .meta { color: var(--soft); }
      (meta-strip site)]))
 
 (defn- method-section [site]
-  (let [runs (:runs site)
-        metas (keep model-meta (:models site))
+  (let [metas (keep model-meta (:models site))
         revisions (distinct (keep :harness-commit metas))
         dirty (for [m (:models site)
                     :when (get-in m [:meta :dirty])]
                 (model-name m))
-        old-gate? (some (fn [run]
-                          (some (fn [[_ rule]] (not (contains? rule :met)))
-                                (get-in run [:score :code :use])))
-                        runs)
         per-cell (->> (:ordered-cases site) (keep :runs) distinct sort)
         temps (->> (:ordered-cases site) (keep :temperature) distinct sort)
         limits (cond-> []
@@ -1565,10 +1560,6 @@ pre.diff .meta { color: var(--soft); }
                  (> (count revisions) 1)
                  (conj (str "Results cross " (count revisions)
                             " harness revisions; they are not averaged silently."))
-
-                 old-gate?
-                 (conj (str "Some gate runs predate the met key; the gate is "
-                            "recomputed from the recorded used, unused, and illegal status."))
 
                  (seq dirty)
                  (conj (str "The " (str/join ", " dirty)

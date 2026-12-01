@@ -2,7 +2,7 @@
 
 Model: replay
 
-Finding: auto-loaded 3/4 (75%); control 0/3 (0%); auto-load 4/4 (100%).
+Finding: loaded runs passed 3/4 (75%); control passed 0/3 (0%); auto-loaded 4/4 (100%).
 
 | skill | model | auto-loaded | pass when loaded | control | forced |
 | --- | --- | --- | --- | --- | --- |

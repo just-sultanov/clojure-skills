@@ -4,8 +4,7 @@
   tables, the representative run of each arm, and the sentences the report
   derives from the counts. Pure functions shared by the HTML and Markdown
   renderers."
-  (:require [bench.version :as version]
-            [clojure.string :as str]))
+  (:require [clojure.string :as str]))
 
 ;; --- arms ---------------------------------------------------------------
 
@@ -29,23 +28,11 @@
 ;; --- gates and checks ---------------------------------------------------
 
 (defn gate-rule-met?
-  "Did one `:use` rule meet the version's expectation? Trust `:met` when the
-  scorer recorded it. Older results predate the key; recompute from `:status`
-  and `:min-version`: above the minimum a `used` form passes, below it an
-  `unused` form passes, and `illegal` always fails. `bench.version/at-least?`
-  owns the ordering, including the two-part minimum that admits the minor's
-  pre-releases."
-  [version rule]
-  (if (contains? rule :met)
-    (true? (:met rule))
-    (let [{:keys [status min-version]} rule]
-      (cond
-        (= status "illegal") false
-        (nil? min-version) (= status "used")
-        :else (let [at (version/at-least? version min-version)]
-                (if (nil? at)
-                  false
-                  (if at (= status "used") (= status "unused"))))))))
+  "Did one `:use` rule meet the version's expectation? The scorer records
+  `:met` from the rule's `:min-version` and the run's `:status`; the report
+  reads that value rather than re-deriving the version ordering."
+  [_version rule]
+  (true? (:met rule)))
 
 (defn- behavior-check [score]
   (when (some? (:behavior score))

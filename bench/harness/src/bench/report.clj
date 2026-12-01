@@ -307,11 +307,11 @@
                                                    (model-name m)) " / "
                                           (md-link site (fs/path (:dir m) "index.html") "HTML"))))
                          "\n\n"))
-                  "Finding: auto-loaded " (model/frac (:loaded-claims auto) (:loaded auto))
+                  "Finding: loaded runs passed " (model/frac (:loaded-claims auto) (:loaded auto))
                   " (" (model/fmt-pct (:loaded-claims auto) (:loaded auto))
-                  "); control " (model/frac (:claims control) (:n control))
+                  "); control passed " (model/frac (:claims control) (:n control))
                   " (" (model/fmt-pct (:claims control) (:n control))
-                  "); auto-load " (model/frac (:loaded auto) (:n auto))
+                  "); auto-loaded " (model/frac (:loaded auto) (:n auto))
                   " (" (model/fmt-pct (:loaded auto) (:n auto)) ").\n\n"
                   (skill-finding-table site))]
     (str head
