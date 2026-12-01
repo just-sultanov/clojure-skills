@@ -15,8 +15,15 @@ if [ -n "$(git status --porcelain)" ]; then
 fi
 
 if ! grep -q "^## \[${version}\]" CHANGELOG.md; then
-  echo "release: CHANGELOG.md has no section for ${version}" >&2
-  exit 1
+  # An [Unreleased] heading is the normal state between releases; the release
+  # commit renames it, so nobody has to remember a manual edit at tag time.
+  if grep -q "^## \[Unreleased\]" CHANGELOG.md; then
+    sed -i.bak "s/^## \[Unreleased\].*/## [${version}] - $(date -u +%Y-%m-%d)/" CHANGELOG.md
+    rm CHANGELOG.md.bak
+  else
+    echo "release: CHANGELOG.md has no section for ${version}" >&2
+    exit 1
+  fi
 fi
 
 sed -i.bak "s/^version: .*/version: ${version}/" apm.yml && rm apm.yml.bak
@@ -27,7 +34,7 @@ sed -i.bak "s/^(def VERSION \".*\")$/(def VERSION \"${version}\")/" \
 
 mise run check
 
-git add apm.yml apm.lock.yaml README.md .apm/skills/clojure-editing/scripts/form.clj
+git add apm.yml apm.lock.yaml README.md CHANGELOG.md .apm/skills/clojure-editing/scripts/form.clj
 if git diff --cached --quiet; then
   echo "release: nothing to release; ${version} is already set." >&2
   echo "release: bump the version in CHANGELOG.md and rerun, or tag the existing release commit." >&2

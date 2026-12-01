@@ -110,9 +110,11 @@ install it by tag. Keep these rules:
 
 ## Changelog
 
-`CHANGELOG.md` is the source of the GitHub release notes. Before a release,
-add a `## [<version>] - YYYY-MM-DD` section; `mise run release` checks that it
-exists, and the release workflow copies that section into the release body.
+`CHANGELOG.md` is the source of the GitHub release notes. Between releases
+entries accumulate under `## [Unreleased]`; `mise run release <version>`
+renames that heading to `## [<version>] - YYYY-MM-DD` and refuses to tag when
+there is neither an unreleased section nor one for the version, and the
+release workflow copies its body into the release notes.
 
 - Write for consumers: group entries under `Added`, `Changed`, and `Fixed`,
   name the skill or area, and include the install line and a Full Changelog
