@@ -566,6 +566,9 @@ Version
 No skill used
 </th>
 <th>
+No skill illegal
+</th>
+<th>
 With skill used
 </th>
 <th>
@@ -594,6 +597,9 @@ With prompt illegal
 0
 </td>
 <td>
+0
+</td>
+<td>
 1
 </td>
 <td>
@@ -609,6 +615,9 @@ With prompt illegal
 </td>
 <td>
 1.13.0-alpha11
+</td>
+<td>
+0
 </td>
 <td>
 0

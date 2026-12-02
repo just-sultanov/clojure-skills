@@ -324,12 +324,13 @@ points.
 finding, the pass rate by arm, skill cards with their verdict, and then every
 task with its prompt, checks, trigger map, the task matrix, a per-check pass
 table by arm (Behavior, Gate, Answer, Style, Files), a gate-by-version table
-when the case has `:use` rules (no skill used, with skill used, with skill
-illegal, with prompt used, with prompt illegal), the diagnosis, and the full
-run ledger with each run's read state, check verdicts, diff, and answer
-excerpt. A claim pass means the run completed and every check the task defines
-passed: behavior, gate, answer, style, and files. A timeout or an error is a
-failed attempt, not a wrong answer, and it stays in the denominator. The
+when the case has `:use` rules (no skill used, no skill illegal, with skill
+used, with skill illegal, with prompt used, with prompt illegal), the
+diagnosis, and the full run ledger with each run's read state, check verdicts,
+diff, and answer excerpt. A claim pass means the run completed and every
+check the task defines passed: behavior, gate, answer, style, and files. A
+timeout or an error is a failed attempt, not a wrong answer, and it stays in
+the denominator. The
 ledger shows every run, so a lucky run cannot read as a pass rate. A verdict
 from fewer than three attempts per compared arm is marked `provisional`. The
 per-skill `gate met` counts runs at or above a `:use` rule's `:min-version`,

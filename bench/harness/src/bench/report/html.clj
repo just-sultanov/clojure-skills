@@ -1242,14 +1242,17 @@ pre.diff .meta { color: var(--soft); }
         [:table.matrix.compact
          [:thead
           [:tr [:th "Rule"] [:th "Version"] [:th "No skill used"]
-           [:th "With skill used"] [:th "With skill illegal"]
-           [:th "With prompt used"] [:th "With prompt illegal"]]]
+           [:th "No skill illegal"] [:th "With skill used"]
+           [:th "With skill illegal"] [:th "With prompt used"]
+           [:th "With prompt illegal"]]]
          [:tbody
           (for [{:keys [rule version control auto forced]} rows]
             [:tr
              [:td.mono-cell rule]
              [:td.mono-cell version]
              [:td.mono-cell (str (:used control))]
+             [:td {:class (classes "mono-cell" (when (pos? (:illegal control)) "bad-cell"))}
+              (str (:illegal control))]
              [:td.mono-cell (str (:used auto))]
              [:td {:class (classes "mono-cell" (when (pos? (:illegal auto)) "bad-cell"))}
               (str (:illegal auto))]

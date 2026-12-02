@@ -286,12 +286,13 @@
   (let [rows (model/gate-stats runs case-def (versions-of case-def runs))]
     (when (seq rows)
       (str "\nGate by version:\n\n"
-           "| rule | version | no skill used | with skill used | with skill illegal | with prompt used | with prompt illegal |\n"
-           "| --- | --- | --- | --- | --- | --- | --- |\n"
+           "| rule | version | no skill used | no skill illegal | with skill used | with skill illegal | with prompt used | with prompt illegal |\n"
+           "| --- | --- | --- | --- | --- | --- | --- | --- |\n"
            (apply str
                   (for [{:keys [rule version control auto forced]} rows]
                     (str "| " (md-cell rule) " | " (md-cell version) " | "
-                         (:used control) " | " (:used auto) " | " (:illegal auto)
+                         (:used control) " | " (:illegal control)
+                         " | " (:used auto) " | " (:illegal auto)
                          " | " (:used forced) " | " (:illegal forced) " |\n")))))))
 
 (defn- model-name [model]
