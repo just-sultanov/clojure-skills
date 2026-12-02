@@ -26,6 +26,7 @@ text = text.replaceAll("](.apm/skills/", "](skills/");
 for (const file of [
   "AGENTS.md",
   "apm.yml",
+  "bench/readme.md",
   "CONTRIBUTING.md",
   "CODE_OF_CONDUCT.md",
   "NOTICE.md",
