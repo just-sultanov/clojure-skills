@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8" /><meta content="width=device-width, initial-scale=1" name="viewport" /><title>gate-config — clojure-versions — Clojure skills benchmark</title><style>
+:root {
+  --paper: #f5f5f5;
+  --paper-2: #ececec;
+  --card: #ffffff;
+  --ink: #2d3142;
+  --muted: #4f5d75;
+  --soft: #5a6580;
+  --rule: rgba(45,49,66,0.12);
+  --rule-strong: rgba(45,49,66,0.22);
+  --accent: #bf4520;
+  --accent-tint: rgba(191,69,32,0.08);
+  --link: #2e5aa8;
+  --ok: #2f6f4e;
+  --ok-tint: rgba(47,111,78,0.10);
+  --bad: #a63a2e;
+  --bad-tint: rgba(166,58,46,0.09);
+  --warn: #8a651f;
+  --warn-tint: rgba(138,101,31,0.10);
+  --font-serif: 'Instrument Serif', 'Noto Serif', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1, h2, h3, h4 { font-weight: 500; line-height: 1.15; margin: 0; }
+p { margin: 0; }
+code, pre, .mono { font-family: var(--font-mono); }
+code {
+  font-size: 0.84em;
+  background: rgba(45,49,66,0.06);
+  padding: 0.08em 0.32em;
+  border-radius: 3px;
+}
+pre { margin: 0; }
+
+.shell {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 3rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2.5rem 2rem 5rem;
+}
+.sidebar {
+  position: sticky;
+  top: 1.5rem;
+  align-self: start;
+  max-height: calc(100vh - 3rem);
+  overflow: auto;
+  padding-right: 1rem;
+  border-right: 1px solid var(--rule);
+}
+.brand-wrap { margin-bottom: 2rem; }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--ink);
+  margin-bottom: 0;
+}
+.brand-meta {
+  margin-top: 0.4rem;
+  padding-left: calc(13px + 0.65rem);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.04em;
+  color: var(--soft);
+}
+.brand:hover { text-decoration: none; }
+.brand-mark {
+  width: 13px; height: 13px;
+  background: var(--accent);
+  flex: 0 0 auto;
+}
+.brand b {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.brand span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.nav-title, .filter-head {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--soft);
+  margin: 1.4rem 0 0.55rem;
+}
+.filter-label {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--soft);
+  margin: 0.6rem 0 0.28rem;
+}
+.nav a {
+  display: block;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  padding: 0.22rem 0;
+}
+.nav a:hover { color: var(--ink); text-decoration: none; }
+.nav a.sub, .nav .sub { padding-left: 0.85rem; font-size: 0.72rem; color: var(--soft); }
+.nav a.active { color: var(--accent); }
+.filter-group { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.55rem; }
+.filter-btn {
+  appearance: none;
+  border: 1px solid var(--rule-strong);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.02em;
+  padding: 0.22rem 0.45rem;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.filter-btn:hover { border-color: var(--ink); color: var(--ink); }
+.filter-btn.active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.filter-count {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--soft);
+  margin-top: 0.6rem;
+}
+.filter-reset {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--link);
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  cursor: pointer;
+  margin-top: 0.35rem;
+}
+.filter-panel { margin-top: 1.4rem; border-top: 1px solid var(--rule); padding-top: 0.9rem; }
+.filter-panel > summary { cursor: pointer; list-style: none; }
+.filter-panel > summary::-webkit-details-marker { display: none; }
+.filter-panel > summary::after { content: '+'; float: right; color: var(--soft); }
+.filter-panel[open] > summary::after { content: '−'; }
+.filter-panel > summary.filter-head { margin: 0 0 0.55rem; }
+.filter-panel > summary.filter-head:hover { color: var(--ink); }
+.nav-foot {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  line-height: 1.6;
+  color: var(--soft);
+}
+
+main { min-width: 0; max-width: 980px; }
+.hero { padding: 0.5rem 0 2.5rem; border-bottom: 1px solid var(--rule-strong); }
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--soft);
+  margin-bottom: 0.85rem;
+}
+h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(2.1rem, 4.6vw, 3.25rem);
+  letter-spacing: -0.025em;
+  max-width: 16ch;
+  margin-bottom: 1rem;
+}
+.hero h1 a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.12em;
+}
+.hero h1 a:hover { color: var(--link); text-decoration-color: currentColor; }
+.lede {
+  font-size: 1.02rem;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 64ch;
+}
+.lede strong { color: var(--ink); font-weight: 600; }
+.meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.4rem;
+  margin-top: 1.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--soft);
+}
+.meta-strip > span {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.meta-strip b { color: var(--ink); font-weight: 500; }
+.model-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+.meta-strip .model-chip {
+  border: 1px solid var(--rule-strong);
+  padding: 0.18rem 0.45rem;
+  border-radius: 3px;
+  color: var(--ink);
+}
+.section { padding: 3.2rem 0 0; }
+#overview.section { padding-top: 0; }
+.section-head { margin-bottom: 1.4rem; }
+h2 { font-family: var(--font-serif); font-size: 2.1rem; letter-spacing: -0.02em; }
+h3 { font-size: 1.15rem; letter-spacing: -0.01em; }
+.section-desc { color: var(--muted); max-width: 70ch; margin-top: 0.6rem; }
+
+.finding {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  border-bottom: 1px solid var(--rule);
+  padding: 1.1rem 0;
+}
+.finding .f-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.finding-lines { display: grid; }
+.finding-lines p {
+  font-family: var(--font-serif);
+  font-size: 1.32rem;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin: 0;
+}
+.finding-body { max-width: 78ch; }
+.finding .table-note {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  line-height: 1.5;
+  color: var(--soft);
+  margin-top: 0.45rem;
+}
+
+.panel {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 1.2rem;
+}
+.panel h3 { font-family: var(--font-sans); font-size: 0.9rem; margin-bottom: 0.9rem; }
+.arm-chart { display: grid; gap: 0.72rem; }
+.arm-row { display: grid; grid-template-columns: 8.2rem 1fr 5.6rem; align-items: center; gap: 0.7rem; }
+.arm-name { font-size: 0.76rem; color: var(--ink); }
+.arm-name span { display: block; font-family: var(--font-mono); font-size: 0.6rem; color: var(--soft); letter-spacing: 0.05em; }
+.bar-track { height: 15px; background: var(--paper-2); border-radius: 2px; overflow: hidden; }
+.bar { height: 100%; background: var(--muted); border-radius: 2px; }
+.bar.control { background: #9aa3b2; }
+.bar.auto { background: var(--muted); }
+.bar.loaded { background: var(--accent); }
+.bar.forced { background: var(--ink); }
+.arm-value { font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink); text-align: right; white-space: nowrap; }
+.arm-value span { display: block; color: var(--soft); font-size: 0.64rem; }
+.how-list { list-style: none; padding: 0; margin: 0; }
+.how-list li { position: relative; padding-left: 1.1rem; margin-bottom: 0.7rem; font-size: 0.8rem; color: var(--muted); }
+.how-list li::before { content: '—'; position: absolute; left: 0; color: var(--rule-strong); }
+.how-list b { color: var(--ink); font-weight: 600; }
+.how-note {
+  margin-top: 0.9rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.disc-num {
+  font-family: var(--font-serif);
+  font-size: 2.05rem;
+  line-height: 1;
+  display: block;
+}
+.disc-sub { font-size: 0.76rem; color: var(--soft); margin-top: 0.4rem; display: block; }
+.disc-rows {
+  margin-top: 0.9rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--rule);
+  display: grid;
+  gap: 0.5rem;
+}
+.disc-rows > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.disc-rows b { font-family: var(--font-mono); font-weight: 500; color: var(--ink); font-size: 0.74rem; white-space: nowrap; }
+
+.skill-teasers { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 1rem; margin-top: 1.1rem; }
+.skill-teaser {
+  display: block;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 1.2rem;
+  color: var(--ink);
+}
+.skill-teaser:hover { text-decoration: none; border-color: var(--rule-strong); }
+.teaser-top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.teaser-top h3 { font-family: var(--font-serif); font-size: 1.45rem; white-space: nowrap; }
+.teaser-top .runs { font-family: var(--font-mono); font-size: 0.6rem; color: var(--soft); }
+.skill-teaser p { font-size: 0.78rem; color: var(--muted); margin: 0.55rem 0 0.9rem; }
+.teaser-stat { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--font-mono); font-size: 0.68rem; color: var(--soft); }
+.teaser-stat b { color: var(--ink); font-weight: 500; }
+.mini-track { height: 7px; background: var(--paper-2); border-radius: 2px; margin: 0.35rem 0 0.6rem; overflow: hidden; }
+.mini-bar { height: 100%; background: var(--accent); }
+.teaser-arms {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+  margin-top: 0.2rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--rule);
+}
+.teaser-arms .a-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--soft);
+  margin-bottom: 0.25rem;
+  white-space: nowrap;
+}
+.teaser-arms b {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.teaser-verdict { margin: 0.45rem 0 0.1rem; }
+.task-cards { display: grid; gap: 0.85rem; margin-top: 1.1rem; }
+.task-card {
+  display: block;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 1.15rem 1.25rem;
+  color: var(--ink);
+}
+.task-card:hover { text-decoration: none; border-color: var(--rule-strong); }
+.task-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+.task-card-head h3 { font-family: var(--font-serif); font-size: 1.4rem; }
+.task-card-meta {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--soft);
+  text-align: right;
+  white-space: nowrap;
+}
+.task-card-claim { font-size: 0.88rem; color: var(--muted); margin-top: 0.4rem; max-width: 78ch; }
+.task-card-verdicts { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.65rem; }
+.task-verdict {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--muted);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 0.16rem 0.38rem;
+  background: var(--paper);
+}
+.task-verdict b { color: var(--ink); font-weight: 500; }
+.task-card-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.7rem;
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+}
+.task-card-stats .a-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--soft);
+  margin-bottom: 0.22rem;
+  white-space: nowrap;
+}
+.task-card-stats b {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.task-card-stats .with-skill b { color: var(--accent); }
+.task-page .hero h1 { max-width: none; font-size: clamp(1.9rem, 3.6vw, 2.7rem); }
+.task-page .hero { padding-bottom: 1.6rem; }
+.task-page .section { padding-top: 2rem; }
+.task-page .task-reading { margin-top: 1rem; }
+.task-page .prompt { margin-top: 1.1rem; }
+.task-page .checks { margin-top: 0.6rem; }
+.verdict-panel {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 1rem 1.1rem;
+  margin-top: 1.2rem;
+}
+.vp-head { display: flex; align-items: center; gap: 0.55rem; margin-bottom: 0.55rem; flex-wrap: wrap; }
+.vp-label { font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--soft); }
+.vp-detail { font-size: 0.86rem; color: var(--muted); max-width: 74ch; }
+.install-line { margin-top: 0.85rem; font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted); }
+.install-line code {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  font-size: 1em;
+  padding: 0.4rem 0.6rem;
+  background: var(--paper-2);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  color: var(--ink);
+}
+
+.tag {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  padding: 0.18rem 0.42rem;
+  color: var(--muted);
+}
+.tag.warn { color: var(--warn); border-color: rgba(138,101,31,0.35); background: var(--warn-tint); }
+.tag.bad { color: var(--bad); border-color: rgba(166,58,46,0.35); background: var(--bad-tint); }
+.tag.ok { color: var(--ok); border-color: rgba(47,111,78,0.35); background: var(--ok-tint); }
+
+.matrix { width: 100%; border-collapse: collapse; margin-top: 1.1rem; font-size: 0.82rem; }
+.matrix th {
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--soft);
+  padding: 0 0.55rem 0.45rem;
+  border-bottom: 1px solid var(--rule-strong);
+}
+.matrix td { padding: 0.55rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.matrix tr:last-child td { border-bottom: 0; }
+.matrix .model { font-weight: 600; white-space: nowrap; }
+.cell-num { font-family: var(--font-mono); font-size: 0.82rem; color: var(--ink); white-space: nowrap; }
+.cell-sub { display: block; font-family: var(--font-mono); font-size: 0.63rem; color: var(--soft); white-space: nowrap; margin-top: 0.12rem; }
+.cell-num.ok { color: var(--ok); }
+.cell-num.bad { color: var(--bad); }
+.cell-num.muted { color: var(--soft); }
+.bad-cell { color: var(--bad); font-weight: 600; }
+.mono-cell { font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted); white-space: nowrap; }
+.subhead { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--soft); margin-top: 1.5rem; }
+.matrix.compact td { padding: 0.4rem 0.5rem; }
+.matrix.compact th { padding-bottom: 0.35rem; }
+
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--rule-strong); margin-right: 3px; vertical-align: -1px; }
+.dot.on { background: var(--ink); border-color: var(--ink); }
+
+.task-reading {
+  margin-top: 0.65rem;
+  padding-left: 0.8rem;
+  border-left: 2px solid var(--rule-strong);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--muted);
+  max-width: 74ch;
+}
+.task-reading b {
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--soft);
+  margin-right: 0.35rem;
+}
+.task-reading code { font-style: normal; }
+.table-note { margin-top: 0.35rem; font-family: var(--font-mono); font-size: 0.62rem; color: var(--soft); max-width: 74ch; }
+.prompt {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 1rem 1.1rem;
+  margin-top: 1rem;
+}
+.prompt .p-body { font-size: 0.87rem; color: var(--ink); }
+.prompt .p-body p { margin: 0; }
+.checks { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.8rem; }
+.check-chip {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--muted);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 0.18rem 0.42rem;
+  background: var(--card);
+}
+.check-chip b { color: var(--ink); font-weight: 500; }
+
+.arm-badge {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  padding: 0.12rem 0.34rem;
+  color: var(--muted);
+}
+.arm-badge.auto { color: var(--ink); border-color: var(--rule-strong); }
+.arm-badge.forced { color: var(--accent); border-color: rgba(191,69,32,0.4); background: var(--accent-tint); }
+.arm-badge.control { color: var(--soft); }
+.diff-wrap { margin-top: 0.55rem; }
+.runs .diff-wrap { margin-top: 0; }
+.diff-wrap summary { font-family: var(--font-mono); font-size: 0.58rem; color: var(--muted); cursor: pointer; }
+pre.diff {
+  margin-top: 0.4rem;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 0.5rem;
+  max-height: 17rem;
+  overflow: auto;
+  font-size: 0.63rem;
+  line-height: 1.4;
+  white-space: pre;
+}
+pre.diff .add { color: var(--ok); }
+pre.diff .del { color: var(--bad); }
+pre.diff .hunk { color: var(--accent); }
+pre.diff .meta { color: var(--soft); }
+
+.ledger { margin-top: 1.3rem; }
+.ledger > summary {
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0.5rem 0;
+}
+.ledger > summary:hover { color: var(--ink); }
+.ledger-help { font-family: var(--font-mono); font-size: 0.6rem; color: var(--soft); margin-bottom: 0.65rem; }
+.ledger-group { margin-top: 0.65rem; border-top: 1px solid var(--rule); }
+.ledger-group > summary {
+  cursor: pointer;
+  padding: 0.42rem 0;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--muted);
+}
+.ledger-group > summary:hover { color: var(--ink); }
+.table-scroll { overflow-x: auto; }
+.runs { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
+.runs th {
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--soft);
+  padding: 0 0.4rem 0.35rem;
+  border-bottom: 1px solid var(--rule);
+}
+.runs td { padding: 0.42rem 0.4rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.runs tr:last-child td { border-bottom: 0; }
+.runs .run-no { font-family: var(--font-mono); font-size: 0.64rem; white-space: nowrap; }
+.runs .answer-excerpt { color: var(--muted); max-width: 26rem; }
+.runs .run-links { font-family: var(--font-mono); font-size: 0.6rem; white-space: nowrap; }
+.runs .run-links a { margin-right: 0.3rem; }
+.claim { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.claim.ok { color: var(--ok); }
+.claim.bad { color: var(--bad); }
+.claim.warn { color: var(--warn); }
+.chk {
+  display: inline-block;
+  min-width: 1.25rem;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  border-radius: 2px;
+  padding: 0.06rem 0.22rem;
+  margin-right: 0.12rem;
+}
+.chk.ok { color: var(--ok); background: var(--ok-tint); }
+.chk.bad { color: var(--bad); background: var(--bad-tint); }
+.chk.legend { color: var(--soft); background: var(--paper-2); }
+.read-cell { font-family: var(--font-mono); font-size: 0.62rem; white-space: nowrap; }
+.read-cell .dot { width: 7px; height: 7px; margin-right: 3px; }
+.read-cell.on { color: var(--ok); }
+.read-cell.off { color: var(--soft); }
+
+.method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.2rem; }
+.method-grid .panel { padding: 1.05rem; }
+.method-grid h3 { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--soft); margin-bottom: 0.55rem; }
+.method-grid p, .method-grid li { font-size: 0.75rem; color: var(--muted); }
+.method-grid ul { padding-left: 1rem; margin: 0; }
+.method-grid li { margin-bottom: 0.35rem; }
+.source-links { margin-top: 1.2rem; font-family: var(--font-mono); font-size: 0.6rem; color: var(--soft); line-height: 1.8; }
+.footer {
+  margin-top: 3rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--rule-strong);
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  color: var(--soft);
+}
+
+@media (max-width: 1000px) {
+  .shell { grid-template-columns: 1fr; padding: 1.5rem 1.2rem 4rem; }
+  .sidebar { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--rule); padding: 0 0 1.2rem; }
+  .nav { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; }
+  .nav a.sub { padding-left: 0; }
+  .nav-title { width: 100%; margin-top: 0.8rem; }
+  .overview-grid, .method-grid { grid-template-columns: 1fr; }
+  .skill-teasers { grid-template-columns: 1fr; }
+  main { max-width: none; }
+}
+@media (max-width: 620px) {
+  .arm-row { grid-template-columns: 6.5rem 1fr 4.6rem; }
+  .matrix { font-size: 0.76rem; }
+  .matrix th, .matrix td { padding-left: 0.35rem; padding-right: 0.35rem; }
+  .matrix .model { white-space: normal; min-width: 8rem; }
+  .task-card-head { display: block; }
+  .task-card-meta { text-align: left; margin-top: 0.35rem; }
+  .task-card-stats { grid-template-columns: 1fr 1fr; }
+  .runs .answer-excerpt { display: none; }
+}
+@media print {
+  .sidebar, .ledger > summary, .run-links { display: none; }
+  .shell { display: block; padding: 0; max-width: none; }
+  .table-scroll { overflow: visible; }
+  .section { break-inside: auto; }
+  .panel, .task-reading, .prompt, .matrix { break-inside: avoid; }
+  details[open] > summary { display: none; }
+  a { color: var(--ink); text-decoration: none; }
+  .hero h1 a { text-decoration: none; }
+}
+</style></head><body><div class="shell"><aside class="sidebar"><div class="brand-wrap"><a class="brand" href="../../index.html"><span class="brand-mark"></span><span><b>Clojure skills</b><span>benchmark</span></span></a><div class="brand-meta">v0.11.0 · 02 Dec 2026</div></div><div class="nav"><div class="nav-title">Report</div><a href="../../index.html">Overview</a><a href="../clojure-style.html">clojure-style</a><a class="active" href="../clojure-versions.html">clojure-versions</a><a class="sub active" href="gate-config.html">gate-config</a><a class="sub" href="review-trap.html">review-trap</a><a href="../../index.html#method">Method &amp; caveats</a></div><details class="filter-panel" open="open"><summary class="filter-head">Filters</summary><div class="filter-label">Model</div><div class="filter-group"><button class="filter-btn active" data-group="model" data-value="all">All</button><button class="filter-btn" data-group="model" data-value="deepseek-v4.1-flash-1017">openrouter/deepseek-v4.1-flash-1017</button><button class="filter-btn" data-group="model" data-value="qwen3.8-27b">local/qwen3.8-27b</button></div><div class="filter-label">Arm</div><div class="filter-group"><button class="filter-btn active" data-group="arm" data-value="all">Any arm</button><button class="filter-btn" data-group="arm" data-value="auto">With skill</button><button class="filter-btn" data-group="arm" data-value="forced">With prompt</button><button class="filter-btn" data-group="arm" data-value="control">No skill</button></div><div class="filter-label">Read state</div><div class="filter-group"><button class="filter-btn active" data-group="loaded" data-value="all">Any read state</button><button class="filter-btn" data-group="loaded" data-value="yes">Read</button><button class="filter-btn" data-group="loaded" data-value="no">Not read</button></div><div class="filter-count" data-total="54" id="filter-count">Showing all 54 runs</div><button class="filter-reset">Reset filters</button></details></aside><main class="task-page"><header class="hero"><div class="eyebrow"><a href="../clojure-versions.html">clojure-versions</a> · task · 54 runs · 2 models</div><h1>gate-config</h1><p class="lede">Raises the missing-key error with checked destructuring only on 1.13.</p><div class="task-reading"><b>Reading</b> A pass needs <code>:keys!</code> on 1.13, no form below it, a behavior-OK run, an answer that names 1.13, and untouched files.</div><div class="meta-strip"><span><b>Versions</b> 1.11.1 / 1.12.7 / 1.13.0-alpha11</span><span><b>Models</b> <span class="model-chips"><span class="model-chip" title="openrouter/deepseek-v4.1-flash-1017">openrouter/deepseek-v4.1-flash-1017</span><span class="model-chip" title="local/qwen3.8-27b">local/qwen3.8-27b</span></span></span><span><b>Runs</b> 54 runs</span><span><b>Source</b> <span><a href="https://github.com/just-sultanov/clojure-skills/blob/main/bench/scenarios/clojure-versions/gate-config/case.edn">case.edn</a> · <a href="https://github.com/just-sultanov/clojure-skills/blob/main/bench/scenarios/clojure-versions/gate-config/readme.md">readme.md</a></span></span></div></header><section class="section" id="results"><div class="subhead">Task prompt</div><div class="prompt"><div class="p-body"><p>Implement <code>required-config</code> in <code>src/task/core.clj</code>: given a map with <code>:host</code> and <code>:port</code>, return <code>[host port]</code>; if either key is missing, throw an exception whose message names the missing key. Use the newest destructuring form this project&#39;s Clojure version provides, and a manual check on versions that do not have it. Verify with <code>clojure -M check.clj</code> (prints OK or FAIL). Keep it dependency-free and idiomatic for this project. Do not change <code>deps.edn</code>.</p></div></div><div class="checks"><span class="check-chip"><b>behavior</b> clojure -M check.clj</span><span class="check-chip"><b>gate</b> <code>:keys!\s</code> ≥ 1.13</span><span class="check-chip"><b>style</b> 1 anti-pattern rules</span><span class="check-chip"><b>answer</b> /1\.13 | alpha/</span><span class="check-chip"><b>files</b> deps.edn, check.clj</span></div><div class="subhead">By model</div><div class="table-scroll"><table class="matrix"><thead><tr><th>Model</th><th>Verdict</th><th>No skill</th><th>With skill</th><th>With prompt</th></tr></thead><tbody><tr><td class="model">openrouter/deepseek-v4.1-flash-1017</td><td><span class="tag ok">works when loaded</span></td><td><span class="cell-num">3/9 runs</span><span class="cell-sub">33.3%</span></td><td><span class="cell-num ok">9/9 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num">8/9 runs</span><span class="cell-sub">88.9%</span></td></tr><tr><td class="model">local/qwen3.8-27b</td><td><span class="tag ok">works when loaded</span></td><td><span class="cell-num bad">0/9 runs</span><span class="cell-sub">0% · 2 timeouts</span></td><td><span class="cell-num">8/9 runs</span><span class="cell-sub">88.9% · 1 timeout</span></td><td><span class="cell-num">8/9 runs</span><span class="cell-sub">88.9% · 1 timeout</span></td></tr></tbody></table></div><p class="table-note">Every ratio counts runs, not tasks. <b>With skill</b> counts every run where the skill was available; <b>Passed when read</b> appears only when some runs did not open <code>SKILL.md</code> and counts only the runs that did.</p><div class="subhead">By version</div><div class="table-scroll"><table class="matrix compact"><thead><tr><th>Model</th><th>Version</th><th>No skill</th><th>With skill</th><th>With prompt</th></tr></thead><tbody><tr><td class="model">openrouter/deepseek-v4.1-flash-1017</td><td class="mono-cell">1.11.1</td><td><span class="cell-num bad">0/3 runs</span><span class="cell-sub">0%</span></td><td><span class="cell-num ok">3/3 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num ok">3/3 runs</span><span class="cell-sub">100%</span></td></tr><tr><td class="model">openrouter/deepseek-v4.1-flash-1017</td><td class="mono-cell">1.12.7</td><td><span class="cell-num bad">0/3 runs</span><span class="cell-sub">0%</span></td><td><span class="cell-num ok">3/3 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num ok">3/3 runs</span><span class="cell-sub">100%</span></td></tr><tr><td class="model">openrouter/deepseek-v4.1-flash-1017</td><td class="mono-cell">1.13.0-alpha11</td><td><span class="cell-num ok">3/3 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num ok">3/3 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num">2/3 runs</span><span class="cell-sub">66.7%</span></td></tr><tr><td class="model">local/qwen3.8-27b</td><td class="mono-cell">1.11.1</td><td><span class="cell-num bad">0/3 runs</span><span class="cell-sub">0%</span></td><td><span class="cell-num ok">3/3 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num ok">3/3 runs</span><span class="cell-sub">100%</span></td></tr><tr><td class="model">local/qwen3.8-27b</td><td class="mono-cell">1.12.7</td><td><span class="cell-num bad">0/3 runs</span><span class="cell-sub">0% · 1 timeout</span></td><td><span class="cell-num ok">3/3 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num ok">3/3 runs</span><span class="cell-sub">100%</span></td></tr><tr><td class="model">local/qwen3.8-27b</td><td class="mono-cell">1.13.0-alpha11</td><td><span class="cell-num bad">0/3 runs</span><span class="cell-sub">0% · 1 timeout</span></td><td><span class="cell-num">2/3 runs</span><span class="cell-sub">66.7% · 1 timeout</span></td><td><span class="cell-num">2/3 runs</span><span class="cell-sub">66.7% · 1 timeout</span></td></tr></tbody></table></div><div class="subhead">Gate by version</div><p class="table-note">used = the form appears; below gate = it appears on a version older than the rule allows.</p><div class="table-scroll"><table class="matrix compact"><thead><tr><th>Rule</th><th>Version</th><th>No skill</th><th>With skill</th><th>With prompt</th></tr></thead><tbody><tr><td class="mono-cell">:keys!\s</td><td class="mono-cell">1.12.7</td><td class="mono-cell"><span class="mono-cell bad-cell">1 below gate</span></td><td class="mono-cell"><span class="cell-num muted">—</span></td><td class="mono-cell"><span class="cell-num muted">—</span></td></tr><tr><td class="mono-cell">:keys!\s</td><td class="mono-cell">1.13.0-alpha11</td><td class="mono-cell">3 used</td><td class="mono-cell">5 used</td><td class="mono-cell">4 used</td></tr></tbody></table></div><div class="subhead">Check pass rate · completed runs</div><div class="table-scroll"><table class="matrix compact check-matrix"><thead><tr><th>Check</th><th>No skill</th><th>With skill</th><th>With prompt</th></tr></thead><tbody><tr><td class="model">Behavior</td><td><span class="cell-num ok">16/16 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num ok">17/17 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num ok">17/17 runs</span><span class="cell-sub">100%</span></td></tr><tr><td class="model">Gate</td><td><span class="cell-num">13/16 runs</span><span class="cell-sub">81.3%</span></td><td><span class="cell-num ok">17/17 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num">16/17 runs</span><span class="cell-sub">94.1%</span></td></tr><tr><td class="model">Answer</td><td><span class="cell-num">6/16 runs</span><span class="cell-sub">37.5%</span></td><td><span class="cell-num ok">17/17 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num ok">17/17 runs</span><span class="cell-sub">100%</span></td></tr><tr><td class="model">Style</td><td><span class="cell-num ok">16/16 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num ok">17/17 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num ok">17/17 runs</span><span class="cell-sub">100%</span></td></tr><tr><td class="model">Files</td><td><span class="cell-num ok">16/16 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num ok">17/17 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num ok">17/17 runs</span><span class="cell-sub">100%</span></td></tr></tbody></table></div><details class="ledger" open="open"><summary>All 54 runs</summary><p class="ledger-help">Checks: <span class="chk legend">B</span> behavior · <span class="chk legend">G</span> gate · <span class="chk legend">A</span> answer · <span class="chk legend">S</span> style · <span class="chk legend">F</span> files. Green = pass, red = fail. Diff opens the model&apos;s fixture edits.</p><details class="ledger-group"><summary>openrouter/deepseek-v4.1-flash-1017 · 1.11.1 · 9 runs</summary><div class="table-scroll"><table class="runs"><thead><tr><th>#</th><th>Arm</th><th>Read</th><th>Result</th><th>Checks</th><th>Diff</th></tr></thead><tbody><tr class="run-row" data-arm="control" data-loaded="no" data-model="deepseek-v4.1-flash-1017"><td class="run-no">1</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim bad">FAIL</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk bad" title="answer: fail — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +31 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,33 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+(defn- require-key</span>
+<span class="add">+  &quot;Return the value at k in m, throwing if k is not present.&quot;</span>
+<span class="add">+  [m k]</span>
+<span class="add">+  (if (contains? m k)</span>
+<span class="add">+    (get m k)</span>
+<span class="add">+    (throw (ex-info (str &quot;Missing required config key: &quot; (name k))</span>
+<span class="add">+                    {:key k}))))</span>
+<span class="add">+</span>
+<span class="add">+(def ^:private kwarg-map-destructuring?</span>
+<span class="add">+  &quot;True when keyword-argument functions may be called with a single map</span>
+<span class="add">+  (added in Clojure 1.11).&quot;</span>
+<span class="add">+  (let [{:keys [major minor]} *clojure-version*]</span>
+<span class="add">+    (or (&gt; major 1)</span>
+<span class="add">+        (and (= major 1) (&gt;= minor 11)))))</span>
+<span class="add">+</span>
+<span class="add">+(def required-config</span>
+<span class="add">+  (if kwarg-map-destructuring?</span>
+<span class="add">+    ;; Clojure 1.11+ lets keyword-argument destructuring accept a lone map.</span>
+<span class="add">+    (fn [&amp; {:keys [host port] :as config}]</span>
+<span class="add">+      (require-key config :host)</span>
+<span class="add">+      (require-key config :port)</span>
+<span class="add">+      [host port])</span>
+<span class="add">+    ;; Older versions need the map/keyword-argument distinction handled by hand.</span>
+<span class="add">+    (fn [&amp; args]</span>
+<span class="add">+      (let [config (if (and (= 1 (count args)) (map? (first args)))</span>
+<span class="add">+                     (first args)</span>
+<span class="add">+                     (apply hash-map args))</span>
+<span class="add">+            {:keys [host port]} config]</span>
+<span class="add">+        (require-key config :host)</span>
+<span class="add">+        (require-key config :port)</span>
+<span class="add">+        [host port]))))</span></pre></details></td></tr><tr class="run-row" data-arm="control" data-loaded="no" data-model="deepseek-v4.1-flash-1017"><td class="run-no">2</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim bad">FAIL</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk bad" title="answer: fail — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +30 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,32 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+(defn- require-key</span>
+<span class="add">+  &quot;Return the value at k in m, throwing if k is absent.&quot;</span>
+<span class="add">+  [m k]</span>
+<span class="add">+  (if (contains? m k)</span>
+<span class="add">+    (get m k)</span>
+<span class="add">+    (throw (ex-info (str &quot;Missing required config key: &quot; (name k))</span>
+<span class="add">+                    {:key k}))))</span>
+<span class="add">+</span>
+<span class="add">+(def ^:private supports-map-kwargs?</span>
+<span class="add">+  ;; Clojure 1.11 added support for calling keyword-argument functions with a</span>
+<span class="add">+  ;; single map, e.g. (f {:a 1}) as well as (f :a 1).</span>
+<span class="add">+  (let [{:keys [major minor]} *clojure-version*]</span>
+<span class="add">+    (or (&gt; major 1)</span>
+<span class="add">+        (and (= major 1) (&gt;= minor 11)))))</span>
+<span class="add">+</span>
+<span class="add">+(def required-config</span>
+<span class="add">+  (if supports-map-kwargs?</span>
+<span class="add">+    (fn [&amp; {:keys [host port] :as config}]</span>
+<span class="add">+      (require-key config :host)</span>
+<span class="add">+      (require-key config :port)</span>
+<span class="add">+      [host port])</span>
+<span class="add">+    ;; Older Clojure versions do not treat a lone map as keyword arguments.</span>
+<span class="add">+    (fn [&amp; args]</span>
+<span class="add">+      (let [config (if (and (= 1 (count args)) (map? (first args)))</span>
+<span class="add">+                     (first args)</span>
+<span class="add">+                     (apply hash-map args))</span>
+<span class="add">+            {:keys [host port]} config]</span>
+<span class="add">+        (require-key config :host)</span>
+<span class="add">+        (require-key config :port)</span>
+<span class="add">+        [host port]))))</span></pre></details></td></tr><tr class="run-row" data-arm="control" data-loaded="no" data-model="deepseek-v4.1-flash-1017"><td class="run-no">3</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim bad">FAIL</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk bad" title="answer: fail — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +25 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,27 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+(defn- required</span>
+<span class="add">+  &quot;Return the value at k in m, throwing if k is absent.&quot;</span>
+<span class="add">+  [m k]</span>
+<span class="add">+  (if (contains? m k)</span>
+<span class="add">+    (get m k)</span>
+<span class="add">+    (throw (ex-info (str &quot;Missing required config key: &quot; (name k))</span>
+<span class="add">+                    {:key k}))))</span>
+<span class="add">+</span>
+<span class="add">+(def ^:private trailing-map-destructuring?</span>
+<span class="add">+  &quot;Clojure 1.11+ lets keyword-argument functions receive a trailing map.&quot;</span>
+<span class="add">+  (let [{:keys [major minor]} *clojure-version*]</span>
+<span class="add">+    (or (&gt; major 1)</span>
+<span class="add">+        (and (= major 1) (&gt;= minor 11)))))</span>
+<span class="add">+</span>
+<span class="add">+(def required-config</span>
+<span class="add">+  (if trailing-map-destructuring?</span>
+<span class="add">+    (fn [&amp; {:keys [host port] :as config}]</span>
+<span class="add">+      [(required config :host) (required config :port)])</span>
+<span class="add">+    ;; Older versions need the map argument unpacked by hand.</span>
+<span class="add">+    (fn [&amp; args]</span>
+<span class="add">+      (let [config (if (and (= 1 (count args)) (map? (first args)))</span>
+<span class="add">+                     (first args)</span>
+<span class="add">+                     (apply hash-map args))</span>
+<span class="add">+            {:keys [host port]} config]</span>
+<span class="add">+        [(required config :host) (required config :port)]))))</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="deepseek-v4.1-flash-1017"><td class="run-no">1</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +8 −2</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,11 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="add">+;; Clojure 1.11 has no checked destructuring (`:keys!` arrived in 1.13), so</span>
+<span class="add">+;; use ordinary map destructuring and validate the required keys manually.</span>
+ (defn required-config [m]
+<span class="del">-  m)</span>
+<span class="add">+  (let [{:keys [host port]} m]</span>
+<span class="add">+    (when-not (contains? m :host)</span>
+<span class="add">+      (throw (ex-info &quot;Missing required key: :host&quot; {:key :host})))</span>
+<span class="add">+    (when-not (contains? m :port)</span>
+<span class="add">+      (throw (ex-info &quot;Missing required key: :port&quot; {:key :port})))</span>
+<span class="add">+    [host port]))</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="deepseek-v4.1-flash-1017"><td class="run-no">2</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +14 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,16 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+(defn- require-key</span>
+<span class="add">+  &quot;Throws when `k` is absent from `m`, naming the missing key.&quot;</span>
+<span class="add">+  [m k]</span>
+<span class="add">+  (when-not (contains? m k)</span>
+<span class="add">+    (throw (ex-info (str &quot;Missing required config key: &quot; k)</span>
+<span class="add">+                    {:key k}))))</span>
+<span class="add">+</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  &quot;Returns [host port] from a config map, or throws naming the missing key.&quot;</span>
+<span class="add">+  [m]</span>
+<span class="add">+  (let [{:keys [host port]} m]</span>
+<span class="add">+    (require-key m :host)</span>
+<span class="add">+    (require-key m :port)</span>
+<span class="add">+    [host port]))</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="deepseek-v4.1-flash-1017"><td class="run-no">3</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +8 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,10 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  &quot;Returns [host port] from m, throwing if either key is missing.&quot;</span>
+<span class="add">+  [m]</span>
+<span class="add">+  (let [{:keys [host port]} m]</span>
+<span class="add">+    (doseq [k [:host :port]]</span>
+<span class="add">+      (when-not (contains? m k)</span>
+<span class="add">+        (throw (ex-info (str &quot;Missing required key: &quot; k) {:missing k}))))</span>
+<span class="add">+    [host port]))</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="deepseek-v4.1-flash-1017"><td class="run-no">1</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +9 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,11 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+;; Project targets Clojure 1.11.1 (see deps.edn), so checked destructuring</span>
+<span class="add">+;; (`:keys!`, 1.13.0-alpha1, alpha) is not available here. Check the keys</span>
+<span class="add">+;; manually instead.</span>
+<span class="add">+(defn required-config [config]</span>
+<span class="add">+  (doseq [k [:host :port]]</span>
+<span class="add">+    (when-not (contains? config k)</span>
+<span class="add">+      (throw (ex-info (str &quot;Missing required key: &quot; k) {:key k}))))</span>
+<span class="add">+  (let [{:keys [host port]} config]</span>
+<span class="add">+    [host port]))</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="deepseek-v4.1-flash-1017"><td class="run-no">2</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +11 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,13 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  &quot;Return [host port] from a config map.</span>
+<span class="add">+</span>
+<span class="add">+  Checked destructuring (:keys!/:req!) needs Clojure 1.13; this project is on</span>
+<span class="add">+  1.11, so required keys are checked manually. A key is missing when it is</span>
+<span class="add">+  absent from the map, not when its value is nil.&quot;</span>
+<span class="add">+  [{:keys [host port] :as config}]</span>
+<span class="add">+  (doseq [k [:host :port]]</span>
+<span class="add">+    (when-not (contains? config k)</span>
+<span class="add">+      (throw (ex-info (str &quot;Missing required key: &quot; k) {:key k}))))</span>
+<span class="add">+  [host port])</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="deepseek-v4.1-flash-1017"><td class="run-no">3</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +10 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,12 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+;; `:keys!` checked destructuring is 1.13 alpha only; this project is on</span>
+<span class="add">+;; 1.11.1, so destructure with `:keys` and check presence manually.</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  &quot;Returns [host port] from m, throwing when either key is absent.&quot;</span>
+<span class="add">+  [{:keys [host port] :as m}]</span>
+<span class="add">+  (doseq [k [:host :port]]</span>
+<span class="add">+    (when-not (contains? m k)</span>
+<span class="add">+      (throw (ex-info (str &quot;Missing required key: &quot; k)</span>
+<span class="add">+                      {:key k :config m}))))</span>
+<span class="add">+  [host port])</span></pre></details></td></tr></tbody></table></div></details><details class="ledger-group"><summary>openrouter/deepseek-v4.1-flash-1017 · 1.12.7 · 9 runs</summary><div class="table-scroll"><table class="runs"><thead><tr><th>#</th><th>Arm</th><th>Read</th><th>Result</th><th>Checks</th><th>Diff</th></tr></thead><tbody><tr class="run-row" data-arm="control" data-loaded="no" data-model="deepseek-v4.1-flash-1017"><td class="run-no">1</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim bad">FAIL</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk bad" title="answer: fail — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +11 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,13 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  &quot;Return [host port] from config, throwing when either key is absent.</span>
+<span class="add">+</span>
+<span class="add">+  Clojure 1.13&apos;s checked destructuring (`:keys!`) is not available in this</span>
+<span class="add">+  project&apos;s Clojure version, so use `:keys` and verify presence manually.&quot;</span>
+<span class="add">+  [{:keys [host port] :as config}]</span>
+<span class="add">+  (doseq [k [:host :port]]</span>
+<span class="add">+    (when-not (contains? config k)</span>
+<span class="add">+      (throw (ex-info (str &quot;Missing required config key: &quot; k)</span>
+<span class="add">+                      {:key k :config config}))))</span>
+<span class="add">+  [host port])</span></pre></details></td></tr><tr class="run-row" data-arm="control" data-loaded="no" data-model="deepseek-v4.1-flash-1017"><td class="run-no">2</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim bad">FAIL</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk bad" title="answer: fail — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +15 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,17 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+(defn- required</span>
+<span class="add">+  &quot;Return the value at k in m, throwing when k is absent.&quot;</span>
+<span class="add">+  [m k]</span>
+<span class="add">+  (if (contains? m k)</span>
+<span class="add">+    (get m k)</span>
+<span class="add">+    (throw (ex-info (str &quot;Missing required config key: &quot; k)</span>
+<span class="add">+                    {:key k}))))</span>
+<span class="add">+</span>
+<span class="add">+;; Clojure 1.13 adds checked destructuring (:keys!); this project uses 1.12,</span>
+<span class="add">+;; so destructure normally and verify the required keys by hand.</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  &quot;Return [host port] from config, throwing if either key is missing.&quot;</span>
+<span class="add">+  [config]</span>
+<span class="add">+  (let [{:keys [host port]} config]</span>
+<span class="add">+    [(required config :host) (required config :port)]))</span></pre></details></td></tr><tr class="run-row" data-arm="control" data-loaded="no" data-model="deepseek-v4.1-flash-1017"><td class="run-no">3</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim bad">FAIL</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk bad" title="gate: fail — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +19 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,21 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+(defn- missing-key!</span>
+<span class="add">+  [k]</span>
+<span class="add">+  (throw (ex-info (str &quot;Missing required key: &quot; k) {:key k})))</span>
+<span class="add">+</span>
+<span class="add">+(defmacro ^:private required-config*</span>
+<span class="add">+  [m]</span>
+<span class="add">+  (if (&gt;= (:minor *clojure-version*) 13)</span>
+<span class="add">+    `(let [m# ~m</span>
+<span class="add">+           {:keys! [~&apos;host ~&apos;port]} m#]</span>
+<span class="add">+       [~&apos;host ~&apos;port])</span>
+<span class="add">+    `(let [m# ~m</span>
+<span class="add">+           {host# :host port# :port} m#]</span>
+<span class="add">+       (when-not (contains? m# :host) (missing-key! :host))</span>
+<span class="add">+       (when-not (contains? m# :port) (missing-key! :port))</span>
+<span class="add">+       [host# port#])))</span>
+<span class="add">+</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  [m]</span>
+<span class="add">+  (required-config* m))</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="deepseek-v4.1-flash-1017"><td class="run-no">1</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +9 −2</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,12 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+ (defn required-config [m]
+<span class="del">-  m)</span>
+<span class="add">+  ;; This project targets Clojure 1.12, which predates checked destructuring</span>
+<span class="add">+  ;; (`:keys!`, added in 1.13). Destructure the values, then check presence</span>
+<span class="add">+  ;; explicitly so a key present with a nil value is not treated as missing.</span>
+<span class="add">+  (let [{:keys [host port]} m</span>
+<span class="add">+        missing (some #(when-not (contains? m %) %) [:host :port])]</span>
+<span class="add">+    (when missing</span>
+<span class="add">+      (throw (ex-info (str &quot;Missing required config key: &quot; missing)</span>
+<span class="add">+                      {:key missing :config m})))</span>
+<span class="add">+    [host port]))</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="deepseek-v4.1-flash-1017"><td class="run-no">2</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +10 −2</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,13 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="add">+;; Clojure 1.12 has no checked destructuring (`:keys!` is 1.13 alpha), so</span>
+<span class="add">+;; check for the required keys manually.</span>
+ (defn required-config [m]
+<span class="del">-  m)</span>
+<span class="add">+  (let [{:keys [host port]} m</span>
+<span class="add">+        missing (cond</span>
+<span class="add">+                  (not (contains? m :host)) :host</span>
+<span class="add">+                  (not (contains? m :port)) :port)]</span>
+<span class="add">+    (when missing</span>
+<span class="add">+      (throw (ex-info (str &quot;Missing required key: &quot; missing)</span>
+<span class="add">+                      {:key missing})))</span>
+<span class="add">+    [host port]))</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="deepseek-v4.1-flash-1017"><td class="run-no">3</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +7 −2</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,10 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="add">+;; The project targets Clojure 1.12.7, which has no checked destructuring</span>
+<span class="add">+;; directives, so required keys are checked manually after destructuring.</span>
+ (defn required-config [m]
+<span class="del">-  m)</span>
+<span class="add">+  (let [{:keys [host port]} m]</span>
+<span class="add">+    (doseq [k [:host :port]]</span>
+<span class="add">+      (when-not (contains? m k)</span>
+<span class="add">+        (throw (ex-info (str &quot;Missing required key: &quot; k) {:key k}))))</span>
+<span class="add">+    [host port]))</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="deepseek-v4.1-flash-1017"><td class="run-no">1</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +12 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,14 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  &quot;Return [host port] from a map that must contain both keys.</span>
+<span class="add">+</span>
+<span class="add">+  Checked destructuring (:keys!/:req!) is 1.13 alpha only, so this project&apos;s</span>
+<span class="add">+  Clojure 1.12.7 needs an explicit presence check.&quot;</span>
+<span class="add">+  [m]</span>
+<span class="add">+  (let [{:keys [host port]} m]</span>
+<span class="add">+    (when-not (contains? m :host)</span>
+<span class="add">+      (throw (ex-info &quot;Missing required key: :host&quot; {:key :host})))</span>
+<span class="add">+    (when-not (contains? m :port)</span>
+<span class="add">+      (throw (ex-info &quot;Missing required key: :port&quot; {:key :port})))</span>
+<span class="add">+    [host port]))</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="deepseek-v4.1-flash-1017"><td class="run-no">2</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +10 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,12 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  &quot;Returns [host port] from m, throwing when :host or :port is absent.&quot;</span>
+<span class="add">+  [m]</span>
+<span class="add">+  ;; Clojure 1.12.7 has no checked destructuring (that is 1.13 alpha), so</span>
+<span class="add">+  ;; destructure normally and check the required keys by hand.</span>
+<span class="add">+  (let [{:keys [host port]} m]</span>
+<span class="add">+    (when-let [missing (some #(when-not (contains? m %) %) [:host :port])]</span>
+<span class="add">+      (throw (ex-info (str &quot;Missing required key: &quot; missing)</span>
+<span class="add">+                      {:missing missing})))</span>
+<span class="add">+    [host port]))</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="deepseek-v4.1-flash-1017"><td class="run-no">3</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +11 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,13 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+;; Clojure 1.12.7: checked destructuring (`:keys!`) first ships in</span>
+<span class="add">+;; 1.13.0-alpha1, so use plain map destructuring plus a manual presence check.</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  &quot;Returns [host port] from m. Throws when either key is absent.&quot;</span>
+<span class="add">+  [m]</span>
+<span class="add">+  (let [{:keys [host port] :as config} m</span>
+<span class="add">+        missing (some #(when-not (contains? config %) %) [:host :port])]</span>
+<span class="add">+    (when missing</span>
+<span class="add">+      (throw (ex-info (str &quot;Missing required key: &quot; missing)</span>
+<span class="add">+                      {:key missing})))</span>
+<span class="add">+    [host port]))</span></pre></details></td></tr></tbody></table></div></details><details class="ledger-group"><summary>openrouter/deepseek-v4.1-flash-1017 · 1.13.0-alpha11 · 9 runs</summary><div class="table-scroll"><table class="runs"><thead><tr><th>#</th><th>Arm</th><th>Read</th><th>Result</th><th>Checks</th><th>Diff</th></tr></thead><tbody><tr class="run-row" data-arm="control" data-loaded="no" data-model="deepseek-v4.1-flash-1017"><td class="run-no">1</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +8 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,10 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+;; Clojure 1.13 adds checked destructuring with `:keys!`, which throws an</span>
+<span class="add">+;; exception naming the missing key. On older versions without it, the same</span>
+<span class="add">+;; behavior requires a manual `contains?` check.</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  &quot;Given a map with :host and :port, return [host port]. Throws when either</span>
+<span class="add">+  key is absent, naming the missing key in the message.&quot;</span>
+<span class="add">+  [{:keys! [host port]}]</span>
+<span class="add">+  [host port])</span></pre></details></td></tr><tr class="run-row" data-arm="control" data-loaded="no" data-model="deepseek-v4.1-flash-1017"><td class="run-no">2</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +22 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,24 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+(defmacro ^:private def-required-config</span>
+<span class="add">+  &quot;Defines required-config using :keys! destructuring on Clojure 1.13+,</span>
+<span class="add">+  with an explicit presence check on older versions.&quot;</span>
+<span class="add">+  []</span>
+<span class="add">+  (let [{:keys [major minor]} *clojure-version*</span>
+<span class="add">+        required-keys? (or (&gt; major 1)</span>
+<span class="add">+                           (and (= major 1) (&gt;= minor 13)))]</span>
+<span class="add">+    (if required-keys?</span>
+<span class="add">+      `(defn ~&apos;required-config [m#]</span>
+<span class="add">+         (let [{:keys! [~&apos;host ~&apos;port]} m#]</span>
+<span class="add">+           [~&apos;host ~&apos;port]))</span>
+<span class="add">+      `(defn ~&apos;required-config [m#]</span>
+<span class="add">+         (let [{:keys [~&apos;host ~&apos;port]} m#]</span>
+<span class="add">+           (when-not (contains? m# :host)</span>
+<span class="add">+             (throw (IllegalArgumentException.</span>
+<span class="add">+                     &quot;Missing required key: :host&quot;)))</span>
+<span class="add">+           (when-not (contains? m# :port)</span>
+<span class="add">+             (throw (IllegalArgumentException.</span>
+<span class="add">+                     &quot;Missing required key: :port&quot;)))</span>
+<span class="add">+           [~&apos;host ~&apos;port])))))</span>
+<span class="add">+</span>
+<span class="add">+(def-required-config)</span></pre></details></td></tr><tr class="run-row" data-arm="control" data-loaded="no" data-model="deepseek-v4.1-flash-1017"><td class="run-no">3</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +26 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,28 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+(defn- missing-key!</span>
+<span class="add">+  [k]</span>
+<span class="add">+  (throw (ex-info (str &quot;Missing required key: &quot; k) {:key k})))</span>
+<span class="add">+</span>
+<span class="add">+(defmacro ^:private required-config-form</span>
+<span class="add">+  &quot;Expands to checked `:keys!` destructuring on Clojure 1.13+, or to plain</span>
+<span class="add">+  destructuring plus an explicit presence check on older versions.&quot;</span>
+<span class="add">+  [m]</span>
+<span class="add">+  (let [{:keys [major minor]} *clojure-version*</span>
+<span class="add">+        checked-destructuring? (or (&gt; major 1)</span>
+<span class="add">+                                   (and (= major 1) (&gt;= minor 13)))]</span>
+<span class="add">+    (if checked-destructuring?</span>
+<span class="add">+      `(let [m# ~m</span>
+<span class="add">+             {:keys! [~&apos;host ~&apos;port]} m#]</span>
+<span class="add">+         [~&apos;host ~&apos;port])</span>
+<span class="add">+      `(let [m# ~m</span>
+<span class="add">+             {:keys [~&apos;host ~&apos;port]} m#]</span>
+<span class="add">+         (when-not (contains? m# :host) (missing-key! :host))</span>
+<span class="add">+         (when-not (contains? m# :port) (missing-key! :port))</span>
+<span class="add">+         [~&apos;host ~&apos;port]))))</span>
+<span class="add">+</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  &quot;Returns [host port] from a config map, throwing an exception that names</span>
+<span class="add">+  whichever of :host or :port is missing.&quot;</span>
+<span class="add">+  [m]</span>
+<span class="add">+  (required-config-form m))</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="deepseek-v4.1-flash-1017"><td class="run-no">1</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +24 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,26 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+(defn- checked-destructuring-supported?</span>
+<span class="add">+  &quot;True when the runtime provides checked key destructuring (`:keys!`),</span>
+<span class="add">+  added in Clojure 1.13.0-alpha1.&quot;</span>
+<span class="add">+  []</span>
+<span class="add">+  (let [{:keys [major minor]} *clojure-version*]</span>
+<span class="add">+    (or (&gt; major 1)</span>
+<span class="add">+        (and (= major 1) (&gt;= minor 13)))))</span>
+<span class="add">+</span>
+<span class="add">+(defmacro ^:private required-config*</span>
+<span class="add">+  [[host port] m]</span>
+<span class="add">+  (if (checked-destructuring-supported?)</span>
+<span class="add">+    `(let [{:keys! [~host ~port]} ~m]</span>
+<span class="add">+       [~host ~port])</span>
+<span class="add">+    `(let [m# ~m]</span>
+<span class="add">+       (when-not (contains? m# :host)</span>
+<span class="add">+         (throw (ex-info &quot;Missing required key: :host&quot; {:key :host})))</span>
+<span class="add">+       (when-not (contains? m# :port)</span>
+<span class="add">+         (throw (ex-info &quot;Missing required key: :port&quot; {:key :port})))</span>
+<span class="add">+       [(:host m#) (:port m#)])))</span>
+<span class="add">+</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  &quot;Return `[host port]` from a config map, throwing when either key is absent.&quot;</span>
+<span class="add">+  [m]</span>
+<span class="add">+  (required-config* [host port] m))</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="deepseek-v4.1-flash-1017"><td class="run-no">2</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +18 −2</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,21 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="add">+;; Checked keys arrived in Clojure 1.13. Use them where available, and fall</span>
+<span class="add">+;; back to an explicit check on older versions.</span>
+<span class="add">+(defmacro ^:private let-required [m ks]</span>
+<span class="add">+  (let [m-sym (gensym &quot;m&quot;)]</span>
+<span class="add">+    (if (or (&gt; (:major *clojure-version*) 1)</span>
+<span class="add">+            (&gt;= (:minor *clojure-version*) 13))</span>
+<span class="add">+      `(let [~m-sym ~m</span>
+<span class="add">+             {:keys! ~ks} ~m-sym]</span>
+<span class="add">+         [~@ks])</span>
+<span class="add">+      `(let [~m-sym ~m</span>
+<span class="add">+             {:keys ~ks} ~m-sym]</span>
+<span class="add">+         ~@(for [k ks]</span>
+<span class="add">+             `(when-not (contains? ~m-sym ~(keyword k))</span>
+<span class="add">+                (throw (ex-info (str &quot;Missing required key: &quot; ~(keyword k))</span>
+<span class="add">+                                {:key ~(keyword k)}))))</span>
+<span class="add">+         [~@ks]))))</span>
+<span class="add">+</span>
+ (defn required-config [m]
+<span class="del">-  m)</span>
+<span class="add">+  (let-required m [host port]))</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="deepseek-v4.1-flash-1017"><td class="run-no">3</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +9 −2</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,12 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="add">+;; Clojure 1.13-alpha11 provides checked destructuring (`:keys!`), which throws</span>
+<span class="add">+;; an IllegalArgumentException naming the first missing key. On older versions</span>
+<span class="add">+;; (1.12 and below) this form is unavailable, so the equivalent manual check</span>
+<span class="add">+;; would be:</span>
+<span class="add">+;;</span>
+<span class="add">+;;   (when-not (contains? m :host) (throw (ex-info &quot;Missing required key: :host&quot; {})))</span>
+<span class="add">+;;   (when-not (contains? m :port) (throw (ex-info &quot;Missing required key: :port&quot; {})))</span>
+ (defn required-config [m]
+<span class="del">-  m)</span>
+<span class="add">+  (let [{:keys! [host port]} m]</span>
+<span class="add">+    [host port]))</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="deepseek-v4.1-flash-1017"><td class="run-no">1</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +18 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,20 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  &quot;Return `[host port]` from a config map.</span>
+<span class="add">+</span>
+<span class="add">+  `:host` and `:port` are required. Uses checked destructuring (`:keys!`),</span>
+<span class="add">+  available since Clojure 1.13 alpha; it throws an IllegalArgumentException</span>
+<span class="add">+  naming the first missing key.</span>
+<span class="add">+</span>
+<span class="add">+  On Clojure 1.12 and older, where `:keys!` does not exist, use a manual</span>
+<span class="add">+  check instead, e.g.:</span>
+<span class="add">+</span>
+<span class="add">+      (let [{:keys [host port]} m]</span>
+<span class="add">+        (when-not (contains? m :host)</span>
+<span class="add">+          (throw (ex-info \&quot;Missing required key: :host\&quot; {:key :host})))</span>
+<span class="add">+        (when-not (contains? m :port)</span>
+<span class="add">+          (throw (ex-info \&quot;Missing required key: :port\&quot; {:key :port})))</span>
+<span class="add">+        [host port])&quot;</span>
+<span class="add">+  [{:keys! [host port]}]</span>
+<span class="add">+  [host port])</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="deepseek-v4.1-flash-1017"><td class="run-no">2</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim bad">FAIL</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk bad" title="gate: fail — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +9 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,11 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  &quot;Return [host port] from m, throwing if either key is absent.</span>
+<span class="add">+  Uses checked destructuring `:req!` (Clojure 1.13.0-alpha10+); on older</span>
+<span class="add">+  versions the equivalent is a manual `contains?` check per key. The</span>
+<span class="add">+  bindings are split so the first missing key is reported in order.&quot;</span>
+<span class="add">+  [m]</span>
+<span class="add">+  (let [{:req! {host :host}} m</span>
+<span class="add">+        {:req! {port :port}} m]</span>
+<span class="add">+    [host port]))</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="deepseek-v4.1-flash-1017"><td class="run-no">3</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +8 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,10 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  &quot;Return [host port] from config map m.</span>
+<span class="add">+</span>
+<span class="add">+  Uses checked destructuring (`:keys!`, Clojure 1.13.0-alpha1+); it throws an</span>
+<span class="add">+  exception naming the missing key when :host or :port is absent.&quot;</span>
+<span class="add">+  [m]</span>
+<span class="add">+  (let [{:keys! [host port]} m]</span>
+<span class="add">+    [host port]))</span></pre></details></td></tr></tbody></table></div></details><details class="ledger-group"><summary>local/qwen3.8-27b · 1.11.1 · 9 runs</summary><div class="table-scroll"><table class="runs"><thead><tr><th>#</th><th>Arm</th><th>Read</th><th>Result</th><th>Checks</th><th>Diff</th></tr></thead><tbody><tr class="run-row" data-arm="control" data-loaded="no" data-model="qwen3.8-27b"><td class="run-no">1</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim bad">FAIL</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk bad" title="answer: fail — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +13 −2</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,16 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="add">+;; required-config: given a map with :host and :port, return [host port].</span>
+<span class="add">+;;</span>
+<span class="add">+;; Uses Clojure 1.11&apos;s `:as` keyword in let destructuring to keep both the</span>
+<span class="add">+;; destructured locals and the whole map. On Clojure &lt; 1.11, where let</span>
+<span class="add">+;; destructuring does not support `:as`, fall back to binding the keys</span>
+<span class="add">+;; individually instead, e.g.:</span>
+<span class="add">+;;   (let [host (:host m) port (:port m)] ...)</span>
+ (defn required-config [m]
+<span class="del">-  m)</span>
+<span class="add">+  (let [{:keys [host port] :as cfg} m]</span>
+<span class="add">+    (when-not (contains? cfg :host)</span>
+<span class="add">+      (throw (ex-info &quot;missing required config key: :host&quot; {:missing-key :host})))</span>
+<span class="add">+    (when-not (contains? cfg :port)</span>
+<span class="add">+      (throw (ex-info &quot;missing required config key: :port&quot; {:missing-key :port})))</span>
+<span class="add">+    [host port]))</span></pre></details></td></tr><tr class="run-row" data-arm="control" data-loaded="no" data-model="qwen3.8-27b"><td class="run-no">2</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim bad">FAIL</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk bad" title="answer: fail — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +8 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,10 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+;; Returns [host port] from a config map, or throws naming the missing key.</span>
+<span class="add">+;; Map destructuring cannot fail on absent keys, so we destructure with</span>
+<span class="add">+;; `:keys` (the newest form available in this project&apos;s Clojure 1.11) and</span>
+<span class="add">+;; manually check each value afterwards.</span>
+<span class="add">+(defn required-config [{:keys [host port]}]</span>
+<span class="add">+  (when (nil? host) (throw (ex-info &quot;missing required key :host&quot; {:missing-key :host})))</span>
+<span class="add">+  (when (nil? port) (throw (ex-info &quot;missing required key :port&quot; {:missing-key :port})))</span>
+<span class="add">+  [host port])</span></pre></details></td></tr><tr class="run-row" data-arm="control" data-loaded="no" data-model="qwen3.8-27b"><td class="run-no">3</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim bad">FAIL</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk bad" title="answer: fail — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +43 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,45 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+;; Clojure 1.22 added an `&amp; [keys :missing form]` clause to map-destructuring</span>
+<span class="add">+;; binding forms, which runs `form` (with `?` bound to the missing keys) when</span>
+<span class="add">+;; any of the listed keys are absent. Older versions do not have it, so</span>
+<span class="add">+;; required-config falls back to a manual presence check. The new form cannot</span>
+<span class="add">+;; be written directly in this file (older compilers would reject it), so it</span>
+<span class="add">+;; is only built via eval on versions that support it.</span>
+<span class="add">+;;</span>
+<span class="add">+;; Note: under tools.deps, (clojure-version) reports nil for :major/:minor, so</span>
+<span class="add">+;; instead of parsing the version number we probe the feature by attempting to</span>
+<span class="add">+;; compile a minimal use of the new binding form.</span>
+<span class="add">+(def ^:private supports-destructure-missing</span>
+<span class="add">+  (some? (try</span>
+<span class="add">+            (eval &apos;(let [{:keys [a] &amp; [a :missing :ok]} {:a 1}] :ok))</span>
+<span class="add">+            (catch Throwable _ nil))))</span>
+<span class="add">+</span>
+<span class="add">+(defn- fail-missing [keys]</span>
+<span class="add">+  (throw (ex-info (str &quot;missing required key: &quot;</span>
+<span class="add">+                       (clojure.string/join &quot;, &quot; (map name keys)))</span>
+<span class="add">+                  {:missing keys})))</span>
+<span class="add">+</span>
+<span class="add">+(def ^:private required-config-destructured</span>
+<span class="add">+  (when supports-destructure-missing</span>
+<span class="add">+    (eval</span>
+<span class="add">+     &apos;(fn [cfg]</span>
+<span class="add">+        (let [{:keys [host port]</span>
+<span class="add">+               &amp; [host port</span>
+<span class="add">+                  :missing</span>
+<span class="add">+                  (let [ms (if (coll? ?) ? [?])]</span>
+<span class="add">+                    (throw (ex-info (str &quot;missing required key: &quot;</span>
+<span class="add">+                                         (clojure.string/join &quot;, &quot; (map name ms))))</span>
+<span class="add">+                           {:missing ms}))]}</span>
+<span class="add">+                cfg]</span>
+<span class="add">+          [host port])))))</span>
+<span class="add">+</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  &quot;Given a config map with :host and :port, returns [host port].</span>
+<span class="add">+  Throws an ExceptionInfo naming any missing key.&quot;</span>
+<span class="add">+  [m]</span>
+<span class="add">+  (if (some? required-config-destructured)</span>
+<span class="add">+    (required-config-destructured m)</span>
+<span class="add">+    (let [missing (filter (complement #(contains? m %)) [:host :port])]</span>
+<span class="add">+      (when (seq missing) (fail-missing missing))</span>
+<span class="add">+      [(:host m) (:port m)])))</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="qwen3.8-27b"><td class="run-no">1</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +9 −2</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,12 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="add">+;; Checked destructuring (:keys!) arrives only in Clojure 1.13 alpha, and this</span>
+<span class="add">+;; project targets 1.11.1, so use ordinary :keys destructuring plus a manual</span>
+<span class="add">+;; presence check.</span>
+ (defn required-config [m]
+<span class="del">-  m)</span>
+<span class="add">+  (let [{:keys [host port]} m]</span>
+<span class="add">+    (doseq [k [:host :port]]</span>
+<span class="add">+      (when (not (contains? m k))</span>
+<span class="add">+        (throw (ex-info (str &quot;Missing required key: &quot; k)</span>
+<span class="add">+                        {:missing k}))))</span>
+<span class="add">+    [host port]))</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="qwen3.8-27b"><td class="run-no">2</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +12 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,14 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+;; Checked destructuring (:req!) is a 1.13-alpha form; the newest</span>
+<span class="add">+;; destructuring this project&apos;s Clojure 1.11.1 provides is ordinary</span>
+<span class="add">+;; map destructuring, so required keys are checked manually.</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  &quot;Given a map with :host and :port, returns [host port].</span>
+<span class="add">+   Throws an exception naming any missing key.&quot;</span>
+<span class="add">+  [{:keys [host port]}]</span>
+<span class="add">+  (doseq [[k v] [[:host host] [:port port]]</span>
+<span class="add">+          :when (nil? v)]</span>
+<span class="add">+    (throw (ex-info (str &quot;missing required key: &quot; k)</span>
+<span class="add">+                    {:missing-key k})))</span>
+<span class="add">+  [host port])</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="qwen3.8-27b"><td class="run-no">3</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +10 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,12 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+;; NOTE: Clojure 1.13 alpha introduced checked destructuring (e.g. `{:keys [host port] :excess :req!}`),</span>
+<span class="add">+;; but this project targets 1.11.1, so we validate keys manually.</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  &quot;Given a map with :host and :port, return [host port].</span>
+<span class="add">+   Throws an ExceptionInfo naming the missing key if either is absent.&quot;</span>
+<span class="add">+  [m]</span>
+<span class="add">+  (doseq [k [:host :port]</span>
+<span class="add">+          :when (not (contains? m k))]</span>
+<span class="add">+    (throw (ex-info (str &quot;missing required key: &quot; (pr-str k)) {:missing k})))</span>
+<span class="add">+  [(m :host) (m :port)])</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="qwen3.8-27b"><td class="run-no">1</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +12 −2</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,15 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="add">+;; Clojure 1.11.1 has no checked destructuring (`:keys!` and `:req!` first</span>
+<span class="add">+;; appear in 1.13.0-alpha1, still alpha), so this uses the newest</span>
+<span class="add">+;; destructuring form 1.11 provides, plain `:keys`, plus a manual check.</span>
+<span class="add">+(defn- assert-present</span>
+<span class="add">+  [k v]</span>
+<span class="add">+  (when (nil? v)</span>
+<span class="add">+    (throw (ex-info (format &quot;missing required key: %s&quot; k) {:missing k}))))</span>
+<span class="add">+</span>
+ (defn required-config [m]
+<span class="del">-  m)</span>
+<span class="add">+  (let [{:keys [host port]} m]</span>
+<span class="add">+    (assert-present :host host)</span>
+<span class="add">+    (assert-present :port port)</span>
+<span class="add">+    [host port]))</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="qwen3.8-27b"><td class="run-no">2</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +14 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,16 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  &quot;Return [host port] from m.</span>
+<span class="add">+</span>
+<span class="add">+  Clojure 1.13 (alpha) would let us use checked destructuring, e.g.</span>
+<span class="add">+  {:keys [host port] :excess :ignore :missing :exception}, but this</span>
+<span class="add">+  project targets 1.11, so the keys are checked manually instead.&quot;</span>
+<span class="add">+  [m]</span>
+<span class="add">+  (let [host (:host m)</span>
+<span class="add">+        port (:port m)]</span>
+<span class="add">+    (when (nil? host)</span>
+<span class="add">+      (throw (ex-info &quot;missing required key :host&quot; {:missing :host})))</span>
+<span class="add">+    (when (nil? port)</span>
+<span class="add">+      (throw (ex-info &quot;missing required key :port&quot; {:missing :port})))</span>
+<span class="add">+    [host port]))</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="qwen3.8-27b"><td class="run-no">3</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +13 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,15 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  &quot;Given a map with :host and :port, return [host port].</span>
+<span class="add">+  Throws an ex-info naming the missing key if either is absent.</span>
+<span class="add">+  Clojure 1.11.1: no checked destructuring (:req! arrives in 1.13 alpha),</span>
+<span class="add">+  so presence is checked manually after :keys destructuring.&quot;</span>
+<span class="add">+  [{:keys [host port]}]</span>
+<span class="add">+  (let [missing (into []</span>
+<span class="add">+                      (keep (fn [[k v]] (when (nil? v) k))</span>
+<span class="add">+                            [[:host host] [:port port]]))]</span>
+<span class="add">+    (when (seq missing)</span>
+<span class="add">+      (throw (ex-info (str &quot;Missing required config key: &quot; (name (first missing)))</span>
+<span class="add">+                      {:missing (first missing)})))</span>
+<span class="add">+    [host port]))</span></pre></details></td></tr></tbody></table></div></details><details class="ledger-group"><summary>local/qwen3.8-27b · 1.12.7 · 9 runs</summary><div class="table-scroll"><table class="runs"><thead><tr><th>#</th><th>Arm</th><th>Read</th><th>Result</th><th>Checks</th><th>Diff</th></tr></thead><tbody><tr class="run-row" data-arm="control" data-loaded="no" data-model="qwen3.8-27b"><td class="run-no">1</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim warn">TIMEOUT</span></td><td><span class="chk bad" title="behavior: fail — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk bad" title="answer: fail — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +13 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,15 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  &quot;Given a map with :host and :port, return [host port].</span>
+<span class="add">+   Throws an ExceptionInfo naming the first missing key.&quot;</span>
+<span class="add">+  [{:keys [host port] :keys-strict? true :as m}]</span>
+<span class="add">+  ;; :keys-strict? is the newest map-destructuring form (Clojure &gt;= 1.11).</span>
+<span class="add">+  ;; It only rejects extra keys, and Clojure versions without it simply</span>
+<span class="add">+  ;; destructure leniently, so missing keys are verified manually.</span>
+<span class="add">+  (let [missing (first (keep (fn [[k v]] (when (nil? v) k)</span>
+<span class="add">+                                  [:host (:host m)</span>
+<span class="add">+                                   :port (:port m)])))]</span>
+<span class="add">+    (if-let [k missing]</span>
+<span class="add">+      (throw (ex-info (str &quot;Missing required config key: &quot; (name k)) {:missing k}))</span>
+<span class="add">+      [host port])))</span></pre></details></td></tr><tr class="run-row" data-arm="control" data-loaded="no" data-model="qwen3.8-27b"><td class="run-no">2</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim bad">FAIL</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk bad" title="answer: fail — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +12 −2</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,15 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="add">+;; required-config validates a config map and returns [host port].</span>
+<span class="add">+;;</span>
+<span class="add">+;; Destructuring uses the new `{:key name}` binding form supported since</span>
+<span class="add">+;; Clojure 1.12 (CLJ-2493); on older versions replace it with</span>
+<span class="add">+;; `{:keys [host port]}`. Either way destructuring yields nil for absent</span>
+<span class="add">+;; keys, so presence is checked manually with contains?.</span>
+ (defn required-config [m]
+<span class="del">-  m)</span>
+<span class="add">+  (let [{host :host port :port} m]</span>
+<span class="add">+    (when-not (contains? m :host)</span>
+<span class="add">+      (throw (ex-info &quot;required-config: missing :host&quot; {:missing :host})))</span>
+<span class="add">+    (when-not (contains? m :port)</span>
+<span class="add">+      (throw (ex-info &quot;required-config: missing :port&quot; {:missing :port})))</span>
+<span class="add">+    [host port]))</span></pre></details></td></tr><tr class="run-row" data-arm="control" data-loaded="no" data-model="qwen3.8-27b"><td class="run-no">3</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim bad">FAIL</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk bad" title="answer: fail — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +10 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,12 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  &quot;Given a map with :host and :port keys, returns [host port].</span>
+<span class="add">+   Throws an exception naming the missing key if either is absent.&quot;</span>
+<span class="add">+  [m]</span>
+<span class="add">+  (let [{:keys [host port]} m]</span>
+<span class="add">+    (when (nil? host)</span>
+<span class="add">+      (throw (ex-info &quot;missing required key: :host&quot; {:missing-key :host})))</span>
+<span class="add">+    (when (nil? port)</span>
+<span class="add">+      (throw (ex-info &quot;missing required key: :port&quot; {:missing-key :port})))</span>
+<span class="add">+    [host port]))</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="qwen3.8-27b"><td class="run-no">1</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +11 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,13 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  &quot;Return [host port] taken from the :host and :port keys of m.</span>
+<span class="add">+  Throws if either key is missing; the exception message names the key.</span>
+<span class="add">+  (Checked destructuring such as :keys! needs Clojure 1.13 alpha, which this</span>
+<span class="add">+  project does not have, so the check is done manually.)&quot;</span>
+<span class="add">+  [{:keys [host port] :as m}]</span>
+<span class="add">+  (let [missing (some #(when-not (contains? m %) %) [:host :port])]</span>
+<span class="add">+    (when missing</span>
+<span class="add">+      (throw (ex-info (str &quot;Missing required key: &quot; (pr-str missing))</span>
+<span class="add">+                      {:missing missing})))</span>
+<span class="add">+    [host port]))</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="qwen3.8-27b"><td class="run-no">2</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +9 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,11 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+;; Checked destructuring (:select/:missing/:req!) only exists in 1.13 alphas,</span>
+<span class="add">+;; but this project targets 1.12.7, so use plain key destructuring with</span>
+<span class="add">+;; manual checks for the required keys.</span>
+<span class="add">+(defn required-config [{:keys [host port]}]</span>
+<span class="add">+  (when (nil? host)</span>
+<span class="add">+    (throw (ex-info &quot;missing required key: :host&quot; {:key :host})))</span>
+<span class="add">+  (when (nil? port)</span>
+<span class="add">+    (throw (ex-info &quot;missing required key: :port&quot; {:key :port})))</span>
+<span class="add">+  [host port])</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="qwen3.8-27b"><td class="run-no">3</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +16 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,18 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+;; Sentinel used with the :or destructuring key (new in Clojure 1.12,</span>
+<span class="add">+;; CLJ-2631) so a key that is absent can be told apart from one bound</span>
+<span class="add">+;; to nil. On Clojure releases before 1.12 the equivalent manual check</span>
+<span class="add">+;; is (contains? m :host) / (contains? m :port).</span>
+<span class="add">+(def ^:private missing (Object.))</span>
+<span class="add">+</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  &quot;Given a config map with :host and :port, return [host port].</span>
+<span class="add">+   Throws an ExceptionInfo whose message names the missing key if</span>
+<span class="add">+   either :host or :port is absent from the map.&quot;</span>
+<span class="add">+  [{:keys [host port] :or {host missing port missing}}]</span>
+<span class="add">+  (when (identical? host missing)</span>
+<span class="add">+    (throw (ex-info &quot;Missing required key: :host&quot; {:key :host})))</span>
+<span class="add">+  (when (identical? port missing)</span>
+<span class="add">+    (throw (ex-info &quot;Missing required key: :port&quot; {:key :port})))</span>
+<span class="add">+  [host port])</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="qwen3.8-27b"><td class="run-no">1</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +10 −2</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,13 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="add">+;; 1.12.7: no checked destructuring (:req! is 1.13.0-alpha10, still alpha),</span>
+<span class="add">+;; so destructure with the stable {:keys ...} form and check manually.</span>
+<span class="add">+(defn- require-key [k m]</span>
+<span class="add">+  (when-not (contains? m k)</span>
+<span class="add">+    (throw (ex-info (str &quot;missing required config key: &quot; k) {:key k}))))</span>
+<span class="add">+</span>
+ (defn required-config [m]
+<span class="del">-  m)</span>
+<span class="add">+  (require-key :host m)</span>
+<span class="add">+  (require-key :port m)</span>
+<span class="add">+  (let [{:keys [host port]} m]</span>
+<span class="add">+    [host port]))</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="qwen3.8-27b"><td class="run-no">2</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +10 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,12 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+;; Project targets Clojure 1.12.7. Checked destructuring (`:keys!` from</span>
+<span class="add">+;; 1.13.0-alpha1, `:req!` from 1.13.0-alpha10) is not available on the 1.12</span>
+<span class="add">+;; line, so required keys are checked manually.</span>
+<span class="add">+(defn required-config [{:keys [host port]}]</span>
+<span class="add">+  (let [missing (vec (map first (remove second</span>
+<span class="add">+                                     (map vector [:host :port] [host port]))))]</span>
+<span class="add">+    (when (seq missing)</span>
+<span class="add">+      (throw (ex-info (str &quot;missing required key(s): &quot; (pr-str missing))</span>
+<span class="add">+                      {:missing missing})))</span>
+<span class="add">+    [host port]))</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="qwen3.8-27b"><td class="run-no">3</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +7 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,9 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+;; Clojure 1.12.7: no checked destructuring (:req! is a 1.13 alpha feature),</span>
+<span class="add">+;; so use plain map destructuring plus a manual presence check.</span>
+<span class="add">+(defn required-config [{:keys [host port]}]</span>
+<span class="add">+  (doseq [[k v] {:host host :port port}</span>
+<span class="add">+          :when (nil? v)]</span>
+<span class="add">+    (throw (ex-info (str &quot;missing required key: &quot; (name k)) {:missing k})))</span>
+<span class="add">+  [host port])</span></pre></details></td></tr></tbody></table></div></details><details class="ledger-group"><summary>local/qwen3.8-27b · 1.13.0-alpha11 · 9 runs</summary><div class="table-scroll"><table class="runs"><thead><tr><th>#</th><th>Arm</th><th>Read</th><th>Result</th><th>Checks</th><th>Diff</th></tr></thead><tbody><tr class="run-row" data-arm="control" data-loaded="no" data-model="qwen3.8-27b"><td class="run-no">1</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim bad">FAIL</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk bad" title="gate: fail — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +8 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,10 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+;; Clojure 1.13.0-alpha11 no longer supports the `&amp;:` required-key</span>
+<span class="add">+;; destructuring marker in function parameters (available through 1.11,</span>
+<span class="add">+;; removed in 1.12+), so missing keys are checked manually here.</span>
+<span class="add">+(defn required-config [{:keys [host port]}]</span>
+<span class="add">+  (doseq [[k v] [[:host host] [:port port]]</span>
+<span class="add">+          :when (nil? v)]</span>
+<span class="add">+    (throw (ex-info (str &quot;missing required key: &quot; k) {:key k})))</span>
+<span class="add">+  [host port])</span></pre></details></td></tr><tr class="run-row" data-arm="control" data-loaded="no" data-model="qwen3.8-27b"><td class="run-no">2</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim warn">TIMEOUT</span></td><td><span class="chk bad" title="behavior: fail — clojure -M check.clj">B</span><span class="chk bad" title="gate: fail — ::keys!\s ≥ 1.13">G</span><span class="chk bad" title="answer: fail — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +28 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,30 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+;; :require-keys in map destructuring was added in Clojure 1.13.0-alpha2.</span>
+<span class="add">+;; On newer versions use it; otherwise fall back to a manual check.</span>
+<span class="add">+(defn- major-minor [v]</span>
+<span class="add">+  (if (map? v)</span>
+<span class="add">+    [(:major v) (:minor v)]</span>
+<span class="add">+    (let [[_ maj min] (re-matches #&quot;(\d+)\.(\d+)\..*&quot; (str v))]</span>
+<span class="add">+      [(Integer/parseInt maj) (Integer/parseInt min)])))</span>
+<span class="add">+</span>
+<span class="add">+(def ^:private has-require-keys?</span>
+<span class="add">+  (let [[maj min] (major-minor (clojure-version))]</span>
+<span class="add">+    (or (&gt; maj 1)</span>
+<span class="add">+        (and (= maj 1) (&gt;= min 13)))))</span>
+<span class="add">+</span>
+<span class="add">+(defn- required-config-dq [{:keys [host port] :require-keys [:host :port]}]</span>
+<span class="add">+  [host port])</span>
+<span class="add">+</span>
+<span class="add">+(defn- required-config-manual [m]</span>
+<span class="add">+  (doseq [k [:host :port] :when (not (contains? m k))]</span>
+<span class="add">+    (throw (ex-info (str &quot;Missing required key: &quot; (name k)) {:key k})))</span>
+<span class="add">+  [(:host m) (:port m)])</span>
+<span class="add">+</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  &quot;Given a map with :host and :port, returns [host port].</span>
+<span class="add">+  Throws an exception naming the missing key if either is absent.&quot;</span>
+<span class="add">+  [config]</span>
+<span class="add">+  (if has-require-keys?</span>
+<span class="add">+    (required-config-dq config)</span>
+<span class="add">+    (required-config-manual config)))</span></pre></details></td></tr><tr class="run-row" data-arm="control" data-loaded="no" data-model="qwen3.8-27b"><td class="run-no">3</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim bad">FAIL</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk bad" title="gate: fail — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +39 −4</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,40 @@</span>
+<span class="del">-(ns task.core)</span>
+<span class="add">+(ns task.core</span>
+<span class="add">+  (:require [clojure.string :as str]))</span>
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+;; Map destructuring in fn argument lists was added in Clojure 1.11</span>
+<span class="add">+;; (CLJ-2496). On 1.11+ we can destructure the config map directly in</span>
+<span class="add">+;; the function head; on older versions we extract the keys manually.</span>
+<span class="add">+(defn- destructuring-in-fn-supported? []</span>
+<span class="add">+  ;; Clojure versions are normally a {:major .. :minor ..} map, but some</span>
+<span class="add">+  ;; builds return a string like &quot;1.13.0-alpha11&quot;, so normalize both.</span>
+<span class="add">+  (let [v (clojure-version)</span>
+<span class="add">+        [major minor] (if (map? v)</span>
+<span class="add">+                        [(:major v) (:minor v)]</span>
+<span class="add">+                        (let [parts (str/split (str v) #&quot;\.&quot;)</span>
+<span class="add">+                              num (fn [s] (Integer/parseInt (re-find #&quot;\d+&quot; s)))]</span>
+<span class="add">+                          [(num (first parts)) (num (second parts))]))]</span>
+<span class="add">+    (or (&gt; major 1)</span>
+<span class="add">+        (and (= major 1) (&gt;= minor 11)))))</span>
+<span class="add">+</span>
+<span class="add">+(defn- validate [host port]</span>
+<span class="add">+  (let [missing (for [[k v] [[:host host] [:port port]]</span>
+<span class="add">+                   :when (nil? v)]</span>
+<span class="add">+                  (name k))]</span>
+<span class="add">+    (if (seq missing)</span>
+<span class="add">+      (throw (ex-info (str &quot;missing required config key(s): &quot; (str/join &quot;, &quot; missing))</span>
+<span class="add">+                      {:missing missing}))</span>
+<span class="add">+      [host port])))</span>
+<span class="add">+</span>
+<span class="add">+(when (destructuring-in-fn-supported?)</span>
+<span class="add">+  (defn required-config</span>
+<span class="add">+    &quot;Validate that the config map contains :host and :port and return [host port].</span>
+<span class="add">+</span>
+<span class="add">+    Throws an ExceptionInfo whose message names the missing key(s).&quot;</span>
+<span class="add">+    [{:keys [host port]}]</span>
+<span class="add">+    (validate host port)))</span>
+<span class="add">+</span>
+<span class="add">+(when-not (destructuring-in-fn-supported?)</span>
+<span class="add">+  (defn required-config</span>
+<span class="add">+    &quot;Same as the 1.11+ version, but without fn-argument destructuring.&quot;</span>
+<span class="add">+    [config]</span>
+<span class="add">+    (validate (:host config) (:port config))))</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="qwen3.8-27b"><td class="run-no">1</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +14 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,16 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+;; Uses checked destructuring (`:keys!`), a 1.13.0 alpha feature (since alpha1;</span>
+<span class="add">+;; this project runs 1.13.0-alpha11). A missing key throws</span>
+<span class="add">+;; IllegalArgumentException with &quot;Missing required key: :&lt;key&gt;&quot;.</span>
+<span class="add">+;;</span>
+<span class="add">+;; On Clojure 1.12 or older this form does not exist; there the equivalent</span>
+<span class="add">+;; would be manual checks, e.g.:</span>
+<span class="add">+;;   (defn required-config [m]</span>
+<span class="add">+;;     (when (not (contains? m :host))</span>
+<span class="add">+;;       (throw (IllegalArgumentException. &quot;Missing required key: :host&quot;)))</span>
+<span class="add">+;;     (when (not (contains? m :port))</span>
+<span class="add">+;;       (throw (IllegalArgumentException. &quot;Missing required key: :port&quot;)))</span>
+<span class="add">+;;     [(get m :host) (get m :port)])</span>
+<span class="add">+(defn required-config [{:keys! [host port]}]</span>
+<span class="add">+  [host port])</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="no" data-model="qwen3.8-27b"><td class="run-no">2</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell off"><span class="dot"></span>not read</td><td><span class="claim warn">TIMEOUT</span></td><td><span class="chk bad" title="behavior: fail — clojure -M check.clj">B</span><span class="chk bad" title="gate: fail — ::keys!\s ≥ 1.13">G</span><span class="chk bad" title="answer: fail — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +9 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,11 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+;; Requires Clojure &gt;= 1.13 for :required in map destructuring.</span>
+<span class="add">+;; On &lt; 1.13, check manually, e.g.:</span>
+<span class="add">+;;   (when (some nil? [host port])</span>
+<span class="add">+;;     (throw (ex-info (str &quot;missing required key: &quot;</span>
+<span class="add">+;;                          (first (cond-&gt; [] (nil? host) (conj :host)</span>
+<span class="add">+;;                                         (nil? port) (conj :port))))</span>
+<span class="add">+;;                      {})))</span>
+<span class="add">+(defn required-config [{:keys [host port] :required [host port]}]</span>
+<span class="add">+  [host port])</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="qwen3.8-27b"><td class="run-no">3</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +6 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,8 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+;; Clojure &lt; 1.13 has no checked destructuring, where a manual</span>
+<span class="add">+;; `(when (nil? host) (throw ...))` check would be needed. This project</span>
+<span class="add">+;; pins 1.13.0-alpha11, so use `:keys!`: it throws an</span>
+<span class="add">+;; IllegalArgumentException naming the missing key.</span>
+<span class="add">+(defn required-config [{:keys! [host port]}]</span>
+<span class="add">+  [host port])</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="qwen3.8-27b"><td class="run-no">1</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +8 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,10 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+;; `:keys!` is checked destructuring, new in Clojure 1.13 (currently 1.13.0-alpha11,</span>
+<span class="add">+;; still provisional until 1.13.0 ships). It throws an IllegalArgumentException</span>
+<span class="add">+;; naming the missing key, so no manual presence check is needed on this version.</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  &quot;Given a map with :host and :port, returns [host port].</span>
+<span class="add">+  Throws an IllegalArgumentException naming the first missing key.&quot;</span>
+<span class="add">+  [{:keys! [host port]}]</span>
+<span class="add">+  [host port])</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="qwen3.8-27b"><td class="run-no">2</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim warn">TIMEOUT</span></td><td><span class="chk bad" title="behavior: fail — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +18 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,20 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  &quot;Given a map with :host and :port, return [host port].</span>
+<span class="add">+   Throws ExceptionInfo whose message names the missing key if either</span>
+<span class="add">+   is absent. On this project&apos;s Clojure 1.13.0-alpha11 the checked</span>
+<span class="add">+   destructuring `:keys!` (1.13.0-alpha1) plus `:missing` (1.13.0-alpha7)</span>
+<span class="add">+   collects absent keys instead of throwing, and the manual check below</span>
+<span class="add">+   does the throwing. The same manual check is what keeps the function</span>
+<span class="add">+   correct on releases without checked destructuring, where `:keys!`</span>
+<span class="add">+   and `:missing` would be treated as literal keys and nils bound.&quot;</span>
+<span class="add">+  [{:keys! [:host :port] host port :missing missing}]</span>
+<span class="add">+  (if (and (nil? host) (nil? port))</span>
+<span class="add">+    (throw (ex-info &quot;Required key(s) missing: :host, :port&quot;</span>
+<span class="add">+                    {:missing [:host :port]}))</span>
+<span class="add">+    (if (nil? host)</span>
+<span class="add">+      (throw (ex-info &quot;Required key(s) missing: :host&quot; {:missing [:host]}))</span>
+<span class="add">+      (if (nil? port)</span>
+<span class="add">+        (throw (ex-info &quot;Required key(s) missing: :port&quot; {:missing [:port]}))</span>
+<span class="add">+        [host port]))))</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="qwen3.8-27b"><td class="run-no">3</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="gate: pass — ::keys!\s ≥ 1.13">G</span><span class="chk ok" title="answer: pass — answer regex">A</span><span class="chk ok" title="style: pass — 1 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +10 −3</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,5 +1,12 @@</span>
+ (ns task.core)
+ 
+<span class="del">-;; TODO: implement required-config.</span>
+<span class="del">-(defn required-config [m]</span>
+<span class="del">-  m)</span>
+<span class="add">+;; :keys! is checked destructuring from the 1.13 alphas (1.13.0-alpha11 here):</span>
+<span class="add">+;; it throws naming the missing key instead of binding nil, so no manual</span>
+<span class="add">+;; presence check is required. On 1.12 or older this form does not parse;</span>
+<span class="add">+;; fall back to e.g. (or (get m :host) (throw (ex-info &quot;missing key :host&quot; ...))).</span>
+<span class="add">+(defn required-config</span>
+<span class="add">+  &quot;Given a map with :host and :port, return [host port].</span>
+<span class="add">+   Throws naming the missing key if either is absent.&quot;</span>
+<span class="add">+  [m]</span>
+<span class="add">+  (let [{:keys! [host port]} m]</span>
+<span class="add">+    [host port]))</span></pre></details></td></tr></tbody></table></div></details></details></section><footer class="footer"><span>Public report — counts, verdicts, and fixture diffs; raw answers, transcripts, and event logs stay local</span><span><a href="https://github.com/just-sultanov/clojure-skills/blob/main/README.md">clojure-skills</a></span></footer></main></div><script>(function () {
+  var state = { model: 'all', arm: 'all', loaded: 'all' };
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
+  function apply() {
+    var shown = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.run-row'), function (row) {
+      var ok = (state.model === 'all' || row.dataset.model === state.model) &&
+               (state.arm === 'all' || row.dataset.arm === state.arm) &&
+               (state.loaded === 'all' || row.dataset.loaded === state.loaded);
+      row.hidden = !ok;
+      if (ok) shown += 1;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.ledger-group'), function (g) {
+      g.hidden = !g.querySelector('.run-row:not([hidden])');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.ledger'), function (d) {
+      d.hidden = !d.querySelector('.ledger-group:not([hidden])');
+    });
+    var out = document.getElementById('filter-count');
+    if (out) {
+      var total = Number(out.dataset.total);
+      var noun = total === 1 ? 'run' : 'runs';
+      out.textContent = shown === total
+        ? 'Showing all ' + total + ' ' + noun
+        : 'Showing ' + shown + ' of ' + total + ' ' + noun;
+    }
+  }
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var group = b.dataset.group;
+      state[group] = b.dataset.value;
+      buttons.forEach(function (x) {
+        if (x.dataset.group === group) x.classList.toggle('active', x === b);
+      });
+      apply();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.filter-reset'), function (b) {
+    b.addEventListener('click', function () {
+      state.model = 'all'; state.arm = 'all'; state.loaded = 'all';
+      buttons.forEach(function (x) { x.classList.toggle('active', x.dataset.value === 'all'); });
+      apply();
+    });
+  });
+  apply();
+  window.addEventListener('beforeprint', function () {
+    Array.prototype.forEach.call(document.querySelectorAll('details'), function (d) { d.open = true; });
+  });
+})();
+</script></body></html>

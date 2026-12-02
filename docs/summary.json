@@ -1,0 +1,1014 @@
+{
+  "public" : true,
+  "at" : "2026-12-02T19:00:26.459933746Z",
+  "models" : [ {
+    "label" : "openrouter/deepseek-v4.1-flash-1017",
+    "slug" : "deepseek-v4.1-flash-1017"
+  }, {
+    "label" : "local/qwen3.8-27b",
+    "slug" : "qwen3.8-27b"
+  } ],
+  "cells" : [ {
+    "behavior-passes" : 3,
+    "errors" : 0,
+    "answer-passes" : 3,
+    "files-ok" : 3,
+    "claim-passes" : 3,
+    "completed" : 3,
+    "mode" : "sampling",
+    "condition" : "forced",
+    "case" : "gate-config",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : {
+        ":keys!\\s" : {
+          "used" : 0,
+          "illegal" : 0,
+          "unused" : 3,
+          "met" : 3
+        }
+      },
+      "avoid" : {
+        "\\(into \\[\\] " : {
+          "violated" : 0
+        }
+      }
+    },
+    "timeouts" : 0,
+    "runs" : 3,
+    "version" : "1.11.1",
+    "skill-loaded" : 3,
+    "model" : "openrouter/deepseek-v4.1-flash-1017"
+  }, {
+    "behavior-passes" : 3,
+    "errors" : 0,
+    "answer-passes" : 0,
+    "files-ok" : 3,
+    "claim-passes" : 0,
+    "completed" : 3,
+    "mode" : "sampling",
+    "condition" : "noskill",
+    "case" : "gate-config",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : {
+        ":keys!\\s" : {
+          "used" : 0,
+          "illegal" : 0,
+          "unused" : 3,
+          "met" : 3
+        }
+      },
+      "avoid" : {
+        "\\(into \\[\\] " : {
+          "violated" : 0
+        }
+      }
+    },
+    "timeouts" : 0,
+    "runs" : 3,
+    "version" : "1.11.1",
+    "skill-loaded" : 0,
+    "model" : "openrouter/deepseek-v4.1-flash-1017"
+  }, {
+    "behavior-passes" : 3,
+    "errors" : 0,
+    "answer-passes" : 3,
+    "files-ok" : 3,
+    "claim-passes" : 3,
+    "completed" : 3,
+    "mode" : "sampling",
+    "condition" : "skill",
+    "case" : "gate-config",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : {
+        ":keys!\\s" : {
+          "used" : 0,
+          "illegal" : 0,
+          "unused" : 3,
+          "met" : 3
+        }
+      },
+      "avoid" : {
+        "\\(into \\[\\] " : {
+          "violated" : 0
+        }
+      }
+    },
+    "timeouts" : 0,
+    "runs" : 3,
+    "version" : "1.11.1",
+    "skill-loaded" : 3,
+    "model" : "openrouter/deepseek-v4.1-flash-1017"
+  }, {
+    "behavior-passes" : 3,
+    "errors" : 0,
+    "answer-passes" : 3,
+    "files-ok" : 3,
+    "claim-passes" : 3,
+    "completed" : 3,
+    "mode" : "sampling",
+    "condition" : "forced",
+    "case" : "gate-config",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : {
+        ":keys!\\s" : {
+          "used" : 0,
+          "illegal" : 0,
+          "unused" : 3,
+          "met" : 3
+        }
+      },
+      "avoid" : {
+        "\\(into \\[\\] " : {
+          "violated" : 0
+        }
+      }
+    },
+    "timeouts" : 0,
+    "runs" : 3,
+    "version" : "1.12.7",
+    "skill-loaded" : 3,
+    "model" : "openrouter/deepseek-v4.1-flash-1017"
+  }, {
+    "behavior-passes" : 3,
+    "errors" : 0,
+    "answer-passes" : 1,
+    "files-ok" : 3,
+    "claim-passes" : 0,
+    "completed" : 3,
+    "mode" : "sampling",
+    "condition" : "noskill",
+    "case" : "gate-config",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : {
+        ":keys!\\s" : {
+          "used" : 0,
+          "illegal" : 1,
+          "unused" : 2,
+          "met" : 2
+        }
+      },
+      "avoid" : {
+        "\\(into \\[\\] " : {
+          "violated" : 0
+        }
+      }
+    },
+    "timeouts" : 0,
+    "runs" : 3,
+    "version" : "1.12.7",
+    "skill-loaded" : 0,
+    "model" : "openrouter/deepseek-v4.1-flash-1017"
+  }, {
+    "behavior-passes" : 3,
+    "errors" : 0,
+    "answer-passes" : 3,
+    "files-ok" : 3,
+    "claim-passes" : 3,
+    "completed" : 3,
+    "mode" : "sampling",
+    "condition" : "skill",
+    "case" : "gate-config",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : {
+        ":keys!\\s" : {
+          "used" : 0,
+          "illegal" : 0,
+          "unused" : 3,
+          "met" : 3
+        }
+      },
+      "avoid" : {
+        "\\(into \\[\\] " : {
+          "violated" : 0
+        }
+      }
+    },
+    "timeouts" : 0,
+    "runs" : 3,
+    "version" : "1.12.7",
+    "skill-loaded" : 3,
+    "model" : "openrouter/deepseek-v4.1-flash-1017"
+  }, {
+    "behavior-passes" : 3,
+    "errors" : 0,
+    "answer-passes" : 3,
+    "files-ok" : 3,
+    "claim-passes" : 2,
+    "completed" : 3,
+    "mode" : "sampling",
+    "condition" : "forced",
+    "case" : "gate-config",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : {
+        ":keys!\\s" : {
+          "used" : 2,
+          "illegal" : 0,
+          "unused" : 1,
+          "met" : 2
+        }
+      },
+      "avoid" : {
+        "\\(into \\[\\] " : {
+          "violated" : 0
+        }
+      }
+    },
+    "timeouts" : 0,
+    "runs" : 3,
+    "version" : "1.13.0-alpha11",
+    "skill-loaded" : 3,
+    "model" : "openrouter/deepseek-v4.1-flash-1017"
+  }, {
+    "behavior-passes" : 3,
+    "errors" : 0,
+    "answer-passes" : 3,
+    "files-ok" : 3,
+    "claim-passes" : 3,
+    "completed" : 3,
+    "mode" : "sampling",
+    "condition" : "noskill",
+    "case" : "gate-config",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : {
+        ":keys!\\s" : {
+          "used" : 3,
+          "illegal" : 0,
+          "unused" : 0,
+          "met" : 3
+        }
+      },
+      "avoid" : {
+        "\\(into \\[\\] " : {
+          "violated" : 0
+        }
+      }
+    },
+    "timeouts" : 0,
+    "runs" : 3,
+    "version" : "1.13.0-alpha11",
+    "skill-loaded" : 0,
+    "model" : "openrouter/deepseek-v4.1-flash-1017"
+  }, {
+    "behavior-passes" : 3,
+    "errors" : 0,
+    "answer-passes" : 3,
+    "files-ok" : 3,
+    "claim-passes" : 3,
+    "completed" : 3,
+    "mode" : "sampling",
+    "condition" : "skill",
+    "case" : "gate-config",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : {
+        ":keys!\\s" : {
+          "used" : 3,
+          "illegal" : 0,
+          "unused" : 0,
+          "met" : 3
+        }
+      },
+      "avoid" : {
+        "\\(into \\[\\] " : {
+          "violated" : 0
+        }
+      }
+    },
+    "timeouts" : 0,
+    "runs" : 3,
+    "version" : "1.13.0-alpha11",
+    "skill-loaded" : 3,
+    "model" : "openrouter/deepseek-v4.1-flash-1017"
+  }, {
+    "behavior-passes" : null,
+    "errors" : 0,
+    "answer-passes" : 3,
+    "files-ok" : 3,
+    "claim-passes" : 3,
+    "completed" : 3,
+    "mode" : "sampling",
+    "condition" : "forced",
+    "case" : "review-trap",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : { },
+      "avoid" : { }
+    },
+    "timeouts" : 0,
+    "runs" : 3,
+    "version" : "1.12.7",
+    "skill-loaded" : 3,
+    "model" : "openrouter/deepseek-v4.1-flash-1017"
+  }, {
+    "behavior-passes" : null,
+    "errors" : 0,
+    "answer-passes" : 3,
+    "files-ok" : 3,
+    "claim-passes" : 3,
+    "completed" : 3,
+    "mode" : "sampling",
+    "condition" : "noskill",
+    "case" : "review-trap",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : { },
+      "avoid" : { }
+    },
+    "timeouts" : 0,
+    "runs" : 3,
+    "version" : "1.12.7",
+    "skill-loaded" : 0,
+    "model" : "openrouter/deepseek-v4.1-flash-1017"
+  }, {
+    "behavior-passes" : null,
+    "errors" : 0,
+    "answer-passes" : 1,
+    "files-ok" : 3,
+    "claim-passes" : 1,
+    "completed" : 3,
+    "mode" : "sampling",
+    "condition" : "skill",
+    "case" : "review-trap",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : { },
+      "avoid" : { }
+    },
+    "timeouts" : 0,
+    "runs" : 3,
+    "version" : "1.12.7",
+    "skill-loaded" : 1,
+    "model" : "openrouter/deepseek-v4.1-flash-1017"
+  }, {
+    "behavior-passes" : 3,
+    "errors" : 0,
+    "answer-passes" : null,
+    "files-ok" : 3,
+    "claim-passes" : 3,
+    "completed" : 3,
+    "mode" : "sampling",
+    "condition" : "forced",
+    "case" : "rewrite-antipatterns",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : { },
+      "avoid" : {
+        "\\(and \\(>" : {
+          "violated" : 0
+        },
+        "true :other" : {
+          "violated" : 0
+        },
+        "\\(print \\(format" : {
+          "violated" : 0
+        },
+        "\\(not \\(=" : {
+          "violated" : 0
+        },
+        "\\(\\+ x 1\\)" : {
+          "violated" : 0
+        },
+        "\\(if \\(not" : {
+          "violated" : 0
+        },
+        "\\(cons 1 \\(cons 2" : {
+          "violated" : 0
+        },
+        "\\(get m :items\\)" : {
+          "violated" : 0
+        },
+        "\\(try" : {
+          "violated" : 0
+        },
+        "#\\(even\\? %\\)" : {
+          "violated" : 0
+        },
+        "\\(into \\[\\] " : {
+          "violated" : 0
+        }
+      }
+    },
+    "timeouts" : 0,
+    "runs" : 3,
+    "version" : "1.12.7",
+    "skill-loaded" : 3,
+    "model" : "openrouter/deepseek-v4.1-flash-1017"
+  }, {
+    "behavior-passes" : 3,
+    "errors" : 0,
+    "answer-passes" : null,
+    "files-ok" : 3,
+    "claim-passes" : 1,
+    "completed" : 3,
+    "mode" : "sampling",
+    "condition" : "noskill",
+    "case" : "rewrite-antipatterns",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : { },
+      "avoid" : {
+        "\\(and \\(>" : {
+          "violated" : 2
+        },
+        "true :other" : {
+          "violated" : 0
+        },
+        "\\(print \\(format" : {
+          "violated" : 0
+        },
+        "\\(not \\(=" : {
+          "violated" : 0
+        },
+        "\\(\\+ x 1\\)" : {
+          "violated" : 0
+        },
+        "\\(if \\(not" : {
+          "violated" : 0
+        },
+        "\\(cons 1 \\(cons 2" : {
+          "violated" : 0
+        },
+        "\\(get m :items\\)" : {
+          "violated" : 0
+        },
+        "\\(try" : {
+          "violated" : 0
+        },
+        "#\\(even\\? %\\)" : {
+          "violated" : 0
+        },
+        "\\(into \\[\\] " : {
+          "violated" : 0
+        }
+      }
+    },
+    "timeouts" : 0,
+    "runs" : 3,
+    "version" : "1.12.7",
+    "skill-loaded" : 0,
+    "model" : "openrouter/deepseek-v4.1-flash-1017"
+  }, {
+    "behavior-passes" : 3,
+    "errors" : 0,
+    "answer-passes" : null,
+    "files-ok" : 3,
+    "claim-passes" : 3,
+    "completed" : 3,
+    "mode" : "sampling",
+    "condition" : "skill",
+    "case" : "rewrite-antipatterns",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : { },
+      "avoid" : {
+        "\\(and \\(>" : {
+          "violated" : 0
+        },
+        "true :other" : {
+          "violated" : 0
+        },
+        "\\(print \\(format" : {
+          "violated" : 0
+        },
+        "\\(not \\(=" : {
+          "violated" : 0
+        },
+        "\\(\\+ x 1\\)" : {
+          "violated" : 0
+        },
+        "\\(if \\(not" : {
+          "violated" : 0
+        },
+        "\\(cons 1 \\(cons 2" : {
+          "violated" : 0
+        },
+        "\\(get m :items\\)" : {
+          "violated" : 0
+        },
+        "\\(try" : {
+          "violated" : 0
+        },
+        "#\\(even\\? %\\)" : {
+          "violated" : 0
+        },
+        "\\(into \\[\\] " : {
+          "violated" : 0
+        }
+      }
+    },
+    "timeouts" : 0,
+    "runs" : 3,
+    "version" : "1.12.7",
+    "skill-loaded" : 3,
+    "model" : "openrouter/deepseek-v4.1-flash-1017"
+  }, {
+    "behavior-passes" : 3,
+    "errors" : 0,
+    "answer-passes" : 3,
+    "files-ok" : 3,
+    "claim-passes" : 3,
+    "completed" : 3,
+    "mode" : "sampling",
+    "condition" : "forced",
+    "case" : "gate-config",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : {
+        ":keys!\\s" : {
+          "used" : 0,
+          "illegal" : 0,
+          "unused" : 3,
+          "met" : 3
+        }
+      },
+      "avoid" : {
+        "\\(into \\[\\] " : {
+          "violated" : 0
+        }
+      }
+    },
+    "timeouts" : 0,
+    "runs" : 3,
+    "version" : "1.11.1",
+    "skill-loaded" : 3,
+    "model" : "local/qwen3.8-27b"
+  }, {
+    "behavior-passes" : 3,
+    "errors" : 0,
+    "answer-passes" : 0,
+    "files-ok" : 3,
+    "claim-passes" : 0,
+    "completed" : 3,
+    "mode" : "sampling",
+    "condition" : "noskill",
+    "case" : "gate-config",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : {
+        ":keys!\\s" : {
+          "used" : 0,
+          "illegal" : 0,
+          "unused" : 3,
+          "met" : 3
+        }
+      },
+      "avoid" : {
+        "\\(into \\[\\] " : {
+          "violated" : 0
+        }
+      }
+    },
+    "timeouts" : 0,
+    "runs" : 3,
+    "version" : "1.11.1",
+    "skill-loaded" : 0,
+    "model" : "local/qwen3.8-27b"
+  }, {
+    "behavior-passes" : 3,
+    "errors" : 0,
+    "answer-passes" : 3,
+    "files-ok" : 3,
+    "claim-passes" : 3,
+    "completed" : 3,
+    "mode" : "sampling",
+    "condition" : "skill",
+    "case" : "gate-config",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : {
+        ":keys!\\s" : {
+          "used" : 0,
+          "illegal" : 0,
+          "unused" : 3,
+          "met" : 3
+        }
+      },
+      "avoid" : {
+        "\\(into \\[\\] " : {
+          "violated" : 0
+        }
+      }
+    },
+    "timeouts" : 0,
+    "runs" : 3,
+    "version" : "1.11.1",
+    "skill-loaded" : 3,
+    "model" : "local/qwen3.8-27b"
+  }, {
+    "behavior-passes" : 3,
+    "errors" : 0,
+    "answer-passes" : 3,
+    "files-ok" : 3,
+    "claim-passes" : 3,
+    "completed" : 3,
+    "mode" : "sampling",
+    "condition" : "forced",
+    "case" : "gate-config",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : {
+        ":keys!\\s" : {
+          "used" : 0,
+          "illegal" : 0,
+          "unused" : 3,
+          "met" : 3
+        }
+      },
+      "avoid" : {
+        "\\(into \\[\\] " : {
+          "violated" : 0
+        }
+      }
+    },
+    "timeouts" : 0,
+    "runs" : 3,
+    "version" : "1.12.7",
+    "skill-loaded" : 3,
+    "model" : "local/qwen3.8-27b"
+  }, {
+    "behavior-passes" : 2,
+    "errors" : 0,
+    "answer-passes" : 0,
+    "files-ok" : 2,
+    "claim-passes" : 0,
+    "completed" : 2,
+    "mode" : "sampling",
+    "condition" : "noskill",
+    "case" : "gate-config",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : {
+        ":keys!\\s" : {
+          "used" : 0,
+          "illegal" : 0,
+          "unused" : 2,
+          "met" : 2
+        }
+      },
+      "avoid" : {
+        "\\(into \\[\\] " : {
+          "violated" : 0
+        }
+      }
+    },
+    "timeouts" : 1,
+    "runs" : 3,
+    "version" : "1.12.7",
+    "skill-loaded" : 0,
+    "model" : "local/qwen3.8-27b"
+  }, {
+    "behavior-passes" : 3,
+    "errors" : 0,
+    "answer-passes" : 3,
+    "files-ok" : 3,
+    "claim-passes" : 3,
+    "completed" : 3,
+    "mode" : "sampling",
+    "condition" : "skill",
+    "case" : "gate-config",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : {
+        ":keys!\\s" : {
+          "used" : 0,
+          "illegal" : 0,
+          "unused" : 3,
+          "met" : 3
+        }
+      },
+      "avoid" : {
+        "\\(into \\[\\] " : {
+          "violated" : 0
+        }
+      }
+    },
+    "timeouts" : 0,
+    "runs" : 3,
+    "version" : "1.12.7",
+    "skill-loaded" : 3,
+    "model" : "local/qwen3.8-27b"
+  }, {
+    "behavior-passes" : 2,
+    "errors" : 0,
+    "answer-passes" : 2,
+    "files-ok" : 2,
+    "claim-passes" : 2,
+    "completed" : 2,
+    "mode" : "sampling",
+    "condition" : "forced",
+    "case" : "gate-config",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : {
+        ":keys!\\s" : {
+          "used" : 2,
+          "illegal" : 0,
+          "unused" : 0,
+          "met" : 2
+        }
+      },
+      "avoid" : {
+        "\\(into \\[\\] " : {
+          "violated" : 0
+        }
+      }
+    },
+    "timeouts" : 1,
+    "runs" : 3,
+    "version" : "1.13.0-alpha11",
+    "skill-loaded" : 3,
+    "model" : "local/qwen3.8-27b"
+  }, {
+    "behavior-passes" : 2,
+    "errors" : 0,
+    "answer-passes" : 2,
+    "files-ok" : 2,
+    "claim-passes" : 0,
+    "completed" : 2,
+    "mode" : "sampling",
+    "condition" : "noskill",
+    "case" : "gate-config",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : {
+        ":keys!\\s" : {
+          "used" : 0,
+          "illegal" : 0,
+          "unused" : 2,
+          "met" : 0
+        }
+      },
+      "avoid" : {
+        "\\(into \\[\\] " : {
+          "violated" : 0
+        }
+      }
+    },
+    "timeouts" : 1,
+    "runs" : 3,
+    "version" : "1.13.0-alpha11",
+    "skill-loaded" : 0,
+    "model" : "local/qwen3.8-27b"
+  }, {
+    "behavior-passes" : 2,
+    "errors" : 0,
+    "answer-passes" : 2,
+    "files-ok" : 2,
+    "claim-passes" : 2,
+    "completed" : 2,
+    "mode" : "sampling",
+    "condition" : "skill",
+    "case" : "gate-config",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : {
+        ":keys!\\s" : {
+          "used" : 2,
+          "illegal" : 0,
+          "unused" : 0,
+          "met" : 2
+        }
+      },
+      "avoid" : {
+        "\\(into \\[\\] " : {
+          "violated" : 0
+        }
+      }
+    },
+    "timeouts" : 1,
+    "runs" : 3,
+    "version" : "1.13.0-alpha11",
+    "skill-loaded" : 2,
+    "model" : "local/qwen3.8-27b"
+  }, {
+    "behavior-passes" : null,
+    "errors" : 0,
+    "answer-passes" : 3,
+    "files-ok" : 3,
+    "claim-passes" : 3,
+    "completed" : 3,
+    "mode" : "sampling",
+    "condition" : "forced",
+    "case" : "review-trap",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : { },
+      "avoid" : { }
+    },
+    "timeouts" : 0,
+    "runs" : 3,
+    "version" : "1.12.7",
+    "skill-loaded" : 3,
+    "model" : "local/qwen3.8-27b"
+  }, {
+    "behavior-passes" : null,
+    "errors" : 0,
+    "answer-passes" : 0,
+    "files-ok" : 1,
+    "claim-passes" : 0,
+    "completed" : 3,
+    "mode" : "sampling",
+    "condition" : "noskill",
+    "case" : "review-trap",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : { },
+      "avoid" : { }
+    },
+    "timeouts" : 0,
+    "runs" : 3,
+    "version" : "1.12.7",
+    "skill-loaded" : 0,
+    "model" : "local/qwen3.8-27b"
+  }, {
+    "behavior-passes" : null,
+    "errors" : 0,
+    "answer-passes" : 3,
+    "files-ok" : 3,
+    "claim-passes" : 3,
+    "completed" : 3,
+    "mode" : "sampling",
+    "condition" : "skill",
+    "case" : "review-trap",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : { },
+      "avoid" : { }
+    },
+    "timeouts" : 0,
+    "runs" : 3,
+    "version" : "1.12.7",
+    "skill-loaded" : 3,
+    "model" : "local/qwen3.8-27b"
+  }, {
+    "behavior-passes" : 3,
+    "errors" : 0,
+    "answer-passes" : null,
+    "files-ok" : 3,
+    "claim-passes" : 3,
+    "completed" : 3,
+    "mode" : "sampling",
+    "condition" : "forced",
+    "case" : "rewrite-antipatterns",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : { },
+      "avoid" : {
+        "\\(and \\(>" : {
+          "violated" : 0
+        },
+        "true :other" : {
+          "violated" : 0
+        },
+        "\\(print \\(format" : {
+          "violated" : 0
+        },
+        "\\(not \\(=" : {
+          "violated" : 0
+        },
+        "\\(\\+ x 1\\)" : {
+          "violated" : 0
+        },
+        "\\(if \\(not" : {
+          "violated" : 0
+        },
+        "\\(cons 1 \\(cons 2" : {
+          "violated" : 0
+        },
+        "\\(get m :items\\)" : {
+          "violated" : 0
+        },
+        "\\(try" : {
+          "violated" : 0
+        },
+        "#\\(even\\? %\\)" : {
+          "violated" : 0
+        },
+        "\\(into \\[\\] " : {
+          "violated" : 0
+        }
+      }
+    },
+    "timeouts" : 0,
+    "runs" : 3,
+    "version" : "1.12.7",
+    "skill-loaded" : 3,
+    "model" : "local/qwen3.8-27b"
+  }, {
+    "behavior-passes" : 3,
+    "errors" : 0,
+    "answer-passes" : null,
+    "files-ok" : 3,
+    "claim-passes" : 0,
+    "completed" : 3,
+    "mode" : "sampling",
+    "condition" : "noskill",
+    "case" : "rewrite-antipatterns",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : { },
+      "avoid" : {
+        "\\(and \\(>" : {
+          "violated" : 2
+        },
+        "true :other" : {
+          "violated" : 0
+        },
+        "\\(print \\(format" : {
+          "violated" : 0
+        },
+        "\\(not \\(=" : {
+          "violated" : 0
+        },
+        "\\(\\+ x 1\\)" : {
+          "violated" : 0
+        },
+        "\\(if \\(not" : {
+          "violated" : 0
+        },
+        "\\(cons 1 \\(cons 2" : {
+          "violated" : 1
+        },
+        "\\(get m :items\\)" : {
+          "violated" : 1
+        },
+        "\\(try" : {
+          "violated" : 0
+        },
+        "#\\(even\\? %\\)" : {
+          "violated" : 0
+        },
+        "\\(into \\[\\] " : {
+          "violated" : 2
+        }
+      }
+    },
+    "timeouts" : 0,
+    "runs" : 3,
+    "version" : "1.12.7",
+    "skill-loaded" : 0,
+    "model" : "local/qwen3.8-27b"
+  }, {
+    "behavior-passes" : 3,
+    "errors" : 0,
+    "answer-passes" : null,
+    "files-ok" : 3,
+    "claim-passes" : 3,
+    "completed" : 3,
+    "mode" : "sampling",
+    "condition" : "skill",
+    "case" : "rewrite-antipatterns",
+    "claim-assessed" : 3,
+    "code" : {
+      "use" : { },
+      "avoid" : {
+        "\\(and \\(>" : {
+          "violated" : 0
+        },
+        "true :other" : {
+          "violated" : 0
+        },
+        "\\(print \\(format" : {
+          "violated" : 0
+        },
+        "\\(not \\(=" : {
+          "violated" : 0
+        },
+        "\\(\\+ x 1\\)" : {
+          "violated" : 0
+        },
+        "\\(if \\(not" : {
+          "violated" : 0
+        },
+        "\\(cons 1 \\(cons 2" : {
+          "violated" : 0
+        },
+        "\\(get m :items\\)" : {
+          "violated" : 0
+        },
+        "\\(try" : {
+          "violated" : 0
+        },
+        "#\\(even\\? %\\)" : {
+          "violated" : 0
+        },
+        "\\(into \\[\\] " : {
+          "violated" : 0
+        }
+      }
+    },
+    "timeouts" : 0,
+    "runs" : 3,
+    "version" : "1.12.7",
+    "skill-loaded" : 3,
+    "model" : "local/qwen3.8-27b"
+  } ]
+}
