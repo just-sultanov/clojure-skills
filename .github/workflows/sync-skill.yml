@@ -132,7 +132,7 @@ jobs:
                 repo,
               });
               const ref = repository.default_branch;
-              const { data: latest } = await github.rest.repos.getLatestCommit({
+              const { data: latest } = await github.rest.repos.getCommit({
                 owner,
                 repo,
                 ref,
