@@ -20,7 +20,7 @@ The full license texts are in [LICENSE](LICENSE) next to this file.
 - Source: <https://github.com/clj-kondo/clj-kondo>
 - Author: Michiel Borkent and contributors
 - License: EPL-1.0
-- Pinned revision: f6e3584038ce0c5a69c82cf8b728161a03ba127a (2026-11-26)
+- Pinned revision: 56ff780a080966c40165f4a59087cbfec7ebc325 (2026-12-01)
 
 ## clojure-lsp/clojure-lsp
 
@@ -28,7 +28,7 @@ The full license texts are in [LICENSE](LICENSE) next to this file.
 - Source: <https://github.com/clojure-lsp/clojure-lsp>
 - Author: clojure-lsp maintainers
 - License: MIT
-- Pinned revision: dcb0577d2cac5970d8a50780074b3ecb6956a88e (2026-11-26)
+- Pinned revision: 8633c3d8b7795e487c50712d67a1d1110a8fa34f (2026-12-01)
 
 Adaptations: Copyright 2026 Ilshat Sultanov.
 

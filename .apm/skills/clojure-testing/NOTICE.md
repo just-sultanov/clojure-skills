@@ -14,7 +14,7 @@ to this file.
 - Source: <https://github.com/clojure/clojure>
 - Author: Rich Hickey and contributors
 - License: EPL-1.0
-- Pinned revision: 92ce2a8524286f765be29779fdc6f96891453dd9 (2026-11-23)
+- Pinned revision: 979233bb1047b8ffa3979024c97d02aa4c289e3a (2026-12-02)
 
 ## bbatsov/clojure-style-guide
 

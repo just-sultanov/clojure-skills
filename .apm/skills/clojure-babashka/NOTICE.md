@@ -30,7 +30,7 @@ the Eclipse Public License 1.0, CC BY-SA 4.0, and MIT
 - Source: <https://github.com/babashka/cli>
 - Author: Michiel Borkent and contributors
 - License: MIT
-- Pinned revision: de8ab67615ca57c0fed4f6b462d1786ee0834268 (2026-10-26)
+- Pinned revision: d8b3ac6360610499a6e3ba612796376376a26d76 (2026-11-09)
 
 ## babashka/http-client
 
@@ -38,7 +38,7 @@ the Eclipse Public License 1.0, CC BY-SA 4.0, and MIT
 - Source: <https://github.com/babashka/http-client>
 - Author: Michiel Borkent and contributors
 - License: MIT
-- Pinned revision: 02a8af4a1f2844d4cbb6db1634b086b7eab63f49 (2026-10-25)
+- Pinned revision: 2940df9fe37b0fe75c7b7cd88b1a4bbb285faeba (2026-10-25)
 
 Adaptations: Copyright 2026 Ilshat Sultanov.
 

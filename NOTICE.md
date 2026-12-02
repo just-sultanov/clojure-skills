@@ -129,7 +129,7 @@ from `clojure-style`.
 - Source: <https://github.com/clj-kondo/clj-kondo>
 - Author: Michiel Borkent and contributors
 - License: EPL-1.0
-- Pinned revision: f6e3584038ce0c5a69c82cf8b728161a03ba127a (2026-11-26)
+- Pinned revision: 56ff780a080966c40165f4a59087cbfec7ebc325 (2026-12-01)
 
 ### clojure-lsp/clojure-lsp
 
@@ -137,7 +137,7 @@ from `clojure-style`.
 - Source: <https://github.com/clojure-lsp/clojure-lsp>
 - Author: clojure-lsp maintainers
 - License: MIT
-- Pinned revision: dcb0577d2cac5970d8a50780074b3ecb6956a88e (2026-11-26)
+- Pinned revision: 8633c3d8b7795e487c50712d67a1d1110a8fa34f (2026-12-01)
 
 ### Changes
 
@@ -163,7 +163,7 @@ documentation, the `tools.deps` and `tools.build` repositories, and the
 - Source: <https://github.com/clojure/clojure-site>
 - Author: Rich Hickey, Alex Miller, and contributors
 - License: EPL-1.0
-- Pinned revision: 1876dea7ac26592543a20064769e7eea011c6650 (2026-11-19)
+- Pinned revision: 26d1fccb3e80bc3a78a521c7d37533c9f225634c (2026-12-02)
 
 ### clojure/tools.deps
 
@@ -187,7 +187,7 @@ documentation, the `tools.deps` and `tools.build` repositories, and the
 - Source: <https://github.com/clojure/clojure>
 - Author: Rich Hickey and contributors
 - License: EPL-1.0
-- Pinned revision: 92ce2a8524286f765be29779fdc6f96891453dd9 (2026-11-23)
+- Pinned revision: 979233bb1047b8ffa3979024c97d02aa4c289e3a (2026-12-02)
 
 ### Changes
 
@@ -269,7 +269,7 @@ documentation. It is licensed under EPL 1.0, CC BY-SA 4.0, and MIT.
 - Source: <https://github.com/babashka/cli>
 - Author: Michiel Borkent and contributors
 - License: MIT
-- Pinned revision: de8ab67615ca57c0fed4f6b462d1786ee0834268 (2026-10-26)
+- Pinned revision: d8b3ac6360610499a6e3ba612796376376a26d76 (2026-11-09)
 
 ### babashka/http-client
 
@@ -277,7 +277,7 @@ documentation. It is licensed under EPL 1.0, CC BY-SA 4.0, and MIT.
 - Source: <https://github.com/babashka/http-client>
 - Author: Michiel Borkent and contributors
 - License: MIT
-- Pinned revision: 02a8af4a1f2844d4cbb6db1634b086b7eab63f49 (2026-10-25)
+- Pinned revision: 2940df9fe37b0fe75c7b7cd88b1a4bbb285faeba (2026-10-25)
 
 ### Changes
 
@@ -315,7 +315,7 @@ and EPL 2.0.
 - Source: <https://github.com/clojure/clojure>
 - Author: Rich Hickey and contributors
 - License: EPL-1.0
-- Pinned revision: 92ce2a8524286f765be29779fdc6f96891453dd9 (2026-11-23)
+- Pinned revision: 979233bb1047b8ffa3979024c97d02aa4c289e3a (2026-12-02)
 
 ### bbatsov/clojure-style-guide
 
