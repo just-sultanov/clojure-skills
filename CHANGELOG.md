@@ -4,6 +4,16 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- `clojure-versions`: the skill description now also triggers on a review of
+  code or a compile error for a form the project's Clojure or JDK version does
+  not have. The benchmark's `review-trap` case found the old wording loaded in
+  1/3 deepseek runs; the two misses called `:keys!` invalid syntax instead of a
+  1.13 alpha gate.
+
 ## [0.12.0] - 2026-12-02
 
 ### Added

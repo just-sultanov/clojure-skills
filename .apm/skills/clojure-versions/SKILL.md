@@ -1,6 +1,6 @@
 ---
 name: clojure-versions
-description: Clojure version features and upgrades — use when checking whether a form is available in the project's Clojure or JDK version, when using 1.12 interop or 1.13 alpha destructuring, or when planning an upgrade.
+description: Clojure version features and upgrades — use when reviewing code or a compile error that names a form the project's Clojure or JDK version lacks, when checking whether a form will work on that version, when using 1.12 interop or 1.13 alpha checked destructuring, or when planning an upgrade.
 license: EPL-1.0
 ---
 
