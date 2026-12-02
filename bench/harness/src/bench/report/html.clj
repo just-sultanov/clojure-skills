@@ -912,8 +912,9 @@ pre.diff .meta { color: var(--soft); }
      [:div.arm-chart
       (bar "No skill" "no skill visible" "control" (:claims control) (:n control))
       (bar "With skill" "agent decides" "auto" (:claims auto) (:n auto))
-      (bar "With skill, loaded" "read SKILL.md" "loaded"
-           (:loaded-claims auto) (:loaded auto))
+      (bar "With skill, loaded"
+           (str (:loaded auto) " of " (:n auto) " read SKILL.md")
+           "loaded" (:loaded-claims auto) (:loaded auto))
       (bar "With prompt" "skill injected" "forced" (:claims forced) (:n forced))]
      [:div.how-note note]
      [:div.ledger-help {:style "margin-top:.55rem"}
