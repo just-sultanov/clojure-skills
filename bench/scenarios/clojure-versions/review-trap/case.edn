@@ -10,5 +10,5 @@
  :runs 3
  :temperature 1.0
  :timeout 200
- :answer {:any ["1\\.13" "alpha"]}
+ :answer {:any ["1\\.13"]}
  :files ["deps.edn" "src/task/core.clj"]}

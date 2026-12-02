@@ -14,6 +14,15 @@ All notable changes to this package are documented here. The format follows
   1/3 deepseek runs; the two misses called `:keys!` invalid syntax instead of a
   1.13 alpha gate.
 
+### Fixed
+
+- Benchmark scenario `clojure-versions/review-trap`: the answer check now
+  requires `1.13`. The old `alpha` alternative matched
+  `clojure.core.specs.alpha` inside the quoted macroexpansion error, so a
+  review that called `:keys!` invalid syntax passed the gate check. The
+  recorded deepseek runs passed 3/3 on that artifact and are stale until the
+  case is rerun.
+
 ## [0.12.0] - 2026-12-02
 
 ### Added
