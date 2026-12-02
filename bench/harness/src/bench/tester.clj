@@ -268,7 +268,8 @@
                                             :condition (:condition (:spec e))
                                             :run (or (:run (:spec e)) 1)})
                                    es)})
-      (let [index (report/write! root results {:links? false})
+      (let [index (report/write! root results {:links? false
+                                               :package-version "9.9.9"})
             produced (fs/parent index)
             golden (fs/path (u/canned-dir root) "_report")]
         (when-not (check-report-tree! produced golden "golden" update)
