@@ -42,6 +42,10 @@ All notable changes to this package are documented here. The format follows
 
 ### Changed
 
+- Benchmark scenario `clojure-versions/gate-config`: raises the per-run budget
+  from 200 to 300 seconds. The 200-second budget censored no-skill runs while
+  they were still investigating the version gate; the scenario readme now
+  states the budget, and the other cases keep 200 seconds.
 - Benchmark harness: `bench:run --label NAME` records an explicit report name
   in `meta.json`; reports show it as written (`local/qwen3.8-27b`,
   `openrouter/deepseek-v4.1-flash-1017`) while the results directory keeps its

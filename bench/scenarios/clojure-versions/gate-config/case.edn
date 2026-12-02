@@ -9,7 +9,7 @@
                :prompt-prefix "/skill:clojure-versions "}]
  :runs 3
  :temperature 1.0
- :timeout 200
+ :timeout 300
  :behavior [["clojure" "-M" "check.clj"]]
  :code {:use {":keys!\\s" {:min-version "1.13"}}
         :avoid ["\\(into \\[\\] "]}
