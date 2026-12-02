@@ -8,14 +8,16 @@
 
 Agent skills for working with Clojure.
 
-Coding agents write Clojure from generic training data: they reach for `(m :k)`,
-assume the newest release, skip your test alias, and balance brackets by hand.
-These skills give the agent the project's actual workflow — style,
-versions, deps, REPL, testing, tooling, Babashka, and structural editing — with
-references it opens only when needed.
+Coding agents write plausible Clojure from generic training data: they assume
+the newest release, ignore the project's test alias, use forms newer than the
+project's Clojure version, and edit whole forms by hand. These eight skills
+give the agent the community workflow — style, versions, deps, REPL, testing,
+tooling, Babashka, and structural editing — and teach it to read the project's
+own files before it answers.
 
-Each skill is a Markdown file with YAML frontmatter that an agent loads when the
-task matches; it adds a workflow and references, not a runtime.
+Each skill is a Markdown file with YAML frontmatter. The agent sees only the
+description until a task matches, then loads the body and opens the references
+it needs. The skills add no MCP server or plugin runtime.
 
 [Install](#install) · [Try it](#try-it) · [Skills](#skills) ·
 [Benchmark](#benchmark) ·
@@ -118,28 +120,23 @@ installs one; without `--skill`, APM installs every skill in the package.
 
 ## Benchmark
 
-[Live report](https://just-sultanov.github.io/clojure-skills/) ·
-[harness](bench/readme.md)
+The benchmark harness asks two questions for each scenario: does the agent
+actually load the skill during a task, and does the result change when it does?
+Each task runs without the skill, with the skill installed, and with it forced
+into the prompt; the harness records whether the agent opened `SKILL.md` and
+scores behavior, code, the answer, and untouched files.
 
-The benchmark asks two questions per skill: does an agent find it without being
-told, and does the result change when it does? Every task runs in three arms —
-control (no skill), auto (installed, the agent decides), and forced (injected).
-The report gives each skill a verdict, a per-check pass table, and the diff the
-model made to the scenario fixture.
-
-The public pages carry counts, verdicts, and fixture diffs — enough to decide
-whether to install a skill. Raw model messages, transcripts, event logs, and the
-run tree stay local. Regenerate the reviewed `docs/` tree with
-`mise run bench:publish` after a bench run, then commit it; GitHub Pages deploys
-that directory (set Settings → Pages → Source to **GitHub Actions** once). The
-samples are small, so read counts and caveats, not a single percentage.
+The current report covers `clojure-style` and `clojure-versions`. The tables
+and per-skill verdicts are in the
+[live report](https://just-sultanov.github.io/clojure-skills/); the harness,
+scenarios, and scoring rules are in [bench/readme.md](bench/readme.md).
 
 ## Status and scope
 
 The package is 0.x: skill content can change between minor versions, so pin a
-tag. CI checks the APM package, the editing CLI, and the `skills` CLI install
-path; the release workflow validates the packed bundle and repeats the install
-at the tag.
+tag. CI checks the APM package, the editing CLI, the benchmark harness without
+a model, and the `skills` CLI install path; the release workflow validates the
+packed bundle and repeats the install at the tag.
 
 Covers JVM Clojure and Babashka. `clojure-style` gives guidance for other
 dialects; there is no ClojureScript build tooling or library-specific API
@@ -188,8 +185,8 @@ skill.
 
 The package license in [apm.yml](apm.yml) is the union of these:
 `Apache-2.0 AND CC-BY-3.0 AND CC-BY-SA-4.0 AND EPL-1.0 AND EPL-2.0 AND MIT`.
-Each skill ships its own `LICENSE` and `NOTICE.md`; the aggregate change log is
-in [NOTICE.md](NOTICE.md).
+Each adapted skill ships its upstream `LICENSE` and `NOTICE.md` next to its
+`SKILL.md`; the aggregate change log is in [NOTICE.md](NOTICE.md).
 
 ## Contributing
 
