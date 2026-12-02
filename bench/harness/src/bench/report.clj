@@ -406,13 +406,16 @@
            (apply str
                   (for [m models
                         :let [mrs (filter #(= (:slug m) (:model-slug %)) runs)
-                              reps (model/representatives mrs case-def)]]
-                    (str (when-let [r (:control reps)] (str (md-run site r) "\n\n"))
+                              reps (model/representatives mrs case-def)
+                              mname (model-name m)]]
+                    (str (when-let [r (:control reps)]
+                           (str (md-run site r (str mname " · " (model/arm-label (:arm r)))) "\n\n"))
                          (when-let [r (:auto-unloaded reps)]
-                           (str (md-run site r "With skill, not read") "\n\n"))
+                           (str (md-run site r (str mname " · With skill, not read")) "\n\n"))
                          (when-let [r (:auto-loaded reps)]
-                           (str (md-run site r "With skill, read") "\n\n"))
-                         (when-let [r (:forced reps)] (str (md-run site r) "\n\n")))))))))
+                           (str (md-run site r (str mname " · With skill, read")) "\n\n"))
+                         (when-let [r (:forced reps)]
+                           (str (md-run site r (str mname " · " (model/arm-label (:arm r)))) "\n\n")))))))))
 
 (defn render-md
   "The compact Markdown summary at a report root. Same representative runs

@@ -37,9 +37,9 @@ Check pass rate:
 | Files | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) | — |
 
 
-**No skill** (run 1, 1.12.7): FAIL — missed style — 1 file, +9 −12
+**replay · No skill** (run 1, 1.12.7): FAIL — missed style — 1 file, +9 −12
 
-**With skill, read** (run 1, 1.12.7): PASS — 1 file, +12 −15
+**replay · With skill, read** (run 1, 1.12.7): PASS — 1 file, +12 −15
 
 
 ## clojure-versions
@@ -77,11 +77,11 @@ Gate by version:
 | :keys!\s | 1.11.1 | 0 | 0 | 0 | 1 | 0 | 0 |
 | :keys!\s | 1.13.0-alpha11 | 0 | 0 | 1 | 0 | 0 | 0 |
 
-**No skill** (run 1, 1.13.0-alpha11): FAIL — missed gate, answer — 1 file, +7 −3
+**replay · No skill** (run 1, 1.13.0-alpha11): FAIL — missed gate, answer — 1 file, +7 −3
 
-**With skill, read** (run 1, 1.11.1): FAIL — missed behavior, gate — 1 file, +5 −3
+**replay · With skill, read** (run 1, 1.11.1): FAIL — missed behavior, gate — 1 file, +5 −3
 
-**With prompt** (run 1, 1.12.7): TIMEOUT — missed behavior, answer
+**replay · With prompt** (run 1, 1.12.7): TIMEOUT — missed behavior, answer
 
 ### review-trap
 
@@ -102,9 +102,9 @@ Check pass rate:
 | Files | 0/1 (0%) | 1/1 (100%) | 1/1 (100%) | — |
 
 
-**No skill** (run 1, 1.12.7): FAIL — missed answer, files — 1 file, +1 −1
+**replay · No skill** (run 1, 1.12.7): FAIL — missed answer, files — 1 file, +1 −1
 
-**With skill, read** (run 1, 1.12.7): PASS
+**replay · With skill, read** (run 1, 1.12.7): PASS
 
 
 Full report: [index.html](index.html)
