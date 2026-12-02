@@ -85,7 +85,7 @@ EPL 1.0.
 - Source: <https://github.com/clojure/clojure-site>
 - Author: Rich Hickey, Alex Miller, and contributors
 - License: EPL-1.0
-- Pinned revision: 1876dea7ac26592543a20064769e7eea011c6650 (2026-11-19)
+- Pinned revision: 26d1fccb3e80bc3a78a521c7d37533c9f225634c (2026-12-02)
 
 ### clojure/clojure
 
@@ -93,7 +93,7 @@ EPL 1.0.
 - Source: <https://github.com/clojure/clojure>
 - Author: Rich Hickey and contributors
 - License: EPL-1.0
-- Pinned revision: 92ce2a8524286f765be29779fdc6f96891453dd9 (2026-11-23)
+- Pinned revision: 979233bb1047b8ffa3979024c97d02aa4c289e3a (2026-12-02)
 
 ### Changes
 
@@ -104,7 +104,10 @@ The upstream pages and posts were condensed into one skill for coding agents:
 - Java interop, destructuring, core additions, migration, the Java baseline,
   serialization, and verification each have one reference file.
 - Prose was rewritten as imperative instructions and every example was
-  re-verified against Clojure 1.12.7 and 1.13.0-alpha11.
+  re-verified against Clojure 1.12.8 and 1.13.0-alpha11.
+- The serialization reference follows 1.12.8: writing a function is always
+  allowed, deserialization is gated by `*deserialize-code*` (default false),
+  and the removed `clojure.serializable.fns` property is not taught.
 - `:defaults` is omitted: the upstream destructuring page still shows it, and
   Clojure 1.13.0-alpha9 removed it.
 
@@ -217,7 +220,7 @@ main reference, and the Clojure REPL sources. It is licensed under EPL 1.0.
 - Source: <https://github.com/clojure/clojure-site>
 - Author: Rich Hickey, Alex Miller, and contributors
 - License: EPL-1.0
-- Pinned revision: 1876dea7ac26592543a20064769e7eea011c6650 (2026-11-19)
+- Pinned revision: 26d1fccb3e80bc3a78a521c7d37533c9f225634c (2026-12-02)
 
 ### clojure/clojure
 
@@ -225,7 +228,7 @@ main reference, and the Clojure REPL sources. It is licensed under EPL 1.0.
 - Source: <https://github.com/clojure/clojure>
 - Author: Rich Hickey and contributors
 - License: EPL-1.0
-- Pinned revision: 92ce2a8524286f765be29779fdc6f96891453dd9 (2026-11-23)
+- Pinned revision: 979233bb1047b8ffa3979024c97d02aa4c289e3a (2026-12-02)
 
 ### Changes
 
@@ -238,7 +241,7 @@ agents:
   run on Clojure 1.12.7 with CLI 1.12.7.1681.
 - nREPL and editor integrations are out of scope; the skill drives
   `clojure.main` and the socket REPL.
-- The 1.12 gate for `add-lib` and the 1.12.7 function serialization change
+- The 1.12 gate for `add-lib` and the 1.12.7–1.12.8 serialization controls
   are named in one line each; the version facts live in `clojure-versions`.
 
 ## clojure-babashka

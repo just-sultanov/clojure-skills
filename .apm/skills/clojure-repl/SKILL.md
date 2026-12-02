@@ -154,8 +154,8 @@ leftovers.
 
 - `clojure-deps` — `deps.edn`, aliases, exec modes, and the classpath a REPL
   starts with.
-- `clojure-versions` — the 1.12 gate for `add-lib`, function serialization in
-  1.12.7, and the JDK baseline.
+- `clojure-versions` — the 1.12 gate for `add-lib`, the 1.12.7–1.12.8
+  serialization controls, and the JDK baseline.
 - `clojure-testing` — the reproduction test: structure, fixtures, runners,
   and reading a failing test.
 - `clojure-style` — naming for any helper the session leaves behind.

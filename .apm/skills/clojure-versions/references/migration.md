@@ -1,8 +1,8 @@
 # Upgrading a project
 
 The ordered procedure for a Clojure version bump, with the exact commands a
-reader can replay. Two runs are worked through end to end: 1.11 to 1.12.7 and
-1.12.7 to the current 1.13 alpha.
+reader can replay. Two runs are worked through end to end: 1.11 to 1.12.8 and
+1.12.8 to the current 1.13 alpha.
 
 ## Order
 
@@ -31,8 +31,9 @@ Commit nothing here; this is the baseline to compare against.
 
 ## 2. Choose the target and read its notes
 
-- Patch within the line: read the patch entry in `changes.md`. 1.12.7 changes
-  a default, so read [serialization.md](serialization.md) before taking it.
+- Patch within the line: read the patch entry in `changes.md`. 1.12.7 disabled
+  function serialization; 1.12.8 replaced that with deserialization control,
+  so read [serialization.md](serialization.md) before taking either.
 - 1.11 to 1.12: read the 1.12.0 features and the fixes that change behavior
   (`empty?`, var interning).
 - 1.12 to 1.13: read every alpha post from the one the project follows to the
@@ -47,11 +48,11 @@ Change the version in one place: the build file's Clojure coordinate.
 
 ```clojure
 ;; deps.edn
-{:deps {org.clojure/clojure {:mvn/version "1.12.7"}}}
+{:deps {org.clojure/clojure {:mvn/version "1.12.8"}}}
 ```
 
 ```bash
-clojure -Stree | grep 'org.clojure/clojure '           # org.clojure/clojure 1.12.7
+clojure -Stree | grep 'org.clojure/clojure '           # org.clojure/clojure 1.12.8
 clojure -Spath | tr ':' '\n' | grep 'org/clojure/clojure/'
 ```
 
@@ -87,7 +88,8 @@ Apply one cause per commit and cite the release note. The known ones:
   threw; code that caught that exception or branched on it now takes the other
   path.
 - Interning a var over an existing var warns in 1.12. Unmap first or rename.
-- 1.12.7 makes function serialization throw; see
+- 1.12.8 allows function serialization and gates deserialization behind
+  `*deserialize-code*` (default false); 1.12.7's write-side block is gone. See
   [serialization.md](serialization.md).
 - 1.13 imports `clojure.lang.ExceptionInfo` by default, so an explicit
   `:import` is redundant, not required.
@@ -119,7 +121,7 @@ clojure -Stree | grep 'org.clojure/clojure '
 java -version
 ```
 
-Keep the bump as its own commit (`deps: bump Clojure to 1.12.7`) so a revert
+Keep the bump as its own commit (`deps: bump Clojure to 1.12.8`) so a revert
 restores the previous version without touching the fixes. For a scratch check
 where a revert is too slow, the `-Sdeps` override above pins the old version
 for one command.
@@ -127,7 +129,7 @@ for one command.
 Done when the three commands show the target and the bump commit reverts
 cleanly.
 
-## Worked run: 1.11.1 to 1.12.7
+## Worked run: 1.11.1 to 1.12.8
 
 ```bash
 $ clojure -M -e '*clojure-version*'
@@ -136,19 +138,19 @@ $ clojure -Stree | grep 'org.clojure/clojure '
 org.clojure/clojure 1.11.1
 ```
 
-After editing `deps.edn` to `1.12.7`:
+After editing `deps.edn` to `1.12.8`:
 
 ```bash
 $ clojure -Stree | grep 'org.clojure/clojure '
-org.clojure/clojure 1.12.7
+org.clojure/clojure 1.12.8
 $ clojure -M -e '(empty? (reify clojure.lang.Counted (count [_] 0)))'
 true
 ```
 
 The last command throws `Don't know how to create ISeq from: ...` on 1.11.1
-and returns `true` on 1.12.7: that is the `empty?` change in one line.
+and returns `true` on 1.12.8: that is the `empty?` change in one line.
 
-## Worked run: 1.12.7 to 1.13.0-alpha11
+## Worked run: 1.12.8 to 1.13.0-alpha11
 
 ```bash
 $ clojure -Sdeps '{:deps {org.clojure/clojure {:mvn/version "1.13.0-alpha11"}}}' \

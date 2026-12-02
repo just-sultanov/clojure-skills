@@ -39,7 +39,7 @@ destructuring directive, or a compiler behavior has no var to inspect.
 Pin the version on the command line so the project stays untouched:
 
 ```bash
-clojure -Sdeps '{:deps {org.clojure/clojure {:mvn/version "1.12.7"}}}' \
+clojure -Sdeps '{:deps {org.clojure/clojure {:mvn/version "1.12.8"}}}' \
   -M -e '(println (mapv String/.toUpperCase ["a"]))'
 ```
 
@@ -56,7 +56,7 @@ substring in class java.lang.String
 
 Order of authority:
 
-1. `changes.md` at the pinned revision, for 1.11.0 through 1.12.7.
+1. `changes.md` at the pinned revision, for 1.11.0 through 1.12.8.
 2. The release post for a patch or an alpha, which `changes.md` may not cover
    yet.
 3. The reference page on the Clojure site, which can lag: the destructuring

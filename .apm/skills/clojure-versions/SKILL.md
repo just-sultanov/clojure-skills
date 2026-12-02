@@ -72,7 +72,8 @@ report names the release each new form needs.
 | ---------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | 1.11.0     | `clojure.math`, `update-keys`, `update-vals`, `:as-alias`, `parse-*`, `random-uuid`, `iteration`   | [versions.md](references/versions.md)                                                                                  |
 | 1.12.0     | qualified methods and method values, `:param-tags`, array classes, functional interfaces, streams  | [interop-1-12.md](references/interop-1-12.md)                                                                          |
-| 1.12.7     | function serialization disabled by default                                                         | [serialization.md](references/serialization.md)                                                                        |
+| 1.12.7     | function serialization and deserialization disabled by default (superseded by 1.12.8)              | [serialization.md](references/serialization.md)                                                                        |
+| 1.12.8     | function serialization allowed; `*deserialize-code*` gates deserialization, default false          | [serialization.md](references/serialization.md)                                                                        |
 | 1.13 alpha | checked destructuring, `:select`, `:all`, `:missing`, `:excess`, `:req!`, `selector`, new core fns | [destructuring-1-13.md](references/destructuring-1-13.md), [core-additions-1-13.md](references/core-additions-1-13.md) |
 
 ## Rules
@@ -94,7 +95,8 @@ report names the release each new form needs.
 - [ ] Checked destructuring and `selector` marked 1.13 alpha.
 - [ ] No `:defaults` in new code; `transform-keys` is attributed to
       `clojure.walk`.
-- [ ] Java 17 baseline and the serialization default checked when they apply.
+- [ ] Java 17 baseline and the `*deserialize-code*` default checked when they
+      apply.
 - [ ] Migration has a verification command and a rollback per step.
 
 ## Related skills
@@ -112,5 +114,5 @@ report names the release each new form needs.
 | [core-additions-1-13.md](references/core-additions-1-13.md) | `some-vals`, `merge-deep`, `tap->`, `req!`, `transform-keys`      |
 | [migration.md](references/migration.md)                     | planning or running a version bump                                |
 | [java-baseline.md](references/java-baseline.md)             | JDK version, bytecode target, CI images, Docker                   |
-| [serialization.md](references/serialization.md)             | 1.12.7, function serialization, GHSA-x4c4-68gp-vrhc               |
+| [serialization.md](references/serialization.md)             | 1.12.7→1.12.8, serialization controls, GHSA-x4c4-68gp-vrhc        |
 | [verification.md](references/verification.md)               | proving a version or a gate with a command                        |

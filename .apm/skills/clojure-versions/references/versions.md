@@ -9,7 +9,8 @@ disputing a row.
 - `Since` is the first release that has the form, not the release you use.
 - `stable` means a shipped release. `alpha` means a 1.13 alpha: the form can
   change or disappear before 1.13.0 ships. `removed` means a later alpha
-  dropped it.
+  dropped it. `superseded` means a later patch replaced the behavior; the row
+  records what that release did.
 - A 1.13 row names the alpha that introduced the form. Re-check it against the
   newest alpha before relying on it.
 - The matrix starts at 1.11.0, the oldest line worth a new project; anything
@@ -48,13 +49,23 @@ disputing a row.
 
 ## 1.12.7 — 2026-11-18
 
-| Form                                     | Since  | Status | Source      |
-| ---------------------------------------- | ------ | ------ | ----------- |
-| Function serialization throws by default | 1.12.7 | stable | 1.12.7 post |
+| Form                                                | Since  | Status     | Source      |
+| --------------------------------------------------- | ------ | ---------- | ----------- |
+| Function serialization and deserialization disabled | 1.12.7 | superseded | 1.12.7 post |
 
 1.12.1 through 1.12.6 are fixes only: no new syntax, no changed default except
-the earlier serialization tightening for `FnLoaderThunk` and `iterate`. See
-[serialization.md](serialization.md).
+the earlier serialization tightening for `FnLoaderThunk` and `iterate`.
+1.12.7 disabled both directions; 1.12.8 replaced that with a read-only gate.
+
+## 1.12.8 — 2026-12-02
+
+| Form                                                                          | Since  | Status | Source      |
+| ----------------------------------------------------------------------------- | ------ | ------ | ----------- |
+| Function serialization allowed; deserialization gated by `*deserialize-code*` | 1.12.8 | stable | 1.12.8 post |
+
+`*deserialize-code*` defaults to false and is initialized from
+`clojure.deserialize.code`. The 1.12.7 `clojure.serializable.fns` property is
+gone. See [serialization.md](serialization.md).
 
 ## 1.13.0 alphas
 
@@ -96,12 +107,13 @@ is the change log entry or the release post you read.
 
 ## Sources
 
-- Clojure change log, 1.11.0 through 1.12.7:
+- Clojure change log, 1.11.0 through 1.12.8:
   <https://github.com/clojure/clojure/blob/master/changes.md>
 - `clojure.java.basis` in 1.12.0:
   <https://github.com/clojure/clojure/blob/clojure-1.12.0/src/clj/clojure/java/basis.clj>
 - Clojure 1.11.0: <https://clojure.org/news/2022/03/22/clojure-1-11-0>
 - Clojure 1.12.0: <https://clojure.org/news/2024/09/05/clojure-1-12-0>
 - Clojure 1.12.7: <https://clojure.org/news/2026/11/18/clojure-1-12-7>
+- Clojure 1.12.8: <https://clojure.org/news/2026/12/02/clojure-1-12-8>
 - Clojure 1.13 alphas: <https://clojure.org/news/2026/07/02/clojure-1-13-alpha1>
   through <https://clojure.org/news/2026/10/27/clojure-1-13-alpha11>

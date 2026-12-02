@@ -106,6 +106,15 @@ All notable changes to this package are documented here. The format follows
   wrappers also close correctly now, keeping the following notes out of the
   overflow container.
 
+### Fixed
+
+- `clojure-versions`: the serialization reference now follows Clojure 1.12.8,
+  which replaces the 1.12.7 default. Function serialization is always allowed;
+  `*deserialize-code*` / `clojure.deserialize.code` gate deserialization
+  (default `false`), and the removed `clojure.serializable.fns` property is no
+  longer taught. The 1.12.8 release also enters the version matrix and the
+  migration examples; `clojure-repl` points at the updated rules.
+
 ## [0.11.0] - 2026-12-01
 
 A launch polish release: a first-run README, a verified release bundle, and

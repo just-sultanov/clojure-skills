@@ -12,7 +12,7 @@ is in [LICENSE](LICENSE) next to this file.
 - Source: <https://github.com/clojure/clojure-site>
 - Author: Rich Hickey, Alex Miller, and contributors
 - License: EPL-1.0
-- Pinned revision: 1876dea7ac26592543a20064769e7eea011c6650 (2026-11-19)
+- Pinned revision: 26d1fccb3e80bc3a78a521c7d37533c9f225634c (2026-12-02)
 
 ## clojure/clojure
 
@@ -20,17 +20,20 @@ is in [LICENSE](LICENSE) next to this file.
 - Source: <https://github.com/clojure/clojure>
 - Author: Rich Hickey and contributors
 - License: EPL-1.0
-- Pinned revision: 92ce2a8524286f765be29779fdc6f96891453dd9 (2026-11-23)
+- Pinned revision: 979233bb1047b8ffa3979024c97d02aa4c289e3a (2026-12-02)
 
 Adaptations: Copyright 2026 Ilshat Sultanov.
 
 Changes: the reference pages for Java interop, destructuring, and special
 forms, the 1.12.x and 1.13 alpha release posts, and the change log entries for
-1.11.0 through 1.12.7 were condensed into one matrix and six topic references.
+1.11.0 through 1.12.8 were condensed into one matrix and six topic references.
 Prose was rewritten as imperative instructions for coding agents; examples were
-shortened and re-verified against Clojure 1.12.7 and 1.13.0-alpha11. The
-destructuring reference omits `:defaults`, which the upstream page still shows
-and alpha9 removed.
+shortened and re-verified against Clojure 1.12.8 and 1.13.0-alpha11. The
+serialization reference follows 1.12.8: writing a function is always allowed,
+deserialization is gated by `*deserialize-code*` (default false), and the
+removed `clojure.serializable.fns` property is not taught. The destructuring
+reference omits `:defaults`, which the upstream page still shows and alpha9
+removed.
 
 The full upstream change log is in the repository
 [NOTICE.md](https://github.com/just-sultanov/clojure-skills/blob/main/NOTICE.md).
