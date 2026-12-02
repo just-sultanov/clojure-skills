@@ -84,13 +84,91 @@
     (is (= {:run 1 :version "1.13"} (select-keys (:forced picks) [:run :version]))
         "the newest form is the one the skill must gate")))
 
-(deftest skill-tags-name-the-two-gaps
+(deftest skill-tags-name-the-verdict-and-the-trigger
   (let [auto-miss [(run "1.12" :auto false 1 true true)]
-        body-miss [(run "1.12" :auto true 1 true false)]]
-    (is (= ["trigger gap"] (map :label (model/skill-tags auto-miss))))
-    (is (= ["body gap"] (map :label (model/skill-tags body-miss))))
-    (is (= ["no gap measured"]
-           (map :label (model/skill-tags [(run "1.12" :auto true 1 true true)]))))))
+        body-miss [(run "1.12" :auto true 1 true false)
+                   (run "1.12" :control false 1 true true)]
+        works [(run "1.12" :auto true 1 true true)
+               (run "1.12" :control false 1 true false)]]
+    (is (= ["never loads" "provisional"] (map :label (model/skill-tags auto-miss))))
+    (is (= ["body gap" "provisional"] (map :label (model/skill-tags body-miss))))
+    (is (= ["works when loaded" "provisional"]
+           (map :label (model/skill-tags works))))))
+
+(deftest a-verdict-is-decided-from-counts
+  (is (= :untested (:kind (model/verdict []))))
+  (is (= :never-loaded
+         (:kind (model/verdict [(run "1.12" :auto false 1 true true)]))))
+  (is (= :body-gap
+         (:kind (model/verdict [(run "1.12" :auto true 1 true false)]))))
+  (is (= :no-effect
+         (:kind (model/verdict [(run "1.12" :auto true 1 false true)
+                                (run "1.12" :control false 1 true true)])))
+      "control matching the loaded arm names no measured effect")
+  (is (= :works
+         (:kind (model/verdict [(run "1.12" :auto true 1 true true)
+                                (run "1.12" :control false 1 true false)]))))
+  (is (= :no-control
+         (:kind (model/verdict [(run "1.12" :auto true 1 true true)])))
+      "an effect needs control runs")
+  (is (true? (:provisional? (model/verdict [(run "1.12" :auto true 1 true true)
+                                            (run "1.12" :control false 1 true false)]))))
+  (is (false? (:provisional? (model/verdict
+                              (concat (repeat 3 (run "1.12" :auto true 1 true true))
+                                      (repeat 3 (run "1.12" :control false 1 false false))))))
+      "three attempts per compared arm are not provisional")
+  (is (= "100" (model/points 1 1 0 1)))
+  (is (= "-100" (model/points 0 1 1 1))))
+
+(deftest gate-stats-count-status-by-version-and-arm
+  (let [rule ":keys!\\s"
+        mk (fn [version arm status]
+             {:version version :arm arm :completed? true
+              :score {:code {:use {rule {:status status}}}}})
+        rows (model/gate-stats
+              [(mk "1.12" :auto "illegal")
+               (mk "1.12" :control "unused")
+               (mk "1.13" :auto "used")]
+              {:code {:use {rule {:min-version "1.13"}}}}
+              ["1.12" "1.13"])]
+    (is (= 1 (get-in (first rows) [:auto :illegal]))
+        "an illegal use on an old version is the gate violation")
+    (is (= 1 (get-in (first rows) [:control :unused])))
+    (is (= 1 (get-in (second rows) [:auto :used])))
+    (is (= 0 (get-in (second rows) [:auto :illegal])))))
+
+(deftest paired-cells-compare-loaded-with-control
+  (let [runs [(assoc (run "1.12" :auto true 1 true true) :model-slug "m" :case "c")
+              (assoc (run "1.12" :control false 1 true false) :model-slug "m" :case "c")
+              (assoc (run "1.13" :auto true 1 true false) :model-slug "m" :case "c")
+              (assoc (run "1.13" :control false 1 true false) :model-slug "m" :case "c")
+              (assoc (run "1.12" :auto true 1 true true) :model-slug "n" :case "c")]]
+    (is (= 2 (count (model/comparisons runs)))
+        "a cell needs both a loaded and a control run")
+    (is (= {:cells 2 :wins 1 :ties 1 :losses 0} (model/paired runs)))))
+
+(deftest check-stats-split-completed-runs-by-arm-and-loaded
+  (let [runs [(assoc (run "1.13" :auto true 1 true true)
+                     :checks [{:name :gate :ok true} {:name :answer :ok false}])
+              (assoc (run "1.13" :auto false 1 true true)
+                     :checks [{:name :gate :ok false}])
+              (assoc (run "1.13" :forced true 1 true true)
+                     :checks [{:name :gate :ok true}])]
+        stats (model/check-stats runs)]
+    (is (= {:n 2 :pass 1} (get-in stats [:gate :auto])))
+    (is (= {:n 1 :pass 1} (get-in stats [:gate :forced])))
+    (is (= {:n 1 :pass 1} (get-in stats [:gate :loaded]))
+        "only an automatic run that read the skill counts in the loaded split")
+    (is (= {:n 1 :pass 0} (get-in stats [:answer :auto])))
+    (is (nil? (get-in stats [:gate :control]))
+        "an arm with no completed run is absent, not a zero denominator")))
+
+(deftest diff-stats-counts-changed-files-and-lines
+  (is (= {:files ["src/a.clj"] :added 2 :removed 1}
+         (model/diff-stats
+          "--- a/src/a.clj\n+++ b/src/a.clj\n@@ -1 +1,2 @@\n-old\n+new\n+more\n")))
+  (is (nil? (model/diff-stats "")))
+  (is (nil? (model/diff-stats nil))))
 
 (deftest summarize-adds-claim-counts-without-removing-old-keys
   (let [runs [(model/evaluate {:case "c" :version "1.13" :condition "skill" :run 1
@@ -272,10 +350,67 @@
     (is (fs/exists? (fs/path qwen "meta.json")))
     (is (fs/exists? (fs/path qwen "summary.json")))))
 
+(deftest a-public-report-drops-answers-artifacts-and-local-links
+  (let [root (str (fs/create-temp-dir {:prefix "bench-report-public."}))
+        cases (fixture! root)
+        results (report-root! root)
+        qwen (fs/path results "qwen")
+        target (fs/path root "docs")
+        _ (write-run! qwen "gate" "clojure-versions" "skill" 1 "SECRET MODEL ANSWER")
+        index (report/write-public! root [qwen (fs/path results "deepseek")] target
+                                    cases
+                                    {:repo-url "https://github.com/example/repo"
+                                     :at "2026-12-01T00:00:00Z"})
+        index-html (slurp index)
+        skill (slurp (str (fs/path target "skills" "clojure-versions.html")))
+        md (slurp (str (fs/path target "index.md")))]
+    (doseq [page [index-html skill md]]
+      (is (not (str/includes? page "SECRET MODEL ANSWER"))
+          "a public page never carries a model answer")
+      (is (not (str/includes? page "answer.md")))
+      (is (not (str/includes? page "transcript.jsonl")))
+      (is (not (str/includes? page "events.jsonl")))
+      (is (not (str/includes? page "score.json"))))
+    (is (str/includes? index-html
+                       "https://github.com/example/repo/blob/main/.apm/skills/clojure-versions/SKILL.md"))
+    (is (str/includes? skill
+                       "https://github.com/example/repo/blob/main/bench/scenarios/clojure-versions/gate/case.edn"))
+    (is (str/includes? skill
+                       "apm install example/repo --skill clojure-versions --target agent-skills"))
+    (is (not (str/includes? index-html "href=\"../"))
+        "a public page never links outside the published tree")
+    (is (not (str/includes? (slurp (str (fs/path target "summary.json")))
+                            "SECRET MODEL ANSWER")))
+    (is (fs/exists? (fs/path target "summary.json")))
+    (is (not (fs/exists? (fs/path target "runs"))))
+    (is (= 2 (count (fs/list-dir (fs/path target "skills")))))))
+
+(deftest a-public-target-must-not-be-a-results-directory
+  (let [root (str (fs/create-temp-dir {:prefix "bench-public-guard."}))
+        _ (fixture! root)
+        results (report-root! root)
+        qwen (fs/path results "qwen")
+        other (fs/path root "other")
+        site (fs/path root "site")]
+    (is (some? (report/public-target-error root [qwen] qwen)))
+    (is (some? (report/public-target-error root [qwen] root)))
+    (is (nil? (report/public-target-error root [qwen] (fs/path root "docs"))))
+    (fs/create-dirs other)
+    (spit (str (fs/path other "notes.md")) "not a report")
+    (is (some? (report/public-target-error root [qwen] other))
+        "a non-empty directory that is not a report is refused")
+    (fs/create-dirs site)
+    (spit (str (fs/path site ".nojekyll")) "")
+    (is (nil? (report/public-target-error root [qwen] site))
+        "a Pages marker does not stop the first report")))
+
 (deftest report-args-select-merge
   (is (= {:merge? true :paths ["a"]} (#'report/parse-report-args ["--merge" "a"])))
   (is (= {:merge? false :paths ["a" "b"]} (#'report/parse-report-args ["a" "b"])))
-  (is (thrown? Exception (#'report/parse-report-args ["--bogus"]))))
+  (is (= {:merge? false :paths [] :public "docs"}
+         (#'report/parse-report-args ["--public" "docs"])))
+  (is (thrown? Exception (#'report/parse-report-args ["--bogus"])))
+  (is (thrown? Exception (#'report/parse-report-args ["--public"]))))
 
 (deftest merge-accepts-a-parent-of-per-model-directories
   (let [root (fs/create-temp-dir {:prefix "bench-merge."})

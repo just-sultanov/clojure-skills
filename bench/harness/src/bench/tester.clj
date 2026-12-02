@@ -159,6 +159,49 @@
          sort
          vec)))
 
+(defn- report-mismatches
+  "Every way a produced report tree differs from its golden, as printable
+  lines. An empty vector is a match."
+  [produced golden]
+  (let [produced-files (report-files produced)
+        expected-files (->> produced-files (map golden-name) sort vec)
+        golden-files (tree-files golden)]
+    (if (not= expected-files golden-files)
+      [(str "produced: " (pr-str produced-files))
+       (str "expected: " (pr-str expected-files))
+       (str "golden:   " (pr-str golden-files))]
+      (vec (for [rel produced-files
+                 :let [g (golden-name rel)]
+                 :when (not= (report-content produced rel)
+                             (slurp (str (fs/path golden g))))]
+             (str "differs: " rel " vs " g))))))
+
+(defn- write-golden! [produced golden]
+  (when (fs/exists? golden) (fs/delete-tree golden))
+  (fs/create-dirs golden)
+  (doseq [rel (report-files produced)]
+    (let [to (fs/path golden (golden-name rel))]
+      (fs/create-dirs (fs/parent to))
+      (spit (str to) (report-content produced rel)))))
+
+(defn- check-report-tree!
+  "Compare one produced tree with its golden; update rewrites the golden.
+  Prints the outcome and returns true when the tree is acceptable."
+  [produced golden label update]
+  (if update
+    (do (write-golden! produced golden)
+        (println "generated" label "report tree (Markdown exact, HTML structure)")
+        true)
+    (let [problems (report-mismatches produced golden)]
+      (if (empty? problems)
+        (do (println "ok        " label "report tree (Markdown exact, HTML structure)")
+            true)
+        (do (println "FAIL      " label "report tree"
+                     (if (fs/exists? golden) "differs" "is missing")
+                     "(run with --update, then review)")
+            (doseq [p problems] (println "  " p))
+            false)))))
+
 (defn -main
   [& args]
   (u/require-timeout!)
@@ -223,37 +266,17 @@
                                    es)})
       (let [index (report/write! root results {:links? false})
             produced (fs/parent index)
-            golden (fs/path (u/canned-dir root) "_report")
-            produced-files (report-files produced)
-            expected-files (->> produced-files (map golden-name) sort vec)
-            golden-files (tree-files golden)]
-        (if update
-          (do (when (fs/exists? golden) (fs/delete-tree golden))
-              (fs/create-dirs golden)
-              (doseq [rel produced-files]
-                (let [to (fs/path golden (golden-name rel))]
-                  (fs/create-dirs (fs/parent to))
-                  (spit (str to) (report-content produced rel))))
-              (println "generated _report report tree (Markdown exact, HTML structure)"))
-          (if (and (= expected-files golden-files)
-                   (every? #(= (report-content produced %)
-                               (slurp (str (fs/path golden (golden-name %)))))
-                           produced-files))
-            (println "ok        golden report tree (Markdown exact, HTML structure)")
-            (do (println "FAIL      golden report tree"
-                         (if (fs/exists? golden) "differs" "is missing")
-                         "(run with --update, then review)")
-                (println "  produced:" (pr-str produced-files))
-                (println "  expected:" (pr-str expected-files))
-                (println "  golden:  " (pr-str golden-files))
-                (doseq [rel produced-files
-                        :let [g (golden-name rel)]
-                        :when (fs/exists? (fs/path golden g))
-                        :let [a (report-content produced rel)
-                              b (slurp (str (fs/path golden g)))]
-                        :when (not= a b)]
-                  (println "  differs:" rel "vs" g))
-                (swap! fails inc)))))
+            golden (fs/path (u/canned-dir root) "_report")]
+        (when-not (check-report-tree! produced golden "golden" update)
+          (swap! fails inc)))
+      (let [public (fs/path tmp "public")
+            _ (report/write-public! root [results] public nil
+                                    {:repo-url "https://github.com/just-sultanov/clojure-skills"
+                                     :package-version "9.9.9"
+                                     :at "2026-12-01T00:00:00Z"})
+            golden (fs/path (u/canned-dir root) "_public")]
+        (when-not (check-report-tree! public golden "public" update)
+          (swap! fails inc)))
       (fs/delete-tree tmp)
       (if (pos? @fails)
         (do (println "bench:test:" @fails "canned run(s) failed") (System/exit 1))

@@ -4,8 +4,8 @@
 .cpcache/
 target/
 
-# Benchmark results: git-ignored. The generated tree is self-contained and
-# uses relative links, so a future GitHub Pages job can publish it as-is.
+# Benchmark results: git-ignored. The reviewed public report is committed in
+# docs/ and deployed to GitHub Pages by .github/workflows/pages.yml.
 bench/results/
 
 # APM. The deployed copies are build output: regenerate them with

@@ -8,6 +8,17 @@ All notable changes to this package are documented here. The format follows
 
 ### Added
 
+- Benchmark reports: a per-skill verdict (never loads, body gap, no measured
+  effect, works when loaded) derived from the counts; a per-check pass table
+  by arm; a gate-by-version table with the illegal-use count; a paired
+  "loaded beat control in N of M cells" finding; a diff summary on every
+  evidence card; and a cell record on representative runs. A verdict from
+  fewer than three attempts per compared arm is marked provisional.
+  `bench:report --public DIR` writes a publication-safe tree — counts,
+  verdicts, check tables, and fixture diffs, with no answer text, transcripts,
+  event logs, score files, or run links — and `bench:publish` writes it to
+  `docs/`, which `.github/workflows/pages.yml` deploys to GitHub Pages. The
+  README links the public report; the canned golden gains `_public/`.
 - Repository tooling, not shipped in the package: a benchmark harness
   (`bench:run`, `bench:report`, `bench:check`, `bench:test`, `bench:doctor`)
   that measures whether a skill changes what an agent does. It runs each

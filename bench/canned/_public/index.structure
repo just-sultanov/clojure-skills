@@ -1,0 +1,573 @@
+<html>
+<head>
+<meta>
+<meta content="width=device-width, initial-scale=1" name="viewport">
+<title>
+Clojure skills benchmark
+</title>
+</head>
+<body>
+<div>
+<aside>
+<a href="index.html">
+<span>
+</span>
+<span>
+<b>
+Clojure skills
+</b>
+<span>
+benchmark
+</span>
+</span>
+</a>
+<div>
+<div>
+Report
+</div>
+<a href="index.html">
+Overview
+</a>
+<a href="skills/clojure-style.html">
+clojure-style
+</a>
+<a href="skills/clojure-versions.html">
+clojure-versions
+</a>
+<a href="#method">
+Method &amp; caveats
+</a>
+</div>
+<div>
+replay
+<br>
+8 runs · replay
+<br>
+</div>
+</aside>
+<main>
+<header>
+<div>
+Benchmark report · trigger &amp; effect
+</div>
+<h1>
+Do the skills load themselves?
+</h1>
+<p>
+A public report for choosing a skill: does the agent find it without being told, and does the result change when it does? The page carries counts, verdicts, and the edits the model made to the scenario fixture; raw model messages stay local.
+</p>
+<div>
+<span>
+<b>
+Models
+</b>
+<span>
+replay
+</span>
+</span>
+<span>
+<b>
+Agent
+</b>
+replay
+</span>
+<span>
+<b>
+Scope
+</b>
+2 skills · 3 tasks · 8 runs
+</span>
+<span>
+<b>
+Sampling
+</b>
+temp — · top-p — · top-k —
+</span>
+<span>
+<b>
+Date
+</b>
+</span>
+</div>
+</header>
+<section id="overview">
+<div>
+<div>
+Finding
+</div>
+<p>
+Loaded runs passed
+<b>
+3/4
+</b>
+(75%); the control passed
+<b>
+0/3
+</b>
+(0%). In 3 matched cells, loaded beat control in 3, tied in 0, and lost in 0. 4/4 automatic attempts (100%) opened a skill.
+</p>
+</div>
+<div>
+<div>
+<span>
+Auto-loaded
+</span>
+<span>
+100%
+</span>
+<span>
+4/4 automatic runs opened SKILL.md
+</span>
+</div>
+<div>
+<span>
+Passed when loaded
+</span>
+<span>
+75%
+<small>
+(3/4)
+</small>
+</span>
+<span>
+every task check passed
+</span>
+</div>
+<div>
+<span>
+Control passed
+</span>
+<span>
+0%
+<small>
+(0/3)
+</small>
+</span>
+<span>
+no skill at all
+</span>
+</div>
+<div>
+<span>
+Forced passed
+</span>
+<span>
+0%
+<small>
+(0/1)
+</small>
+</span>
+<span>
+skill injected into the prompt
+</span>
+</div>
+</div>
+<div>
+<div>
+<h3>
+Pass rate by arm
+</h3>
+<div>
+<div>
+<div>
+Control
+<span>
+no skill
+</span>
+</div>
+<div>
+<div>
+</div>
+</div>
+<div>
+0/3
+<span>
+0%
+</span>
+</div>
+</div>
+<div>
+<div>
+Auto
+<span>
+skill available
+</span>
+</div>
+<div>
+<div>
+</div>
+</div>
+<div>
+3/4
+<span>
+75%
+</span>
+</div>
+</div>
+<div>
+<div>
+Auto, loaded
+<span>
+read event seen
+</span>
+</div>
+<div>
+<div>
+</div>
+</div>
+<div>
+3/4
+<span>
+75%
+</span>
+</div>
+</div>
+<div>
+<div>
+Forced
+<span>
+injected
+</span>
+</div>
+<div>
+<div>
+</div>
+</div>
+<div>
+0/1
+<span>
+0%
+</span>
+</div>
+</div>
+</div>
+<div>
+Forced trails the loaded arm because a forced run can still miss the body.
+</div>
+<div>
+Each bar uses its own denominator; the count and percentage sit to the right.
+</div>
+</div>
+<div>
+<h3>
+How to read one task
+</h3>
+<ul>
+<li>
+<b>
+Read the dots.
+</b>
+One dot is one run. A filled dot means the agent opened
+<code>
+SKILL.md
+</code>
+; an empty one means it did not.
+</li>
+<li>
+<b>
+Read the evidence cards.
+</b>
+They put one run from each arm side by side, with the checks it passed and the diff it produced.
+</li>
+<li>
+<b>
+Read the ledger.
+</b>
+Every run is listed with its read state, outcome, and failed checks; raw answers and logs stay local.
+</li>
+</ul>
+<div>
+Pass means every check the task defines passed. A timeout is a failed attempt, not a wrong answer.
+</div>
+</div>
+</div>
+<div>
+<div>
+Skills
+</div>
+<h2>
+Skills at a glance
+</h2>
+</div>
+<div>
+<a href="skills/clojure-style.html">
+<div>
+<h3>
+clojure-style
+</h3>
+<span>
+2 runs
+</span>
+</div>
+<div>
+<span>
+works when loaded
+</span>
+<span>
+provisional
+</span>
+</div>
+<p>
+Clojure style and idiom — use when writing or reviewing Clojure code in any dialect, choosing between idiomatic forms, or judging layout, naming, threading, and destructuring.
+</p>
+<div>
+<span>
+Auto-loaded
+</span>
+<b>
+1/1 · 100%
+</b>
+</div>
+<div>
+<div>
+</div>
+</div>
+<div>
+<span>
+Pass when loaded
+</span>
+<b>
+1/1
+</b>
+</div>
+<div>
+<span>
+replay 1/1
+</span>
+<span>
+control 0% · forced —
+</span>
+</div>
+</a>
+<a href="skills/clojure-versions.html">
+<div>
+<h3>
+clojure-versions
+</h3>
+<span>
+6 runs
+</span>
+</div>
+<div>
+<span>
+body gap
+</span>
+<span>
+provisional
+</span>
+</div>
+<p>
+Clojure version features and upgrades — use when checking whether a form is available in the project&apos;s Clojure or JDK version, when using 1.12 interop or 1.13 alpha destructuring, or when planning an upgrade.
+</p>
+<div>
+<span>
+Auto-loaded
+</span>
+<b>
+3/3 · 100%
+</b>
+</div>
+<div>
+<div>
+</div>
+</div>
+<div>
+<span>
+Pass when loaded
+</span>
+<b>
+2/3
+</b>
+</div>
+<div>
+<span>
+replay 3/3
+</span>
+<span>
+control 0% · forced 0%
+</span>
+</div>
+</a>
+</div>
+<div>
+<div>
+Models
+</div>
+<h2>
+One row per model
+</h2>
+</div>
+<table>
+<thead>
+<tr>
+<th>
+Model
+</th>
+<th>
+Auto-loaded
+</th>
+<th>
+Pass when loaded
+</th>
+<th>
+Control
+</th>
+<th>
+Forced
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+replay
+</td>
+<td>
+<span>
+4/4
+</span>
+<span>
+100%
+</span>
+</td>
+<td>
+<span>
+3/4
+</span>
+<span>
+4 loaded · 75%
+</span>
+</td>
+<td>
+<span>
+0/3
+</span>
+<span>
+0%
+</span>
+</td>
+<td>
+<span>
+0/1
+</span>
+<span>
+0% · 1 timeout
+</span>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="method">
+<div>
+<div>
+Method
+</div>
+<h2>
+How to read the numbers
+</h2>
+<p>
+The report is an evidence table, not a leaderboard. Three runs per cell at temperature 1.0 are a sample, not a significance test.
+</p>
+</div>
+<div>
+<div>
+<h3>
+Arms
+</h3>
+<ul>
+<li>
+<b>
+Control
+</b>
+— no skill is visible. It answers “what would the model do anyway?”
+</li>
+<li>
+<b>
+Auto
+</b>
+— the skill is installed; the agent decides whether to open it. This is the experience a user gets.
+</li>
+<li>
+<b>
+Forced
+</b>
+— the skill body is injected, so loading is guaranteed. It is the ceiling for “the skill was read”.
+</li>
+</ul>
+</div>
+<div>
+<h3>
+Claim pass
+</h3>
+<p>
+A run passes when it completes and every check the task defines passes: behavior, gate, answer, style, files. A timeout is a failed attempt, not a wrong answer.
+</p>
+<p>
+The overview bars use attempts as the denominator. The per-task table also shows the loaded-only denominator, because that is where the skill actually had a chance to act.
+</p>
+</div>
+<div>
+<h3>
+Limits
+</h3>
+<ul>
+<li>
+3 runs per cell at temperature 1.0; read the counts, not a single percentage.
+</li>
+<li>
+Raw model messages, transcripts, and event logs are not published: the page carries counts, verdicts, and the model&apos;s edits to the scenario fixture.
+</li>
+<li>
+Small sample: three runs per cell are evidence, not a significance test.
+</li>
+</ul>
+</div>
+</div>
+<div>
+<b>
+Run metadata
+</b>
+<span>
+replay · replay harness ?
+</span>
+Data:
+<a href="https://github.com/just-sultanov/clojure-skills/blob/main/bench/readme.md">
+bench/readme.md
+</a>
+·
+<a href="https://github.com/just-sultanov/clojure-skills/blob/main/bench/scenarios/clojure-style/rewrite-antipatterns/case.edn">
+rewrite-antipatterns/case.edn
+</a>
+·
+<a href="https://github.com/just-sultanov/clojure-skills/blob/main/bench/scenarios/clojure-versions/gate-config/case.edn">
+gate-config/case.edn
+</a>
+·
+<a href="https://github.com/just-sultanov/clojure-skills/blob/main/bench/scenarios/clojure-versions/review-trap/case.edn">
+review-trap/case.edn
+</a>
+·
+<a href="https://github.com/just-sultanov/clojure-skills/blob/main/.apm/skills/clojure-style/SKILL.md">
+clojure-style/SKILL.md
+</a>
+·
+<a href="https://github.com/just-sultanov/clojure-skills/blob/main/.apm/skills/clojure-versions/SKILL.md">
+clojure-versions/SKILL.md
+</a>
+</div>
+</section>
+<footer>
+<span>
+Public report · 8 runs
+</span>
+<span>
+<a href="https://github.com/just-sultanov/clojure-skills/blob/main/README.md">
+clojure-skills
+</a>
+</span>
+</footer>
+</main>
+</div>
+</body>
+</html>

@@ -23,5 +23,9 @@ LICENSE
 # answers, which are raw model output and stay byte-identical evidence.
 bench/results/
 bench/canned/_report/
+bench/canned/_public/
 bench/canned/**/expected/
 bench/canned/**/answer.md
+
+# Generated public report served by GitHub Pages; regenerate with bench:publish.
+docs/

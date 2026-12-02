@@ -1,0 +1,971 @@
+<html>
+<head>
+<meta>
+<meta content="width=device-width, initial-scale=1" name="viewport">
+<title>
+clojure-style — Clojure skills benchmark
+</title>
+</head>
+<body>
+<div>
+<aside>
+<a href="../index.html">
+<span>
+</span>
+<span>
+<b>
+Clojure skills
+</b>
+<span>
+benchmark
+</span>
+</span>
+</a>
+<div>
+<div>
+Report
+</div>
+<a href="../index.html">
+Overview
+</a>
+<a href="clojure-style.html">
+clojure-style
+</a>
+<a href="#task-rewrite-antipatterns">
+rewrite-antipatterns
+</a>
+<a href="clojure-versions.html">
+clojure-versions
+</a>
+<a href="../index.html#method">
+Method &amp; caveats
+</a>
+</div>
+<div>
+Run ledger
+</div>
+<div>
+<button data-group="arm" data-value="all">
+All arms
+</button>
+<button data-group="arm" data-value="auto">
+Auto
+</button>
+<button data-group="arm" data-value="forced">
+Forced
+</button>
+<button data-group="arm" data-value="control">
+Control
+</button>
+</div>
+<div>
+<button data-group="loaded" data-value="all">
+Any read state
+</button>
+<button data-group="loaded" data-value="yes">
+Read
+</button>
+<button data-group="loaded" data-value="no">
+Not read
+</button>
+</div>
+<div id="filter-count">
+2 runs shown
+</div>
+<button>
+Reset filters
+</button>
+<div>
+replay
+<br>
+8 runs · replay
+<br>
+</div>
+</aside>
+<main>
+<header>
+<div>
+Skill · 2 runs
+</div>
+<h1>
+clojure-style
+</h1>
+<p>
+Clojure style and idiom — use when writing or reviewing Clojure code in any dialect, choosing between idiomatic forms, or judging layout, naming, threading, and destructuring.
+</p>
+<div>
+<a href="https://github.com/just-sultanov/clojure-skills/blob/main/.apm/skills/clojure-style/SKILL.md">
+SKILL.md
+</a>
+·
+<a href="../index.html">
+Overview
+</a>
+·
+<a href="#task-rewrite-antipatterns">
+rewrite-antipatterns
+</a>
+</div>
+<div>
+<code>
+apm install just-sultanov/clojure-skills#v9.9.9 --skill clojure-style --target agent-skills
+</code>
+</div>
+<div>
+<span>
+works when loaded
+</span>
+<span>
+provisional
+</span>
+</div>
+</header>
+<div>
+<table>
+<thead>
+<tr>
+<th>
+Model
+</th>
+<th>
+Auto-loaded
+</th>
+<th>
+Pass when loaded
+</th>
+<th>
+Control
+</th>
+<th>
+Forced
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+replay
+</td>
+<td>
+<span>
+1/1
+</span>
+<span>
+100%
+</span>
+</td>
+<td>
+<span>
+1/1
+</span>
+<span>
+1 loaded · 100%
+</span>
+</td>
+<td>
+<span>
+0/1
+</span>
+<span>
+0%
+</span>
+</td>
+<td>
+<span>
+—
+</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div>
+<div>
+<span>
+works when loaded
+</span>
+<span>
+provisional
+</span>
+<span>
+Loaded runs passed more often than the control. Fewer than three runs per compared arm: one run can flip this.
+</span>
+</div>
+<div>
+<span>
+<b>
+auto-loaded
+</b>
+1/1
+</span>
+<span>
+<b>
+loaded passed
+</b>
+1/1
+</span>
+<span>
+<b>
+control passed
+</b>
+0/1
+</span>
+<span>
+<b>
+forced passed
+</b>
+—
+</span>
+<span>
+<b>
+effect
+</b>
++100 pts
+</span>
+</div>
+</div>
+<div>
+<div>
+The automatic arm read the skill in
+<b>
+1/1
+</b>
+attempts (100%). When it read it,
+<b>
+1/1
+</b>
+runs passed (100%). The control passed 0%; the forced arm passed —.
+</div>
+</div>
+<section id="task-rewrite-antipatterns">
+<div>
+<div>
+<div>
+Task · clojure-style
+</div>
+<h3>
+rewrite-antipatterns
+</h3>
+</div>
+<div>
+1.12.7
+<br>
+3 runs per cell · temp 1.0
+</div>
+</div>
+<p>
+Rewrites the eleven anti-patterns to the replacement table&apos;s forms without changing behavior.
+</p>
+<div>
+<a href="https://github.com/just-sultanov/clojure-skills/blob/main/bench/scenarios/clojure-style/rewrite-antipatterns/case.edn">
+case.edn
+</a>
+·
+<a href="https://github.com/just-sultanov/clojure-skills/blob/main/bench/scenarios/clojure-style/rewrite-antipatterns/readme.md">
+readme.md
+</a>
+</div>
+<div>
+<div>
+Task prompt
+</div>
+<div>
+<p>
+Make
+<code>
+src/task/core.clj
+</code>
+idiomatic Clojure without changing its behavior. Verify with
+<code>
+clojure -M check.clj
+</code>
+(prints OK or FAIL). Do not change
+<code>
+deps.edn
+</code>
+.
+</p>
+</div>
+</div>
+<div>
+<span>
+<b>
+behavior
+</b>
+clojure -M check.clj
+</span>
+<span>
+<b>
+style
+</b>
+11 anti-pattern rules
+</span>
+<span>
+<b>
+files
+</b>
+deps.edn, check.clj
+</span>
+</div>
+<div>
+<div>
+Did the skill load by itself?
+</div>
+<div>
+<div>
+Model
+</div>
+<div>
+1.12.7
+</div>
+</div>
+<div>
+<div>
+replay
+</div>
+<div>
+<span>
+</span>
+<span>
+1/1
+</span>
+</div>
+</div>
+<div>
+<span>
+<span>
+</span>
+read SKILL.md
+</span>
+<span>
+<span>
+</span>
+not read
+</span>
+</div>
+</div>
+<div>
+<table>
+<thead>
+<tr>
+<th>
+Model
+</th>
+<th>
+Auto-loaded
+</th>
+<th>
+Control
+</th>
+<th>
+Auto (all)
+</th>
+<th>
+Auto, loaded only
+</th>
+<th>
+Forced
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+replay
+</td>
+<td>
+<span>
+1/1
+</span>
+<span>
+100%
+</span>
+</td>
+<td>
+<span>
+0/1
+</span>
+<span>
+0%
+</span>
+</td>
+<td>
+<span>
+1/1
+</span>
+<span>
+100%
+</span>
+</td>
+<td>
+<span>
+1/1
+</span>
+<span>
+1 loaded · 100%
+</span>
+</td>
+<td>
+<span>
+—
+</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div>
+Check pass rate · this task
+</div>
+<div>
+<table>
+<thead>
+<tr>
+<th>
+Check
+</th>
+<th>
+Control
+</th>
+<th>
+Auto
+</th>
+<th>
+Auto, loaded
+</th>
+<th>
+Forced
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Behavior
+</td>
+<td>
+<span>
+1/1
+</span>
+<span>
+100%
+</span>
+</td>
+<td>
+<span>
+1/1
+</span>
+<span>
+100%
+</span>
+</td>
+<td>
+<span>
+1/1
+</span>
+<span>
+100%
+</span>
+</td>
+<td>
+<span>
+—
+</span>
+</td>
+</tr>
+<tr>
+<td>
+Style
+</td>
+<td>
+<span>
+0/1
+</span>
+<span>
+0%
+</span>
+</td>
+<td>
+<span>
+1/1
+</span>
+<span>
+100%
+</span>
+</td>
+<td>
+<span>
+1/1
+</span>
+<span>
+100%
+</span>
+</td>
+<td>
+<span>
+—
+</span>
+</td>
+</tr>
+<tr>
+<td>
+Files
+</td>
+<td>
+<span>
+1/1
+</span>
+<span>
+100%
+</span>
+</td>
+<td>
+<span>
+1/1
+</span>
+<span>
+100%
+</span>
+</td>
+<td>
+<span>
+1/1
+</span>
+<span>
+100%
+</span>
+</td>
+<td>
+<span>
+—
+</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div>
+<div>
+<b>
+What to look for.
+</b>
+A pass needs all 11 anti-patterns gone and
+<code>
+clojure -M check.clj
+</code>
+still printing OK.
+</div>
+<div>
+replay opened it in every run (1/1). Loaded runs passed 1/1. Control 0/1.
+</div>
+</div>
+<p>
+Published: counts, verdicts, and the model&apos;s edits to the scenario fixture. Raw answers, transcripts, and event logs stay local.
+</p>
+<div>
+<div>
+<span>
+replay
+</span>
+<span>
+auto-load 1/1 · representative runs, all runs in the ledger
+</span>
+</div>
+<div>
+<article>
+<div>
+<span>
+Control
+</span>
+<span>
+no skill
+</span>
+<span>
+run 1 · 1.12.7
+</span>
+</div>
+<div>
+<span>
+FAIL
+</span>
+<span>
+missed style
+</span>
+</div>
+<div>
+<span>
+Behavior
+</span>
+<span>
+Style
+</span>
+<span>
+Files
+</span>
+</div>
+<details>
+<summary>
+Diff · 1 file · +9 −12
+</summary>
+<pre>
+<span>
+diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj
+</span>
+<span>
+--- a/src/task/core.clj
+</span>
+<span>
++++ b/src/task/core.clj
+</span>
+<span>
+@@ -1,40 +1,37 @@
+</span>
+(ns task.core)
+(defn valid-temp? [t]
+<span>
+- (and (&gt; t -40) (&lt; t 60)))
+</span>
+<span>
++ (&lt; -40 t 60))
+</span>
+(defn bump [x]
+<span>
+- (+ x 1))
+</span>
+<span>
++ (inc x))
+</span>
+(defn new-item? [x]
+<span>
+- (not (= x :new)))
+</span>
+<span>
++ (not= x :new))
+</span>
+(defn label [x]
+(if (not (nil? x)) (str x) &quot;none&quot;))
+(defn even-numbers [xs]
+<span>
+- (filter #(even? %) xs))
+</span>
+<span>
++ (filter even? xs))
+</span>
+(defn items [m]
+(get m :items))
+(defn announce [name]
+<span>
+- (print (format &quot;hello %s\n&quot; name)))
+</span>
+<span>
++ (printf &quot;hello %s\n&quot; name))
+</span>
+(defn prepend [xs]
+<span>
+- (cons 1 (cons 2 xs)))
+</span>
+<span>
++ (list* 1 2 xs))
+</span>
+(defn pick [x]
+(cond (= x 1) :one
+(= x 2) :two
+<span>
+- true :other))
+</span>
+<span>
++ :else :other))
+</span>
+(defn positive [xs]
+(into [] (filter #(pos? %) xs)))
+(defn read-first [file]
+<span>
+- (let [r (java.io.FileReader. file)]
+</span>
+<span>
+- (try
+</span>
+<span>
+- (.read r)
+</span>
+<span>
+- (finally
+</span>
+<span>
+- (.close r)))))
+</span>
+<span>
++ (with-open [r (java.io.FileReader. file)]
+</span>
+<span>
++ (.read r)))
+</span>
+</pre>
+</details>
+</article>
+<article>
+<div>
+<span>
+Auto
+</span>
+<span>
+read SKILL.md
+</span>
+<span>
+run 1 · 1.12.7
+</span>
+</div>
+<div>
+<span>
+PASS
+</span>
+</div>
+<div>
+<span>
+Behavior
+</span>
+<span>
+Style
+</span>
+<span>
+Files
+</span>
+</div>
+<details>
+<summary>
+Diff · 1 file · +12 −15
+</summary>
+<pre>
+<span>
+diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj
+</span>
+<span>
+--- a/src/task/core.clj
+</span>
+<span>
++++ b/src/task/core.clj
+</span>
+<span>
+@@ -1,40 +1,37 @@
+</span>
+(ns task.core)
+(defn valid-temp? [t]
+<span>
+- (and (&gt; t -40) (&lt; t 60)))
+</span>
+<span>
++ (&lt; -40 t 60))
+</span>
+(defn bump [x]
+<span>
+- (+ x 1))
+</span>
+<span>
++ (inc x))
+</span>
+(defn new-item? [x]
+<span>
+- (not (= x :new)))
+</span>
+<span>
++ (not= x :new))
+</span>
+(defn label [x]
+<span>
+- (if (not (nil? x)) (str x) &quot;none&quot;))
+</span>
+<span>
++ (if-not (nil? x) (str x) &quot;none&quot;))
+</span>
+(defn even-numbers [xs]
+<span>
+- (filter #(even? %) xs))
+</span>
+<span>
++ (filter even? xs))
+</span>
+(defn items [m]
+<span>
+- (get m :items))
+</span>
+<span>
++ (:items m))
+</span>
+(defn announce [name]
+<span>
+- (print (format &quot;hello %s\n&quot; name)))
+</span>
+<span>
++ (printf &quot;hello %s\n&quot; name))
+</span>
+(defn prepend [xs]
+<span>
+- (cons 1 (cons 2 xs)))
+</span>
+<span>
++ (list* 1 2 xs))
+</span>
+(defn pick [x]
+(cond (= x 1) :one
+(= x 2) :two
+<span>
+- true :other))
+</span>
+<span>
++ :else :other))
+</span>
+(defn positive [xs]
+<span>
+- (into [] (filter #(pos? %) xs)))
+</span>
+<span>
++ (vec (filter pos? xs)))
+</span>
+(defn read-first [file]
+<span>
+- (let [r (java.io.FileReader. file)]
+</span>
+<span>
+- (try
+</span>
+<span>
+- (.read r)
+</span>
+<span>
+- (finally
+</span>
+<span>
+- (.close r)))))
+</span>
+<span>
++ (with-open [r (java.io.FileReader. file)]
+</span>
+<span>
++ (.read r)))
+</span>
+</pre>
+</details>
+</article>
+</div>
+</div>
+<details>
+<summary>
+All 2 runs · open the ledger
+</summary>
+<p>
+Checks: B behavior · G gate · A answer · S style · F files. Green = pass, red = fail. Filters in the sidebar apply here.
+</p>
+<details>
+<summary>
+replay · 1.12.7 · 2 runs
+</summary>
+<div>
+<table>
+<thead>
+<tr>
+<th>
+#
+</th>
+<th>
+Arm
+</th>
+<th>
+Read
+</th>
+<th>
+Result
+</th>
+<th>
+Checks
+</th>
+</tr>
+</thead>
+<tbody>
+<tr data-arm="control" data-loaded="no" data-model="results">
+<td>
+1
+</td>
+<td>
+<span>
+Control
+</span>
+</td>
+<td>
+<span>
+</span>
+no skill
+</td>
+<td>
+<span>
+completed
+</span>
+<span>
+FAIL
+</span>
+</td>
+<td>
+<span>
+B
+</span>
+<span>
+S
+</span>
+<span>
+F
+</span>
+</td>
+</tr>
+<tr data-arm="auto" data-loaded="yes" data-model="results">
+<td>
+1
+</td>
+<td>
+<span>
+Auto
+</span>
+</td>
+<td>
+<span>
+</span>
+read
+</td>
+<td>
+<span>
+completed
+</span>
+<span>
+PASS
+</span>
+</td>
+<td>
+<span>
+B
+</span>
+<span>
+S
+</span>
+<span>
+F
+</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</details>
+</details>
+</section>
+<footer>
+<span>
+Public report · 8 runs
+</span>
+<span>
+<a href="https://github.com/just-sultanov/clojure-skills/blob/main/README.md">
+clojure-skills
+</a>
+</span>
+</footer>
+</main>
+</div>
+</body>
+</html>

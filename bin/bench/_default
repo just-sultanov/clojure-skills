@@ -8,7 +8,9 @@ usage: mise run <task> -- [args]
   bench:report   regenerate bench/results/index.html, index.md, and the
                  skill pages, or combine several results directories (e.g.
                  one per model) into one report root; --merge keeps each
-                 model's report and links back to the combined pages
+                 model's report and links back to the combined pages;
+                 --public DIR writes the publication-safe tree
+  bench:publish  write that public tree to docs/ for GitHub Pages
   bench:check    validate scenarios without a model (CI)
   bench:test     replay canned runs through the scorer (CI)
   bench:doctor   show agent, model, isolation probes, determinism
@@ -21,5 +23,6 @@ directory, so several models accumulate instead of replacing each other;
 --concurrency N runs N sessions at once (default 1) and records N in meta.json.
 
 The agent workdir is a fresh temp copy outside this repository; results under
-bench/results/ hold the artifacts only.
+bench/results/ hold the artifacts only. bench:publish writes the committed
+docs/ tree: counts, verdicts, and fixture diffs, with no answers or logs.
 EOF

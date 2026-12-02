@@ -1,0 +1,5 @@
+#!/bin/sh
+#MISE description="Render the public benchmark report into docs/ for GitHub Pages"
+set -eu
+root=$(cd "$(dirname "$0")/../.." && pwd)
+BENCH_ROOT=$root exec bb --config "$root/bench/harness/bb.edn" -m bench.report --public "$root/docs" "$@"

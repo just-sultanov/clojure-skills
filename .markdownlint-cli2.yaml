@@ -21,4 +21,6 @@ ignores:
   - build/**
   - bench/results/**
   - bench/canned/_report/**
+  - bench/canned/_public/**
   - bench/canned/**/answer.md
+  - docs/**

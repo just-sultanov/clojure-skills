@@ -95,11 +95,11 @@ Loaded runs passed
 <b>
 3/4
 </b>
-(75%). Without a skill,
+(75%); the control passed
 <b>
 0/3
 </b>
-passed (0%). 4/4 automatic attempts (100%) opened a skill.
+(0%). In 3 matched cells, loaded beat control in 3, tied in 0, and lost in 0. 4/4 automatic attempts (100%) opened a skill.
 </p>
 </div>
 <div>
@@ -293,6 +293,14 @@ clojure-style
 2 runs
 </span>
 </div>
+<div>
+<span>
+works when loaded
+</span>
+<span>
+provisional
+</span>
+</div>
 <p>
 Clojure style and idiom — use when writing or reviewing Clojure code in any dialect, choosing between idiomatic forms, or judging layout, naming, threading, and destructuring.
 </p>
@@ -310,6 +318,14 @@ Auto-loaded
 </div>
 <div>
 <span>
+Pass when loaded
+</span>
+<b>
+1/1
+</b>
+</div>
+<div>
+<span>
 replay 1/1
 </span>
 <span>
@@ -322,6 +338,14 @@ clojure-versions
 </h3>
 <span>
 6 runs
+</span>
+</div>
+<div>
+<span>
+body gap
+</span>
+<span>
+provisional
 </span>
 </div>
 <p>
@@ -338,6 +362,14 @@ Auto-loaded
 <div>
 <div>
 </div>
+</div>
+<div>
+<span>
+Pass when loaded
+</span>
+<b>
+2/3
+</b>
 </div>
 <div>
 <span>

@@ -30,7 +30,12 @@ const ignored = new Set([
 ]);
 // Generated at run time: the walk must never depend on bench results that
 // exist only on the machine that ran the benchmark.
-const ignoredPaths = new Set([path.join("bench", "results")]);
+const ignoredPaths = new Set([
+  path.join("bench", "results"),
+  path.join("bench", "canned", "_report"),
+  path.join("bench", "canned", "_public"),
+  "docs",
+]);
 const errors = [];
 const rel = (file) => path.relative(root, file) || file;
 

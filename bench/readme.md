@@ -168,6 +168,7 @@ bin/bench/
   _default        usage
   run             execute the matrix
   report          print or regenerate the report for bench/results
+  publish         write the public report to docs/
   check           validate scenarios without a model (CI)
   test            replay canned runs through the scorer (CI)
   doctor          show agent, model, isolation probes, determinism
@@ -187,6 +188,7 @@ bench/
   canned/         one directory per replayed run, committed: transcript,
                   workdir snapshot, expected score, golden report tree
   results/        git-ignored; one report root per model, --out keeps many
+docs/             committed; the public report GitHub Pages deploys
 ```
 
 The harness itself is Babashka: pinned in `mise.toml`, EDN-native for
@@ -254,7 +256,8 @@ gate-only case can omit it.
 
 ```text
 bench/results/                the combined report root when models use --out
-  index.html                  overview: finding, KPIs, arm bars, skill cards
+  index.html                  overview: verdicts, finding, KPIs, arm bars,
+                              skill cards, model comparison
   index.md                    compact summary for a PR or release note
   skills/<skill>.html         one skill, every task, every model
   <model>/                    a per-model report root
@@ -269,13 +272,17 @@ bench/results/                the combined report root when models use --out
       events.jsonl
       score.json
       transcript.jsonl
+docs/                         the committed public report, deployed to Pages
+  index.html
+  index.md
+  skills/<skill>.html
+  summary.json
 ```
 
 A run without `--out` writes the same `index.html`, `index.md`, and `skills/`
 directly into `bench/results`; that directory is then both the model root and
 the report root. Results are git-ignored. The tree is self-contained: inline
-CSS and JavaScript, no external assets, and relative links only, so a future
-GitHub Pages job can publish a report root as it stands.
+CSS and JavaScript, no external assets, and relative links only.
 
 `--out DIR` puts one run in its own directory — `bench/results/<model>` is
 the intended shape — so a second model does not overwrite the first. The
@@ -292,24 +299,49 @@ file: the two arms of a model comparison must be run with the same adapter.
 behavior passes, timeouts, errors, per-rule counts over completed runs, and
 whether the skill was loaded (all attempts, because a read before a timeout is
 still a read) — taken from `events.jsonl`, never from the raw transcript.
+
+The report answers two questions per skill: did the agent find the skill
+without being told, and did the result change when it did? Every skill card,
+page header, and Markdown skill section carries a verdict derived from the
+counts:
+
+- `never loads` — no automatic run opened the skill; a description problem.
+- `body gap` — a loaded run still missed a check; the body or a reference did
+  not carry the decision.
+- `no measured effect` — the control passed at least as often as the loaded
+  arm.
+- `works when loaded` — loaded runs passed more often than the control.
+- `untested` or `no control` — the comparison is incomplete.
+
+A verdict never replaces the counts: the same page shows auto-loaded, loaded
+passes, control passes, forced passes, and the effect in percentage points.
+
 `index.html` renders the report as an overview plus one page per skill: the
-finding, the pass rate by arm, skill cards, and then every task with its prompt,
-checks, trigger map, answer cards, and full run ledger. A claim pass means the
-run completed and every check the task defines passed: behavior, gate, answer,
-style, and files. A timeout or an error is a failed attempt, not a wrong
-answer, and it stays in the denominator. The per-skill `gate met` counts runs
-at or above a `:use` rule's `:min-version`, plus any below-minimum run that uses
-the form (an illegal gate violation); a below-minimum run that leaves the form
-out is not counted, because that pass is trivial. `index.md` is the compact
-summary: the finding, one table per skill, the per-task matrix, brief answer
-excerpts, and links to the full pages.
+finding, the pass rate by arm, skill cards with their verdict, and then every
+task with its prompt, checks, trigger map, the task matrix, a per-check pass
+table by arm (Behavior, Gate, Answer, Style, Files), a gate-by-version table
+when the case has `:use` rules (control used, auto used, auto illegal, forced
+used), the diagnosis, one evidence card per arm (read state, check verdicts,
+the cell record, and the diff), and the full run ledger. A claim pass means
+the run completed and every check the task defines passed: behavior, gate,
+answer, style, and files. A timeout or an error is a failed attempt, not a
+wrong answer, and it stays in the denominator. A representative card prints
+the cell record (`cell 2/3 passed`) so one lucky run cannot read as a pass
+rate. A verdict from fewer than three attempts per compared arm is marked
+`provisional`. The per-skill `gate met` counts runs at or above a `:use`
+rule's `:min-version`, plus any below-minimum run that uses the form (an
+illegal gate violation); a below-minimum run that leaves the form out is not
+counted, because that pass is trivial. `index.md` is the compact summary: the
+finding, the skill verdict table, one table per skill, the per-task matrix,
+the check and gate tables, brief representative-run lines, and links to the
+full pages.
 
 Nothing under `bench/results/` is committed. A single run without `--out`
 replaces the whole directory; `--out` keeps the previous models and refuses a
 directory that is neither empty nor a results directory (`runs/` or
 `meta.json` present), so a typo cannot delete the checkout. The generated
-report tree is still the durable copy, because the bench runs by hand and
-rarely — when a skill change is breaking or a release claims a measured
+report tree is still the durable local copy, because the bench runs by hand
+and rarely — when a skill change is breaking or a release claims a measured
 effect.
 
 `bench:report --merge` combines the per-model directories under
@@ -318,24 +350,44 @@ one carries runs, writes `index.html` and `index.md` at their shared root, and
 refreshes every `<model>/index.html`, `<model>/index.md`, and
 `<model>/skills/` so its links point back at the combined report.
 `bench:run --out ... --merge` does the same after a run. The combined overview
-carries the finding, KPI cards, arm bars, one card per skill, and a model
-comparison table; the combined skill pages put every model's tasks side by
-side. Full answers and diffs stay on the run pages linked from the cards and
-the ledger.
+carries the finding, KPI cards, arm bars, one card per skill with its verdict,
+and a model comparison table; the combined skill pages put every model's tasks
+side by side. Full answers and diffs stay on the run pages linked from the
+cards and the ledger.
 
-Every generated report links its sources: the skill's `SKILL.md`, the scenario
+### Public report
+
+`bench:report --public DIR` writes a publication-safe tree for `DIR`: the same
+overview and skill pages with counts, verdicts, per-check tables, fixture
+diffs, and repository links, but no answer text, answer excerpts, transcripts,
+event logs, score files, or links to the run tree. The diff is the model's
+edits to the scenario fixture, not user code. The method section states what
+is and is not published. The target must be absent, empty, or a previous
+report; the writer refuses the repository root, a results directory, and a
+non-empty directory that is not a report.
+
+`mise run bench:publish` writes that tree to `docs/`. The tree is committed and
+`.github/workflows/pages.yml` deploys it to GitHub Pages when a push touches
+`docs/`. A model run is never part of CI, so publishing is a manual step: run
+the bench, regenerate `docs/`, review the diff, commit.
+
+Every local report links its sources: the skill's `SKILL.md`, the scenario
 readme and `case.edn`, the run's `answer.md`, `diff.patch`,
 `transcript.jsonl`, `events.jsonl` and `score.json`, the model's `meta.json`,
-and the bench guide. The combined pages link each per-model report and the same
-skill in each model; a per-model page links back to the combined root when it
-exists. Links are relative to the page, so a report can move with its
-`bench/results` tree and never contains an absolute path. The canned golden
-under `bench/canned/_report/` is rendered without filesystem links because its
-artifacts live in a temporary directory; `bench:test` compares `index.md` byte
-for byte and every HTML page as a normalized structure (comments, CSS,
-JavaScript, and class/style attributes are dropped; tags, links, ids, data
-attributes, and text stay), so a visual change does not churn the golden and a
-broken link still does. The unit tests cover the links.
+and the bench guide. A public report links `SKILL.md`, the scenario readme and
+`case.edn`, the bench guide, and the README through the origin remote's URL;
+the published tree carries no source files and no run artifacts. The combined
+pages link each per-model report and the same skill in each model; a per-model
+page links back to the combined root when it exists. Links are relative to the
+page, so a report can move with its `bench/results` tree and never contains an
+absolute path. The canned golden under `bench/canned/_report/` is rendered
+without filesystem links because its artifacts live in a temporary directory;
+`bench/canned/_public/` is the same golden for the public renderer, rendered
+with a fixed repository URL and date. `bench:test` compares `index.md` byte for
+byte and every HTML page as a normalized structure (comments, CSS, JavaScript,
+and class/style attributes are dropped; tags, links, ids, data attributes, and
+text stay), so a visual change does not churn the golden and a broken link
+still does. The unit tests cover the links and the public redaction.
 
 ## CLI
 
@@ -356,6 +408,8 @@ mise run bench:run -- --skill clojure-versions --temperature 0 --runs 1 --dry-ru
 mise run bench:report
 mise run bench:report -- --merge
 mise run bench:report bench/results/qwen3.8-27b bench/results/deepseek-v4.1-flash-1017
+mise run bench:report -- --public /tmp/public-report
+mise run bench:publish
 mise run bench:doctor -- --agent pi --model qwen3.8-27b \
   --env BENCH_PI_BASE_URL=http://localhost:8888/v1 \
   --env BENCH_PI_API_KEY_FILE=/tmp/bench-key
@@ -370,13 +424,18 @@ records N in `meta.json`, so it is part of the experiment rather than a free
 speedup; `--runs 0` and a negative temperature are rejected before the matrix.
 `--merge` needs `--out`, because the sibling directories are the unit it
 combines; it rewrites `bench/results/index.html` and `bench/results/index.md`
-after the run and refreshes every per-model page. An unknown option, an
-unparsable number, a malformed `--env`, a filter that matches no run, or an
-`--out` path it may not replace (including a file) exits 2 before the results
-directory is touched. The harness's own `BENCH_*` values win over a same-named
-`--env` pair, so a stray variable cannot switch the arm; adapter names such as
-`BENCH_PI_*` pass through. `meta.json` records the `--env` names and never
-their values, so a comparison can state its endpoint without leaking the key.
+after the run and refreshes every per-model page. `--public DIR` combines the
+given directories (or every `--out` directory) into the publication-safe tree
+at `DIR`; it does not refresh per-model pages and can write a single-model
+report. `bench:publish` is `--public docs` and writes the committed tree
+GitHub Pages serves. An unknown option, an unparsable number, a malformed
+`--env`, a filter that matches no run, a public target that is not a report, or
+an `--out` path it may not replace (including a file) exits 2 before the
+results directory is touched. The harness's own `BENCH_*` values win over a
+same-named `--env` pair, so a stray variable cannot switch the arm; adapter
+names such as `BENCH_PI_*` pass through. `meta.json` records the `--env` names
+and never their values, so a comparison can state its endpoint without leaking
+the key.
 
 ### Several models
 
@@ -476,15 +535,24 @@ answer, and would the agent have done it anyway. Every cell carries the
 control arm for the last question.
 
 Open `bench/results/index.html` first: it shows the finding, the pass rate by
-arm, one card per skill, and the model comparison. Each card opens a skill
-page with its tasks, trigger dots, answer cards, and the full ledger. The
-compact `bench/results/index.md` carries the same headline and per-task
-matrices for a PR or release note; the HTML is the artifact to read and the
-Markdown is the artifact to paste. A claim pass means the run completed and
-every check the task defines passed; a timeout or an error is a failed
-attempt, not a wrong answer. The forced answer card uses the highest version
-with a forced run; the by-version table and the diagnosis carry the other
-versions.
+arm, one card per skill with its verdict, and the model comparison. Each card
+opens a skill page with its tasks, trigger dots, evidence cards, per-check
+table, and the full ledger. The compact `bench/results/index.md` carries the
+same headline and per-task matrices for a PR or release note; the HTML is the
+artifact to read and the Markdown is the artifact to paste. A claim pass means
+the run completed and every check the task defines passed; a timeout or an
+error is a failed attempt, not a wrong answer. The forced evidence card uses
+the highest version with a forced run; the by-version table and the diagnosis
+carry the other versions.
+
+The verdict is the one-line read of the counts: **never loads**, **body gap**,
+**no measured effect**, **works when loaded**, **untested**, or **no control**.
+The per-check table is the next thing to read: a gate that passes in the
+control and fails in the loaded arm means the skill changed the decision for
+the worse, while a check that fails in every arm points at the fixture or the
+model, not the skill. The public report at
+<https://just-sultanov.github.io/clojure-skills/> has the same verdicts and
+check tables with the raw answers removed.
 
 | Observation                                   | Conclusion                                                       |
 | --------------------------------------------- | ---------------------------------------------------------------- |
@@ -495,6 +563,8 @@ versions.
 | all three arms equal                          | no measured value here: raise the difficulty or drop the case    |
 | an `illegal` form appears on an old version   | the gate failed, the key number for `clojure-versions`           |
 | a `1.13` run leaves the gated form out        | the gate is unmet even though the code works                     |
+| a check fails only in the loaded arm          | the skill changed the decision; fix the body                     |
+| a check fails in every arm                    | fixture, task, or model trouble, not evidence about the skill    |
 | timeouts or errors cluster in one arm         | harness or agent trouble, not evidence about the claim           |
 
 Two numbers per skill matter more than the rest: **trigger rate**, the share
@@ -560,19 +630,20 @@ with neither is scored by nothing offline.
 `bench/canned/` is one canned run: a transcript, the final workdir snapshot
 the scorer needs, and the `score.json` it must produce; the aggregate
 `_report/` tree (`index.md`, `index.structure`, and one
-`skills/<skill>.structure` per skill) is the golden for the generator.
-`index.md` is compared exactly; a `.structure` file is the semantic view of
-its HTML page, so CSS and class changes do not require an update. The `replay`
-adapter writes the canned run instead of calling an agent, and the real scorer
-and report generator process it. A change to a regex, the version ordering, an
-aggregation, or the report content fails here. No model, no key; the same
+`skills/<skill>.structure` per skill) is the golden for the local generator,
+and `_public/` is the same golden for the public one. `index.md` is compared
+exactly; a `.structure` file is the semantic view of its HTML page, so CSS and
+class changes do not require an update. The `replay` adapter writes the canned
+run instead of calling an agent, and the real scorer and both report modes
+process it. A change to a regex, the version ordering, an aggregation, the
+report content, or the public redaction fails here. No model, no key; the same
 `~/.m2` cache and `jq` serve it.
 
 Model runs are never in CI. `mise run bench:run` needs a model, a local
 server or a key, takes minutes, costs money, and is non-deterministic; a
 green CI run must not depend on it. CI proves the harness can tell a right
-answer from a wrong one; a person runs it against a model and pastes the
-report.
+answer from a wrong one; a person runs it against a model, reviews the report,
+and commits the public tree with `mise run bench:publish`.
 
 ## Coverage
 

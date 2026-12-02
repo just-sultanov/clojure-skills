@@ -126,6 +126,49 @@
   [dir meta*]
   (or (:model meta*) (str (fs/file-name (fs/normalize (str dir))))))
 
+(defn- repo-web-url
+  "The origin remote as an https URL, or nil. A public report links here
+  instead of a local path, because the published tree holds no source files."
+  [root]
+  (let [r (u/run-cmd ["git" "remote" "get-url" "origin"] {:dir root})]
+    (when (zero? (:exit r))
+      (let [url (str/trim (:out r ""))]
+        (when (seq url)
+          (-> url
+              (str/replace #"^git@([^:]+):" "https://$1/")
+              (str/replace #"^ssh://git@([^/]+)/" "https://$1/")
+              (str/replace #"^(https?)://[^@/]+@" "$1://")
+              (str/replace #"\.git$" "")
+              (str/replace #"/+$" "")))))))
+
+(defn- repo-slug [url]
+  (when url
+    (->> (str/split url #"/")
+         (remove str/blank?)
+         (take-last 2)
+         (str/join "/"))))
+
+(defn- package-version
+  "The version in apm.yml, so a public install line can pin the release the
+  report describes."
+  [root]
+  (let [f (fs/path root "apm.yml")]
+    (when (fs/exists? f)
+      (some-> (re-find #"(?m)^version:\s*(\S+)" (slurp (str f)))
+              second))))
+
+(defn- public-ctx
+  "Public rendering needs the repository URL for links that are valid on a
+  Pages site. A caller may override it; otherwise the origin remote supplies
+  it, and a missing remote simply drops the links."
+  [root ctx]
+  (if (:public? ctx)
+    (let [url (or (:repo-url ctx) (repo-web-url root))]
+      (merge ctx {:public? true
+                  :repo-url url
+                  :repo-slug (repo-slug url)}))
+    ctx))
+
 (defn- skill-description [root skill]
   (let [f (fs/path (u/skill-dir root skill) "SKILL.md")]
     (when (fs/exists? f)
@@ -167,6 +210,10 @@
     (merge {:root root
             :base base
             :combined? combined?
+            :public? (true? (:public? ctx))
+            :repo-url (:repo-url ctx)
+            :repo-slug (:repo-slug ctx)
+            :package-version (or (:package-version ctx) (package-version root))
             :combined-dir (:combined-dir ctx)
             :links? (if (contains? ctx :links?) (:links? ctx) true)
             :models (mapv #(dissoc % :runs) models)
@@ -184,6 +231,28 @@
     (str "[" label "](" (html/url-path (fs/relativize (fs/absolutize (:base site)) (fs/absolutize target))) ")")
     label))
 
+(defn- public? [site] (true? (:public? site)))
+
+(defn- md-claim
+  "The verdict word the ledger and the compact run lines share."
+  [run]
+  (case (get-in run [:score :outcome])
+    "completed" (cond
+                  (true? (:claim run)) "PASS"
+                  (false? (:claim run)) "FAIL"
+                  :else "—")
+    "timeout" "TIMEOUT"
+    "error" "ERROR"
+    "?"))
+
+(defn- md-diff
+  "A diff as changed files and line counts, or nil when the run changed
+  nothing."
+  [run]
+  (when-let [{:keys [files added removed]} (model/diff-stats (:diff run))]
+    (str (count files) " file" (when (not= 1 (count files)) "s")
+         ", +" added " −" removed)))
+
 (defn- md-cell [value]
   (-> (str (or value "—"))
       (str/replace "|" "\\|")
@@ -195,15 +264,48 @@
     "—"
     (str (model/frac claims n) " (" (model/fmt-pct claims n) ")")))
 
+(defn- md-check-rate [arm-stats]
+  (if (and arm-stats (pos? (:n arm-stats)))
+    (md-rate (:pass arm-stats) (:n arm-stats))
+    "—"))
+
+(defn- md-verdict-label [runs]
+  (let [v (model/verdict runs)]
+    (str (:label v) (when (:provisional? v) " (provisional)"))))
+
+(defn- versions-of [case-def runs]
+  (let [declared (vec (or (seq (:versions case-def)) ["default"]))
+        extra (->> runs
+                   (map #(or (:version %) "default"))
+                   distinct
+                   (remove (set declared))
+                   sort)]
+    (vec (concat declared extra))))
+
+(defn- md-gate-table [case-def runs]
+  (let [rows (model/gate-stats runs case-def (versions-of case-def runs))]
+    (when (seq rows)
+      (str "\nGate by version:\n\n"
+           "| rule | version | control used | auto used | auto illegal | forced used |\n"
+           "| --- | --- | --- | --- | --- | --- |\n"
+           (apply str
+                  (for [{:keys [rule version control auto forced]} rows]
+                    (str "| " (md-cell rule) " | " (md-cell version) " | "
+                         (:used control) " | " (:used auto) " | " (:illegal auto)
+                         " | " (:used forced) " |\n")))))))
+
 (defn- model-name [model]
   (let [label (str (or (:label model) (:slug model) "?"))]
     (if-let [i (str/last-index-of label "/")]
       (subs label (inc i))
       label)))
 
+(defn- md-signed [s]
+  (when s (if (str/starts-with? s "-") s (str "+" s))))
+
 (defn- skill-finding-table [site]
-  (str "| skill | model | auto-loaded | pass when loaded | control | forced |\n"
-       "| --- | --- | --- | --- | --- | --- |\n"
+  (str "| skill | model | verdict | auto-loaded | pass when loaded | control | forced |\n"
+       "| --- | --- | --- | --- | --- | --- | --- |\n"
        (apply str
               (for [skill (:skills site)
                     model (:models site)
@@ -217,9 +319,28 @@
                           loaded (model/frac (:loaded auto) (:n auto))
                           loaded-pass (md-rate (:loaded-claims auto) (:loaded auto))
                           control-pass (md-rate (:claims control) (:n control))
-                          forced-pass (md-rate (:claims forced) (:n forced))]]
+                          forced-pass (md-rate (:claims forced) (:n forced))
+                          verdict (md-verdict-label runs)]]
                 (str "| " (md-cell skill) " | " (md-cell (model-name model)) " | "
+                     (md-cell verdict) " | "
                      loaded " | " loaded-pass " | " control-pass " | " forced-pass " |\n")))))
+
+(defn- md-check-table [runs]
+  (let [stats (model/check-stats runs)]
+    (when (seq stats)
+      (str "\nCheck pass rate:\n\n"
+           "| check | control | auto | loaded only | forced |\n"
+           "| --- | --- | --- | --- | --- |\n"
+           (apply str
+                  (for [k model/check-order
+                        :let [row (get stats k)]
+                        :when row]
+                    (str "| " (model/check-label k)
+                         " | " (md-check-rate (get row :control))
+                         " | " (md-check-rate (get row :auto))
+                         " | " (md-check-rate (get row :loaded))
+                         " | " (md-check-rate (get row :forced))
+                         " |\n")))))))
 
 (defn- run-dir [run]
   (fs/path (:results-dir run) "runs" (:case run)
@@ -230,21 +351,26 @@
   ([site run label]
    (let [base (:base site)
          outcome (get-in run [:score :outcome])
-         excerpt (cond
-                   (not (str/blank? (str (:answer run))))
-                   (model/excerpt (:answer run))
-
-                   (= "timeout" outcome) "TIMEOUT — no answer"
-
-                   (= "error" outcome) "ERROR — no answer"
-
-                   :else "—")
-         artifacts (if (:links? site)
-                     (str " ([answer](" (html/url-path (fs/relativize (fs/absolutize base) (fs/absolutize (fs/path (run-dir run) "answer.md"))))
-                          "), [score](" (html/url-path (fs/relativize (fs/absolutize base) (fs/absolutize (fs/path (run-dir run) "score.json")))) "))")
-                     "")]
-     (str "**" label "** (run " (:run run) ", "
-          (or (:version run) "default") "): " excerpt artifacts))))
+         verdict (md-claim run)
+         failed (when (seq (:failed run))
+                  (str " — missed " (str/join ", " (map name (:failed run)))))
+         diff (md-diff run)]
+     (if (public? site)
+       (str "**" label "** (run " (:run run) ", "
+            (or (:version run) "default") "): " verdict failed
+            (when diff (str " — " diff)))
+       (let [excerpt (cond
+                       (= "timeout" outcome) "no answer"
+                       (= "error" outcome) "no answer"
+                       (not (str/blank? (str (:answer run))))
+                       (model/excerpt (:answer run))
+                       :else "—")
+             artifacts (if (:links? site)
+                         (str " ([answer](" (html/url-path (fs/relativize (fs/absolutize base) (fs/absolutize (fs/path (run-dir run) "answer.md"))))
+                              "), [score](" (html/url-path (fs/relativize (fs/absolutize base) (fs/absolutize (fs/path (run-dir run) "score.json")))) "))")
+                         "")]
+         (str "**" label "** (run " (:run run) ", "
+              (or (:version run) "default") "): " verdict failed " — " excerpt artifacts))))))
 
 (defn- md-task [site case-def]
   (let [runs (filter #(= (:name case-def) (:case %)) (:runs site))
@@ -254,8 +380,8 @@
       (str "### " (:name case-def) "\n\n"
            "Claim: " (:claim case-def) "\n\n"
            "Reading: " (or (:reading case-def) "the checks the task defines") "\n\n"
-           "| model | auto-load | control | auto | loaded only | forced |\n"
-           "| --- | --- | --- | --- | --- | --- |\n"
+           "| model | verdict | auto-load | control | auto | loaded only | forced |\n"
+           "| --- | --- | --- | --- | --- | --- | --- |\n"
            (apply str
                   (for [m models
                         :let [mrs (filter #(= (:slug m) (:model-slug %)) runs)
@@ -266,9 +392,15 @@
                               control-cell (md-rate (:claims control) (:n control))
                               auto-cell (md-rate (:claims auto) (:n auto))
                               loaded-cell (md-rate (:loaded-claims auto) (:loaded auto))
-                              forced-cell (md-rate (:claims forced) (:n forced))]]
-                    (str "| " (md-cell (model-name m)) " | " loaded " | " control-cell
+                              forced-cell (md-rate (:claims forced) (:n forced))
+                              verdict (md-verdict-label mrs)]]
+                    (str "| " (md-cell (model-name m)) " | " (md-cell verdict) " | "
+                         loaded " | " control-cell
                          " | " auto-cell " | " loaded-cell " | " forced-cell " |\n")))
+           "\n"
+           (or (md-check-table runs) "")
+           "\n"
+           (or (md-gate-table case-def runs) "")
            "\n"
            (apply str
                   (for [m models
@@ -283,12 +415,18 @@
 
 (defn render-md
   "The compact Markdown summary at a report root. Same representative runs
-  as the HTML; not a dump of every answer."
+  as the HTML; not a dump of every answer. In public mode it carries no
+  answer text and no links to run artifacts."
   [site]
   (let [auto (model/stats (model/by-arm (:runs site) :auto))
         control (model/stats (model/by-arm (:runs site) :control))
+        paired (model/paired (:runs site))
         combined? (:combined? site)
         head (str "# Skill benchmark\n\n"
+                  (when (public? site)
+                    (str "Public report: counts, verdicts, and fixture diffs only. "
+                         "Raw model messages, transcripts, and event logs are not "
+                         "published.\n\n"))
                   (when-not combined?
                     (str (when (:combined-dir site)
                            (str "Combined: "
@@ -300,24 +438,47 @@
                                 "\n\n"))
                          "Model: " (model-name (first (:models site))) "\n\n"))
                   (when combined?
-                    (str "Model reports: "
-                         (str/join " · "
-                                   (for [m (:models site)]
-                                     (str (md-link site (fs/path (:dir m) "index.md")
-                                                   (model-name m)) " / "
-                                          (md-link site (fs/path (:dir m) "index.html") "HTML"))))
-                         "\n\n"))
+                    (if (public? site)
+                      (str "Models: "
+                           (str/join ", " (map model-name (:models site)))
+                           "\n\n")
+                      (str "Model reports: "
+                           (str/join " · "
+                                     (for [m (:models site)]
+                                       (str (md-link site (fs/path (:dir m) "index.md")
+                                                     (model-name m)) " / "
+                                            (md-link site (fs/path (:dir m) "index.html") "HTML"))))
+                           "\n\n")))
                   "Finding: loaded runs passed " (model/frac (:loaded-claims auto) (:loaded auto))
                   " (" (model/fmt-pct (:loaded-claims auto) (:loaded auto))
                   "); control passed " (model/frac (:claims control) (:n control))
                   " (" (model/fmt-pct (:claims control) (:n control))
                   "); auto-loaded " (model/frac (:loaded auto) (:n auto))
-                  " (" (model/fmt-pct (:loaded auto) (:n auto)) ").\n\n"
+                  " (" (model/fmt-pct (:loaded auto) (:n auto)) "). "
+                  (if (pos? (:cells paired))
+                    (str "Loaded beat control in " (:wins paired) " of "
+                         (:cells paired) " matched cells (" (:ties paired) " ties, "
+                         (:losses paired) " losses).\n\n")
+                    "No matched cell has both a loaded and a control run.\n\n")
                   (skill-finding-table site))]
     (str head
          (apply str
-                (for [skill (:skills site)]
+                (for [skill (:skills site)
+                      :let [skill-runs (filter #(= skill (get-in % [:case-def :skill]))
+                                               (:runs site))
+                            effect (model/effect skill-runs)
+                            verdict (model/verdict skill-runs)]]
                   (str "\n## " skill "\n\n"
+                       "Verdict: **" (:label verdict) "**."
+                       (when (:provisional? verdict)
+                         " Provisional: fewer than three runs per compared arm.")
+                       " " (:detail verdict) " "
+                       "Auto-loaded " (model/frac (:loaded effect) (:auto effect))
+                       "; loaded passed " (model/frac (:loaded-claims effect) (:loaded effect))
+                       " vs control " (model/frac (:control-claims effect) (:control effect))
+                       (when-let [d (:delta effect)]
+                         (str " (" (md-signed d) " pts)"))
+                       ".\n\n"
                        "Full page: "
                        (md-link site (fs/path (:base site) "skills" (str skill ".html"))
                                 (str "skills/" skill ".html"))
@@ -421,8 +582,76 @@
              (System/exit 1))
          site (site-for root target cases models true ctx)
          index (write-site! site)]
-     (when (:links? ctx)
+     (when (and (:links? ctx) (not (false? (:refresh? ctx))))
        (refresh! root (mapv :dir models) target cases))
+     index)))
+
+(def ^:private public-entries
+  "Entries a public report root may already hold. A `.nojekyll` or `CNAME`
+  belongs to Pages; everything else a report owns is overwritten."
+  #{"index.html" "index.md" "skills" "summary.json" ".nojekyll" "CNAME"})
+
+(defn public-target-error
+  "A public report is committed and served from a Pages root. Refuse a target
+  that would overwrite something else: the repository root, a results
+  directory, a file, or a non-empty directory that is not a previous report."
+  [root dirs target]
+  (let [target (fs/absolutize target)
+        root (fs/absolutize root)
+        dirs (map fs/absolutize dirs)
+        entries (when (fs/exists? target)
+                  (map #(str (fs/file-name %)) (fs/list-dir target)))]
+    (cond
+      (= (str target) (str root))
+      "refusing to write the public report over the repository root"
+
+      (some #(= (str %) (str target)) dirs)
+      "the public target is one of the results directories"
+
+      (fs/exists? (fs/path target "runs"))
+      "refusing to write the public report over a results directory"
+
+      (and (fs/exists? target) (not (fs/directory? target)))
+      "the public target is a file"
+
+      (and (seq entries) (not (every? public-entries entries)))
+      "the public target is a non-empty directory that is not a report"
+
+      :else nil)))
+
+(defn write-public!
+  "Render the publication-safe report for dirs into target: index.html,
+  index.md, skills/<skill>.html, and summary.json. The public pages carry
+  counts, verdicts, and fixture diffs; answers, transcripts, events, score
+  files, and the run tree are not copied. Returns the index path."
+  ([root dirs target] (write-public! root dirs target (case-defs-of root)))
+  ([root dirs target cases] (write-public! root dirs target cases nil))
+  ([root dirs target cases ctx]
+   (when-let [err (public-target-error root dirs target)]
+     (binding [*out* *err*]
+       (println "bench:report:" err ":" (str target)))
+     (System/exit 2))
+   (let [cases (or cases (case-defs-of root))
+         ctx (public-ctx root (merge {:root root :base target :links? true
+                                      :public? true :refresh? false}
+                                     ctx))
+         index (write-combined! root dirs target cases ctx)
+         models (->> dirs
+                     (map (fn [dir]
+                            (model-of dir cases
+                                      (str (fs/file-name (fs/normalize (str dir))))
+                                      (collect dir))))
+                     (filter #(seq (:runs %)))
+                     vec)]
+     (u/json-write (fs/path target "summary.json")
+                   {:public true
+                    :at (or (:at ctx)
+                            (->> models (keep #(get-in % [:meta :at])) sort last))
+                    :models (mapv (fn [m] {:label (:label m) :slug (:slug m)}) models)
+                    :cells (vec (mapcat (fn [m]
+                                          (map #(assoc % :model (:label m))
+                                               (summarize (:runs m))))
+                                        models))})
      index)))
 
 (defn expand-dirs
@@ -449,28 +678,38 @@
     (if (fs/exists? d) (expand-dirs [d]) [])))
 
 (def ^:private report-usage
-  "usage: mise run bench:report -- [--merge] [results-dir...]
+  "usage: mise run bench:report -- [--merge] [--public DIR] [results-dir...]
 
   Writes index.html and index.md at each report root, plus skills/<skill>.html.
   --merge combines the given directories (or every --out directory under
   bench/results) even when only one carries runs, and writes the combined
-  report in their parent; each model keeps its own index.* and skill pages.")
+  report in their parent; each model keeps its own index.* and skill pages.
+  --public DIR writes a publication-safe tree there: counts, verdicts, and
+  fixture diffs only, with no answers, transcripts, or run artifacts.
+  `mise run bench:publish` writes docs/ for GitHub Pages.")
 
 (defn- parse-report-args [args]
-  (let [merge? (boolean (some #{"--merge"} args))
-        paths (vec (remove #{"--merge"} args))
-        bad (first (filter #(str/starts-with? % "--") paths))]
-    (when bad
-      (throw (ex-info (str "unknown option " bad) {:usage true})))
-    {:merge? merge? :paths paths}))
+  (loop [args args merge? false public nil paths []]
+    (if (empty? args)
+      (cond-> {:merge? merge? :paths paths}
+        public (assoc :public public))
+      (let [[x & xs] args]
+        (case x
+          "--merge" (recur xs true public paths)
+          "--public" (if-let [v (first xs)]
+                       (recur (rest xs) merge? v paths)
+                       (throw (ex-info "missing value for --public" {:usage true})))
+          (if (str/starts-with? x "--")
+            (throw (ex-info (str "unknown option " x) {:usage true}))
+            (recur xs merge? public (conj paths x))))))))
 
 (defn -main
   "Regenerate the report for bench/results, or combine the given results
   directories into one root. --merge combines even one directory and accepts
   a parent holding per-model results directories; index.html and index.md are
-  written at the target root."
+  written at the target root. --public writes the publication-safe tree."
   [& args]
-  (let [{:keys [merge? paths]}
+  (let [{:keys [merge? public paths]}
         (try (parse-report-args args)
              (catch Exception e
                (binding [*out* *err*]
@@ -493,14 +732,19 @@
       (binding [*out* *err*]
         (println "bench:report: no runs under" (str d)))
       (System/exit 1))
-    (if (and (not merge?) (= 1 (count dirs)))
-      (do (println (write! root (first dirs)))
-          (System/exit 0))
-      (let [target (combined-target root dirs)]
-        (when-not target
-          (binding [*out* *err*]
-            (println "bench:report: the directories have no shared report root;"
-                     "name their parent or run them under bench/results"))
-          (System/exit 2))
-        (println (write-combined! root dirs target))
-        (System/exit 0)))))
+    (if public
+      (let [p (fs/path public)
+            target (if (fs/absolute? p) p (fs/path root public))]
+        (println (write-public! root dirs target))
+        (System/exit 0))
+      (if (and (not merge?) (= 1 (count dirs)))
+        (do (println (write! root (first dirs)))
+            (System/exit 0))
+        (let [target (combined-target root dirs)]
+          (when-not target
+            (binding [*out* *err*]
+              (println "bench:report: the directories have no shared report root;"
+                       "name their parent or run them under bench/results"))
+            (System/exit 2))
+          (println (write-combined! root dirs target))
+          (System/exit 0))))))

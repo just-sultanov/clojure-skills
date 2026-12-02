@@ -146,6 +146,38 @@
 (defn by-arm [runs arm]
   (filter #(= arm (:arm %)) runs))
 
+(defn comparisons
+  "Per model, case, and version, the loaded automatic runs against the control.
+  Only cells that have both count; each is :win, :tie, or :loss for the skill.
+  This is the paired read the pooled headline cannot give."
+  [runs]
+  (->> (group-by (juxt #(or (:model-slug %) (:model %) "?") :case :version) runs)
+       (keep (fn [[[model case version] rs]]
+               (let [loaded (filter #(and (= :auto (:arm %)) (:loaded %)) rs)
+                     control (filter #(= :control (:arm %)) rs)
+                     lp (count (filter #(true? (:claim %)) loaded))
+                     cp (count (filter #(true? (:claim %)) control))
+                     ln (count loaded)
+                     cn (count control)]
+                 (when (and (pos? ln) (pos? cn))
+                   {:model model :case case :version version
+                    :loaded ln :loaded-pass lp
+                    :control cn :control-pass cp
+                    :outcome (cond
+                               (> (* lp cn) (* cp ln)) :win
+                               (< (* lp cn) (* cp ln)) :loss
+                               :else :tie)}))))
+       vec))
+
+(defn paired
+  "How many matched cells the loaded arm won, tied, or lost."
+  [runs]
+  (let [cs (comparisons runs)]
+    {:cells (count cs)
+     :wins (count (filter #(= :win (:outcome %)) cs))
+     :ties (count (filter #(= :tie (:outcome %)) cs))
+     :losses (count (filter #(= :loss (:outcome %)) cs))}))
+
 (defn pct [a b]
   (when (pos? b)
     (* 100.0 (/ (double a) (double b)))))
@@ -156,6 +188,15 @@
         (str/replace #"\.0$" "")
         (str "%"))
     "—"))
+
+(defn points
+  "The difference between two pass rates in percentage points, formatted to
+  one decimal. Nil when either side has no runs."
+  [a b c d]
+  (when (and (pos? b) (pos? d))
+    (let [delta (- (pct a b) (pct c d))]
+      (-> (String/format java.util.Locale/ENGLISH "%.1f" (object-array [delta]))
+          (str/replace #"\.0$" "")))))
 
 (defn frac [a b]
   (if (zero? b) "—" (str a "/" b)))
@@ -221,24 +262,180 @@
                   (sort-by (juxt #(if (:completed? %) 0 1) :run))
                   first)}))
 
-(defn skill-tags
-  "The two gaps a skill page can name: the description did not fire, or the
-  body did not carry a run that did fire."
+(defn effect
+  "The measured comparison behind a verdict: the automatic arm that loaded
+  the skill against the control, with the forced ceiling. Counts, never a
+  single percentage."
   [runs]
-  (let [auto (by-arm runs :auto)
-        auto-stats (stats auto)
-        trigger-gap? (< (:loaded auto-stats) (:n auto-stats))
-        body-gap? (some #(and (:loaded %) (seq (:failed %))) runs)]
-    (cond-> []
-      trigger-gap? (conj {:kind "warn" :label "trigger gap"})
-      body-gap? (conj {:kind "bad" :label "body gap"})
-      (and (not trigger-gap?) (not body-gap?))
-      (conj {:kind "ok" :label "no gap measured"}))))
+  (let [auto (stats (by-arm runs :auto))
+        control (stats (by-arm runs :control))
+        forced (stats (by-arm runs :forced))]
+    {:auto (:n auto)
+     :auto-claims (:claims auto)
+     :loaded (:loaded auto)
+     :loaded-claims (:loaded-claims auto)
+     :control (:n control)
+     :control-claims (:claims control)
+     :forced (:n forced)
+     :forced-claims (:claims forced)
+     :delta (points (:loaded-claims auto) (:loaded auto)
+                    (:claims control) (:n control))}))
+
+(def verdict-min-runs
+  "Below this many attempts per compared arm a verdict is provisional: one run
+  can flip a cell."
+  3)
+
+(defn verdict
+  "One decision tag from the counts, in the order a reader should fix them:
+  no automatic arm, the skill never loaded, loaded runs still missed a check,
+  the control already matched the skill, otherwise the skill worked. A
+  comparison needs control runs; without them the verdict stops at
+  :no-control rather than claiming an effect. A verdict from fewer than
+  `verdict-min-runs` attempts per compared arm is provisional."
+  [runs]
+  (let [{:keys [auto loaded loaded-claims control control-claims]} (effect runs)
+        v (cond
+            (zero? auto)
+            {:kind :untested
+             :label "untested"
+             :detail "No automatic runs: nothing measures discovery."}
+
+            (zero? loaded)
+            {:kind :never-loaded
+             :label "never loads"
+             :detail "No automatic run opened the skill: a description problem, not a body problem."}
+
+            (< loaded-claims loaded)
+            {:kind :body-gap
+             :label "body gap"
+             :detail "Loaded runs still missed a check: the body or a reference does not carry the decision."}
+
+            (zero? control)
+            {:kind :no-control
+             :label "no control"
+             :detail "No control runs: the skill's effect cannot be compared."}
+
+            (>= (* control-claims loaded) (* loaded-claims control))
+            {:kind :no-effect
+             :label "no measured effect"
+             :detail "The control passed at least as often as the loaded arm."}
+
+            :else
+            {:kind :works
+             :label "works when loaded"
+             :detail "Loaded runs passed more often than the control."})]
+    (assoc v :provisional? (or (< auto verdict-min-runs)
+                               (< control verdict-min-runs)))))
+
+(defn verdict-tag [v]
+  (case (:kind v)
+    :works {:kind "ok" :label (:label v)}
+    :body-gap {:kind "bad" :label (:label v)}
+    {:kind "warn" :label (:label v)}))
+
+(def check-order
+  "Report order of the checks; a check a case does not define is absent."
+  [:behavior :gate :answer :style :files])
+
+(def check-label
+  {:behavior "Behavior" :gate "Gate" :answer "Answer" :style "Style" :files "Files"})
+
+(defn check-stats
+  "Per-check counts over completed runs, split by arm and by whether the
+  automatic run loaded the skill: {check {:control {:n 1 :pass 1} ...}}.
+  A check the run does not carry is not a fail and adds no denominator."
+  [runs]
+  (reduce
+   (fn [acc run]
+     (if-not (:completed? run)
+       acc
+       (reduce
+        (fn [acc check]
+          (let [arms (cond-> [(:arm run)]
+                       (and (= :auto (:arm run)) (:loaded run)) (conj :loaded))]
+            (reduce (fn [acc arm]
+                      (-> acc
+                          (update-in [(:name check) arm :n] (fnil inc 0))
+                          (update-in [(:name check) arm :pass]
+                                     (fnil + 0) (if (:ok check) 1 0))))
+                    acc arms)))
+        acc (:checks run))))
+   {} runs))
+
+(defn- use-status
+  "The scorer writes JSON, which reads back with keyword keys; the case's rule
+  is a string. Match by name so a rule with a leading colon or a backslash
+  still lines up."
+  [run rule]
+  (let [use (get-in run [:score :code :use])
+        k (some (fn [k]
+                  (when (= rule (if (keyword? k) (name k) (str k))) k))
+                (keys use))]
+    (get-in use [k :status])))
+
+(defn gate-stats
+  "Per `:use` rule and version, the status counts by arm over completed runs.
+  `:illegal` on a below-minimum version is the gate violation the versions
+  skill exists to prevent; `:unused` on a version that has the form is a miss."
+  [runs case-def versions]
+  (let [rules (vec (keys (get-in case-def [:code :use])))
+        completed (filter :completed? runs)]
+    (for [rule rules
+          version (vec (or (seq versions) ["default"]))
+          :let [vr (filter #(= version (or (:version %) "default")) completed)]
+          :when (seq vr)
+          :let [by-arm (fn [arm]
+                         (let [statuses (keep #(use-status % rule)
+                                              (filter #(= arm (:arm %)) vr))]
+                           (into {}
+                                 (for [status ["used" "illegal" "unused"]]
+                                   [(keyword status)
+                                    (count (filter #{status} statuses))]))))]]
+      {:rule rule
+       :version version
+       :control (by-arm :control)
+       :auto (by-arm :auto)
+       :forced (by-arm :forced)})))
+
+(defn diff-stats
+  "Files touched and lines added/removed in a unified diff; nil for a blank
+  patch. A `+++`/`---` header is not a changed line."
+  [diff]
+  (when-not (str/blank? (str diff))
+    (let [lines (str/split-lines (str diff))]
+      {:files (->> lines
+                   (keep #(second (re-matches #"^\+\+\+ (?:b/)?(.+)$" %)))
+                   distinct
+                   vec)
+       :added (count (filter #(and (str/starts-with? % "+")
+                                   (not (str/starts-with? % "+++")))
+                             lines))
+       :removed (count (filter #(and (str/starts-with? % "-")
+                                     (not (str/starts-with? % "---")))
+                               lines))})))
+
+(defn skill-tags
+  "The badges a skill page shows: the verdict, whether the sample is
+  provisional, and how often the automatic arm found the skill. A `never
+  loads` verdict already states the zero, so the trigger badge appears only
+  when some runs did load it."
+  [runs]
+  (let [v (verdict runs)
+        {:keys [auto loaded]} (effect runs)]
+    (cond-> [(verdict-tag v)]
+      (:provisional? v)
+      (conj {:kind "warn" :label "provisional"})
+
+      (and (pos? auto) (pos? loaded) (< loaded auto))
+      (conj {:kind "warn" :label (str "loads " loaded "/" auto)}))))
 
 (defn diagnosis
   "Factual sentences for one model and task. Every sentence is a count the
-  page also shows; no claim about discovery unless the counts support it."
-  [model-label runs case-name versions]
+  page also shows; no claim about discovery unless the counts support it.
+  The gate sentence reads the case's `:use` rules, so a second gated case
+  gets the same diagnosis without naming it here."
+  [model-label runs case-def versions]
   (let [auto (stats (by-arm runs :auto))
         control (stats (by-arm runs :control))
         forced (stats (by-arm runs :forced))
@@ -288,6 +485,12 @@
                        (str ", forced " (:claims forced) "/" (:n forced)))
                      "."))
 
+          (and (pos? (:loaded auto))
+               (pos? (:n control))
+               (>= (* (:claims control) (:loaded auto))
+                   (* (:loaded-claims auto) (:n control))))
+          (conj "The control passed at least as often as the loaded arm.")
+
           (and (zero? (:loaded auto))
                (> (:claims forced) (:claims auto)))
           (conj "Forcing the skill is what moved this task.")
@@ -296,7 +499,7 @@
                (pos? (:n control)) (< (* 2 (:claims control)) (:n control)))
           (conj "Even forced, the pass rate is low: the body or the model is the limit here.")
 
-          (and (= case-name "gate-config")
+          (and (seq (get-in case-def [:code :use]))
                (seq versions)
                (let [top (last versions)
                      top-forced (stats (filter #(and (= top (version-of %))
@@ -309,8 +512,8 @@
                                                       (= :forced (:arm %)))
                                                 runs))]
                   (str "On " top ", forced runs passed " (:claims top-forced) "/"
-                       (:n top-forced) ": the answer may name the version without "
-                       "writing the form."))))]
+                       (:n top-forced) ": the body did not carry the gated form "
+                       "even when injected."))))]
     (str/join " " (distinct parts))))
 
 ;; --- text ---------------------------------------------------------------

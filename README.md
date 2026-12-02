@@ -18,6 +18,7 @@ Each skill is a Markdown file with YAML frontmatter that an agent loads when the
 task matches; it adds a workflow and references, not a runtime.
 
 [Install](#install) · [Try it](#try-it) · [Skills](#skills) ·
+[Benchmark](#benchmark) ·
 [Discussions](https://github.com/just-sultanov/clojure-skills/discussions) ·
 [Changelog](CHANGELOG.md)
 
@@ -114,6 +115,24 @@ other agent that reads `SKILL.md`.
 Skills live in `.apm/skills/<skill-name>/` in this repository and
 `skills/<skill-name>/` in a release bundle. `apm install --skill <skill-name>`
 installs one; without `--skill`, APM installs every skill in the package.
+
+## Benchmark
+
+[Live report](https://just-sultanov.github.io/clojure-skills/) ·
+[harness](bench/readme.md)
+
+The benchmark asks two questions per skill: does an agent find it without being
+told, and does the result change when it does? Every task runs in three arms —
+control (no skill), auto (installed, the agent decides), and forced (injected).
+The report gives each skill a verdict, a per-check pass table, and the diff the
+model made to the scenario fixture.
+
+The public pages carry counts, verdicts, and fixture diffs — enough to decide
+whether to install a skill. Raw model messages, transcripts, event logs, and the
+run tree stay local. Regenerate the reviewed `docs/` tree with
+`mise run bench:publish` after a bench run, then commit it; GitHub Pages deploys
+that directory (set Settings → Pages → Source to **GitHub Actions** once). The
+samples are small, so read counts and caveats, not a single percentage.
 
 ## Status and scope
 
