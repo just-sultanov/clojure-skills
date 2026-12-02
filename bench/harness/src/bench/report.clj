@@ -286,13 +286,13 @@
   (let [rows (model/gate-stats runs case-def (versions-of case-def runs))]
     (when (seq rows)
       (str "\nGate by version:\n\n"
-           "| rule | version | no skill used | with skill used | with skill illegal | with prompt used |\n"
-           "| --- | --- | --- | --- | --- | --- |\n"
+           "| rule | version | no skill used | with skill used | with skill illegal | with prompt used | with prompt illegal |\n"
+           "| --- | --- | --- | --- | --- | --- | --- |\n"
            (apply str
                   (for [{:keys [rule version control auto forced]} rows]
                     (str "| " (md-cell rule) " | " (md-cell version) " | "
                          (:used control) " | " (:used auto) " | " (:illegal auto)
-                         " | " (:used forced) " |\n")))))))
+                         " | " (:used forced) " | " (:illegal forced) " |\n")))))))
 
 (defn- model-name [model]
   (let [label (str (or (:label model) (:slug model) "?"))]
@@ -457,8 +457,10 @@
                   " (" (model/fmt-pct (:loaded auto) (:n auto)) "). "
                   (if (pos? (:cells paired))
                     (str "Loaded beat no skill in " (:wins paired) " of "
-                         (:cells paired) " matched cells (" (:ties paired) " ties, "
-                         (:losses paired) " losses).\n\n")
+                         (:cells paired) " matched cells (" (:ties paired) " "
+                         (if (= 1 (:ties paired)) "tie" "ties") ", "
+                         (:losses paired) " "
+                         (if (= 1 (:losses paired)) "loss" "losses") ").\n\n")
                     "No matched cell has both a loaded and a no-skill run.\n\n")
                   (skill-finding-table site))]
     (str head

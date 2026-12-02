@@ -3,8 +3,9 @@
   commands that must exit 0, code regexes over the edited source (a :use rule
   names the minimum release of the form; a match on an older version is
   illegal), answer regexes over the final assistant message, and files that
-  must stay byte-identical. Whether the skill was loaded comes from the
-  normalized event log, never from the raw transcript."
+  must stay byte-identical. Comments and string contents are not code: text
+  that names a form does not use it. Whether the skill was loaded comes from
+  the normalized event log, never from the raw transcript."
   (:require [babashka.fs :as fs]
             [bench.util :as u]
             [bench.version :as version]
@@ -28,6 +29,52 @@
   :code regex must judge what the agent wrote, not what a tool produced."
   (fn [rel] (boolean (re-find #"(^|/)(\.cpcache|target|\.git)(/|$)" (str rel)))))
 
+(def ^:private clojure-source?
+  "Files whose ; starts a line comment and whose strings are prose. The
+  :code rules judge Clojure forms, not text a comment or docstring names."
+  (fn [path] (contains? #{"clj" "cljc" "cljs" "edn"} (fs/extension path))))
+
+(defn code-text
+  "Clojure source with ; comments removed and string contents blanked: a
+  :code rule judges code, not prose. Newlines survive, so a blanked string
+  does not join the lines around it."
+  [text]
+  (let [n (count text)
+        skip-string (fn [start]
+                      (loop [j (inc start) escaped? false]
+                        (if (>= j n)
+                          n
+                          (let [c (.charAt text j)]
+                            (cond
+                              escaped? (recur (inc j) false)
+                              (= c \\) (recur (inc j) true)
+                              (= c \") (inc j)
+                              :else (recur (inc j) false))))))]
+    (loop [i 0 out (StringBuilder.)]
+      (if (>= i n)
+        (str out)
+        (let [c (.charAt text i)]
+          (cond
+            (= c \\)
+            (do (.append out c)
+                (when (< (inc i) n)
+                  (.append out (.charAt text (inc i))))
+                (recur (min n (+ i 2)) out))
+
+            (= c \")
+            (let [j (skip-string i)]
+              (dotimes [k (- j i)]
+                (let [ch (.charAt text (+ i k))]
+                  (.append out (if (= ch \newline) ch \space))))
+              (recur j out))
+
+            (= c \;)
+            (recur (or (str/index-of text "\n" i) n) out)
+
+            :else
+            (do (.append out c)
+                (recur (inc i) out))))))))
+
 (defn- behavior-result [cmd workdir]
   (let [r (u/run-cmd cmd {:dir workdir :timeout behavior-timeout})
         out (str/trim (str (:out r) (when (seq (:err r)) (str "\n" (:err r)))))
@@ -48,13 +95,18 @@
 
 (defn- text-of
   "Concatenated text of the workdir: :code regexes run over everything the
-  agent left behind, minus generated build output."
+  agent left behind, minus generated build output. Clojure comments and
+  string contents are left out so a rule judges code, not prose."
   [dir]
   (let [d (str dir)]
     (->> (fs/glob d "**" {:hidden true})
          (filter fs/regular-file?)
          (remove #(generated-path? (fs/relativize d %)))
-         (map #(try (slurp (str %)) (catch Exception _ "")))
+         (map (fn [f]
+                (try
+                  (let [text (slurp (str f))]
+                    (if (clojure-source? (str f)) (code-text text) text))
+                  (catch Exception _ ""))))
          (str/join "\n"))))
 
 (defn- eval-use

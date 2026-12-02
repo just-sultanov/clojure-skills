@@ -72,10 +72,10 @@ Check pass rate:
 
 Gate by version:
 
-| rule | version | no skill used | with skill used | with skill illegal | with prompt used |
-| --- | --- | --- | --- | --- | --- |
-| :keys!\s | 1.11.1 | 0 | 0 | 1 | 0 |
-| :keys!\s | 1.13.0-alpha11 | 0 | 1 | 0 | 0 |
+| rule | version | no skill used | with skill used | with skill illegal | with prompt used | with prompt illegal |
+| --- | --- | --- | --- | --- | --- | --- |
+| :keys!\s | 1.11.1 | 0 | 0 | 1 | 0 | 0 |
+| :keys!\s | 1.13.0-alpha11 | 0 | 1 | 0 | 0 | 0 |
 
 **No skill** (run 1, 1.13.0-alpha11): FAIL — missed gate, answer — 1 file, +7 −3
 

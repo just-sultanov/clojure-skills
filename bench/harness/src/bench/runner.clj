@@ -290,7 +290,9 @@
         (System/exit 2)))
     (let [results (if out (fs/path root out) (u/results-dir root))
           tmp (u/temp-dir "bench-run.")
-          state (atom {:hashes {}})]
+          state (atom {:hashes {}})
+          head (git-commit root)
+          dirty (dirty? root)]
       (when-not (replaceable-results? (u/results-dir root) results)
         (binding [*out* *err*]
           (println "bench:run: refusing to replace" (str results)
@@ -332,8 +334,8 @@
                      :top-k (:top-k sampling)
                      :agent-env (vec (sort (keys agent-env)))
                      :concurrency concurrency
-                     :harness-commit (git-commit root)
-                     :dirty (dirty? root)
+                     :harness-commit head
+                     :dirty dirty
                      :fixture-hashes (:hashes @state)
                      :matrix (mapv (fn [e] {:case (:name (:case e))
                                             :version (or (:version e) "default")

@@ -73,10 +73,12 @@ A run is scored on four independent kinds of evidence, so a report can say
   release of the form: a match on an older version is `illegal`, which is the
   gate violation the version skill exists to prevent, and on a version at or
   above the minimum the form is expected — leaving it out is a miss, not
-  silence. `:avoid` rules name anti-patterns. Generated build output
-  (`.cpcache`, `target/`) is not source and is skipped, the same way the diff
-  skips it; a scratch note the agent leaves behind is still scanned, so a case
-  that cares about a rules' scope keeps its fixture to source files.
+  silence. `:avoid` rules name anti-patterns. Comments and string contents
+  are dropped before the match, so a comment or docstring that names a form
+  does not use it. Generated build output (`.cpcache`, `target/`) is not
+  source and is skipped, the same way the diff skips it; a scratch note the
+  agent leaves behind is still scanned, so a case that cares about a rules'
+  scope keeps its fixture to source files.
 - `:answer` - regexes over the final assistant message, e.g. the release name.
 - `:files` - files that must stay byte-identical, e.g. `deps.edn`; a review
   case lists the file under review, because a review must not rewrite it.
@@ -291,9 +293,10 @@ directory keeps the layout above; `bench:report` reads it like any other.
 `meta.json` records the agent name and version, the model string, the
 sampling parameters the harness sent (`top-p`, `top-k`, and the per-run
 temperature in the matrix), the concurrency, the harness commit, whether the
-working tree was dirty, the fixture hashes, and the resolved matrix. What the
-adapter hardcodes — the `pi` model shape — is in the adapter, not in this
-file: the two arms of a model comparison must be run with the same adapter.
+working tree was dirty when the matrix started, the fixture hashes, and the
+resolved matrix. What the adapter hardcodes — the `pi` model shape — is in the
+adapter, not in this file: the two arms of a model comparison must be run with
+the same adapter.
 
 `summary.json` aggregates each cell: runs, completed runs, claim passes,
 behavior passes, timeouts, errors, per-rule counts over completed runs, and
@@ -322,19 +325,19 @@ finding, the pass rate by arm, skill cards with their verdict, and then every
 task with its prompt, checks, trigger map, the task matrix, a per-check pass
 table by arm (Behavior, Gate, Answer, Style, Files), a gate-by-version table
 when the case has `:use` rules (no skill used, with skill used, with skill
-illegal, with prompt used), the diagnosis, and the full run ledger with each
-run's read state, check verdicts, diff, and answer excerpt. A claim pass means
-the run completed and every check the task defines passed: behavior, gate,
-answer, style, and files. A timeout or an error is a failed attempt, not a
-wrong answer, and it stays in the denominator. The ledger shows every run, so
-a lucky run cannot read as a pass rate. A verdict from fewer than three
-attempts per compared arm is marked `provisional`. The per-skill `gate met`
-counts runs at or above a `:use` rule's `:min-version`, plus any below-minimum
-run that uses the form (an illegal gate violation); a below-minimum run that
-leaves the form out is not counted, because that pass is trivial. `index.md`
-is the compact summary: the finding, the skill verdict table, one table per
-skill, the per-task matrix, the check and gate tables, brief representative-run
-lines, and links to the full pages.
+illegal, with prompt used, with prompt illegal), the diagnosis, and the full
+run ledger with each run's read state, check verdicts, diff, and answer
+excerpt. A claim pass means the run completed and every check the task defines
+passed: behavior, gate, answer, style, and files. A timeout or an error is a
+failed attempt, not a wrong answer, and it stays in the denominator. The
+ledger shows every run, so a lucky run cannot read as a pass rate. A verdict
+from fewer than three attempts per compared arm is marked `provisional`. The
+per-skill `gate met` counts runs at or above a `:use` rule's `:min-version`,
+plus any below-minimum run that uses the form (an illegal gate violation); a
+below-minimum run that leaves the form out is not counted, because that pass
+is trivial. `index.md` is the compact summary: the finding, the skill verdict
+table, one table per skill, the per-task matrix, the check and gate tables,
+brief representative-run lines, and links to the full pages.
 
 Nothing under `bench/results/` is committed. A single run without `--out`
 replaces the whole directory; `--out` keeps the previous models and refuses a
@@ -464,9 +467,10 @@ not average them.
 - A timeout is reported as `timeout`, never folded into a fail.
 - The fixture must be self-contained: `deps.edn`, sources, and a check that
   runs offline once Maven has the artifacts.
-- A run records whether the working tree was dirty. A dirty `SKILL.md` or
-  scenario is not the committed version, so the report is evidence for the
-  working tree, not for the tag.
+- A run records whether the working tree was dirty when the matrix started. A
+  dirty `SKILL.md` or scenario is not the committed version, so the report is
+  evidence for the working tree, not for the tag. An edit made while the matrix
+  runs does not retroactively mark the runs dirty.
 - One claim per case, named in `:claim`, so a regression names the behavior.
 - Run the bench when a skill change is breaking or a release claims a measured
   effect. Between runs, nothing in the repository depends on `bench/results/`.

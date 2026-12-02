@@ -1,6 +1,7 @@
 (ns bench.scoring-test
   (:require [babashka.fs :as fs]
             [bench.scoring :as scoring]
+            [clojure.string :as str]
             [clojure.test :refer [deftest is testing]]))
 
 (def case*
@@ -42,6 +43,36 @@
     (is (= "unused" (use "(ns a)\n(get m :host)\n" "1.12.7")))
     (is (= "illegal" (use "(ns a)\n{:keys! [host]}\n" "1.12.7")))
     (is (= "used" (use "(ns a)\n{:keys! [host]}\n" "1.13.0-alpha11")))))
+
+(deftest comments-and-strings-are-not-code
+  (letfn [(use [src v]
+            (-> (score* (make-tree {"deps.edn" "{:deps {}}\n" "src/a.clj" src})
+                        {:version v :answer-text "" :events nil})
+                :code :use (get ":keys!\\s") :status))]
+    (testing "a comment that names a gated form is not a use"
+      (is (= "unused" (use "(ns a)\n;; 1.13 adds :keys!\n{:keys [host]}\n" "1.12.7")))
+      (is (= "used" (use "(ns a)\n;; :keys! is the 1.13 form\n{:keys! [host]}\n"
+                         "1.13.0-alpha11"))))
+    (testing "a docstring that names a gated form is not a use"
+      (is (= "unused"
+             (use "(ns a)\n(defn f \"checked :keys! is 1.13\" [m] {:keys [host]})\n"
+                  "1.12.7")))))
+  (testing "an avoid rule ignores a comment"
+    (let [s (score* (make-tree {"deps.edn" "{:deps {}}\n"
+                                "src/a.clj" "(ns a)\n;; never write (into [] xs)\n"})
+                    {:version "1.12.7" :answer-text "x" :events nil})]
+      (is (false? (get-in s [:code :avoid "\\(into \\[\\] " :violated])))))
+  (testing "a semicolon inside a string is not a comment"
+    (let [s (score* (make-tree {"deps.edn" "{:deps {}}\n"
+                                "src/a.clj" "(ns a)\n(def s \"a ; b\")\n(into [] xs)\n"})
+                    {:version "1.12.7" :answer-text "x" :events nil})]
+      (is (true? (get-in s [:code :avoid "\\(into \\[\\] " :violated])))))
+  (testing "the code view keeps code around a string and a char literal"
+    (let [text (scoring/code-text
+                "(ns a) ; trailing\n(def s \"a ; b\")\n(def c \\;)\n(into [] xs)\n")]
+      (is (not (str/includes? text "a ; b")))
+      (is (str/includes? text "(def c \\;)"))
+      (is (str/includes? text "(into [] xs)")))))
 
 (deftest a-gate-rule-carries-the-version-expectation
   (letfn [(use [src v]

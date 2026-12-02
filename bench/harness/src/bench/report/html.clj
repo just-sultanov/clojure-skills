@@ -1243,7 +1243,7 @@ pre.diff .meta { color: var(--soft); }
          [:thead
           [:tr [:th "Rule"] [:th "Version"] [:th "No skill used"]
            [:th "With skill used"] [:th "With skill illegal"]
-           [:th "With prompt used"]]]
+           [:th "With prompt used"] [:th "With prompt illegal"]]]
          [:tbody
           (for [{:keys [rule version control auto forced]} rows]
             [:tr
@@ -1253,7 +1253,9 @@ pre.diff .meta { color: var(--soft); }
              [:td.mono-cell (str (:used auto))]
              [:td {:class (classes "mono-cell" (when (pos? (:illegal auto)) "bad-cell"))}
               (str (:illegal auto))]
-             [:td.mono-cell (str (:used forced))]])]]]))))
+             [:td.mono-cell (str (:used forced))]
+             [:td {:class (classes "mono-cell" (when (pos? (:illegal forced)) "bad-cell"))}
+              (str (:illegal forced))]])]]]))))
 
 (defn- reading-of [case-def]
   (or (:reading case-def)

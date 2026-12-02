@@ -592,6 +592,9 @@ With skill illegal
 <th>
 With prompt used
 </th>
+<th>
+With prompt illegal
+</th>
 </tr>
 </thead>
 <tbody>
@@ -614,6 +617,9 @@ With prompt used
 <td>
 0
 </td>
+<td>
+0
+</td>
 </tr>
 <tr>
 <td>
@@ -627,6 +633,9 @@ With prompt used
 </td>
 <td>
 1
+</td>
+<td>
+0
 </td>
 <td>
 0
