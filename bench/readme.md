@@ -232,7 +232,7 @@ without `:versions` runs once against the fixture as it is. `:behavior` is a
 list of commands; each runs in the run directory after the agent and must
 exit 0. `:temperature` and `:runs` name the run mode; see
 [Run modes](#run-modes). `:reading` is required: one sentence naming what a
-pass needs, rendered above the generated diagnosis. A case without it fails
+pass needs, rendered in the task section. A case without it fails
 `bench:check`.
 
 `:min-version` compares with a fixed ordering, never with string comparison:
@@ -258,8 +258,8 @@ gate-only case can omit it.
 
 ```text
 bench/results/                the combined report root when models use --out
-  index.html                  overview: verdicts, finding, KPIs, arm bars,
-                              skill cards, model comparison
+  index.html                  overview: verdicts, finding, arm bars,
+                              skill discovery, skill cards, model comparison
   index.md                    compact summary for a PR or release note
   skills/<skill>.html         one skill, every task, every model
   <model>/                    a per-model report root
@@ -321,13 +321,16 @@ when loaded, no skill passed, with prompt passed, and the effect in percentage
 points.
 
 `index.html` renders the report as an overview plus one page per skill: the
-finding, the pass rate by arm, skill cards with their verdict, and then every
+finding, the pass rate by arm (the three conditions: no skill, with skill,
+with prompt), the skill-discovery rate (how often the with-skill arm opened
+`SKILL.md`, with the passed-when-read split), skill cards with their
+verdict, and then every
 task with its prompt, checks, trigger map, the task matrix, a per-check pass
 table by arm (Behavior, Gate, Answer, Style, Files), a gate-by-version table
-when the case has `:use` rules (no skill used, no skill illegal, with skill
-used, with skill illegal, with prompt used, with prompt illegal), the
-diagnosis, and the full run ledger with each run's read state, check verdicts,
-diff, and answer excerpt. A claim pass means the run completed and every
+when the case has `:use` rules (per arm: how many runs used the form and how
+many used it below the gate; a row where no arm touched the form is dropped),
+and the full run ledger with each run's read state, check verdicts, diff, and
+answer excerpt. A claim pass means the run completed and every
 check the task defines passed: behavior, gate, answer, style, and files. A
 timeout or an error is a failed attempt, not a wrong answer, and it stays in
 the denominator. The
@@ -354,7 +357,8 @@ one carries runs, writes `index.html` and `index.md` at their shared root, and
 refreshes every `<model>/index.html`, `<model>/index.md`, and
 `<model>/skills/` so its links point back at the combined report.
 `bench:run --out ... --merge` does the same after a run. The combined overview
-carries the finding, KPI cards, arm bars, one card per skill with its verdict,
+carries the finding, arm bars, the skill-discovery panel, one card per
+skill with its verdict,
 and a model comparison table; the combined skill pages put every model's tasks
 side by side. Full answers and diffs stay on the run pages linked from the
 cards and the ledger.
@@ -546,9 +550,8 @@ ledger with each run's diff. The compact `bench/results/index.md` carries the
 same headline and per-task matrices for a PR or release note; the HTML is the
 artifact to read and the Markdown is the artifact to paste. A claim pass means
 the run completed and every check the task defines passed; a timeout or an
-error is a failed attempt, not a wrong answer. The by-version table and the
-diagnosis carry every version; the ledger lists every run.
-
+error is a failed attempt, not a wrong answer. The by-version and gate
+tables carry every version; the ledger lists every run.
 The verdict is the one-line read of the counts: **never loads**, **body gap**,
 **no measured effect**, **works when loaded**, **untested**, or **no baseline**.
 The per-check table is the next thing to read: a gate that passes with no

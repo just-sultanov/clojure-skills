@@ -85,71 +85,16 @@ temp — · top-p — · top-k —
 Finding
 </div>
 <p>
-Loaded runs passed
+With the skill the agent passed
 <b>
 3/4
 </b>
-(75%); the no-skill arm passed
+(75%) of its runs; without it
 <b>
 0/3
 </b>
-(0%). In 3 matched cells, loaded beat no skill in 3, tied in 0, and lost in 0. 4/4 with-skill attempts (100%) opened a skill.
+(0%). Loaded runs beat no skill in 3 of 3 matched cells (0 ties, 0 losses).
 </p>
-</div>
-<div>
-<div>
-<span>
-Skill loaded
-</span>
-<span>
-100%
-</span>
-<span>
-4/4 with-skill runs opened SKILL.md
-</span>
-</div>
-<div>
-<span>
-Passed when loaded
-</span>
-<span>
-75%
-<small>
-(3/4)
-</small>
-</span>
-<span>
-every task check passed
-</span>
-</div>
-<div>
-<span>
-No skill passed
-</span>
-<span>
-0%
-<small>
-(0/3)
-</small>
-</span>
-<span>
-no skill at all
-</span>
-</div>
-<div>
-<span>
-With prompt passed
-</span>
-<span>
-0%
-<small>
-(0/1)
-</small>
-</span>
-<span>
-skill injected into the prompt
-</span>
-</div>
 </div>
 <div>
 <div>
@@ -195,24 +140,6 @@ agent decides
 </div>
 <div>
 <div>
-With skill, loaded
-<span>
-4 of 4 read SKILL.md
-</span>
-</div>
-<div>
-<div>
-</div>
-</div>
-<div>
-3/4
-<span>
-75%
-</span>
-</div>
-</div>
-<div>
-<div>
 With prompt
 <span>
 skill injected
@@ -231,36 +158,28 @@ skill injected
 </div>
 </div>
 <div>
-With prompt trails the loaded arm because an injected run can still miss the body.
-</div>
-<div>
-Each bar uses its own denominator; the count and percentage sit to the right.
+The with-skill bar is what a user actually gets; the with-prompt bar is the ceiling with the skill guaranteed.
 </div>
 </div>
 <div>
 <h3>
-How to read one task
+Skill discovery
 </h3>
-<ul>
-<li>
-<b>
-Read the dots.
-</b>
-One dot is one run. A filled dot means the agent opened
-<code>
-SKILL.md
-</code>
-; an empty one means it did not.
-</li>
-<li>
-<b>
-Open the ledger.
-</b>
-Every run is listed with its arm, read state, outcome, failed checks, the diff it produced, an answer excerpt, and links to the raw artifacts.
-</li>
-</ul>
+<span>
+100%
+</span>
+<span>
+4/4 with-skill runs opened SKILL.md
+</span>
 <div>
-Pass means every check the task defines passed. A timeout is a failed attempt, not a wrong answer.
+<div>
+<span>
+passed when read
+</span>
+<b>
+3/4 · 75%
+</b>
+</div>
 </div>
 </div>
 </div>
@@ -305,20 +224,30 @@ Skill loaded
 </div>
 </div>
 <div>
+<div>
 <span>
-Passed when loaded
+No skill
 </span>
 <b>
-1/1
+0/1 · 0%
 </b>
 </div>
 <div>
 <span>
-replay 1/1
+With skill
 </span>
+<b>
+1/1 · 100%
+</b>
+</div>
+<div>
 <span>
-no skill 0% · with prompt —
+With prompt
 </span>
+<b>
+—
+</b>
+</div>
 </div>
 <div>
 <h3>
@@ -352,20 +281,30 @@ Skill loaded
 </div>
 </div>
 <div>
+<div>
 <span>
-Passed when loaded
+No skill
 </span>
 <b>
-2/3
+0/2 · 0%
 </b>
 </div>
 <div>
 <span>
-replay 3/3
+With skill
 </span>
+<b>
+2/3 · 66.7%
+</b>
+</div>
+<div>
 <span>
-no skill 0% · with prompt 0%
+With prompt
 </span>
+<b>
+0/1 · 0%
+</b>
+</div>
 </div>
 </div>
 </section>
@@ -378,7 +317,7 @@ Method
 How to read the numbers
 </h2>
 <p>
-The report is an evidence table, not a leaderboard. Three runs per cell at temperature 1.0 are a sample, not a significance test.
+The report is an evidence table, not a leaderboard.
 </p>
 </div>
 <div>
@@ -409,6 +348,29 @@ With prompt
 </div>
 <div>
 <h3>
+Task pages
+</h3>
+<ul>
+<li>
+<b>
+Read the dots.
+</b>
+One dot is one run. A filled dot means the agent opened
+<code>
+SKILL.md
+</code>
+; an empty one means it did not.
+</li>
+<li>
+<b>
+Open the ledger.
+</b>
+Every run is listed with its arm, read state, failed checks, the diff it produced, an answer excerpt, and links to the raw artifacts.
+</li>
+</ul>
+</div>
+<div>
+<h3>
 Claim pass
 </h3>
 <p>
@@ -424,10 +386,7 @@ Limits
 </h3>
 <ul>
 <li>
-3 runs per cell at temperature 1.0; read the counts, not a single percentage.
-</li>
-<li>
-Small sample: three runs per cell are evidence, not a significance test.
+3 runs per cell at temperature 1.0: evidence, not a significance test — read the counts, not a single percentage.
 </li>
 </ul>
 </div>

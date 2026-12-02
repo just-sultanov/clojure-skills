@@ -42,6 +42,24 @@ All notable changes to this package are documented here. The format follows
 
 ### Changed
 
+- Benchmark reports: a visual de-noising pass over the generated pages and
+  `index.md`. The overview separates the two metric families it mixed: "pass
+  rate by arm" now shows exactly the three conditions (no skill, with skill,
+  with prompt), and the auto-load rate moved to its own "skill discovery"
+  panel with the passed-when-read split; the finding states the with-skill
+  versus no-skill contrast. The "Skills at a glance" cards follow the same
+  split — verdict, the discovery rate with its bar, and the three arms in one
+  row — dropping the per-model footnote and the duplicate `loads` badge. The
+  KPI card row is gone; the skill page leads
+  with the verdict panel, drops the note and the per-task diagnosis prose
+  that restated the tables, and drops the per-task privacy footnote in favor
+  of one line in the page footer; the ledger help appears once per page, the
+  `completed` outcome label is gone (the verdict chip already says it), and
+  the smallest type sizes were raised to a readable floor. Every by-model
+  matrix gains a "with skill passed" column and one column order everywhere;
+  the gate table merges used/illegal into one self-describing cell per arm
+  and drops all-zero rows; Markdown blocks are joined with single blank
+  lines.
 - Benchmark harness: `:reading` is now required in `case.edn`; the canned
   golden keeps `index.md` exact and stores each HTML page as a normalized
   structure, so CSS and class changes do not churn it; `pi` is pinned in

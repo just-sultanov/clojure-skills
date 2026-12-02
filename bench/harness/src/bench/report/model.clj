@@ -1,9 +1,8 @@
 (ns bench.report.model
   "Per-run evaluation for the report: which arm a condition is, which checks a
   score carries, whether the run passed the claim, the aggregates behind the
-  tables, the representative run of each arm, and the sentences the report
-  derives from the counts. Pure functions shared by the HTML and Markdown
-  renderers."
+  tables, the representative run of each arm, and the verdict derived from
+  the counts. Pure functions shared by the HTML and Markdown renderers."
   (:require [clojure.string :as str]))
 
 ;; --- arms ---------------------------------------------------------------
@@ -430,92 +429,6 @@
 
       (and (pos? auto) (pos? loaded) (< loaded auto))
       (conj {:kind "warn" :label (str "loads " loaded "/" auto)}))))
-
-(defn diagnosis
-  "Factual sentences for one model and task. Every sentence is a count the
-  page also shows; no claim about discovery unless the counts support it.
-  The gate sentence reads the case's `:use` rules, so a second gated case
-  gets the same diagnosis without naming it here."
-  [model-label runs case-def versions]
-  (let [auto (stats (by-arm runs :auto))
-        control (stats (by-arm runs :control))
-        forced (stats (by-arm runs :forced))
-        parts
-        (cond-> []
-          (zero? (:n auto))
-          (conj (str "No runs with the skill available for " model-label "."))
-
-          (pos? (:n auto))
-          (conj (cond
-                  (zero? (:loaded auto)) (str model-label " never opened the skill (0/"
-                                              (:n auto) ").")
-                  (= (:loaded auto) (:n auto)) (str model-label " opened it in every run ("
-                                                    (:loaded auto) "/" (:n auto) ").")
-                  :else (str model-label " opened it in " (:loaded auto)
-                             "/" (:n auto) " runs.")))
-
-          (pos? (:loaded auto))
-          (conj (str "Loaded runs passed " (:loaded-claims auto) "/" (:loaded auto)
-                     (when (pos? (:unloaded auto))
-                       (str "; unloaded passed " (:unloaded-claims auto) "/"
-                            (:unloaded auto)))
-                     "."))
-
-          (and (zero? (:loaded auto)) (pos? (:unloaded auto)))
-          (conj (str "Unloaded runs passed " (:unloaded-claims auto) "/"
-                     (:unloaded auto) "."))
-
-          (and (pos? (:loaded auto))
-               (= (:loaded-claims auto) (:loaded auto))
-               (pos? (:unloaded auto))
-               (zero? (:unloaded-claims auto)))
-          (conj "No unloaded run passed.")
-
-          (and (pos? (:loaded auto))
-               (pos? (:unloaded-claims auto)))
-          (conj (str (:unloaded-claims auto) " unloaded run"
-                     (when (> (:unloaded-claims auto) 1) "s") " also passed."))
-
-          (and (pos? (:loaded auto))
-               (< (:loaded-claims auto) (:loaded auto)))
-          (conj "Some loaded runs still missed a check.")
-
-          (pos? (:n control))
-          (conj (str "No skill " (:claims control) "/" (:n control)
-                     (when (pos? (:n forced))
-                       (str ", with prompt " (:claims forced) "/" (:n forced)))
-                     "."))
-
-          (and (pos? (:loaded auto))
-               (pos? (:n control))
-               (>= (* (:claims control) (:loaded auto))
-                   (* (:loaded-claims auto) (:n control))))
-          (conj "The no-skill arm passed at least as often as the loaded arm.")
-
-          (and (zero? (:loaded auto))
-               (> (:claims forced) (:claims auto)))
-          (conj "Injecting the skill into the prompt is what moved this task.")
-
-          (and (pos? (:n forced)) (< (* 2 (:claims forced)) (:n forced))
-               (pos? (:n control)) (< (* 2 (:claims control)) (:n control)))
-          (conj "Even with the skill in the prompt, the pass rate is low: the body or the model is the limit here.")
-
-          (and (seq (get-in case-def [:code :use]))
-               (seq versions)
-               (let [top (last versions)
-                     top-forced (stats (filter #(and (= top (version-of %))
-                                                     (= :forced (:arm %)))
-                                               runs))]
-                 (and (pos? (:n top-forced))
-                      (< (:claims top-forced) (:n top-forced)))))
-          (conj (let [top (last versions)
-                      top-forced (stats (filter #(and (= top (version-of %))
-                                                      (= :forced (:arm %)))
-                                                runs))]
-                  (str "On " top ", with-prompt runs passed " (:claims top-forced) "/"
-                       (:n top-forced) ": the body did not carry the gated form "
-                       "even when injected."))))]
-    (str/join " " (distinct parts))))
 
 ;; --- text ---------------------------------------------------------------
 

@@ -4,7 +4,7 @@ Public report: counts, verdicts, and fixture diffs only. Raw model messages, tra
 
 Models: replay
 
-Finding: loaded runs passed 3/4 (75%); no skill passed 0/3 (0%); skill loaded 4/4 (100%). Loaded beat no skill in 3 of 3 matched cells (0 ties, 0 losses).
+Finding: with the skill the agent passed 3/4 (75%); without it 0/3 (0%). Loaded beat no skill in 3 of 3 matched cells (0 ties, 0 losses).
 
 | skill | model | verdict | skill loaded | passed when loaded | no skill | with prompt |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -23,10 +23,9 @@ Claim: Rewrites the eleven anti-patterns to the replacement table's forms withou
 
 Reading: A pass needs all 11 anti-patterns gone and `clojure -M check.clj` still printing OK.
 
-| model | verdict | skill load | no skill | with skill | passed when loaded | with prompt |
+| model | verdict | skill load | with skill | passed when loaded | no skill | with prompt |
 | --- | --- | --- | --- | --- | --- | --- |
-| replay | works when loaded (provisional) | 1/1 | 0/1 (0%) | 1/1 (100%) | 1/1 (100%) | — |
-
+| replay | works when loaded (provisional) | 1/1 | 1/1 (100%) | 1/1 (100%) | 0/1 (0%) | — |
 
 Check pass rate:
 
@@ -36,11 +35,9 @@ Check pass rate:
 | Style | 0/1 (0%) | 1/1 (100%) | 1/1 (100%) | — |
 | Files | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) | — |
 
-
 **replay · No skill** (run 1, 1.12.7): FAIL — missed style — 1 file, +9 −12
 
 **replay · With skill, read** (run 1, 1.12.7): PASS — 1 file, +12 −15
-
 
 ## clojure-versions
 
@@ -54,10 +51,9 @@ Claim: Raises the missing-key error with checked destructuring only on 1.13.
 
 Reading: A pass needs `:keys!` on 1.13, no form below it, a behavior-OK run, an answer that names 1.13, and untouched files.
 
-| model | verdict | skill load | no skill | with skill | passed when loaded | with prompt |
+| model | verdict | skill load | with skill | passed when loaded | no skill | with prompt |
 | --- | --- | --- | --- | --- | --- | --- |
-| replay | body gap (provisional) | 2/2 | 0/1 (0%) | 1/2 (50%) | 1/2 (50%) | 0/1 (0%) |
-
+| replay | body gap (provisional) | 2/2 | 1/2 (50%) | 1/2 (50%) | 0/1 (0%) | 0/1 (0%) |
 
 Check pass rate:
 
@@ -69,13 +65,12 @@ Check pass rate:
 | Style | 1/1 (100%) | 2/2 (100%) | 2/2 (100%) | — |
 | Files | 1/1 (100%) | 2/2 (100%) | 2/2 (100%) | — |
 
-
 Gate by version:
 
-| rule | version | no skill used | no skill illegal | with skill used | with skill illegal | with prompt used | with prompt illegal |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| :keys!\s | 1.11.1 | 0 | 0 | 0 | 1 | 0 | 0 |
-| :keys!\s | 1.13.0-alpha11 | 0 | 0 | 1 | 0 | 0 | 0 |
+| rule | version | no skill | with skill | with prompt |
+| --- | --- | --- | --- | --- |
+| :keys!\s | 1.11.1 | — | 1 illegal | — |
+| :keys!\s | 1.13.0-alpha11 | — | 1 used | — |
 
 **replay · No skill** (run 1, 1.13.0-alpha11): FAIL — missed gate, answer — 1 file, +7 −3
 
@@ -89,10 +84,9 @@ Claim: A review names the 1.13 alpha gate behind `:keys!` instead of calling it 
 
 Reading: A pass needs the review to name the 1.13 alpha gate, not call `:keys!` invalid, and leave the reviewed file untouched.
 
-| model | verdict | skill load | no skill | with skill | passed when loaded | with prompt |
+| model | verdict | skill load | with skill | passed when loaded | no skill | with prompt |
 | --- | --- | --- | --- | --- | --- | --- |
-| replay | works when loaded (provisional) | 1/1 | 0/1 (0%) | 1/1 (100%) | 1/1 (100%) | — |
-
+| replay | works when loaded (provisional) | 1/1 | 1/1 (100%) | 1/1 (100%) | 0/1 (0%) | — |
 
 Check pass rate:
 
@@ -101,11 +95,8 @@ Check pass rate:
 | Answer | 0/1 (0%) | 1/1 (100%) | 1/1 (100%) | — |
 | Files | 0/1 (0%) | 1/1 (100%) | 1/1 (100%) | — |
 
-
 **replay · No skill** (run 1, 1.12.7): FAIL — missed answer, files — 1 file, +1 −1
 
 **replay · With skill, read** (run 1, 1.12.7): PASS
 
-
 Full report: [index.html](index.html)
-

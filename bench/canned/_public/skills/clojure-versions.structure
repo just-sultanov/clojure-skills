@@ -122,68 +122,6 @@ provisional
 </div>
 </header>
 <div>
-<table>
-<thead>
-<tr>
-<th>
-Model
-</th>
-<th>
-Skill loaded
-</th>
-<th>
-Passed when loaded
-</th>
-<th>
-No skill passed
-</th>
-<th>
-With prompt passed
-</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>
-replay
-</td>
-<td>
-<span>
-3/3
-</span>
-<span>
-100%
-</span>
-</td>
-<td>
-<span>
-2/3
-</span>
-<span>
-66.7%
-</span>
-</td>
-<td>
-<span>
-0/2
-</span>
-<span>
-0%
-</span>
-</td>
-<td>
-<span>
-0/1
-</span>
-<span>
-0% · 1 timeout
-</span>
-</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div>
 <div>
 <span>
 Verdict
@@ -226,23 +164,83 @@ effect
 </div>
 </div>
 <div>
-<div>
-The with-skill arm read the skill in
-<b>
+<table>
+<thead>
+<tr>
+<th>
+Model
+</th>
+<th>
+Skill loaded
+</th>
+<th>
+With skill passed
+</th>
+<th>
+Passed when loaded
+</th>
+<th>
+No skill passed
+</th>
+<th>
+With prompt passed
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+replay
+</td>
+<td>
+<span>
 3/3
-</b>
-attempts (100%). When it read it,
-<b>
+</span>
+<span>
+100%
+</span>
+</td>
+<td>
+<span>
 2/3
-</b>
-runs passed (66.7%). The no-skill arm passed 0%; the with-prompt arm passed 0%. Some loaded runs still missed a check.
-</div>
+</span>
+<span>
+66.7%
+</span>
+</td>
+<td>
+<span>
+2/3
+</span>
+<span>
+66.7%
+</span>
+</td>
+<td>
+<span>
+0/2
+</span>
+<span>
+0%
+</span>
+</td>
+<td>
+<span>
+0/1
+</span>
+<span>
+0% · 1 timeout
+</span>
+</td>
+</tr>
+</tbody>
+</table>
 </div>
 <section id="task-gate-config">
 <div>
 <div>
 <div>
-Task · clojure-versions
+Task
 </div>
 <h3>
 gate-config
@@ -401,10 +399,13 @@ Model
 Skill loaded
 </th>
 <th>
-No skill passed
+With skill passed
 </th>
 <th>
 Passed when loaded
+</th>
+<th>
+No skill passed
 </th>
 <th>
 With prompt passed
@@ -426,10 +427,10 @@ replay
 </td>
 <td>
 <span>
-0/1
+1/2
 </span>
 <span>
-0%
+50%
 </span>
 </td>
 <td>
@@ -438,6 +439,14 @@ replay
 </span>
 <span>
 50%
+</span>
+</td>
+<td>
+<span>
+0/1
+</span>
+<span>
+0%
 </span>
 </td>
 <td>
@@ -575,22 +584,13 @@ Rule
 Version
 </th>
 <th>
-No skill used
+No skill
 </th>
 <th>
-No skill illegal
+With skill
 </th>
 <th>
-With skill used
-</th>
-<th>
-With skill illegal
-</th>
-<th>
-With prompt used
-</th>
-<th>
-With prompt illegal
+With prompt
 </th>
 </tr>
 </thead>
@@ -603,22 +603,19 @@ With prompt illegal
 1.11.1
 </td>
 <td>
-0
+<span>
+—
+</span>
 </td>
 <td>
-0
+<span>
+1 illegal
+</span>
 </td>
 <td>
-0
-</td>
-<td>
-1
-</td>
-<td>
-0
-</td>
-<td>
-0
+<span>
+—
+</span>
 </td>
 </tr>
 <tr>
@@ -629,22 +626,17 @@ With prompt illegal
 1.13.0-alpha11
 </td>
 <td>
-0
+<span>
+—
+</span>
 </td>
 <td>
-0
+1 used
 </td>
 <td>
-1
-</td>
-<td>
-0
-</td>
-<td>
-0
-</td>
-<td>
-0
+<span>
+—
+</span>
 </td>
 </tr>
 </tbody>
@@ -859,13 +851,7 @@ A pass needs
 </code>
 on 1.13, no form below it, a behavior-OK run, an answer that names 1.13, and untouched files.
 </div>
-<div>
-replay opened it in every run (2/2). Loaded runs passed 1/2. Some loaded runs still missed a check. No skill 0/1, with prompt 0/1. Even with the skill in the prompt, the pass rate is low: the body or the model is the limit here.
 </div>
-</div>
-<p>
-Published: counts, verdicts, and the model&apos;s edits to the scenario fixture. Raw answers, transcripts, and event logs stay local.
-</p>
 <details>
 <summary>
 All 4 runs · open the ledger
@@ -917,9 +903,6 @@ With skill
 read
 </td>
 <td>
-<span>
-completed
-</span>
 <span>
 FAIL
 </span>
@@ -1037,9 +1020,6 @@ injected
 </td>
 <td>
 <span>
-timeout
-</span>
-<span>
 TIMEOUT
 </span>
 </td>
@@ -1114,9 +1094,6 @@ No skill
 —
 </td>
 <td>
-<span>
-completed
-</span>
 <span>
 FAIL
 </span>
@@ -1207,9 +1184,6 @@ read
 </td>
 <td>
 <span>
-completed
-</span>
-<span>
 PASS
 </span>
 </td>
@@ -1287,7 +1261,7 @@ diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj
 <div>
 <div>
 <div>
-Task · clojure-versions
+Task
 </div>
 <h3>
 review-trap
@@ -1385,10 +1359,13 @@ Model
 Skill loaded
 </th>
 <th>
-No skill passed
+With skill passed
 </th>
 <th>
 Passed when loaded
+</th>
+<th>
+No skill passed
 </th>
 <th>
 With prompt passed
@@ -1410,10 +1387,10 @@ replay
 </td>
 <td>
 <span>
-0/1
+1/1
 </span>
 <span>
-0%
+100%
 </span>
 </td>
 <td>
@@ -1422,6 +1399,14 @@ replay
 </span>
 <span>
 100%
+</span>
+</td>
+<td>
+<span>
+0/1
+</span>
+<span>
+0%
 </span>
 </td>
 <td>
@@ -1540,20 +1525,11 @@ A pass needs the review to name the 1.13 alpha gate, not call
 </code>
 invalid, and leave the reviewed file untouched.
 </div>
-<div>
-replay opened it in every run (1/1). Loaded runs passed 1/1. No skill 0/1.
 </div>
-</div>
-<p>
-Published: counts, verdicts, and the model&apos;s edits to the scenario fixture. Raw answers, transcripts, and event logs stay local.
-</p>
 <details>
 <summary>
 All 2 runs · open the ledger
 </summary>
-<p>
-Checks: B behavior · G gate · A answer · S style · F files. Green = pass, red = fail. Diff opens the model&apos;s fixture edits. Filters in the sidebar apply here.
-</p>
 <details>
 <summary>
 replay · 1.12.7 · 2 runs
@@ -1598,9 +1574,6 @@ No skill
 —
 </td>
 <td>
-<span>
-completed
-</span>
 <span>
 FAIL
 </span>
@@ -1661,9 +1634,6 @@ read
 </td>
 <td>
 <span>
-completed
-</span>
-<span>
 PASS
 </span>
 </td>
@@ -1689,7 +1659,7 @@ F
 </section>
 <footer>
 <span>
-Public report
+Public report — counts, verdicts, and fixture diffs; raw answers, transcripts, and event logs stay local
 </span>
 <span>
 <a href="https://github.com/just-sultanov/clojure-skills/blob/main/README.md">

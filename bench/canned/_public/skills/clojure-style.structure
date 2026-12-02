@@ -119,65 +119,6 @@ provisional
 </div>
 </header>
 <div>
-<table>
-<thead>
-<tr>
-<th>
-Model
-</th>
-<th>
-Skill loaded
-</th>
-<th>
-Passed when loaded
-</th>
-<th>
-No skill passed
-</th>
-<th>
-With prompt passed
-</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>
-replay
-</td>
-<td>
-<span>
-1/1
-</span>
-<span>
-100%
-</span>
-</td>
-<td>
-<span>
-1/1
-</span>
-<span>
-100%
-</span>
-</td>
-<td>
-<span>
-0/1
-</span>
-<span>
-0%
-</span>
-</td>
-<td>
-<span>
-—
-</span>
-</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div>
 <div>
 <span>
 Verdict
@@ -220,23 +161,80 @@ effect
 </div>
 </div>
 <div>
-<div>
-The with-skill arm read the skill in
-<b>
+<table>
+<thead>
+<tr>
+<th>
+Model
+</th>
+<th>
+Skill loaded
+</th>
+<th>
+With skill passed
+</th>
+<th>
+Passed when loaded
+</th>
+<th>
+No skill passed
+</th>
+<th>
+With prompt passed
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+replay
+</td>
+<td>
+<span>
 1/1
-</b>
-attempts (100%). When it read it,
-<b>
+</span>
+<span>
+100%
+</span>
+</td>
+<td>
+<span>
 1/1
-</b>
-runs passed (100%). The no-skill arm passed 0%; the with-prompt arm passed —.
-</div>
+</span>
+<span>
+100%
+</span>
+</td>
+<td>
+<span>
+1/1
+</span>
+<span>
+100%
+</span>
+</td>
+<td>
+<span>
+0/1
+</span>
+<span>
+0%
+</span>
+</td>
+<td>
+<span>
+—
+</span>
+</td>
+</tr>
+</tbody>
+</table>
 </div>
 <section id="task-rewrite-antipatterns">
 <div>
 <div>
 <div>
-Task · clojure-style
+Task
 </div>
 <h3>
 rewrite-antipatterns
@@ -348,10 +346,13 @@ Model
 Skill loaded
 </th>
 <th>
-No skill passed
+With skill passed
 </th>
 <th>
 Passed when loaded
+</th>
+<th>
+No skill passed
 </th>
 <th>
 With prompt passed
@@ -373,10 +374,10 @@ replay
 </td>
 <td>
 <span>
-0/1
+1/1
 </span>
 <span>
-0%
+100%
 </span>
 </td>
 <td>
@@ -385,6 +386,14 @@ replay
 </span>
 <span>
 100%
+</span>
+</td>
+<td>
+<span>
+0/1
+</span>
+<span>
+0%
 </span>
 </td>
 <td>
@@ -537,13 +546,7 @@ clojure -M check.clj
 </code>
 still printing OK.
 </div>
-<div>
-replay opened it in every run (1/1). Loaded runs passed 1/1. No skill 0/1.
 </div>
-</div>
-<p>
-Published: counts, verdicts, and the model&apos;s edits to the scenario fixture. Raw answers, transcripts, and event logs stay local.
-</p>
 <details>
 <summary>
 All 2 runs · open the ledger
@@ -595,9 +598,6 @@ No skill
 —
 </td>
 <td>
-<span>
-completed
-</span>
 <span>
 FAIL
 </span>
@@ -730,9 +730,6 @@ With skill
 read
 </td>
 <td>
-<span>
-completed
-</span>
 <span>
 PASS
 </span>
@@ -873,7 +870,7 @@ diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj
 </section>
 <footer>
 <span>
-Public report
+Public report — counts, verdicts, and fixture diffs; raw answers, transcripts, and event logs stay local
 </span>
 <span>
 <a href="https://github.com/just-sultanov/clojure-skills/blob/main/README.md">
