@@ -80,11 +80,12 @@
   [p]
   (when (fs/exists? p) (fs/delete-tree p)))
 
-(def ^:private no-stdin
+(defn- no-stdin
   "An empty stdin for every child. The harness never feeds a command input,
   and pi reads stdin to EOF for piped context, so an inherited pipe would
   block the run until the timeout."
-  (fn [] (java.io.ByteArrayInputStream. (byte-array 0))))
+  []
+  (java.io.ByteArrayInputStream. (byte-array 0)))
 
 (def ^:private timeout-command
   "timeout(1) is GNU coreutils; macOS ships the same tool as gtimeout(1)

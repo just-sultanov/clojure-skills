@@ -23,16 +23,18 @@
   temp name."
   400)
 
-(def ^:private generated-path?
+(defn- generated-path?
   "Build output is not source: the Clojure CLI's cache and target/ hold
   generated copies, and the diff excludes .cpcache for the same reason. A
   :code regex must judge what the agent wrote, not what a tool produced."
-  (fn [rel] (boolean (re-find #"(^|/)(\.cpcache|target|\.git)(/|$)" (str rel)))))
+  [rel]
+  (boolean (re-find #"(^|/)(\.cpcache|target|\.git)(/|$)" (str rel))))
 
-(def ^:private clojure-source?
+(defn- clojure-source?
   "Files whose ; starts a line comment and whose strings are prose. The
   :code rules judge Clojure forms, not text a comment or docstring names."
-  (fn [path] (contains? #{"clj" "cljc" "cljs" "edn"} (fs/extension path))))
+  [path]
+  (contains? #{"clj" "cljc" "cljs" "edn"} (fs/extension path)))
 
 (defn code-text
   "Clojure source with ; comments removed and string contents blanked: a

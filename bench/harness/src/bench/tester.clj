@@ -212,9 +212,10 @@
         root (u/repo-root)
         fails (atom 0)]
     (let [n (unit-tests)]
-      (if (pos? n)
-        (do (println "bench:test:" n "unit test(s) failed") (System/exit 1))
-        (println "bench:test: unit tests pass")))
+      (when (pos? n)
+        (println "bench:test:" n "unit test(s) failed")
+        (System/exit 1))
+      (println "bench:test: unit tests pass"))
     (let [cases (-> (case*/load-all root) case*/die-on-errors!)
           by-name (into {} (map (fn [c] [(:name c) c]) cases))
           es (entries root)

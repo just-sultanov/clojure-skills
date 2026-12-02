@@ -30,7 +30,7 @@
 
 (defn binding-vector-of [text]
   (let [{:keys [index]} (index-of text)]
-    (first (filter #(= :vector (f/tag (:node %))) (:entries index)))))
+    (some #(when (= :vector (f/tag (:node %))) %) (:entries index))))
 
 (deftest matcher
   (testing "written forms compare structurally"

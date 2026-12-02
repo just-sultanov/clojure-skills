@@ -10,9 +10,10 @@
             [clojure.edn :as edn]
             [clojure.string :as str]))
 
-(def ^:private solution-dir-name?
+(defn- solution-dir-name?
   "fixture/solution and fixture/solution-<version> never reach a run."
-  (fn [name] (or (= name "solution") (str/starts-with? name "solution-"))))
+  [name]
+  (or (= name "solution") (str/starts-with? name "solution-")))
 
 (def ^:private defaults
   {:runs 1 :temperature 0 :timeout 200 :code {} :files []})

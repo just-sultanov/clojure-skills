@@ -397,9 +397,9 @@
                      (throw (ex-info (str "the payload does not parse: "
                                           (or (:msg (ex-data e)) (ex-message e)))
                                      {:exit 1}))))]
-    (if (empty? forms)
-      (throw (ex-info "empty payload; pass a form with --with" {:exit 3}))
-      forms)))
+    (when (empty? forms)
+      (throw (ex-info "empty payload; pass a form with --with" {:exit 3})))
+    forms))
 
 ;; ---------------------------------------------------------------------------
 ;; Placeholders and the preservation guard
@@ -1053,13 +1053,12 @@
         {:start start :end end :text block})
 
       append?
-      (let [last-node (last (significant-siblings c-entry))]
-        (if (nil? last-node)
-          (let [{:keys [start end]} (inner-bounds text cnode)]
-            {:start start :end end :text block})
-          (if single?
-            (place-inline-after text last-node block)
-            (place-after text last-node block indent))))
+      (if-let [last-node (last (significant-siblings c-entry))]
+        (if single?
+          (place-inline-after text last-node block)
+          (place-after text last-node block indent))
+        (let [{:keys [start end]} (inner-bounds text cnode)]
+          {:start start :end end :text block}))
 
       pair?
       (let [[key-node value-node] (pair-nodes c-entry unit)]
@@ -1097,10 +1096,9 @@
          :text (str "\n\n" block (when (< ws-end (count text)) "\n\n"))}))))
 
 (defn insert-span [text index entry forms side]
-  (let [c-entry (collection-of entry)]
-    (if (nil? c-entry)
-      (top-level-insert-span text (:node entry) forms side)
-      (insert-into-collection text index c-entry (:node entry) forms {:side side}))))
+  (if-let [c-entry (collection-of entry)]
+    (insert-into-collection text index c-entry (:node entry) forms {:side side})
+    (top-level-insert-span text (:node entry) forms side)))
 
 (defn append-span [text index c-entry forms]
   (insert-into-collection text index c-entry nil forms {:append? true}))
@@ -1169,10 +1167,9 @@
          :text ""}))))
 
 (defn removal-span [text doc index entry]
-  (let [c-entry (collection-of entry)]
-    (if (nil? c-entry)
-      (top-level-removal-span text doc entry)
-      (collection-removal-span text c-entry (:node entry) index))))
+  (if-let [c-entry (collection-of entry)]
+    (collection-removal-span text c-entry (:node entry) index)
+    (top-level-removal-span text doc entry)))
 
 ;; ---------------------------------------------------------------------------
 ;; Address resolution
@@ -1300,8 +1297,7 @@
                  (recur (rest levels)
                         (resolve-in-level index doc include-uneval root
                                           (first levels) values levels file))))]
-    (if (nil? root)
-      nil
+    (when root
       (let [found (filterv #(matches? (:node %) address)
                            (subtree-candidates index root include-uneval))]
         (case (count found)

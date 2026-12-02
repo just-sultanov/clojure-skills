@@ -109,6 +109,13 @@
        (map #(str "    | " %))
        (str/join "\n")))
 
+(defn- exit-usage!
+  "A bad invocation: report it on stderr and exit 2."
+  [message]
+  (binding [*out* *err*]
+    (println "bench:doctor:" message))
+  (System/exit 2))
+
 (defn -main
   [& args]
   (u/require-timeout!)
@@ -121,22 +128,16 @@
                  (println "bench:doctor:" (.getMessage e)))
                (System/exit 2)))
         root (u/repo-root)
-        agent (or (get opts "--agent") "pi")
+        agent (get opts "--agent" "pi")
         model (get opts "--model")
-        skill (or (get opts "--skill") "clojure-versions")
+        skill (get opts "--skill" "clojure-versions")
         adapter (fs/path (u/agents-dir root) agent)]
     (when (str/blank? model)
-      (binding [*out* *err*]
-        (println "bench:doctor: --model is required"))
-      (System/exit 2))
+      (exit-usage! "--model is required"))
     (when-not (fs/exists? adapter)
-      (binding [*out* *err*]
-        (println "bench:doctor: unknown agent" (pr-str agent) "- no adapter at" (str adapter)))
-      (System/exit 2))
+      (exit-usage! (str "unknown agent " (pr-str agent) " - no adapter at " adapter)))
     (when-not (fs/exists? (u/skill-dir root skill))
-      (binding [*out* *err*]
-        (println "bench:doctor: no skill" (pr-str skill) "under .apm/skills/"))
-      (System/exit 2))
+      (exit-usage! (str "no skill " (pr-str skill) " under .apm/skills/")))
     (let [probe (fn [opts] (probe-session root agent model (assoc opts :agent-env agent-env)))
           version (let [r (u/run-cmd ["sh" (str adapter) "--version"] {})]
                     (when (zero? (:exit r)) (str/trim (:out r))))

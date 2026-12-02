@@ -498,7 +498,7 @@
         merge? (contains? flags "--merge")
         concurrency (or concurrency 1)
         root (u/repo-root)
-        agent (or (get opts "--agent") "pi")
+        agent (get opts "--agent" "pi")
         model (get opts "--model")
         label (get opts "--label")
         out (get opts "--out")
@@ -511,30 +511,24 @@
                             temperature (assoc :temperature temperature)) cases)
         entries (matrix-entries cases version-set cond-set)]
     (when-some [problem (overrides-error runs temperature)]
-      (binding [*out* *err*]
-        (println "bench:run:" problem))
-      (System/exit 2))
+      (exit-usage! problem))
     (when-some [problem (concurrency-error concurrency)]
-      (binding [*out* *err*]
-        (println "bench:run:" problem))
-      (System/exit 2))
+      (exit-usage! problem))
     (when-some [problem (merge-error merge? out)]
-      (binding [*out* *err*]
-        (println "bench:run:" problem))
-      (System/exit 2))
-    (if (empty? cases)
-      (do (println "bench:run: no scenarios under" (str (u/scenarios-dir root))) (System/exit 1))
-      (println "bench:run:" (count entries) "runs across" (count cases) "case(s),"
-               "concurrency" concurrency))
+      (exit-usage! problem))
+    (when (empty? cases)
+      (println "bench:run: no scenarios under" (str (u/scenarios-dir root)))
+      (System/exit 1))
+    (println "bench:run:" (count entries) "runs across" (count cases) "case(s),"
+             "concurrency" concurrency)
     (doseq [{:keys [case version condition run]} entries]
       (printf "  %-38s %-16s %-8s run %-2d %s\n"
               (str (:skill case) "/" (:name case))
               (or version "default") (:name condition) run
               (case*/mode-of case)))
     (when (empty? entries)
-      (binding [*out* *err*]
-        (println "bench:run: no run matches the filters; check --skill, --case, --versions and --conditions"))
-      (System/exit 2))
+      (exit-usage! (str "no run matches the filters; "
+                        "check --skill, --case, --versions and --conditions")))
     (let [serial (reduce + (map #(-> % :case :timeout) entries))]
       (println "estimate: at most" serial "seconds serial;"
                (long (Math/ceil (/ (double serial) concurrency)))
@@ -563,14 +557,10 @@
       (when dry-run (System/exit 0))
       (u/require-timeout!)
       (when (str/blank? model)
-        (binding [*out* *err*]
-          (println "bench:run: --model is required (the adapter-specific model string)"))
-        (System/exit 2))
+        (exit-usage! "--model is required (the adapter-specific model string)"))
       (let [adapter (fs/path (u/agents-dir root) agent)]
         (when-not (fs/exists? adapter)
-          (binding [*out* *err*]
-            (println "bench:run: unknown agent" (pr-str agent) "- no adapter at" (str adapter)))
-          (System/exit 2)))
+          (exit-usage! (str "unknown agent " (pr-str agent) " - no adapter at " adapter))))
       (let [tmp (u/temp-dir "bench-run.")
             state (atom {:hashes {}})
             head (git-commit root)
