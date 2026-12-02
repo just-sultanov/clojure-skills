@@ -1516,13 +1516,9 @@ pre.diff .meta { color: var(--soft); }
          {:data-total (count skill-runs)}
          "Showing all " (plural (count skill-runs) "run")]
         [:button.filter-reset "Reset filters"]))
-     [:div.nav-foot
-      (str/join " · " (map model-name models))
-      [:br]
-      (agent-label site)
-      [:br]
-      (when (:combined-dir site)
-        (a site (fs/path (:combined-dir site) "index.html") "Combined"))]]))
+     (when (:combined-dir site)
+       [:div.nav-foot
+        (a site (fs/path (:combined-dir site) "index.html") "Combined")])]))
 
 (defn- footer [site]
   (let [models (:models site)
