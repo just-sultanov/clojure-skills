@@ -70,8 +70,9 @@ install it by tag. Keep these rules:
   skill change.
 - Releasing is `mise run release <version>`: it sets `version:` in
   `apm.yml`, updates the README install lines, regenerates the lockfile,
-  commits the release files, and tags `v<version>` on the same commit. It
-  refuses to run until `CHANGELOG.md` has a section for that version. Push with
+  runs the checks and the bench replay, commits the release files, and tags
+  `v<version>` on the same commit. It refuses to run until `CHANGELOG.md` has a
+  section for that version. Push with
   `mise run publish`. Never move a published tag.
 - **The tag sits on the release commit.** Commit every change of the phase
   first; `mise run release` then writes the `release: v<version>` commit and
@@ -257,7 +258,8 @@ Current adaptations:
 - `mise run bench:check` passes when a skill, a scenario, or the Coverage table
   changed; `mise run bench:test` passes when the harness, a scenario, or a
   canned run changed. Neither runs in `mise run check`, so the pre-commit hook
-  does not cover them; both are in the CI `bench` job.
+  does not cover them; both are in the CI `bench` job, and the release task
+  runs `bench:test` before it tags.
 
 The [hk](https://github.com/jdx/hk) pre-commit hook (see [hk.pkl](hk.pkl)) runs
 `mise run check` automatically before each commit; install it with

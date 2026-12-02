@@ -36,6 +36,10 @@ jobs:
           git fetch --no-tags origin main
           git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD
       - run: mise run check
+      # The bench job runs on every push; repeat the replay here so a tag
+      # cannot publish a report that no longer matches its canned golden.
+      - name: Replay the canned bench runs
+        run: mise run bench:test
       - name: Check that the tree is clean
         run: test -z "$(git status --porcelain)"
       - name: Check that the tag matches the manifest version

@@ -33,6 +33,9 @@ sed -i.bak "s/^(def VERSION \".*\")$/(def VERSION \"${version}\")/" \
   .apm/skills/clojure-editing/scripts/form.clj && rm .apm/skills/clojure-editing/scripts/form.clj.bak
 
 mise run check
+# The bench golden is not part of check; a release must not tag a tree whose
+# canned report no longer matches.
+mise run bench:test
 
 git add apm.yml apm.lock.yaml README.md CHANGELOG.md .apm/skills/clojure-editing/scripts/form.clj
 if git diff --cached --quiet; then
