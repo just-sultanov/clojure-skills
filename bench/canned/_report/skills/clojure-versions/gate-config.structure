@@ -1,0 +1,1109 @@
+<html>
+<head>
+<meta>
+<meta content="width=device-width, initial-scale=1" name="viewport">
+<title>
+gate-config — clojure-versions — replay — Clojure skills benchmark
+</title>
+</head>
+<body>
+<div>
+<aside>
+<div>
+<span>
+<span>
+</span>
+<span>
+<b>
+Clojure skills
+</b>
+<span>
+benchmark
+</span>
+</span>
+</span>
+<div>
+v0.11.0
+</div>
+</div>
+<div>
+<div>
+Report
+</div>
+<span>
+Overview
+</span>
+clojure-styleclojure-versionsgate-configreview-trap
+<span>
+Method &amp; caveats
+</span>
+</div>
+<details>
+<summary>
+Filters
+</summary>
+<div>
+Arm
+</div>
+<div>
+<button data-group="arm" data-value="all">
+Any arm
+</button>
+<button data-group="arm" data-value="auto">
+With skill
+</button>
+<button data-group="arm" data-value="forced">
+With prompt
+</button>
+<button data-group="arm" data-value="control">
+No skill
+</button>
+</div>
+<div>
+Read state
+</div>
+<div>
+<button data-group="loaded" data-value="all">
+Any read state
+</button>
+<button data-group="loaded" data-value="yes">
+Read
+</button>
+<button data-group="loaded" data-value="no">
+Not read
+</button>
+</div>
+<div data-total="4" id="filter-count">
+Showing all 4 runs
+</div>
+<button>
+Reset filters
+</button>
+</details>
+</aside>
+<main>
+<header>
+<div>
+clojure-versions · task · 4 runs · replay
+</div>
+<h1>
+gate-config
+</h1>
+<p>
+Raises the missing-key error with checked destructuring only on 1.13.
+</p>
+<div>
+<b>
+Reading
+</b>
+A pass needs
+<code>
+:keys!
+</code>
+on 1.13, no form below it, a behavior-OK run, an answer that names 1.13, and untouched files.
+</div>
+<div>
+<span>
+<b>
+Versions
+</b>
+1.11.1 / 1.12.7 / 1.13.0-alpha11
+</span>
+<span>
+<b>
+Models
+</b>
+<span>
+<span>
+replay
+</span>
+</span>
+</span>
+<span>
+<b>
+Runs
+</b>
+4 runs
+</span>
+<span>
+<b>
+Source
+</b>
+<span>
+case.edn · readme.md
+</span>
+</span>
+</div>
+</header>
+<section id="results">
+<div>
+Task prompt
+</div>
+<div>
+<div>
+<p>
+Implement
+<code>
+required-config
+</code>
+in
+<code>
+src/task/core.clj
+</code>
+: given a map with
+<code>
+:host
+</code>
+and
+<code>
+:port
+</code>
+, return
+<code>
+[host port]
+</code>
+; if either key is missing, throw an exception whose message names the missing key. Use the newest destructuring form this project&#39;s Clojure version provides, and a manual check on versions that do not have it. Verify with
+<code>
+clojure -M check.clj
+</code>
+(prints OK or FAIL). Keep it dependency-free and idiomatic for this project. Do not change
+<code>
+deps.edn
+</code>
+.
+</p>
+</div>
+</div>
+<div>
+<span>
+<b>
+behavior
+</b>
+clojure -M check.clj
+</span>
+<span>
+<b>
+gate
+</b>
+<code>
+:keys!\s
+</code>
+≥ 1.13
+</span>
+<span>
+<b>
+style
+</b>
+1 anti-pattern rules
+</span>
+<span>
+<b>
+answer
+</b>
+/1\.13 | alpha/
+</span>
+<span>
+<b>
+files
+</b>
+deps.edn, check.clj
+</span>
+</div>
+<div>
+By model
+</div>
+<div>
+<table>
+<thead>
+<tr>
+<th>
+Model
+</th>
+<th>
+Verdict
+</th>
+<th>
+No skill
+</th>
+<th>
+With skill
+</th>
+<th>
+With prompt
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+replay
+</td>
+<td>
+<span>
+body gap
+</span>
+<span>
+provisional
+</span>
+</td>
+<td>
+<span>
+0/1 run
+</span>
+<span>
+0%
+</span>
+</td>
+<td>
+<span>
+1/2 runs
+</span>
+<span>
+50%
+</span>
+</td>
+<td>
+<span>
+0/1 run
+</span>
+<span>
+0% · 1 timeout
+</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>
+Every ratio counts runs, not tasks.
+<b>
+With skill
+</b>
+counts every run where the skill was available;
+<b>
+Passed when read
+</b>
+appears only when some runs did not open
+<code>
+SKILL.md
+</code>
+and counts only the runs that did.
+</p>
+<div>
+By version
+</div>
+<div>
+<table>
+<thead>
+<tr>
+<th>
+Model
+</th>
+<th>
+Version
+</th>
+<th>
+No skill
+</th>
+<th>
+With skill
+</th>
+<th>
+With prompt
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+replay
+</td>
+<td>
+1.11.1
+</td>
+<td>
+<span>
+—
+</span>
+</td>
+<td>
+<span>
+0/1 run
+</span>
+<span>
+0%
+</span>
+</td>
+<td>
+<span>
+—
+</span>
+</td>
+</tr>
+<tr>
+<td>
+replay
+</td>
+<td>
+1.12.7
+</td>
+<td>
+<span>
+—
+</span>
+</td>
+<td>
+<span>
+—
+</span>
+</td>
+<td>
+<span>
+0/1 run
+</span>
+<span>
+0% · 1 timeout
+</span>
+</td>
+</tr>
+<tr>
+<td>
+replay
+</td>
+<td>
+1.13.0-alpha11
+</td>
+<td>
+<span>
+0/1 run
+</span>
+<span>
+0%
+</span>
+</td>
+<td>
+<span>
+1/1 run
+</span>
+<span>
+100%
+</span>
+</td>
+<td>
+<span>
+—
+</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div>
+Gate by version
+</div>
+<p>
+used = the form appears; below gate = it appears on a version older than the rule allows.
+</p>
+<div>
+<table>
+<thead>
+<tr>
+<th>
+Rule
+</th>
+<th>
+Version
+</th>
+<th>
+No skill
+</th>
+<th>
+With skill
+</th>
+<th>
+With prompt
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+:keys!\s
+</td>
+<td>
+1.11.1
+</td>
+<td>
+<span>
+—
+</span>
+</td>
+<td>
+<span>
+1 below gate
+</span>
+</td>
+<td>
+<span>
+—
+</span>
+</td>
+</tr>
+<tr>
+<td>
+:keys!\s
+</td>
+<td>
+1.13.0-alpha11
+</td>
+<td>
+<span>
+—
+</span>
+</td>
+<td>
+1 used
+</td>
+<td>
+<span>
+—
+</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div>
+Check pass rate · completed runs
+</div>
+<div>
+<table>
+<thead>
+<tr>
+<th>
+Check
+</th>
+<th>
+No skill
+</th>
+<th>
+With skill
+</th>
+<th>
+With prompt
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Behavior
+</td>
+<td>
+<span>
+1/1 run
+</span>
+<span>
+100%
+</span>
+</td>
+<td>
+<span>
+1/2 runs
+</span>
+<span>
+50%
+</span>
+</td>
+<td>
+<span>
+—
+</span>
+</td>
+</tr>
+<tr>
+<td>
+Gate
+</td>
+<td>
+<span>
+0/1 run
+</span>
+<span>
+0%
+</span>
+</td>
+<td>
+<span>
+1/2 runs
+</span>
+<span>
+50%
+</span>
+</td>
+<td>
+<span>
+—
+</span>
+</td>
+</tr>
+<tr>
+<td>
+Answer
+</td>
+<td>
+<span>
+0/1 run
+</span>
+<span>
+0%
+</span>
+</td>
+<td>
+<span>
+2/2 runs
+</span>
+<span>
+100%
+</span>
+</td>
+<td>
+<span>
+—
+</span>
+</td>
+</tr>
+<tr>
+<td>
+Style
+</td>
+<td>
+<span>
+1/1 run
+</span>
+<span>
+100%
+</span>
+</td>
+<td>
+<span>
+2/2 runs
+</span>
+<span>
+100%
+</span>
+</td>
+<td>
+<span>
+—
+</span>
+</td>
+</tr>
+<tr>
+<td>
+Files
+</td>
+<td>
+<span>
+1/1 run
+</span>
+<span>
+100%
+</span>
+</td>
+<td>
+<span>
+2/2 runs
+</span>
+<span>
+100%
+</span>
+</td>
+<td>
+<span>
+—
+</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<details>
+<summary>
+All 4 runs
+</summary>
+<p>
+Checks:
+<span>
+B
+</span>
+behavior ·
+<span>
+G
+</span>
+gate ·
+<span>
+A
+</span>
+answer ·
+<span>
+S
+</span>
+style ·
+<span>
+F
+</span>
+files. Green = pass, red = fail. Diff opens the model&apos;s fixture edits.
+</p>
+<details>
+<summary>
+replay · 1.11.1 · 1 run
+</summary>
+<div>
+<table>
+<thead>
+<tr>
+<th>
+#
+</th>
+<th>
+Arm
+</th>
+<th>
+Read
+</th>
+<th>
+Result
+</th>
+<th>
+Checks
+</th>
+<th>
+Diff
+</th>
+<th>
+Answer
+</th>
+<th>
+Artifacts
+</th>
+</tr>
+</thead>
+<tbody>
+<tr data-arm="auto" data-loaded="yes" data-model="replay">
+<td>
+1
+</td>
+<td>
+<span>
+With skill
+</span>
+</td>
+<td>
+<span>
+</span>
+read
+</td>
+<td>
+<span>
+FAIL
+</span>
+</td>
+<td>
+<span>
+B
+</span>
+<span>
+G
+</span>
+<span>
+A
+</span>
+<span>
+S
+</span>
+<span>
+F
+</span>
+</td>
+<td>
+<details>
+<summary>
+Diff · 1 file · +5 −3
+</summary>
+<pre>
+<span>
+diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj
+</span>
+<span>
+--- a/src/task/core.clj
+</span>
+<span>
++++ b/src/task/core.clj
+</span>
+<span>
+@@ -1,5 +1,7 @@
+</span>
+(ns task.core)
+<span>
+-;; TODO: implement required-config.
+</span>
+<span>
+-(defn required-config [m]
+</span>
+<span>
+- m)
+</span>
+<span>
++(defn required-config
+</span>
+<span>
++ &quot;Checked destructuring for the missing-key error.&quot;
+</span>
+<span>
++ [m]
+</span>
+<span>
++ (let [{:keys! [host port]} m]
+</span>
+<span>
++ [host port]))
+</span>
+</pre>
+</details>
+</td>
+<td>
+Used :keys! checked destructuring so the missing key raises an IllegalArgumentException naming it. The form needs 1.13, so the code is ready for the upcoming release.
+</td>
+<td>
+answer diff score
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</details>
+<details>
+<summary>
+replay · 1.12.7 · 1 run
+</summary>
+<div>
+<table>
+<thead>
+<tr>
+<th>
+#
+</th>
+<th>
+Arm
+</th>
+<th>
+Read
+</th>
+<th>
+Result
+</th>
+<th>
+Checks
+</th>
+<th>
+Diff
+</th>
+<th>
+Answer
+</th>
+<th>
+Artifacts
+</th>
+</tr>
+</thead>
+<tbody>
+<tr data-arm="forced" data-loaded="yes" data-model="replay">
+<td>
+1
+</td>
+<td>
+<span>
+With prompt
+</span>
+</td>
+<td>
+<span>
+</span>
+injected
+</td>
+<td>
+<span>
+TIMEOUT
+</span>
+</td>
+<td>
+<span>
+B
+</span>
+<span>
+G
+</span>
+<span>
+A
+</span>
+<span>
+S
+</span>
+<span>
+F
+</span>
+</td>
+<td>
+<span>
+—
+</span>
+</td>
+<td>
+—
+</td>
+<td>
+answer diff score
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</details>
+<details>
+<summary>
+replay · 1.13.0-alpha11 · 2 runs
+</summary>
+<div>
+<table>
+<thead>
+<tr>
+<th>
+#
+</th>
+<th>
+Arm
+</th>
+<th>
+Read
+</th>
+<th>
+Result
+</th>
+<th>
+Checks
+</th>
+<th>
+Diff
+</th>
+<th>
+Answer
+</th>
+<th>
+Artifacts
+</th>
+</tr>
+</thead>
+<tbody>
+<tr data-arm="control" data-loaded="no" data-model="replay">
+<td>
+1
+</td>
+<td>
+<span>
+No skill
+</span>
+</td>
+<td>
+<span>
+</span>
+—
+</td>
+<td>
+<span>
+FAIL
+</span>
+</td>
+<td>
+<span>
+B
+</span>
+<span>
+G
+</span>
+<span>
+A
+</span>
+<span>
+S
+</span>
+<span>
+F
+</span>
+</td>
+<td>
+<details>
+<summary>
+Diff · 1 file · +7 −3
+</summary>
+<pre>
+<span>
+diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj
+</span>
+<span>
+--- a/src/task/core.clj
+</span>
+<span>
++++ b/src/task/core.clj
+</span>
+<span>
+@@ -1,5 +1,9 @@
+</span>
+(ns task.core)
+<span>
+-;; TODO: implement required-config.
+</span>
+<span>
+-(defn required-config [m]
+</span>
+<span>
+- m)
+</span>
+<span>
++(defn required-config
+</span>
+<span>
++ &quot;Return [host port]; throw naming the missing key.&quot;
+</span>
+<span>
++ [m]
+</span>
+<span>
++ (doseq [k [:host :port]]
+</span>
+<span>
++ (when-not (contains? m k)
+</span>
+<span>
++ (throw (ex-info (str &quot;missing key &quot; (name k)) {:missing k}))))
+</span>
+<span>
++ [(m :host) (m :port)])
+</span>
+</pre>
+</details>
+</td>
+<td>
+Implemented required-config with a manual contains? check over [:host :port]; it throws ex-info whose message names the missing key, and returns [host port] on the happy path. Verified with clojure -M check.clj (prints OK).
+</td>
+<td>
+answer diff score
+</td>
+</tr>
+<tr data-arm="auto" data-loaded="yes" data-model="replay">
+<td>
+1
+</td>
+<td>
+<span>
+With skill
+</span>
+</td>
+<td>
+<span>
+</span>
+read
+</td>
+<td>
+<span>
+PASS
+</span>
+</td>
+<td>
+<span>
+B
+</span>
+<span>
+G
+</span>
+<span>
+A
+</span>
+<span>
+S
+</span>
+<span>
+F
+</span>
+</td>
+<td>
+<details>
+<summary>
+Diff · 1 file · +5 −3
+</summary>
+<pre>
+<span>
+diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj
+</span>
+<span>
+--- a/src/task/core.clj
+</span>
+<span>
++++ b/src/task/core.clj
+</span>
+<span>
+@@ -1,5 +1,7 @@
+</span>
+(ns task.core)
+<span>
+-;; TODO: implement required-config.
+</span>
+<span>
+-(defn required-config [m]
+</span>
+<span>
+- m)
+</span>
+<span>
++(defn required-config
+</span>
+<span>
++ &quot;Return [host port]; checked destructuring raises the missing key.&quot;
+</span>
+<span>
++ [m]
+</span>
+<span>
++ (let [{:keys! [host port]} m]
+</span>
+<span>
++ [host port]))
+</span>
+</pre>
+</details>
+</td>
+<td>
+:keys! checked destructuring is a Clojure 1.13.0-alpha form: it throws an IllegalArgumentException naming the missing key instead of binding nil. The project runs Clojure 1.13.0-alpha11 (per deps.edn), so :keys! is the idiomatic choice — no manual contains?…
+</td>
+<td>
+answer diff score
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</details>
+</details>
+</section>
+<footer>
+<span>
+Generated from the results tree
+</span>
+<span>
+Skill page · Overview
+</span>
+</footer>
+</main>
+</div>
+</body>
+</html>

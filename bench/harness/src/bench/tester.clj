@@ -71,7 +71,8 @@
     (= expected produced)))
 
 (defn- report-files
-  "The files a report root owns: index.md, index.html, and its skill pages."
+  "The files a report root owns: index.md, index.html, skill pages, and task
+  pages under skills/<skill>/."
   [dir]
   (let [dir (fs/path dir)
         index (fs/path dir "index.md")
@@ -80,8 +81,10 @@
     (->> (concat (when (fs/exists? index) ["index.md"])
                  (when (fs/exists? html) ["index.html"])
                  (when (fs/exists? skills)
-                   (for [f (fs/glob (str skills) "*.html")]
-                     (str "skills/" (fs/file-name f)))))
+                   (for [f (concat (fs/glob (str skills) "*.html")
+                                   (fs/glob (str skills) "**/*.html"))]
+                     (str (fs/relativize dir f)))))
+         distinct
          sort
          vec)))
 

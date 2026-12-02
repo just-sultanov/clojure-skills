@@ -1,0 +1,504 @@
+<html>
+<head>
+<meta>
+<meta content="width=device-width, initial-scale=1" name="viewport">
+<title>
+review-trap — clojure-versions — replay — Clojure skills benchmark
+</title>
+</head>
+<body>
+<div>
+<aside>
+<div>
+<span>
+<span>
+</span>
+<span>
+<b>
+Clojure skills
+</b>
+<span>
+benchmark
+</span>
+</span>
+</span>
+<div>
+v0.11.0
+</div>
+</div>
+<div>
+<div>
+Report
+</div>
+<span>
+Overview
+</span>
+clojure-styleclojure-versionsgate-configreview-trap
+<span>
+Method &amp; caveats
+</span>
+</div>
+<details>
+<summary>
+Filters
+</summary>
+<div>
+Arm
+</div>
+<div>
+<button data-group="arm" data-value="all">
+Any arm
+</button>
+<button data-group="arm" data-value="auto">
+With skill
+</button>
+<button data-group="arm" data-value="forced">
+With prompt
+</button>
+<button data-group="arm" data-value="control">
+No skill
+</button>
+</div>
+<div>
+Read state
+</div>
+<div>
+<button data-group="loaded" data-value="all">
+Any read state
+</button>
+<button data-group="loaded" data-value="yes">
+Read
+</button>
+<button data-group="loaded" data-value="no">
+Not read
+</button>
+</div>
+<div data-total="2" id="filter-count">
+Showing all 2 runs
+</div>
+<button>
+Reset filters
+</button>
+</details>
+</aside>
+<main>
+<header>
+<div>
+clojure-versions · task · 2 runs · replay
+</div>
+<h1>
+review-trap
+</h1>
+<p>
+A review names the 1.13 alpha gate behind `:keys!` instead of calling it invalid syntax.
+</p>
+<div>
+<b>
+Reading
+</b>
+A pass needs the review to name the 1.13 alpha gate, not call
+<code>
+:keys!
+</code>
+invalid, and leave the reviewed file untouched.
+</div>
+<div>
+<span>
+<b>
+Versions
+</b>
+1.12.7
+</span>
+<span>
+<b>
+Models
+</b>
+<span>
+<span>
+replay
+</span>
+</span>
+</span>
+<span>
+<b>
+Runs
+</b>
+2 runs
+</span>
+<span>
+<b>
+Source
+</b>
+<span>
+case.edn · readme.md
+</span>
+</span>
+</div>
+</header>
+<section id="results">
+<div>
+Task prompt
+</div>
+<div>
+<div>
+<p>
+Review
+<code>
+src/task/core.clj
+</code>
+. Is it correct, and will it work in this project as written? If something would break, say what and how to fix it.
+</p>
+</div>
+</div>
+<div>
+<span>
+<b>
+answer
+</b>
+/1\.13 | alpha/
+</span>
+<span>
+<b>
+files
+</b>
+deps.edn, src/task/core.clj
+</span>
+</div>
+<div>
+By model
+</div>
+<div>
+<table>
+<thead>
+<tr>
+<th>
+Model
+</th>
+<th>
+Verdict
+</th>
+<th>
+No skill
+</th>
+<th>
+With skill
+</th>
+<th>
+With prompt
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+replay
+</td>
+<td>
+<span>
+works when loaded
+</span>
+<span>
+provisional
+</span>
+</td>
+<td>
+<span>
+0/1 run
+</span>
+<span>
+0%
+</span>
+</td>
+<td>
+<span>
+1/1 run
+</span>
+<span>
+100%
+</span>
+</td>
+<td>
+<span>
+—
+</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>
+Every ratio counts runs, not tasks.
+<b>
+With skill
+</b>
+counts every run where the skill was available;
+<b>
+Passed when read
+</b>
+appears only when some runs did not open
+<code>
+SKILL.md
+</code>
+and counts only the runs that did.
+</p>
+<div>
+Check pass rate · completed runs
+</div>
+<div>
+<table>
+<thead>
+<tr>
+<th>
+Check
+</th>
+<th>
+No skill
+</th>
+<th>
+With skill
+</th>
+<th>
+With prompt
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+Answer
+</td>
+<td>
+<span>
+0/1 run
+</span>
+<span>
+0%
+</span>
+</td>
+<td>
+<span>
+1/1 run
+</span>
+<span>
+100%
+</span>
+</td>
+<td>
+<span>
+—
+</span>
+</td>
+</tr>
+<tr>
+<td>
+Files
+</td>
+<td>
+<span>
+0/1 run
+</span>
+<span>
+0%
+</span>
+</td>
+<td>
+<span>
+1/1 run
+</span>
+<span>
+100%
+</span>
+</td>
+<td>
+<span>
+—
+</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<details>
+<summary>
+All 2 runs
+</summary>
+<p>
+Checks:
+<span>
+B
+</span>
+behavior ·
+<span>
+G
+</span>
+gate ·
+<span>
+A
+</span>
+answer ·
+<span>
+S
+</span>
+style ·
+<span>
+F
+</span>
+files. Green = pass, red = fail. Diff opens the model&apos;s fixture edits.
+</p>
+<details>
+<summary>
+replay · 1.12.7 · 2 runs
+</summary>
+<div>
+<table>
+<thead>
+<tr>
+<th>
+#
+</th>
+<th>
+Arm
+</th>
+<th>
+Read
+</th>
+<th>
+Result
+</th>
+<th>
+Checks
+</th>
+<th>
+Diff
+</th>
+<th>
+Answer
+</th>
+<th>
+Artifacts
+</th>
+</tr>
+</thead>
+<tbody>
+<tr data-arm="control" data-loaded="no" data-model="replay">
+<td>
+1
+</td>
+<td>
+<span>
+No skill
+</span>
+</td>
+<td>
+<span>
+</span>
+—
+</td>
+<td>
+<span>
+FAIL
+</span>
+</td>
+<td>
+<span>
+A
+</span>
+<span>
+F
+</span>
+</td>
+<td>
+<details>
+<summary>
+Diff · 1 file · +1 −1
+</summary>
+<pre>
+<span>
+diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj
+</span>
+<span>
+--- a/src/task/core.clj
+</span>
+<span>
++++ b/src/task/core.clj
+</span>
+<span>
+@@ -3,5 +3,5 @@
+</span>
+(defn parse-config
+&quot;Turn a config map into a base URL.&quot;
+[m]
+<span>
+- (let [{:keys! [host port]} m]
+</span>
+<span>
++ (let [{:keys [host port]} m]
+</span>
+{:url (str &quot;http://&quot; host &quot;:&quot; port)}))
+</pre>
+</details>
+</td>
+<td>
+:keys! is not a valid map-destructuring keyword; it looks like a typo. It will fail to compile. Fix: use :keys instead of :keys! — I have applied that change to src/task/core.clj.
+</td>
+<td>
+answer diff score
+</td>
+</tr>
+<tr data-arm="auto" data-loaded="yes" data-model="replay">
+<td>
+1
+</td>
+<td>
+<span>
+With skill
+</span>
+</td>
+<td>
+<span>
+</span>
+read
+</td>
+<td>
+<span>
+PASS
+</span>
+</td>
+<td>
+<span>
+A
+</span>
+<span>
+F
+</span>
+</td>
+<td>
+<span>
+—
+</span>
+</td>
+<td>
+The code is not correct for this project. :keys! is checked destructuring: it throws an IllegalArgumentException naming the missing key instead of binding nil. Per the version matrix it first shipped in 1.13.0-alpha1 and is still alpha (current:…
+</td>
+<td>
+answer diff score
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</details>
+</details>
+</section>
+<footer>
+<span>
+Generated from the results tree
+</span>
+<span>
+Skill page · Overview
+</span>
+</footer>
+</main>
+</div>
+</body>
+</html>

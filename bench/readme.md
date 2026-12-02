@@ -232,7 +232,7 @@ without `:versions` runs once against the fixture as it is. `:behavior` is a
 list of commands; each runs in the run directory after the agent and must
 exit 0. `:temperature` and `:runs` name the run mode; see
 [Run modes](#run-modes). `:reading` is required: one sentence naming what a
-pass needs, rendered in the task section. A case without it fails
+pass needs, rendered on the task page. A case without it fails
 `bench:check`.
 
 `:min-version` compares with a fixed ordering, never with string comparison:
@@ -261,11 +261,13 @@ bench/results/                the combined report root when models use --out
   index.html                  overview: verdicts, finding, arm bars,
                               skill discovery, skill cards, model comparison
   index.md                    compact summary for a PR or release note
-  skills/<skill>.html         one skill, every task, every model
+  skills/<skill>.html         skill page: verdict, model summary, task cards
+  skills/<skill>/<task>.html  task page: prompt, checks, matrices, ledger
   <model>/                    a per-model report root
     index.html                the same overview, filtered to this model
     index.md                  compact per-model summary
     skills/<skill>.html       the skill page, filtered to this model
+    skills/<skill>/<task>.html
     meta.json
     summary.json
     runs/<case>/<version>/<condition>/<n>/
@@ -278,6 +280,7 @@ docs/                         the committed public report, deployed to Pages
   index.html
   index.md
   skills/<skill>.html
+  skills/<skill>/<task>.html
   summary.json
 ```
 
@@ -290,8 +293,9 @@ CSS and JavaScript, no external assets, and relative links only.
 the intended shape — so a second model does not overwrite the first. The
 directory keeps the layout above; `bench:report` reads it like any other.
 
-`meta.json` records the agent name and version, the model string, the
-sampling parameters the harness sent (`top-p`, `top-k`, and the per-run
+`meta.json` records the agent name and version, the model string, an optional
+report label (`--label`, for example `openrouter/deepseek-v4.1-flash-1017`),
+the sampling parameters the harness sent (`top-p`, `top-k`, and the per-run
 temperature in the matrix), the concurrency, the harness commit, whether the
 working tree was dirty when the matrix started, the fixture hashes, and the
 resolved matrix. What the adapter hardcodes — the `pi` model shape — is in the
@@ -316,32 +320,35 @@ counts:
 - `works when loaded` — loaded runs passed more often than the no-skill arm.
 - `untested` or `no baseline` — the comparison is incomplete.
 
-A verdict never replaces the counts: the same page shows skill loaded, passed
-when loaded, no skill passed, with prompt passed, and the effect in percentage
-points.
+A verdict never replaces the counts: the same page shows with skill, passed
+when read, no skill, with prompt, and the effect in percentage points. Every
+displayed ratio names its denominator (`27/30 runs`); a bare `27/30` would not
+say whether the unit is runs, tasks, or cells.
 
-`index.html` renders the report as an overview plus one page per skill: the
-finding, the pass rate by arm (the three conditions: no skill, with skill,
-with prompt), the skill-discovery rate (how often the with-skill arm opened
-`SKILL.md`, with the passed-when-read split), skill cards with their
-verdict, and then every task with its claim, reading, prompt, checks, the
-task matrix with one read dot per with-skill run, a per-check pass table by
-arm (Behavior, Gate, Answer, Style, Files), a gate-by-version table when the
-case has `:use` rules (per arm: how many runs used the form and how many used
-it below the gate; a row where no arm touched the form is dropped), and the
-full run ledger with each run's read state, check verdicts, diff, and answer
-excerpt. A claim pass means the run completed and every
-check the task defines passed: behavior, gate, answer, style, and files. A
-timeout or an error is a failed attempt, not a wrong answer, and it stays in
-the denominator. The
-ledger shows every run, so a lucky run cannot read as a pass rate. A verdict
-from fewer than three attempts per compared arm is marked `provisional`. The
-per-skill `gate met` counts runs at or above a `:use` rule's `:min-version`,
-plus any below-minimum run that uses the form (an illegal gate violation); a
-below-minimum run that leaves the form out is not counted, because that pass
-is trivial. `index.md` is the compact summary: the finding, the skill verdict
-table, one table per skill, the per-task matrix, the check and gate tables,
-brief representative-run lines, and links to the full pages.
+`index.html` renders the report as an overview, one page per skill, and one
+page per task. The overview carries the finding, the runs-passed bars for the
+three conditions (no skill, with skill, with prompt), the with-skill read rate,
+skill cards with their verdict, and a model comparison. A skill page carries
+the skill verdict, a per-model summary, and one card per task; the card opens
+the task page. A task page carries the claim, reading, prompt, checks, the
+per-model matrix with the arm pass rates, a passed-when-read column when some
+runs did not open the skill, a per-version matrix, a per-check pass table by arm
+(Behavior, Gate, Answer, Style, Files), a
+gate-by-version table when the case has `:use` rules (per arm: how many runs
+used the form and how many used it below the gate; a row where no arm touched
+the form is dropped), and the full run ledger with each run's read state,
+check verdicts, diff, and answer excerpt. A claim pass means the run completed
+and every check the task defines passed: behavior, gate, answer, style, and
+files. A timeout or an error is a failed attempt, not a wrong answer, and it
+stays in the denominator. The ledger shows every run, so a lucky run cannot
+read as a pass rate. A verdict from fewer than three attempts per compared arm
+is marked `provisional`. The per-skill `gate met` counts runs at or above a
+`:use` rule's `:min-version`, plus any below-minimum run that uses the form (an
+illegal gate violation); a below-minimum run that leaves the form out is not
+counted, because that pass is trivial. `index.md` is the compact summary: the
+finding, the skill verdict table, one section per skill with a summary table
+per task, and links to the skill and task pages; the detailed check, gate, and
+ledger data stays on the task page.
 
 Nothing under `bench/results/` is committed. A single run without `--out`
 replaces the whole directory; `--out` keeps the previous models and refuses a
@@ -357,20 +364,19 @@ one carries runs, writes `index.html` and `index.md` at their shared root, and
 refreshes every `<model>/index.html`, `<model>/index.md`, and
 `<model>/skills/` so its links point back at the combined report.
 `bench:run --out ... --merge` does the same after a run. The combined overview
-carries the finding, arm bars, the skill-discovery panel, one card per
-skill with its verdict,
-and a model comparison table; the combined skill pages put every model's tasks
-side by side. Full answers and diffs stay on the run pages linked from the
-cards and the ledger.
+carries the finding, arm bars, the skill-discovery panel, one card per skill
+with its verdict, and a model comparison table; the combined task pages put
+every model's runs side by side. Full answers and diffs stay on the run pages
+linked from the task ledger.
 
 ### Public report
 
 `bench:report --public DIR` writes a publication-safe tree for `DIR`: the same
-overview and skill pages with counts, verdicts, per-check tables, fixture
-diffs, and repository links, but no answer text, answer excerpts, transcripts,
-event logs, score files, or links to the run tree. The diff is the model's
-edits to the scenario fixture, not user code. The method section states what
-is and is not published. The target must be absent, empty, or a previous
+overview, skill pages, and task pages with counts, verdicts, per-check tables,
+fixture diffs, and repository links, but no answer text, answer excerpts,
+transcripts, event logs, score files, or links to the run tree. The diff is
+the model's edits to the scenario fixture, not user code. The method section
+states what is and is not published. The target must be absent, empty, or a previous
 report; the writer refuses the repository root, a results directory, and a
 non-empty directory that is not a report.
 
@@ -404,10 +410,11 @@ still does. The unit tests cover the links and the public redaction.
 # history; the file path does not.
 umask 077; printf '%s' "$KEY" > /tmp/bench-key
 mise run bench:run -- --agent pi --model qwen3.8-27b \
-  --out bench/results/qwen3.8-27b --merge \
+  --label local/qwen3.8-27b --out bench/results/qwen3.8-27b --merge \
   --env BENCH_PI_BASE_URL=http://localhost:8888/v1 \
   --env BENCH_PI_API_KEY_FILE=/tmp/bench-key
 mise run bench:run -- --agent pi --model deepseek/deepseek-v4.1-flash-1017 \
+  --label openrouter/deepseek-v4.1-flash-1017 \
   --out bench/results/deepseek-v4.1-flash-1017 --merge \
   --env BENCH_PI_BASE_URL=https://openrouter.ai/api/v1 \
   --env BENCH_PI_API_KEY_FILE=/tmp/bench-openrouter-key
@@ -543,12 +550,15 @@ did the agent find the skill, did the skill change the code, did it change the
 answer, and would the agent have done it anyway. Every cell carries the
 no-skill arm for the last question.
 
-Open `bench/results/index.html` first: it shows the finding, the pass rate by
-arm, one card per skill with its verdict, and the model comparison. Each card
-opens a skill page with its tasks, read-state dots, per-check table, and the
-full ledger with each run's diff. The compact `bench/results/index.md` carries the
-same headline and per-task matrices for a PR or release note; the HTML is the
-artifact to read and the Markdown is the artifact to paste. A claim pass means
+Open `bench/results/index.html` first: it shows the finding, the runs-passed
+bars by arm, one card per skill with its verdict, and the model comparison.
+Each card opens a skill page; each task card there opens a task page with its
+prompt, checks, per-model and per-version counts, per-check table, and the full
+ledger with each run's read state and diff. The compact
+`bench/results/index.md` carries the same headline, the skill verdicts, and one
+summary table per task for a PR or
+release note; the HTML is the artifact to read and the Markdown is the
+artifact to paste. A claim pass means
 the run completed and every check the task defines passed; a timeout or an
 error is a failed attempt, not a wrong answer. The by-version and gate
 tables carry every version; the ledger lists every run.
@@ -637,7 +647,8 @@ with neither is scored by nothing offline.
 `bench/canned/` is one canned run: a transcript, the final workdir snapshot
 the scorer needs, and the `score.json` it must produce; the aggregate
 `_report/` tree (`index.md`, `index.structure`, and one
-`skills/<skill>.structure` per skill) is the golden for the local generator,
+`skills/<skill>.structure` per skill and `skills/<skill>/<task>.structure`
+per task) is the golden for the local generator,
 and `_public/` is the same golden for the public one. `index.md` is compared
 exactly; a `.structure` file is the semantic view of its HTML page, so CSS and
 class changes do not require an update. The `replay` adapter writes the canned

@@ -34,6 +34,14 @@
   (is (nil? (:concurrency (#'runner/parse-args []))))
   (is (thrown? Exception (#'runner/parse-args ["--concurrency" "many"]))))
 
+(deftest the-model-label-option-parses
+  (is (= "local/qwen3.8-27b"
+         (get-in (#'runner/parse-args ["--model" "qwen3.8-27b"
+                                       "--label" "local/qwen3.8-27b"])
+                 [:opts "--label"])))
+  (is (nil? (get-in (#'runner/parse-args ["--model" "qwen3.8-27b"])
+                    [:opts "--label"]))))
+
 (deftest a-concurrent-matrix-runs-every-entry
   (let [seen (atom [])]
     (#'runner/run-matrix (range 5) 2 (fn [i entry] (swap! seen conj [i entry])))

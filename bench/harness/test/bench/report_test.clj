@@ -59,31 +59,6 @@
    :checks (when (some? claim) [{:name :answer :ok claim}])
    :failed (if (false? claim) [:answer] [])})
 
-(deftest representatives-prefer-the-version-that-shows-both-read-states
-  (let [runs [(run "1.12" :control false 1 false false)
-              (run "1.12" :control false 2 true true)
-              (run "1.12" :auto true 2 true true)
-              (run "1.12" :auto false 1 false false)
-              (run "1.12" :auto false 3 true true)
-              (run "1.13" :forced true 1 true true)
-              (run "1.13" :auto true 1 true true)]
-        picks (model/representatives runs {:versions ["1.12" "1.13"]})]
-    (is (= {:run 2 :version "1.12"} (select-keys (:control picks) [:run :version])))
-    (is (= {:run 3 :version "1.12"} (select-keys (:auto-unloaded picks) [:run :version])))
-    (is (= {:run 2 :version "1.12"} (select-keys (:auto-loaded picks) [:run :version])))
-    (is (= {:run 1 :version "1.13"} (select-keys (:forced picks) [:run :version]))
-        "a missing forced run in the preferred version falls back")))
-
-(deftest the-forced-card-uses-the-newest-version
-  (let [runs [(run "1.12" :control false 1 true true)
-              (run "1.12" :auto true 1 true true)
-              (run "1.12" :auto false 1 true true)
-              (run "1.12" :forced true 1 true true)
-              (run "1.13" :forced true 1 true false)]
-        picks (model/representatives runs {:versions ["1.12" "1.13"]})]
-    (is (= {:run 1 :version "1.13"} (select-keys (:forced picks) [:run :version]))
-        "the newest form is the one the skill must gate")))
-
 (deftest skill-tags-name-the-verdict-and-the-trigger
   (let [auto-miss [(run "1.12" :auto false 1 true true)]
         body-miss [(run "1.12" :auto true 1 true false)
@@ -136,16 +111,6 @@
     (is (= 1 (get-in (first rows) [:control :unused])))
     (is (= 1 (get-in (second rows) [:auto :used])))
     (is (= 0 (get-in (second rows) [:auto :illegal])))))
-
-(deftest paired-cells-compare-loaded-with-control
-  (let [runs [(assoc (run "1.12" :auto true 1 true true) :model-slug "m" :case "c")
-              (assoc (run "1.12" :control false 1 true false) :model-slug "m" :case "c")
-              (assoc (run "1.13" :auto true 1 true false) :model-slug "m" :case "c")
-              (assoc (run "1.13" :control false 1 true false) :model-slug "m" :case "c")
-              (assoc (run "1.12" :auto true 1 true true) :model-slug "n" :case "c")]]
-    (is (= 2 (count (model/comparisons runs)))
-        "a cell needs both a loaded and a control run")
-    (is (= {:cells 2 :wins 1 :ties 1 :losses 0} (model/paired runs)))))
 
 (deftest check-stats-split-completed-runs-by-arm-and-loaded
   (let [runs [(assoc (run "1.13" :auto true 1 true true)
@@ -254,7 +219,7 @@
     (write-run! deepseek "gate" "clojure-versions" "skill" 1 "deepseek gate")
     results))
 
-(deftest the-writer-creates-index-and-skill-pages-with-correct-links
+(deftest the-writer-creates-index-skill-and-task-pages-with-correct-links
   (let [root (str (fs/create-temp-dir {:prefix "bench-report-links."}))
         cases (fixture! root)
         results (report-root! root)
@@ -263,19 +228,28 @@
         combined-index (report/write-combined! root [qwen deepseek] results cases)
         combined (slurp combined-index)
         skill (slurp (str (fs/path results "skills" "clojure-versions.html")))
+        task (slurp (str (fs/path results "skills" "clojure-versions" "gate.html")))
         model (slurp (str (fs/path qwen "index.html")))
-        model-skill (slurp (str (fs/path qwen "skills" "clojure-versions.html")))]
+        model-skill (slurp (str (fs/path qwen "skills" "clojure-versions.html")))
+        model-task (slurp (str (fs/path qwen "skills" "clojure-versions" "gate.html")))]
     (is (fs/exists? combined-index))
     (is (fs/exists? (fs/path results "index.md")))
+    (is (fs/exists? (fs/path results "skills" "clojure-versions" "gate.html")))
     (testing "combined overview"
       (is (str/includes? combined "href=\"skills/clojure-versions.html\""))
       (is (str/includes? combined "href=\"qwen/index.html\"")))
     (testing "combined skill page"
       (is (str/includes? skill "href=\"../index.html\""))
       (is (str/includes? skill "href=\"clojure-style.html\""))
-      (is (str/includes? skill "href=\"../qwen/runs/gate/1.13/skill/1/answer.md\""))
+      (is (str/includes? skill "href=\"clojure-versions/gate.html\""))
       (is (str/includes? skill "href=\"../../../.apm/skills/clojure-versions/SKILL.md\""))
-      (is (str/includes? skill "href=\"../../scenarios/clojure-versions/gate/case.edn\"")))
+      (is (not (str/includes? skill "runs/gate/1.13/skill/1/answer.md"))
+          "run artifacts live on the task page"))
+    (testing "combined task page"
+      (is (str/includes? task "href=\"../../index.html\""))
+      (is (str/includes? task "href=\"../clojure-versions.html\""))
+      (is (str/includes? task "href=\"../../qwen/runs/gate/1.13/skill/1/answer.md\""))
+      (is (str/includes? task "href=\"../../../scenarios/clojure-versions/gate/case.edn\"")))
     (testing "per-model overview"
       (is (str/includes? model "href=\"../index.html\""))
       (is (str/includes? model "href=\"skills/clojure-versions.html\""))
@@ -285,9 +259,15 @@
     (testing "per-model skill page"
       (is (str/includes? model-skill "href=\"../index.html\""))
       (is (str/includes? model-skill "href=\"../../index.html\""))
-      (is (str/includes? model-skill "href=\"../runs/gate/1.13/skill/1/answer.md\""))
+      (is (str/includes? model-skill "href=\"clojure-versions/gate.html\""))
       (is (str/includes? model-skill "href=\"../../../../.apm/skills/clojure-versions/SKILL.md\""))
-      (is (str/includes? model-skill "href=\"../../../scenarios/clojure-versions/gate/case.edn\"")))
+      (is (not (str/includes? model-skill "runs/gate/1.13/skill/1/answer.md"))))
+    (testing "per-model task page"
+      (is (str/includes? model-task "href=\"../../index.html\""))
+      (is (str/includes? model-task "href=\"../../../index.html\""))
+      (is (str/includes? model-task "href=\"../clojure-versions.html\""))
+      (is (str/includes? model-task "href=\"../../runs/gate/1.13/skill/1/answer.md\""))
+      (is (str/includes? model-task "href=\"../../../../scenarios/clojure-versions/gate/case.edn\"")))
     (testing "a model without a skill run gets no empty page or dead link"
       (is (not (fs/exists? (fs/path deepseek "skills" "clojure-style.html"))))
       (let [style (slurp (str (fs/path results "skills" "clojure-style.html")))]
@@ -302,7 +282,7 @@
                 "<script>alert(1)</script> \"quoted\" [x](javascript:alert(1))")
     (report/write-combined! root [(fs/path results "qwen") (fs/path results "deepseek")]
                             results cases)
-    (let [page (slurp (str (fs/path qwen "skills" "clojure-versions.html")))]
+    (let [page (slurp (str (fs/path qwen "skills" "clojure-versions" "gate.html")))]
       (is (str/includes? page "&lt;script"))
       (is (not (str/includes? page "<script>alert(1)</script>")))
       (is (str/includes? page "&quot;quoted&quot;"))
@@ -319,8 +299,8 @@
         results (report-root! root)
         qwen (fs/path results "qwen")]
     (report/write-combined! root [qwen (fs/path results "deepseek")] results cases)
-    (let [combined (slurp (str (fs/path results "skills" "clojure-versions.html")))
-          page (slurp (str (fs/path qwen "skills" "clojure-versions.html")))]
+    (let [combined (slurp (str (fs/path results "skills" "clojure-versions" "gate.html")))
+          page (slurp (str (fs/path qwen "skills" "clojure-versions" "gate.html")))]
       (is (str/includes? combined "data-model=\"qwen\"")
           "the combined page filters by the model directory")
       (is (str/includes? page "data-model=\"qwen3.8-27b\"")
@@ -336,7 +316,7 @@
         results (report-root! root)
         qwen (fs/path results "qwen")]
     (report/write! root qwen {:cases cases})
-    (let [page (slurp (str (fs/path qwen "skills" "clojure-versions.html")))]
+    (let [page (slurp (str (fs/path qwen "skills" "clojure-versions" "gate.html")))]
       (is (str/includes? page "data-model=\"qwen3.8-27b\""))
       (is (not (str/includes? page "data-model=\"qwen\""))))))
 
@@ -373,8 +353,9 @@
                                      :at "2026-12-01T00:00:00Z"})
         index-html (slurp index)
         skill (slurp (str (fs/path target "skills" "clojure-versions.html")))
+        task (slurp (str (fs/path target "skills" "clojure-versions" "gate.html")))
         md (slurp (str (fs/path target "index.md")))]
-    (doseq [page [index-html skill md]]
+    (doseq [page [index-html skill task md]]
       (is (not (str/includes? page "SECRET MODEL ANSWER"))
           "a public page never carries a model answer")
       (is (not (str/includes? page "answer.md")))
@@ -385,17 +366,21 @@
                        "https://github.com/example/repo/blob/main/.apm/skills/clojure-versions/SKILL.md"))
     (is (not (str/includes? index-html ".apm/skills/clojure-versions/SKILL.md"))
         "the overview leaves source links to the skill page")
-    (is (str/includes? skill
+    (is (str/includes? task
                        "https://github.com/example/repo/blob/main/bench/scenarios/clojure-versions/gate/case.edn"))
+    (is (str/includes? task
+                       "https://github.com/example/repo/blob/main/bench/scenarios/clojure-versions/gate/readme.md"))
     (is (str/includes? skill
                        "apm install example/repo --skill clojure-versions --target agent-skills"))
+    (is (str/includes? skill "href=\"clojure-versions/gate.html\""))
     (is (not (str/includes? index-html "href=\"../"))
         "a public page never links outside the published tree")
     (is (not (str/includes? (slurp (str (fs/path target "summary.json")))
                             "SECRET MODEL ANSWER")))
     (is (fs/exists? (fs/path target "summary.json")))
+    (is (fs/exists? (fs/path target "skills" "clojure-versions" "gate.html")))
     (is (not (fs/exists? (fs/path target "runs"))))
-    (is (= 2 (count (fs/list-dir (fs/path target "skills")))))))
+    (is (= 4 (count (fs/list-dir (fs/path target "skills")))))))
 
 (deftest a-public-target-must-not-be-a-results-directory
   (let [root (str (fs/create-temp-dir {:prefix "bench-public-guard."}))
@@ -455,6 +440,6 @@
         stale (fs/path qwen "skills" "stale.html")
         _ (spit (str stale) "old")
         index (report/write-combined! root [qwen] qwen cases)]
-    (is (str/includes? (slurp index) "Do the skills load themselves?"))
+    (is (str/includes? (slurp index) "Did the skill load"))
     (is (not (fs/exists? stale)))
     (is (fs/exists? (fs/path qwen "skills" "clojure-versions.html")))))

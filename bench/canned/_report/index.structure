@@ -56,7 +56,9 @@ The same report as the combined page, filtered to one model. It answers a narrow
 Models
 </b>
 <span>
+<span>
 replay
+</span>
 </span>
 </span>
 <span>
@@ -84,22 +86,27 @@ temp — · top-p — · top-k —
 <div>
 Finding
 </div>
+<div>
+<div>
 <p>
-With the skill the agent passed
-<b>
-3/4
-</b>
-(75%) of its runs; without it
-<b>
-0/3
-</b>
-(0%). Loaded runs beat no skill in 3 of 3 matched cells (0 ties, 0 losses).
+Without the skill, 0/3 runs passed (0%)
 </p>
+<p>
+With the skill available, 3/4 runs passed (75%)
+</p>
+<p>
+Difference: +75 points
+</p>
+</div>
+<p>
+Every ratio in this report counts agent runs, not tasks. x/y runs means x of the y runs in that arm passed; a run passes when every check the task defines passes.
+</p>
+</div>
 </div>
 <div>
 <div>
 <h3>
-Pass rate by arm
+Runs passed by arm
 </h3>
 <div>
 <div>
@@ -114,7 +121,7 @@ no skill visible
 </div>
 </div>
 <div>
-0/3
+0/3 runs
 <span>
 0%
 </span>
@@ -132,7 +139,7 @@ agent decides
 </div>
 </div>
 <div>
-3/4
+3/4 runs
 <span>
 75%
 </span>
@@ -150,7 +157,7 @@ skill injected
 </div>
 </div>
 <div>
-0/1
+0/1 run
 <span>
 0%
 </span>
@@ -177,7 +184,7 @@ Skill discovery
 passed when read
 </span>
 <b>
-3/4 · 75%
+3/4 runs · 75%
 </b>
 </div>
 </div>
@@ -197,7 +204,7 @@ Skills at a glance
 clojure-style
 </h3>
 <span>
-2 runs
+1 task · 2 runs
 </span>
 </div>
 <div>
@@ -213,10 +220,10 @@ Clojure style and idiom — use when writing or reviewing Clojure code in any di
 </p>
 <div>
 <span>
-Skill loaded
+Opened SKILL.md
 </span>
 <b>
-1/1 · 100%
+1/1 with-skill runs · 100%
 </b>
 </div>
 <div>
@@ -229,7 +236,7 @@ Skill loaded
 No skill
 </span>
 <b>
-0/1 · 0%
+0/1 run · 0%
 </b>
 </div>
 <div>
@@ -237,7 +244,7 @@ No skill
 With skill
 </span>
 <b>
-1/1 · 100%
+1/1 run · 100%
 </b>
 </div>
 <div>
@@ -254,7 +261,7 @@ With prompt
 clojure-versions
 </h3>
 <span>
-6 runs
+2 tasks · 6 runs
 </span>
 </div>
 <div>
@@ -270,10 +277,10 @@ Clojure version features and upgrades — use when checking whether a form is av
 </p>
 <div>
 <span>
-Skill loaded
+Opened SKILL.md
 </span>
 <b>
-3/3 · 100%
+3/3 with-skill runs · 100%
 </b>
 </div>
 <div>
@@ -286,7 +293,7 @@ Skill loaded
 No skill
 </span>
 <b>
-0/2 · 0%
+0/2 runs · 0%
 </b>
 </div>
 <div>
@@ -294,7 +301,7 @@ No skill
 With skill
 </span>
 <b>
-2/3 · 66.7%
+2/3 runs · 66.7%
 </b>
 </div>
 <div>
@@ -302,7 +309,7 @@ With skill
 With prompt
 </span>
 <b>
-0/1 · 0%
+0/1 run · 0%
 </b>
 </div>
 </div>
@@ -348,20 +355,33 @@ With prompt
 </div>
 <div>
 <h3>
-Task pages
+Skill and task pages
 </h3>
 <ul>
 <li>
 <b>
-Start with the model table.
+Start with a skill page.
 </b>
-Skill loaded is discovery; With skill passed, No skill passed, and With prompt passed are pass rates. Passed when loaded appears when some runs did not read the skill.
+It carries the verdict and one card per task; every card opens a task page.
 </li>
 <li>
 <b>
-Read the dots.
+Read the task page.
 </b>
-In a task table, one dot is one run: a filled dot means the agent opened
+It holds the prompt, the checks, the per-model and per-version counts, and the full ledger.
+</li>
+<li>
+<b>
+Read the read column.
+</b>
+<b>
+With skill
+</b>
+counts every run where the skill was available;
+<b>
+Passed when read
+</b>
+appears only when some runs did not open
 <code>
 SKILL.md
 </code>
@@ -377,13 +397,17 @@ Every run is listed with its arm, read state, failed checks, the diff it produce
 </div>
 <div>
 <h3>
-Claim pass
+Counting runs
 </h3>
 <p>
-A run passes when it completes and every check the task defines passes: behavior, gate, answer, style, files. A timeout is a failed attempt, not a wrong answer.
+Every ratio counts agent runs, not tasks:
+<code>
+x/y runs
+</code>
+means x of the y runs in that arm passed. A run passes when it completes and every check the task defines passes: behavior, gate, answer, style, files. A timeout is a failed attempt, not a wrong answer, and it stays in the denominator.
 </p>
 <p>
-The overview bars use attempts as the denominator. When some with-skill runs did not read the skill, the task tables and the per-check table add the loaded-only denominator, because that is where the body had a chance to act.
+When some with-skill runs did not read the skill, a task page adds the loaded-only column, because that is where the body had a chance to act.
 </p>
 </div>
 <div>

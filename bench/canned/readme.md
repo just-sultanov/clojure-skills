@@ -4,8 +4,9 @@ Test fixtures, not benchmark results to read: one directory per replayed run.
 The `replay` adapter writes the canned run instead of calling an agent, and the
 real scorer and report generator process it. `bench:test` compares each
 produced `score.json` with `expected/score.json` and the aggregate report trees
-with `_report/` and `_public/` (`index.md`, `index.structure`, and one
-`skills/<skill>.structure` per skill; all regenerated and reviewed with
+with `_report/` and `_public/` (`index.md`, `index.structure`, one
+`skills/<skill>.structure` per skill, and one
+`skills/<skill>/<task>.structure` per task; all regenerated and reviewed with
 `bench:test -- --update`). `_report/` is the local renderer and `_public/` the
 publication-safe one. `index.md` is compared byte for byte; a `.structure`
 file is a normalized view of its HTML page with comments, CSS, JavaScript, and

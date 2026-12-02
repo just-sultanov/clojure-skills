@@ -145,38 +145,6 @@
 (defn by-arm [runs arm]
   (filter #(= arm (:arm %)) runs))
 
-(defn comparisons
-  "Per model, case, and version, the loaded with-skill runs against the no-skill
-  arm. Only cells that have both count; each is :win, :tie, or :loss for the skill.
-  This is the paired read the pooled headline cannot give."
-  [runs]
-  (->> (group-by (juxt #(or (:model-slug %) (:model %) "?") :case :version) runs)
-       (keep (fn [[[model case version] rs]]
-               (let [loaded (filter #(and (= :auto (:arm %)) (:loaded %)) rs)
-                     control (filter #(= :control (:arm %)) rs)
-                     lp (count (filter #(true? (:claim %)) loaded))
-                     cp (count (filter #(true? (:claim %)) control))
-                     ln (count loaded)
-                     cn (count control)]
-                 (when (and (pos? ln) (pos? cn))
-                   {:model model :case case :version version
-                    :loaded ln :loaded-pass lp
-                    :control cn :control-pass cp
-                    :outcome (cond
-                               (> (* lp cn) (* cp ln)) :win
-                               (< (* lp cn) (* cp ln)) :loss
-                               :else :tie)}))))
-       vec))
-
-(defn paired
-  "How many matched cells the loaded arm won, tied, or lost."
-  [runs]
-  (let [cs (comparisons runs)]
-    {:cells (count cs)
-     :wins (count (filter #(= :win (:outcome %)) cs))
-     :ties (count (filter #(= :tie (:outcome %)) cs))
-     :losses (count (filter #(= :loss (:outcome %)) cs))}))
-
 (defn pct [a b]
   (when (pos? b)
     (* 100.0 (/ (double a) (double b)))))
@@ -197,70 +165,13 @@
       (-> (String/format java.util.Locale/ENGLISH "%.1f" (object-array [delta]))
           (str/replace #"\.0$" "")))))
 
-(defn frac [a b]
-  (if (zero? b) "—" (str a "/" b)))
-
-(defn order-index [coll x]
-  (let [i (count (take-while #(not= % x) coll))]
-    (if (< i (count coll)) i (count coll))))
-
-(defn- version-of [run] (or (:version run) "default"))
-
-(defn- version-order [versions runs]
-  (let [declared (vec (or (seq versions) ["default"]))
-        extra (->> runs (map version-of) distinct (remove (set declared)) sort)]
-    (vec (concat declared extra))))
-
-(defn representatives
-  "At most one run per arm and read state: no skill, with skill unloaded,
-  with skill loaded, with prompt. Prefer the first version where the automatic
-  arm has both a loaded and an unloaded run; if no version has both, use the
-  first version with an auto run. Within that version take the first completed
-  run (lowest number), or the first run when none completed. The with-prompt
-  representative uses the highest version with a forced run, because the newest
-  form is the one the skill must gate; a missing no-skill run in the preferred
-  version falls back to its first run
-  in any version."
-  [runs case-def]
-  (let [runs (vec runs)
-        order (version-order (:versions case-def) runs)
-        autos (filter #(= :auto (:arm %)) runs)
-        preferred (or (some (fn [v]
-                              (let [at (filter #(= v (version-of %)) autos)]
-                                (when (and (some :loaded at)
-                                           (some (complement :loaded) at))
-                                  v)))
-                            order)
-                      (some->> autos
-                               (sort-by #(order-index order (version-of %)))
-                               first
-                               version-of))
-        pick (fn [arm loaded]
-               (let [candidates (filter #(and (= arm (:arm %))
-                                              (or (nil? loaded) (= loaded (:loaded %))))
-                                        runs)
-                     same (when preferred
-                            (filter #(= preferred (version-of %)) candidates))
-                     pool (if (seq same) same candidates)]
-                 (->> pool
-                      (sort-by (juxt #(if (:completed? %) 0 1) :run))
-                      first)))
-        forced-version (some (fn [v]
-                               (when (some #(and (= :forced (:arm %))
-                                                 (= v (version-of %)))
-                                           runs)
-                                 v))
-                             (reverse order))
-        forced-pool (filter #(and (= :forced (:arm %))
-                                  (or (nil? forced-version)
-                                      (= forced-version (version-of %))))
-                            runs)]
-    {:control (pick :control nil)
-     :auto-unloaded (pick :auto false)
-     :auto-loaded (pick :auto true)
-     :forced (->> forced-pool
-                  (sort-by (juxt #(if (:completed? %) 0 1) :run))
-                  first)}))
+(defn ratio-runs
+  "A pass count with its denominator and unit: `27/30 runs`. The unit is the
+  denominator, so a reader never mistakes a run count for a task count."
+  [a b]
+  (if (zero? b)
+    "—"
+    (str a "/" b " " (if (= 1 b) "run" "runs"))))
 
 (defn effect
   "The measured comparison behind a verdict: the with-skill arm that loaded
@@ -437,7 +348,7 @@
       (conj {:kind "warn" :label "provisional"})
 
       (and (pos? auto) (pos? loaded) (< loaded auto))
-      (conj {:kind "warn" :label (str "loads " loaded "/" auto)}))))
+      (conj {:kind "warn" :label (str "loaded " (ratio-runs loaded auto))}))))
 
 ;; --- text ---------------------------------------------------------------
 
@@ -460,20 +371,6 @@
     (let [head (subs text 0 limit)
           cut (str/last-index-of head " ")]
       (str (if cut (subs head 0 cut) head) "…"))))
-
-(defn excerpt
-  "An answer as a short one-line quote: drop fenced source, heading markers,
-  and inline code ticks, then clip at a word boundary."
-  ([text] (excerpt text 240))
-  ([text limit]
-   (let [raw (or text "")
-         prose (str/trim (without-fenced-code raw))
-         flat (-> (if (str/blank? prose) (without-fence-lines raw) prose)
-                  without-heading-markers
-                  (str/replace #"`([^`]*)`" "$1")
-                  (str/replace #"\s+" " ")
-                  str/trim)]
-     (clip flat limit))))
 
 (defn plain-excerpt
   "The ledger's answer column: no Markdown syntax survives, only words."

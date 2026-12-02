@@ -19,6 +19,8 @@
   "usage: mise run bench:run -- --model <id> [--agent name] [options]
 
   Options, the adapter contract, and the report layout: bench/readme.md#cli.
+  --label NAME overrides the report name of the model (for example
+  `local/qwen3.8-27b`); meta.json records it as :label.
   --env KEY=VALUE (repeatable) passes a variable to the adapter session; the
   harness reads no configuration from the ambient environment.
   --concurrency N runs N sessions at once (default 1; recorded in meta.json).
@@ -26,8 +28,8 @@
   results directories and keeps every model's report.")
 
 (def ^:private value-opts
-  #{"--skill" "--agent" "--model" "--runs" "--temperature" "--top-p" "--top-k"
-    "--versions" "--conditions" "--out" "--concurrency"})
+  #{"--skill" "--agent" "--model" "--label" "--runs" "--temperature" "--top-p"
+    "--top-k" "--versions" "--conditions" "--out" "--concurrency"})
 
 (def ^:private flag-opts #{"--dry-run" "--merge"})
 
@@ -240,6 +242,7 @@
         root (u/repo-root)
         agent (or (get opts "--agent") "pi")
         model (get opts "--model")
+        label (get opts "--label")
         out (get opts "--out")
         version-set (u/csv-set (get opts "--versions"))
         cond-set (u/csv-set (get opts "--conditions"))
@@ -326,24 +329,25 @@
                           (flush))))]
         (run-matrix entries concurrency run-one))
       (u/json-write (fs/path results "meta.json")
-                    {:agent agent
-                     :agent-version (adapter-version root agent)
-                     :model model
-                     :results (describe-path root results)
-                     :top-p (:top-p sampling)
-                     :top-k (:top-k sampling)
-                     :agent-env (vec (sort (keys agent-env)))
-                     :concurrency concurrency
-                     :harness-commit head
-                     :dirty dirty
-                     :fixture-hashes (:hashes @state)
-                     :matrix (mapv (fn [e] {:case (:name (:case e))
-                                            :version (or (:version e) "default")
-                                            :condition (:name (:condition e))
-                                            :run (:run e)
-                                            :temperature (double (:temperature (:case e)))})
-                                   entries)
-                     :at (str (java.time.Instant/now))})
+                    (cond-> {:agent agent
+                             :agent-version (adapter-version root agent)
+                             :model model
+                             :results (describe-path root results)
+                             :top-p (:top-p sampling)
+                             :top-k (:top-k sampling)
+                             :agent-env (vec (sort (keys agent-env)))
+                             :concurrency concurrency
+                             :harness-commit head
+                             :dirty dirty
+                             :fixture-hashes (:hashes @state)
+                             :matrix (mapv (fn [e] {:case (:name (:case e))
+                                                    :version (or (:version e) "default")
+                                                    :condition (:name (:condition e))
+                                                    :run (:run e)
+                                                    :temperature (double (:temperature (:case e)))})
+                                           entries)
+                             :at (str (java.time.Instant/now))}
+                      (not (str/blank? label)) (assoc :label label)))
       (println "bench:run: wrote" (str results) "(" (count entries) "runs)")
       (println "bench:run: report:" (report/write! root results))
       (when merge?

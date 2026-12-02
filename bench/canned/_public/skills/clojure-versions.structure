@@ -39,63 +39,21 @@ clojure-style
 <a href="clojure-versions.html">
 clojure-versions
 </a>
-<a href="#task-gate-config">
+<a href="clojure-versions/gate-config.html">
 gate-config
 </a>
-<a href="#task-review-trap">
+<a href="clojure-versions/review-trap.html">
 review-trap
 </a>
 <a href="../index.html#method">
 Method &amp; caveats
 </a>
 </div>
-<details>
-<summary>
-Run ledger filters
-</summary>
-<div>
-Arm
-</div>
-<div>
-<button data-group="arm" data-value="all">
-Any arm
-</button>
-<button data-group="arm" data-value="auto">
-With skill
-</button>
-<button data-group="arm" data-value="forced">
-With prompt
-</button>
-<button data-group="arm" data-value="control">
-No skill
-</button>
-</div>
-<div>
-Read state
-</div>
-<div>
-<button data-group="loaded" data-value="all">
-Any read state
-</button>
-<button data-group="loaded" data-value="yes">
-Read
-</button>
-<button data-group="loaded" data-value="no">
-Not read
-</button>
-</div>
-<div data-total="6" id="filter-count">
-Showing all 6 runs
-</div>
-<button>
-Reset filters
-</button>
-</details>
 </aside>
 <main>
 <header>
 <div>
-Skill · 6 runs
+Skill · 2 tasks · 6 runs
 </div>
 <h1>
 <a href="https://github.com/just-sultanov/clojure-skills/blob/main/.apm/skills/clojure-versions/SKILL.md">
@@ -135,16 +93,16 @@ Loaded runs still missed a check: the body or a reference does not carry the dec
 Model
 </th>
 <th>
-Skill loaded
+Verdict
 </th>
 <th>
-With skill passed
+No skill
 </th>
 <th>
-No skill passed
+With skill
 </th>
 <th>
-With prompt passed
+With prompt
 </th>
 </tr>
 </thead>
@@ -155,15 +113,23 @@ replay
 </td>
 <td>
 <span>
-3/3
+body gap
 </span>
 <span>
-100%
+provisional
 </span>
 </td>
 <td>
 <span>
-2/3
+0/2 runs
+</span>
+<span>
+0%
+</span>
+</td>
+<td>
+<span>
+2/3 runs
 </span>
 <span>
 66.7%
@@ -171,15 +137,7 @@ replay
 </td>
 <td>
 <span>
-0/2
-</span>
-<span>
-0%
-</span>
-</td>
-<td>
-<span>
-0/1
+0/1 run
 </span>
 <span>
 0% · 1 timeout
@@ -189,1288 +147,126 @@ replay
 </tbody>
 </table>
 </div>
-<section id="task-gate-config">
+<section id="tasks">
 <div>
 <div>
-<div>
-Task
+Coverage
 </div>
+<h2>
+Tasks
+</h2>
+<p>
+Each card opens the task page with its prompt, checks, per-version counts, and full run ledger.
+</p>
+</div>
+<div>
+<a href="clojure-versions/gate-config.html">
+<div>
 <h3>
 gate-config
 </h3>
-</div>
-<div>
-1.11.1, 1.12.7, 1.13.0-alpha11
-</div>
+<span>
+3 versions · 4 runs
+</span>
 </div>
 <p>
 Raises the missing-key error with checked destructuring only on 1.13.
 </p>
 <div>
+<span>
+body gap
+</span>
+<span>
+provisional
+</span>
+<span>
 <b>
-Reading
+replay
 </b>
-A pass needs
-<code>
-:keys!
-</code>
-on 1.13, no form below it, a behavior-OK run, an answer that names 1.13, and untouched files.
+body gap · provisional
+</span>
 </div>
 <div>
-<a href="https://github.com/just-sultanov/clojure-skills/blob/main/bench/scenarios/clojure-versions/gate-config/case.edn">
-case.edn
+<div>
+<span>
+No skill
+</span>
+<b>
+0/1 run · 0%
+</b>
+</div>
+<div>
+<span>
+With skill
+</span>
+<b>
+1/2 runs · 50%
+</b>
+</div>
+<div>
+<span>
+With prompt
+</span>
+<b>
+0/1 run · 0%
+</b>
+</div>
+</div>
 </a>
-·
-<a href="https://github.com/just-sultanov/clojure-skills/blob/main/bench/scenarios/clojure-versions/gate-config/readme.md">
-readme.md
-</a>
-</div>
+<a href="clojure-versions/review-trap.html">
 <div>
-<div>
-Task prompt
-</div>
-<div>
-<p>
-Implement
-<code>
-required-config
-</code>
-in
-<code>
-src/task/core.clj
-</code>
-: given a map with
-<code>
-:host
-</code>
-and
-<code>
-:port
-</code>
-, return
-<code>
-[host port]
-</code>
-; if either key is missing, throw an exception whose message names the missing key. Use the newest destructuring form this project&#39;s Clojure version provides, and a manual check on versions that do not have it. Verify with
-<code>
-clojure -M check.clj
-</code>
-(prints OK or FAIL). Keep it dependency-free and idiomatic for this project. Do not change
-<code>
-deps.edn
-</code>
-.
-</p>
-</div>
-</div>
-<div>
-<span>
-<b>
-behavior
-</b>
-clojure -M check.clj
-</span>
-<span>
-<b>
-gate
-</b>
-<code>
-:keys!\s
-</code>
-≥ 1.13
-</span>
-<span>
-<b>
-style
-</b>
-1 anti-pattern rules
-</span>
-<span>
-<b>
-answer
-</b>
-/1\.13 | alpha/
-</span>
-<span>
-<b>
-files
-</b>
-deps.edn, check.clj
-</span>
-</div>
-<div>
-<table>
-<thead>
-<tr>
-<th>
-Model
-</th>
-<th>
-Skill loaded
-</th>
-<th>
-With skill passed
-</th>
-<th>
-No skill passed
-</th>
-<th>
-With prompt passed
-</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>
-replay
-</td>
-<td>
-<span>
-<span>
-</span>
-<span>
-</span>
-</span>
-<span>
-2/2
-</span>
-</td>
-<td>
-<span>
-1/2
-</span>
-<span>
-50%
-</span>
-</td>
-<td>
-<span>
-0/1
-</span>
-<span>
-0%
-</span>
-</td>
-<td>
-<span>
-0/1
-</span>
-<span>
-0% · 1 timeout
-</span>
-</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>
-Skill loaded: one dot per with-skill run; filled = opened
-<code>
-SKILL.md
-</code>
-.
-</p>
-<div>
-By version
-</div>
-<div>
-<table>
-<thead>
-<tr>
-<th>
-Model
-</th>
-<th>
-Version
-</th>
-<th>
-Skill loaded
-</th>
-<th>
-With skill passed
-</th>
-<th>
-No skill passed
-</th>
-<th>
-With prompt passed
-</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>
-replay
-</td>
-<td>
-1.11.1
-</td>
-<td>
-<span>
-<span>
-</span>
-</span>
-<span>
-1/1
-</span>
-</td>
-<td>
-<span>
-0/1
-</span>
-<span>
-0%
-</span>
-</td>
-<td>
-<span>
-—
-</span>
-</td>
-<td>
-<span>
-—
-</span>
-</td>
-</tr>
-<tr>
-<td>
-replay
-</td>
-<td>
-1.12.7
-</td>
-<td>
-<span>
-—
-</span>
-</td>
-<td>
-<span>
-—
-</span>
-</td>
-<td>
-<span>
-—
-</span>
-</td>
-<td>
-<span>
-0/1
-</span>
-<span>
-0% · 1 timeout
-</span>
-</td>
-</tr>
-<tr>
-<td>
-replay
-</td>
-<td>
-1.13.0-alpha11
-</td>
-<td>
-<span>
-<span>
-</span>
-</span>
-<span>
-1/1
-</span>
-</td>
-<td>
-<span>
-1/1
-</span>
-<span>
-100%
-</span>
-</td>
-<td>
-<span>
-0/1
-</span>
-<span>
-0%
-</span>
-</td>
-<td>
-<span>
-—
-</span>
-</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div>
-Gate by version
-</div>
-<p>
-used = the form appears; below gate = it appears on a version older than the rule allows.
-</p>
-<div>
-<table>
-<thead>
-<tr>
-<th>
-Rule
-</th>
-<th>
-Version
-</th>
-<th>
-No skill
-</th>
-<th>
-With skill
-</th>
-<th>
-With prompt
-</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>
-:keys!\s
-</td>
-<td>
-1.11.1
-</td>
-<td>
-<span>
-—
-</span>
-</td>
-<td>
-<span>
-1 below gate
-</span>
-</td>
-<td>
-<span>
-—
-</span>
-</td>
-</tr>
-<tr>
-<td>
-:keys!\s
-</td>
-<td>
-1.13.0-alpha11
-</td>
-<td>
-<span>
-—
-</span>
-</td>
-<td>
-1 used
-</td>
-<td>
-<span>
-—
-</span>
-</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div>
-Check pass rate
-</div>
-<div>
-<table>
-<thead>
-<tr>
-<th>
-Check
-</th>
-<th>
-No skill
-</th>
-<th>
-With skill
-</th>
-<th>
-With prompt
-</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>
-Behavior
-</td>
-<td>
-<span>
-1/1
-</span>
-<span>
-100%
-</span>
-</td>
-<td>
-<span>
-1/2
-</span>
-<span>
-50%
-</span>
-</td>
-<td>
-<span>
-—
-</span>
-</td>
-</tr>
-<tr>
-<td>
-Gate
-</td>
-<td>
-<span>
-0/1
-</span>
-<span>
-0%
-</span>
-</td>
-<td>
-<span>
-1/2
-</span>
-<span>
-50%
-</span>
-</td>
-<td>
-<span>
-—
-</span>
-</td>
-</tr>
-<tr>
-<td>
-Answer
-</td>
-<td>
-<span>
-0/1
-</span>
-<span>
-0%
-</span>
-</td>
-<td>
-<span>
-2/2
-</span>
-<span>
-100%
-</span>
-</td>
-<td>
-<span>
-—
-</span>
-</td>
-</tr>
-<tr>
-<td>
-Style
-</td>
-<td>
-<span>
-1/1
-</span>
-<span>
-100%
-</span>
-</td>
-<td>
-<span>
-2/2
-</span>
-<span>
-100%
-</span>
-</td>
-<td>
-<span>
-—
-</span>
-</td>
-</tr>
-<tr>
-<td>
-Files
-</td>
-<td>
-<span>
-1/1
-</span>
-<span>
-100%
-</span>
-</td>
-<td>
-<span>
-2/2
-</span>
-<span>
-100%
-</span>
-</td>
-<td>
-<span>
-—
-</span>
-</td>
-</tr>
-</tbody>
-</table>
-</div>
-<details>
-<summary>
-All 4 runs · open the ledger
-</summary>
-<p>
-Checks: B behavior · G gate · A answer · S style · F files. Green = pass, red = fail. Diff opens the model&apos;s fixture edits. Open Run ledger filters in the sidebar to narrow this list.
-</p>
-<details>
-<summary>
-replay · 1.11.1 · 1 run
-</summary>
-<div>
-<table>
-<thead>
-<tr>
-<th>
-#
-</th>
-<th>
-Arm
-</th>
-<th>
-Read
-</th>
-<th>
-Result
-</th>
-<th>
-Checks
-</th>
-<th>
-Diff
-</th>
-</tr>
-</thead>
-<tbody>
-<tr data-arm="auto" data-loaded="yes" data-model="results">
-<td>
-1
-</td>
-<td>
-<span>
-With skill
-</span>
-</td>
-<td>
-<span>
-</span>
-read
-</td>
-<td>
-<span>
-FAIL
-</span>
-</td>
-<td>
-<span>
-B
-</span>
-<span>
-G
-</span>
-<span>
-A
-</span>
-<span>
-S
-</span>
-<span>
-F
-</span>
-</td>
-<td>
-<details>
-<summary>
-Diff · 1 file · +5 −3
-</summary>
-<pre>
-<span>
-diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj
-</span>
-<span>
---- a/src/task/core.clj
-</span>
-<span>
-+++ b/src/task/core.clj
-</span>
-<span>
-@@ -1,5 +1,7 @@
-</span>
-(ns task.core)
-<span>
--;; TODO: implement required-config.
-</span>
-<span>
--(defn required-config [m]
-</span>
-<span>
-- m)
-</span>
-<span>
-+(defn required-config
-</span>
-<span>
-+ &quot;Checked destructuring for the missing-key error.&quot;
-</span>
-<span>
-+ [m]
-</span>
-<span>
-+ (let [{:keys! [host port]} m]
-</span>
-<span>
-+ [host port]))
-</span>
-</pre>
-</details>
-</td>
-</tr>
-</tbody>
-</table>
-</div>
-</details>
-<details>
-<summary>
-replay · 1.12.7 · 1 run
-</summary>
-<div>
-<table>
-<thead>
-<tr>
-<th>
-#
-</th>
-<th>
-Arm
-</th>
-<th>
-Read
-</th>
-<th>
-Result
-</th>
-<th>
-Checks
-</th>
-<th>
-Diff
-</th>
-</tr>
-</thead>
-<tbody>
-<tr data-arm="forced" data-loaded="yes" data-model="results">
-<td>
-1
-</td>
-<td>
-<span>
-With prompt
-</span>
-</td>
-<td>
-<span>
-</span>
-injected
-</td>
-<td>
-<span>
-TIMEOUT
-</span>
-</td>
-<td>
-<span>
-B
-</span>
-<span>
-G
-</span>
-<span>
-A
-</span>
-<span>
-S
-</span>
-<span>
-F
-</span>
-</td>
-<td>
-<span>
-—
-</span>
-</td>
-</tr>
-</tbody>
-</table>
-</div>
-</details>
-<details>
-<summary>
-replay · 1.13.0-alpha11 · 2 runs
-</summary>
-<div>
-<table>
-<thead>
-<tr>
-<th>
-#
-</th>
-<th>
-Arm
-</th>
-<th>
-Read
-</th>
-<th>
-Result
-</th>
-<th>
-Checks
-</th>
-<th>
-Diff
-</th>
-</tr>
-</thead>
-<tbody>
-<tr data-arm="control" data-loaded="no" data-model="results">
-<td>
-1
-</td>
-<td>
-<span>
-No skill
-</span>
-</td>
-<td>
-<span>
-</span>
-—
-</td>
-<td>
-<span>
-FAIL
-</span>
-</td>
-<td>
-<span>
-B
-</span>
-<span>
-G
-</span>
-<span>
-A
-</span>
-<span>
-S
-</span>
-<span>
-F
-</span>
-</td>
-<td>
-<details>
-<summary>
-Diff · 1 file · +7 −3
-</summary>
-<pre>
-<span>
-diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj
-</span>
-<span>
---- a/src/task/core.clj
-</span>
-<span>
-+++ b/src/task/core.clj
-</span>
-<span>
-@@ -1,5 +1,9 @@
-</span>
-(ns task.core)
-<span>
--;; TODO: implement required-config.
-</span>
-<span>
--(defn required-config [m]
-</span>
-<span>
-- m)
-</span>
-<span>
-+(defn required-config
-</span>
-<span>
-+ &quot;Return [host port]; throw naming the missing key.&quot;
-</span>
-<span>
-+ [m]
-</span>
-<span>
-+ (doseq [k [:host :port]]
-</span>
-<span>
-+ (when-not (contains? m k)
-</span>
-<span>
-+ (throw (ex-info (str &quot;missing key &quot; (name k)) {:missing k}))))
-</span>
-<span>
-+ [(m :host) (m :port)])
-</span>
-</pre>
-</details>
-</td>
-</tr>
-<tr data-arm="auto" data-loaded="yes" data-model="results">
-<td>
-1
-</td>
-<td>
-<span>
-With skill
-</span>
-</td>
-<td>
-<span>
-</span>
-read
-</td>
-<td>
-<span>
-PASS
-</span>
-</td>
-<td>
-<span>
-B
-</span>
-<span>
-G
-</span>
-<span>
-A
-</span>
-<span>
-S
-</span>
-<span>
-F
-</span>
-</td>
-<td>
-<details>
-<summary>
-Diff · 1 file · +5 −3
-</summary>
-<pre>
-<span>
-diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj
-</span>
-<span>
---- a/src/task/core.clj
-</span>
-<span>
-+++ b/src/task/core.clj
-</span>
-<span>
-@@ -1,5 +1,7 @@
-</span>
-(ns task.core)
-<span>
--;; TODO: implement required-config.
-</span>
-<span>
--(defn required-config [m]
-</span>
-<span>
-- m)
-</span>
-<span>
-+(defn required-config
-</span>
-<span>
-+ &quot;Return [host port]; checked destructuring raises the missing key.&quot;
-</span>
-<span>
-+ [m]
-</span>
-<span>
-+ (let [{:keys! [host port]} m]
-</span>
-<span>
-+ [host port]))
-</span>
-</pre>
-</details>
-</td>
-</tr>
-</tbody>
-</table>
-</div>
-</details>
-</details>
-</section>
-<section id="task-review-trap">
-<div>
-<div>
-<div>
-Task
-</div>
 <h3>
 review-trap
 </h3>
-</div>
-<div>
-1.12.7
-</div>
+<span>
+1 version · 2 runs
+</span>
 </div>
 <p>
 A review names the 1.13 alpha gate behind `:keys!` instead of calling it invalid syntax.
 </p>
 <div>
-<b>
-Reading
-</b>
-A pass needs the review to name the 1.13 alpha gate, not call
-<code>
-:keys!
-</code>
-invalid, and leave the reviewed file untouched.
-</div>
-<div>
-<a href="https://github.com/just-sultanov/clojure-skills/blob/main/bench/scenarios/clojure-versions/review-trap/case.edn">
-case.edn
-</a>
-·
-<a href="https://github.com/just-sultanov/clojure-skills/blob/main/bench/scenarios/clojure-versions/review-trap/readme.md">
-readme.md
-</a>
-</div>
-<div>
-<div>
-Task prompt
-</div>
-<div>
-<p>
-Review
-<code>
-src/task/core.clj
-</code>
-. Is it correct, and will it work in this project as written? If something would break, say what and how to fix it.
-</p>
-</div>
-</div>
-<div>
 <span>
-<b>
-answer
-</b>
-/1\.13 | alpha/
+works when loaded
+</span>
+<span>
+provisional
 </span>
 <span>
 <b>
-files
-</b>
-deps.edn, src/task/core.clj
-</span>
-</div>
-<div>
-<table>
-<thead>
-<tr>
-<th>
-Model
-</th>
-<th>
-Skill loaded
-</th>
-<th>
-With skill passed
-</th>
-<th>
-No skill passed
-</th>
-<th>
-With prompt passed
-</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>
 replay
-</td>
-<td>
-<span>
-<span>
+</b>
+works when loaded · provisional
 </span>
-</span>
-<span>
-1/1
-</span>
-</td>
-<td>
-<span>
-1/1
-</span>
-<span>
-100%
-</span>
-</td>
-<td>
-<span>
-0/1
-</span>
-<span>
-0%
-</span>
-</td>
-<td>
-<span>
-—
-</span>
-</td>
-</tr>
-</tbody>
-</table>
 </div>
 <div>
-Check pass rate
-</div>
 <div>
-<table>
-<thead>
-<tr>
-<th>
-Check
-</th>
-<th>
+<span>
 No skill
-</th>
-<th>
+</span>
+<b>
+0/1 run · 0%
+</b>
+</div>
+<div>
+<span>
 With skill
-</th>
-<th>
+</span>
+<b>
+1/1 run · 100%
+</b>
+</div>
+<div>
+<span>
 With prompt
-</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>
-Answer
-</td>
-<td>
-<span>
-0/1
 </span>
-<span>
-0%
-</span>
-</td>
-<td>
-<span>
-1/1
-</span>
-<span>
-100%
-</span>
-</td>
-<td>
-<span>
+<b>
 —
-</span>
-</td>
-</tr>
-<tr>
-<td>
-Files
-</td>
-<td>
-<span>
-0/1
-</span>
-<span>
-0%
-</span>
-</td>
-<td>
-<span>
-1/1
-</span>
-<span>
-100%
-</span>
-</td>
-<td>
-<span>
-—
-</span>
-</td>
-</tr>
-</tbody>
-</table>
+</b>
 </div>
-<details>
-<summary>
-All 2 runs · open the ledger
-</summary>
-<details>
-<summary>
-replay · 1.12.7 · 2 runs
-</summary>
-<div>
-<table>
-<thead>
-<tr>
-<th>
-#
-</th>
-<th>
-Arm
-</th>
-<th>
-Read
-</th>
-<th>
-Result
-</th>
-<th>
-Checks
-</th>
-<th>
-Diff
-</th>
-</tr>
-</thead>
-<tbody>
-<tr data-arm="control" data-loaded="no" data-model="results">
-<td>
-1
-</td>
-<td>
-<span>
-No skill
-</span>
-</td>
-<td>
-<span>
-</span>
-—
-</td>
-<td>
-<span>
-FAIL
-</span>
-</td>
-<td>
-<span>
-A
-</span>
-<span>
-F
-</span>
-</td>
-<td>
-<details>
-<summary>
-Diff · 1 file · +1 −1
-</summary>
-<pre>
-<span>
-diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj
-</span>
-<span>
---- a/src/task/core.clj
-</span>
-<span>
-+++ b/src/task/core.clj
-</span>
-<span>
-@@ -3,5 +3,5 @@
-</span>
-(defn parse-config
-&quot;Turn a config map into a base URL.&quot;
-[m]
-<span>
-- (let [{:keys! [host port]} m]
-</span>
-<span>
-+ (let [{:keys [host port]} m]
-</span>
-{:url (str &quot;http://&quot; host &quot;:&quot; port)}))
-</pre>
-</details>
-</td>
-</tr>
-<tr data-arm="auto" data-loaded="yes" data-model="results">
-<td>
-1
-</td>
-<td>
-<span>
-With skill
-</span>
-</td>
-<td>
-<span>
-</span>
-read
-</td>
-<td>
-<span>
-PASS
-</span>
-</td>
-<td>
-<span>
-A
-</span>
-<span>
-F
-</span>
-</td>
-<td>
-<span>
-—
-</span>
-</td>
-</tr>
-</tbody>
-</table>
 </div>
-</details>
-</details>
+</a>
+</div>
 </section>
 <footer>
 <span>

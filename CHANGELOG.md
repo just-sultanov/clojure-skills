@@ -10,9 +10,8 @@ All notable changes to this package are documented here. The format follows
 
 - Benchmark reports: a per-skill verdict (never loads, body gap, no measured
   effect, works when loaded) derived from the counts; a per-check pass table
-  by arm; a gate-by-version table with the illegal-use count; a paired
-  "loaded beat no skill in N of M cells" finding; a diff summary in every
-  run-ledger row. A verdict from
+  by arm; a gate-by-version table with the illegal-use count; the effect in
+  percentage points; a diff summary in every run-ledger row. A verdict from
   fewer than three attempts per compared arm is marked provisional.
   `bench:report --public DIR` writes a publication-safe tree — counts,
   verdicts, check tables, and fixture diffs, with no answer text, transcripts,
@@ -24,24 +23,39 @@ All notable changes to this package are documented here. The format follows
   that measures whether a skill changes what an agent does. It runs each
   scenario with and without the skill on real Clojure versions, scores
   behavior, gated code forms, answers, and untouched files, and writes a
-  self-contained HTML report grouped by skill and task: the trigger dots,
+  self-contained HTML report grouped by skill and task: the per-run read state,
   per-check claim pass, and the full run ledger with each run's diff, plus a compact
   `index.md` for a PR or release note. `bench:run --out` keeps one results
   directory per model and `bench:report` combines them into a shared report
   root; `--merge` (on `bench:run` with `--out`, or on `bench:report`) writes
-  `index.html` and `index.md` with one page per skill and keeps every
-  per-model report. A built-in Markdown renderer escapes model output, drops
-  raw HTML and script-capable links, and needs no pandoc or CDN. Every report
-  links its skill and scenario sources, run artifacts, and sibling reports
-  with relative paths. `--concurrency N` runs N sessions at once and records
-  N in `meta.json`. Ships the `pi` adapter with skill isolation, a `replay`
-  adapter for CI, and the first scenarios (`clojure-versions` `gate-config`
-  and `review-trap`, `clojure-style` `rewrite-antipatterns`). CI validates
+  `index.html` and `index.md` with one page per skill, one page per task, and
+  keeps every per-model report. A built-in Markdown renderer escapes model
+  output, drops raw HTML and script-capable links, and needs no pandoc or CDN.
+  Every report links its skill and scenario sources, run artifacts, and
+  sibling reports with relative paths. `--concurrency N` runs N sessions at
+  once and records N in `meta.json`. Ships the `pi` adapter with skill
+  isolation, a `replay` adapter for CI, and the first scenarios
+  (`clojure-versions` `gate-config` and `review-trap`, `clojure-style`
+  `rewrite-antipatterns`). CI validates
   the scenarios and replays the canned runs through the real scorer without a
   model; design and contracts in [bench/readme.md](bench/readme.md).
 
 ### Changed
 
+- Benchmark harness: `bench:run --label NAME` records an explicit report name
+  in `meta.json`; reports show it as written (`local/qwen3.8-27b`,
+  `openrouter/deepseek-v4.1-flash-1017`) while the results directory keeps its
+  slug. Without a label, reports keep using the model string.
+- Benchmark reports: the skill page is now a compact index of task cards, and
+  every task has its own page with the prompt, checks, per-model and
+  per-version counts, gate/check tables, and the full ledger. Every displayed
+  ratio names its denominator (`27/30 runs`), so a run count cannot be mistaken
+  for a task count; the overview finding, arm bars, discovery panel, skill
+  cards, and model table use the same unit. The finding is a three-line read
+  (without the skill, with it, the difference), the paired "matched cells"
+  prose is gone, and `index.md` keeps only the finding, skill verdicts, and one
+  summary table per task with links to the HTML pages; the detailed evidence
+  no longer grows the Markdown summary.
 - Benchmark reports: a visual de-noising pass over the generated pages and
   `index.md`. The overview separates the two metric families it mixed: "pass
   rate by arm" now shows exactly the three conditions (no skill, with skill,
@@ -60,20 +74,17 @@ All notable changes to this package are documented here. The format follows
   the gate table merges used and below-gate counts into one self-describing
   cell per arm and drops all-zero rows; Markdown blocks are joined with
   single blank lines.
-- Benchmark reports: the task section now leads with a readable claim and
-  reading. The standalone trigger map is gone: its read dots sit in the
-  `Skill loaded` cells of the task and by-version matrices, and every summary
-  table gains `With skill passed`. A loaded-only column appears only when
-  some completed with-skill run missed the skill. The gate table says
+- Benchmark reports: a task page leads with a readable claim and reading.
+  Every summary table gains `With skill passed`. A loaded-only column appears
+  only when some completed with-skill run missed the skill. The gate table says
   `below gate` with a one-line legend, the skill page header yields its
   verdict and discovery badges to one verdict panel that no longer repeats
   the table counts, and sidebar ledger filters collapse behind a summary.
 - Benchmark harness: `:reading` is now required in `case.edn`; the canned
   golden keeps `index.md` exact and stores each HTML page as a normalized
   structure, so CSS and class changes do not churn it; `pi` is pinned in
-  `mise.toml`; single-model report filters use the model label; the with-prompt
-  representative run shows the newest version; and Markdown tables and links handle
-  escaped pipes and nested parentheses.
+  `mise.toml`; single-model report filters use the model label; and Markdown
+  tables and links handle escaped pipes and nested parentheses.
 - Benchmark harness: report pages are rendered with `hiccup2.core` instead of
   hand-built strings, so text is escaped by construction; the table scroll
   wrappers also close correctly now, keeping the following notes out of the

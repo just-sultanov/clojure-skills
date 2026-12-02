@@ -121,10 +121,13 @@
     (when (fs/exists? f) (u/json-read f))))
 
 (defn- label-of
-  "The model a results directory measures; the directory name when meta.json
-  is missing."
+  "The model a results directory measures: an explicit meta.json `:label`
+  (for example `openrouter/deepseek-v4.1-flash-1017`), else the model string,
+  else the directory name."
   [dir meta*]
-  (or (:model meta*) (str (fs/file-name (fs/normalize (str dir))))))
+  (or (:label meta*)
+      (:model meta*)
+      (str (fs/file-name (fs/normalize (str dir))))))
 
 (defn- repo-web-url
   "The origin remote as an https URL, or nil. A public report links here
@@ -233,26 +236,6 @@
 
 (defn- public? [site] (true? (:public? site)))
 
-(defn- md-claim
-  "The verdict word the ledger and the compact run lines share."
-  [run]
-  (case (get-in run [:score :outcome])
-    "completed" (cond
-                  (true? (:claim run)) "PASS"
-                  (false? (:claim run)) "FAIL"
-                  :else "—")
-    "timeout" "TIMEOUT"
-    "error" "ERROR"
-    "?"))
-
-(defn- md-diff
-  "A diff as changed files and line counts, or nil when the run changed
-  nothing."
-  [run]
-  (when-let [{:keys [files added removed]} (model/diff-stats (:diff run))]
-    (str (count files) " file" (when (not= 1 (count files)) "s")
-         ", +" added " −" removed)))
-
 (defn- md-cell [value]
   (-> (str (or value "—"))
       (str/replace "|" "\\|")
@@ -262,69 +245,24 @@
 (defn- md-rate [claims n]
   (if (zero? n)
     "—"
-    (str (model/frac claims n) " (" (model/fmt-pct claims n) ")")))
-
-(defn- md-check-rate [arm-stats]
-  (if (and arm-stats (pos? (:n arm-stats)))
-    (md-rate (:pass arm-stats) (:n arm-stats))
-    "—"))
+    (str (model/ratio-runs claims n) " (" (model/fmt-pct claims n) ")")))
 
 (defn- md-verdict-label [runs]
   (let [v (model/verdict runs)]
     (str (:label v) (when (:provisional? v) " (provisional)"))))
 
-(defn- versions-of [case-def runs]
-  (let [declared (vec (or (seq (:versions case-def)) ["default"]))
-        extra (->> runs
-                   (map #(or (:version %) "default"))
-                   distinct
-                   (remove (set declared))
-                   sort)]
-    (vec (concat declared extra))))
-
-(defn- md-gate-cell
-  "One arm's gate counts, self-describing: `N used`, `N below gate`, or an em
-  dash when the arm never touched the form."
-  [arm]
-  (let [parts (->> [(when (pos? (:used arm)) (str (:used arm) " used"))
-                    (when (pos? (:illegal arm)) (str (:illegal arm) " below gate"))]
-                   (remove nil?))]
-    (if (seq parts) (str/join " · " parts) "—")))
-
-(defn- md-gate-table [case-def runs]
-  (let [rows (->> (model/gate-stats runs case-def (versions-of case-def runs))
-                  (remove (fn [{:keys [control auto forced]}]
-                            (every? (fn [arm]
-                                      (and (zero? (:used arm))
-                                           (zero? (:illegal arm))))
-                                    [control auto forced]))))]
-    (when (seq rows)
-      (str "Gate by version:\n\n"
-           "used = the form appears; below gate = it appears on a version "
-           "older than the rule allows.\n\n"
-           "| rule | version | no skill | with skill | with prompt |\n"
-           "| --- | --- | --- | --- | --- |\n"
-           (apply str
-                  (for [{:keys [rule version control auto forced]} rows]
-                    (str "| " (md-cell rule) " | " (md-cell version) " | "
-                         (md-gate-cell control) " | " (md-gate-cell auto)
-                         " | " (md-gate-cell forced) " |\n")))))))
-
 (defn- model-name [model]
-  (let [label (str (or (:label model) (:slug model) "?"))]
-    (if-let [i (str/last-index-of label "/")]
-      (subs label (inc i))
-      label)))
+  (str (or (:label model) (:slug model) "?")))
 
 (defn- md-signed [s]
   (when s (if (str/starts-with? s "-") s (str "+" s))))
 
 (defn- skill-finding-table [site]
   (let [split? (model/loaded-split? (:runs site))]
-    (str "| skill | model | verdict | skill loaded | with skill |"
-         (when split? " passed when loaded |")
+    (str "| skill | model | verdict | with skill |"
+         (when split? " passed when read |")
          " no skill | with prompt |\n"
-         "| --- | --- | --- | --- | --- |"
+         "| --- | --- | --- | --- |"
          (when split? " --- |")
          " --- | --- |\n"
          (apply str
@@ -337,7 +275,6 @@
                       :let [auto (model/stats (model/by-arm runs :auto))
                             control (model/stats (model/by-arm runs :control))
                             forced (model/stats (model/by-arm runs :forced))
-                            loaded (model/frac (:loaded auto) (:n auto))
                             auto-pass (md-rate (:claims auto) (:n auto))
                             loaded-pass (md-rate (:loaded-claims auto) (:loaded auto))
                             control-pass (md-rate (:claims control) (:n control))
@@ -345,92 +282,28 @@
                             verdict (md-verdict-label runs)]]
                   (str "| " (md-cell skill) " | " (md-cell (model-name model)) " | "
                        (md-cell verdict) " | "
-                       loaded " | " auto-pass " | "
+                       auto-pass " | "
                        (when split? (str loaded-pass " | "))
                        control-pass " | " forced-pass " |\n"))))))
-
-(defn- md-check-table [runs]
-  (let [stats (model/check-stats runs)
-        split? (model/loaded-split? runs)]
-    (when (seq stats)
-      (str "Check pass rate:\n\n"
-           "| check | no skill | with skill |"
-           (when split? " passed when loaded |")
-           " with prompt |\n"
-           "| --- | --- | --- |"
-           (when split? " --- |")
-           " --- |\n"
-           (apply str
-                  (for [k model/check-order
-                        :let [row (get stats k)]
-                        :when row]
-                    (str "| " (model/check-label k)
-                         " | " (md-check-rate (get row :control))
-                         " | " (md-check-rate (get row :auto))
-                         " | "
-                         (when split?
-                           (str (md-check-rate (get row :loaded)) " | "))
-                         (md-check-rate (get row :forced))
-                         " |\n")))))))
-
-(defn- run-dir [run]
-  (fs/path (:results-dir run) "runs" (:case run)
-           (or (:version run) "default") (:condition run) (str (:run run))))
-
-(defn- md-run
-  ([site run] (md-run site run (model/arm-label (:arm run))))
-  ([site run label]
-   (let [base (:base site)
-         outcome (get-in run [:score :outcome])
-         verdict (md-claim run)
-         failed (when (seq (:failed run))
-                  (str " — missed " (str/join ", " (map name (:failed run)))))
-         diff (md-diff run)]
-     (if (public? site)
-       (str "**" label "** (run " (:run run) ", "
-            (or (:version run) "default") "): " verdict failed
-            (when diff (str " — " diff)))
-       (let [excerpt (cond
-                       (= "timeout" outcome) "no answer"
-                       (= "error" outcome) "no answer"
-                       (not (str/blank? (str (:answer run))))
-                       (model/excerpt (:answer run))
-                       :else "—")
-             artifacts (if (:links? site)
-                         (str " ([answer](" (html/url-path (fs/relativize (fs/absolutize base) (fs/absolutize (fs/path (run-dir run) "answer.md"))))
-                              "), [score](" (html/url-path (fs/relativize (fs/absolutize base) (fs/absolutize (fs/path (run-dir run) "score.json")))) "))")
-                         "")]
-         (str "**" label "** (run " (:run run) ", "
-              (or (:version run) "default") "): " verdict failed " — " excerpt artifacts))))))
-
-(defn- md-representatives [site models case-def runs]
-  (->> (for [m models
-             :let [mrs (filter #(= (:slug m) (:model-slug %)) runs)
-                   reps (model/representatives mrs case-def)
-                   mname (model-name m)]]
-         (keep (fn [[k label]]
-                 (when-let [r (get reps k)]
-                   (md-run site r (str mname " \u00b7 " label))))
-               [[:control "No skill"]
-                [:auto-unloaded "With skill, not read"]
-                [:auto-loaded "With skill, read"]
-                [:forced "With prompt"]]))
-       (apply concat)
-       (str/join "\n\n")))
 
 (defn- md-task [site case-def]
   (let [runs (filter #(= (:name case-def) (:case %)) (:runs site))
         models (filter (fn [m] (some #(= (:slug m) (:model-slug %)) runs))
                        (:models site))
-        split? (model/loaded-split? runs)]
+        split? (model/loaded-split? runs)
+        page (fs/path (:base site) "skills" (:skill case-def)
+                      (str (:name case-def) ".html"))]
     (when (seq runs)
       (->> [(str "### " (:name case-def)
                  "\n\nClaim: " (:claim case-def)
-                 "\n\nReading: " (or (:reading case-def) "the checks the task defines"))
-            (str "| model | verdict | skill load | with skill |"
-                 (when split? " passed when loaded |")
+                 "\n\nReading: " (or (:reading case-def) "the checks the task defines")
+                 "\n\nTask page: "
+                 (md-link site page (str "skills/" (:skill case-def) "/"
+                                         (:name case-def) ".html")))
+            (str "| model | verdict | with skill |"
+                 (when split? " passed when read |")
                  " no skill | with prompt |\n"
-                 "| --- | --- | --- | --- |"
+                 "| --- | --- | --- |"
                  (when split? " --- |")
                  " --- | --- |\n"
                  (apply str
@@ -439,31 +312,29 @@
                                     auto (model/stats (model/by-arm mrs :auto))
                                     control (model/stats (model/by-arm mrs :control))
                                     forced (model/stats (model/by-arm mrs :forced))
-                                    loaded (model/frac (:loaded auto) (:n auto))
                                     control-cell (md-rate (:claims control) (:n control))
                                     auto-cell (md-rate (:claims auto) (:n auto))
                                     loaded-cell (md-rate (:loaded-claims auto) (:loaded auto))
                                     forced-cell (md-rate (:claims forced) (:n forced))
                                     verdict (md-verdict-label mrs)]]
                           (str "| " (md-cell (model-name m)) " | " (md-cell verdict) " | "
-                               loaded " | " auto-cell " | "
+                               auto-cell " | "
                                (when split? (str loaded-cell " | "))
-                               control-cell " | " forced-cell " |\n"))))
-            (md-check-table runs)
-            (md-gate-table case-def runs)
-            (md-representatives site models case-def runs)]
+                               control-cell " | " forced-cell " |\n"))))]
            (remove str/blank?)
            (map str/trimr)
            (str/join "\n\n")))))
 
 (defn render-md
-  "The compact Markdown summary at a report root. Same representative runs
-  as the HTML; not a dump of every answer. In public mode it carries no
-  answer text and no links to run artifacts."
+  "The compact Markdown summary at a report root: the finding, one table per
+  skill, and one summary table per task. Prompts, checks, gate/check tables,
+  answers, and the ledger live on the HTML task pages. In public mode it
+  carries no answer text and no links to run artifacts."
   [site]
   (let [auto (model/stats (model/by-arm (:runs site) :auto))
         control (model/stats (model/by-arm (:runs site) :control))
-        paired (model/paired (:runs site))
+        delta (model/points (:claims auto) (:n auto)
+                            (:claims control) (:n control))
         combined? (:combined? site)
         head (str "# Skill benchmark\n\n"
                   (when (public? site)
@@ -492,17 +363,17 @@
                                                      (model-name m)) " / "
                                             (md-link site (fs/path (:dir m) "index.html") "HTML"))))
                            "\n\n")))
-                  "Finding: with the skill the agent passed " (model/frac (:claims auto) (:n auto))
-                  " (" (model/fmt-pct (:claims auto) (:n auto))
-                  "); without it " (model/frac (:claims control) (:n control))
-                  " (" (model/fmt-pct (:claims control) (:n control)) "). "
-                  (if (pos? (:cells paired))
-                    (str "Loaded beat no skill in " (:wins paired) " of "
-                         (:cells paired) " matched cells (" (:ties paired) " "
-                         (if (= 1 (:ties paired)) "tie" "ties") ", "
-                         (:losses paired) " "
-                         (if (= 1 (:losses paired)) "loss" "losses") ").\n\n")
-                    "No matched cell has both a loaded and a no-skill run.\n\n")
+                  "**Finding**\n\n"
+                  "- Without the skill: "
+                  (model/ratio-runs (:claims control) (:n control))
+                  " passed (" (model/fmt-pct (:claims control) (:n control)) ")\n"
+                  "- With the skill available: "
+                  (model/ratio-runs (:claims auto) (:n auto))
+                  " passed (" (model/fmt-pct (:claims auto) (:n auto)) ")\n"
+                  "- Difference: "
+                  (if delta (str (md-signed delta) " points") "—")
+                  "\n\n"
+                  "Every ratio counts agent runs, not tasks.\n\n"
                   (skill-finding-table site))]
     (str (str/trimr head) "\n\n"
          (str/join "\n\n"
@@ -516,9 +387,11 @@
                                             (when (:provisional? verdict)
                                               " Provisional: fewer than three runs per compared arm.")
                                             " " (:detail verdict) " "
-                                            "Skill loaded " (model/frac (:loaded effect) (:auto effect))
-                                            "; loaded passed " (model/frac (:loaded-claims effect) (:loaded effect))
-                                            " vs no skill " (model/frac (:control-claims effect) (:control effect))
+                                            "Skill discovery: "
+                                            (model/ratio-runs (:loaded effect) (:auto effect))
+                                            " with-skill runs opened SKILL.md; passed when read "
+                                            (model/ratio-runs (:loaded-claims effect) (:loaded effect))
+                                            " vs no skill " (model/ratio-runs (:control-claims effect) (:control effect))
                                             (when-let [d (:delta effect)]
                                               (str " (" (md-signed d) " pts)"))
                                             ".\n\n"
@@ -560,6 +433,14 @@
     (doseq [skill (:skills site)]
       (spit (str (fs/path base "skills" (str skill ".html")))
             (html/render-skill site skill)))
+    (doseq [skill (:skills site)
+            case-def (filter #(= skill (:skill %)) (:ordered-cases site))
+            :when (some #(and (= skill (get-in % [:case-def :skill]))
+                              (= (:name case-def) (:case %)))
+                        (:runs site))]
+      (fs/create-dirs (fs/path base "skills" skill))
+      (spit (str (fs/path base "skills" skill (str (:name case-def) ".html")))
+            (html/render-task site skill case-def)))
     (str (fs/path base "index.html"))))
 
 (defn write!
