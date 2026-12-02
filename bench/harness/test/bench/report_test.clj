@@ -271,11 +271,12 @@
     (testing "per-model overview"
       (is (str/includes? model "href=\"../index.html\""))
       (is (str/includes? model "href=\"skills/clojure-versions.html\""))
-      (is (str/includes? model "href=\"../../../.apm/skills/clojure-versions/SKILL.md\""))
-      (is (str/includes? model "href=\"../../scenarios/clojure-versions/gate/case.edn\"")))
+      (is (not (str/includes? model ".apm/skills/clojure-versions/SKILL.md"))
+          "source links live on the skill and task pages")
+      (is (not (str/includes? model "scenarios/clojure-versions/gate/case.edn"))))
     (testing "per-model skill page"
       (is (str/includes? model-skill "href=\"../index.html\""))
-      (is (str/includes? model-skill "href=\"../../skills/clojure-versions.html\""))
+      (is (str/includes? model-skill "href=\"../../index.html\""))
       (is (str/includes? model-skill "href=\"../runs/gate/1.13/skill/1/answer.md\""))
       (is (str/includes? model-skill "href=\"../../../../.apm/skills/clojure-versions/SKILL.md\""))
       (is (str/includes? model-skill "href=\"../../../scenarios/clojure-versions/gate/case.edn\"")))
@@ -294,7 +295,8 @@
     (report/write-combined! root [(fs/path results "qwen") (fs/path results "deepseek")]
                             results cases)
     (let [page (slurp (str (fs/path qwen "skills" "clojure-versions.html")))]
-      (is (str/includes? page "&lt;script&gt;alert(1)&lt;/script&gt;"))
+      (is (str/includes? page "&lt;script"))
+      (is (not (str/includes? page "<script>alert(1)</script>")))
       (is (str/includes? page "&quot;quoted&quot;"))
       (is (not (str/includes? page "javascript:")))
       (is (not (str/includes? page "<link")))
@@ -371,8 +373,10 @@
       (is (not (str/includes? page "transcript.jsonl")))
       (is (not (str/includes? page "events.jsonl")))
       (is (not (str/includes? page "score.json"))))
-    (is (str/includes? index-html
+    (is (str/includes? skill
                        "https://github.com/example/repo/blob/main/.apm/skills/clojure-versions/SKILL.md"))
+    (is (not (str/includes? index-html ".apm/skills/clojure-versions/SKILL.md"))
+        "the overview leaves source links to the skill page")
     (is (str/includes? skill
                        "https://github.com/example/repo/blob/main/bench/scenarios/clojure-versions/gate/case.edn"))
     (is (str/includes? skill

@@ -73,12 +73,21 @@ pre { margin: 0; }
   padding-right: 1rem;
   border-right: 1px solid var(--rule);
 }
+.brand-wrap { margin-bottom: 2rem; }
 .brand {
   display: flex;
   align-items: center;
   gap: 0.65rem;
   color: var(--ink);
-  margin-bottom: 2rem;
+  margin-bottom: 0;
+}
+.brand-meta {
+  margin-top: 0.4rem;
+  padding-left: calc(13px + 0.65rem);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.04em;
+  color: var(--soft);
 }
 .brand:hover { text-decoration: none; }
 .brand-mark {
@@ -109,6 +118,14 @@ pre { margin: 0; }
   text-transform: uppercase;
   color: var(--soft);
   margin: 1.4rem 0 0.55rem;
+}
+.filter-label {
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--soft);
+  margin: 0.6rem 0 0.28rem;
 }
 .nav a {
   display: block;
@@ -180,6 +197,14 @@ h1 {
   max-width: 16ch;
   margin-bottom: 1rem;
 }
+.hero h1 a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.12em;
+}
+.hero h1 a:hover { color: var(--link); text-decoration-color: currentColor; }
 .lede {
   font-size: 1.02rem;
   line-height: 1.6;
@@ -331,13 +356,22 @@ h3 { font-size: 1.15rem; letter-spacing: -0.01em; }
   margin-top: 1.2rem;
 }
 .vp-head { display: flex; align-items: baseline; gap: 0.8rem; margin-bottom: 0.65rem; flex-wrap: wrap; }
+.vp-label { font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--soft); }
 .vp-detail { font-size: 0.8rem; color: var(--muted); }
 .vp-counts { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; font-family: var(--font-mono); font-size: 0.62rem; color: var(--soft); }
 .vp-counts b { color: var(--ink); font-weight: 500; }
-.card-checks { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0.1rem 0 0.5rem; }
-.card-checks .chk { font-size: 0.55rem; }
-.install-line { margin-top: 0.7rem; font-family: var(--font-mono); font-size: 0.66rem; color: var(--muted); }
-.install-line code { background: var(--card); border: 1px solid var(--rule); }
+.install-line { margin-top: 0.85rem; font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted); }
+.install-line code {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  font-size: 1em;
+  padding: 0.4rem 0.6rem;
+  background: var(--paper-2);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  color: var(--ink);
+}
 .privacy-note { margin-top: 0.9rem; font-size: 0.7rem; color: var(--soft); font-family: var(--font-mono); }
 
 .skill-section { border-top: 1px solid var(--rule-strong); margin-top: 3.5rem; padding-top: 2.2rem; }
@@ -346,7 +380,7 @@ h3 { font-size: 1.15rem; letter-spacing: -0.01em; }
 .skill-head .desc { color: var(--muted); font-size: 0.86rem; max-width: 68ch; }
 .skill-links { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.8rem; font-family: var(--font-mono); font-size: 0.62rem; }
 .skill-links a { border-bottom: 1px solid rgba(46,90,168,0.3); }
-.tags { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: flex-end; max-width: 11rem; }
+.tags { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: flex-end; padding-top: 0.2rem; }
 .tag {
   font-family: var(--font-mono);
   font-size: 0.58rem;
@@ -443,36 +477,6 @@ h3 { font-size: 1.15rem; letter-spacing: -0.01em; }
 }
 .check-chip b { color: var(--ink); font-weight: 500; }
 
-.model-block { margin-top: 1.5rem; }
-.model-block-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 0.45rem;
-  border-bottom: 1px solid var(--rule-strong);
-}
-.model-block-head .m-name { font-weight: 600; font-size: 0.82rem; }
-.model-block-head .m-stat { font-family: var(--font-mono); font-size: 0.6rem; color: var(--soft); }
-.answer-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
-  gap: 0.8rem;
-  margin-top: 0.8rem;
-}
-.answer-card {
-  background: var(--card);
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-  padding: 0.9rem;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.answer-card.notread { border-color: rgba(166,58,46,0.35); }
-.answer-card.read { border-color: rgba(47,111,78,0.35); }
-.ac-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin-bottom: 0.45rem; }
-.ac-run { font-family: var(--font-mono); font-size: 0.58rem; color: var(--soft); margin-left: auto; white-space: nowrap; }
 .arm-badge {
   font-family: var(--font-mono);
   font-size: 0.56rem;
@@ -486,60 +490,8 @@ h3 { font-size: 1.15rem; letter-spacing: -0.01em; }
 .arm-badge.auto { color: var(--ink); border-color: var(--rule-strong); }
 .arm-badge.forced { color: var(--accent); border-color: rgba(191,69,32,0.4); background: var(--accent-tint); }
 .arm-badge.control { color: var(--soft); }
-.load-badge {
-  font-family: var(--font-mono);
-  font-size: 0.54rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  border-radius: 2px;
-  padding: 0.12rem 0.3rem;
-}
-.load-badge.read { color: var(--ok); background: var(--ok-tint); }
-.load-badge.notread { color: var(--bad); background: var(--bad-tint); }
-.load-badge.injected { color: var(--link); background: rgba(46,90,168,0.08); }
-.load-badge.none { color: var(--soft); background: var(--paper-2); }
-.ac-result { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; margin-bottom: 0.55rem; }
-.verdict { font-family: var(--font-mono); font-size: 0.62rem; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; }
-.verdict.pass { color: var(--ok); }
-.verdict.fail { color: var(--bad); }
-.verdict.timeout, .verdict.error { color: var(--warn); }
-.ac-failed { font-size: 0.62rem; color: var(--bad); }
-.answer-body {
-  font-size: 0.76rem;
-  line-height: 1.5;
-  color: var(--ink);
-  max-height: 17rem;
-  overflow: auto;
-  border-top: 1px solid var(--rule);
-  padding-top: 0.55rem;
-}
-.answer-body > :first-child { margin-top: 0; }
-.answer-body h1, .answer-body h2, .answer-body h3, .answer-body h4 {
-  font-family: var(--font-sans);
-  font-size: 0.82rem;
-  margin: 0.65rem 0 0.25rem;
-}
-.answer-body p { margin: 0.35rem 0; }
-.answer-body ul, .answer-body ol { margin: 0.35rem 0 0.35rem 1.1rem; padding: 0; }
-.answer-body li { margin: 0.1rem 0; }
-.answer-body pre {
-  background: var(--paper);
-  border: 1px solid var(--rule);
-  border-radius: 3px;
-  padding: 0.5rem;
-  overflow: auto;
-  font-size: 0.68rem;
-  line-height: 1.4;
-}
-.answer-body table { border-collapse: collapse; font-size: 0.66rem; margin: 0.4rem 0; }
-.answer-body th, .answer-body td { border: 1px solid var(--rule); padding: 0.2rem 0.35rem; }
-.answer-body blockquote { border-left: 2px solid var(--rule-strong); margin: 0.4rem 0; padding-left: 0.6rem; color: var(--muted); }
-.answer-body .sourceCode { margin: 0.4rem 0; }
-.answer-body .sourceCode pre { margin: 0; }
-.empty-answer { color: var(--soft); font-size: 0.72rem; font-style: italic; padding: 0.5rem 0; }
-.ac-foot { margin-top: auto; padding-top: 0.55rem; border-top: 1px solid var(--rule); font-family: var(--font-mono); font-size: 0.56rem; display: flex; flex-wrap: wrap; gap: 0.45rem; }
-.ac-foot a { color: var(--link); }
 .diff-wrap { margin-top: 0.55rem; }
+.runs .diff-wrap { margin-top: 0; }
 .diff-wrap summary { font-family: var(--font-mono); font-size: 0.58rem; color: var(--muted); cursor: pointer; }
 pre.diff {
   margin-top: 0.4rem;
@@ -650,7 +602,7 @@ pre.diff .meta { color: var(--soft); }
   .overview-grid, .method-grid { grid-template-columns: 1fr; }
   .skill-teasers { grid-template-columns: 1fr; }
   .skill-head { grid-template-columns: 1fr; }
-  .tags { justify-content: flex-start; max-width: none; }
+  .tags { justify-content: flex-start; }
   main { max-width: none; }
 }
 @media (max-width: 620px) {
@@ -662,14 +614,14 @@ pre.diff .meta { color: var(--soft); }
   .runs .answer-excerpt { display: none; }
 }
 @media print {
-  .sidebar, .ac-foot, .ledger > summary, .run-links, .runs th:last-child, .runs td:last-child { display: none; }
+  .sidebar, .ledger > summary, .run-links { display: none; }
   .shell { display: block; padding: 0; max-width: none; }
   .table-scroll { overflow: visible; }
-  .answer-body { max-height: none; overflow: visible; }
   .section, .skill-section, .task-section { break-inside: auto; }
   .panel, .note, .prompt, .trigger-map, .matrix { break-inside: avoid; }
   details[open] > summary { display: none; }
   a { color: var(--ink); text-decoration: none; }
+  .hero h1 a { text-decoration: none; }
 }
 ")
 
@@ -692,7 +644,13 @@ pre.diff .meta { color: var(--soft); }
       d.hidden = !d.querySelector('.ledger-group:not([hidden])');
     });
     var out = document.getElementById('filter-count');
-    if (out) out.textContent = shown + ' runs shown';
+    if (out) {
+      var total = Number(out.dataset.total);
+      var noun = total === 1 ? 'run' : 'runs';
+      out.textContent = shown === total
+        ? 'Showing all ' + total + ' ' + noun
+        : 'Showing ' + shown + ' of ' + total + ' ' + noun;
+    }
   }
   buttons.forEach(function (b) {
     b.addEventListener('click', function () {
@@ -769,35 +727,26 @@ pre.diff .meta { color: var(--soft); }
         (model/effect runs)]
     [:div.verdict-panel
      [:div.vp-head
-      [:span {:class (classes "tag" (:kind (model/verdict-tag v)))} (:label v)]
-      (when (:provisional? v)
-        [:span {:class (classes "tag" "warn")} "provisional"])
+      [:span.vp-label "Verdict"]
       [:span.vp-detail (:detail v)
        (when (:provisional? v)
          " Fewer than three runs per compared arm: one run can flip this.")]]
      [:div.vp-counts
-      [:span [:b "auto-loaded"] " " (model/frac loaded auto)]
-      [:span [:b "loaded passed"] " " (model/frac loaded-claims loaded)]
-      [:span [:b "control passed"] " " (model/frac control-claims control)]
-      [:span [:b "forced passed"] " " (model/frac forced-claims forced)]
-      (when delta [:span [:b "effect"] " " (signed delta) " pts"])]]))
+      [:span {:title "With-skill runs where the agent opened SKILL.md"}
+       [:b "skill loaded"] " " (model/frac loaded auto)]
+      [:span {:title "Loaded runs that passed every check"}
+       [:b "passed when loaded"] " " (model/frac loaded-claims loaded)]
+      [:span {:title "No-skill runs that passed every check"}
+       [:b "no skill passed"] " " (model/frac control-claims control)]
+      [:span {:title "Prompt-injected runs that passed every check"}
+       [:b "with prompt passed"] " " (model/frac forced-claims forced)]
+      (when delta
+        [:span {:title "Loaded pass rate minus no-skill pass rate, in points"}
+         [:b "effect"] " " (signed delta) " pts"])]]))
 
 (defn- run-dir [run]
   (fs/path (:results-dir run) "runs" (:case run)
            (or (:version run) "default") (:condition run) (str (:run run))))
-
-(defn- cell-record
-  "How the representative run's cell did, so a single card cannot read as a
-  pass when the arm passed once out of three."
-  [runs run]
-  (when run
-    (let [version (or (:version run) "default")
-          cell (filter #(and (= (:arm run) (:arm %))
-                             (= version (or (:version %) "default")))
-                       runs)
-          pass (count (filter #(true? (:claim %)) cell))]
-      (when (> (count cell) 1)
-        (str "cell " pass "/" (count cell) " passed")))))
 
 (defn- skill-file [site skill]
   (fs/path (:root site) ".apm" "skills" skill "SKILL.md"))
@@ -842,6 +791,16 @@ pre.diff .meta { color: var(--soft); }
   (let [ds (dates site)]
     (if (seq ds) (str/join " / " (map format-date ds)) "")))
 
+(defn- brand-meta
+  "The report date and the package version under the sidebar brand, so every
+  page carries its provenance without a second metadata strip."
+  [site]
+  (let [version (:package-version site)
+        date (date-label site)]
+    (->> [(when version (str "v" version)) date]
+         (remove str/blank?)
+         (str/join " · "))))
+
 (defn- temperatures [site]
   (->> (:models site)
        (keep model-meta)
@@ -875,8 +834,7 @@ pre.diff .meta { color: var(--soft); }
    [:span [:b "Models"] " " (map model-chip (:models site))]
    [:span [:b "Agent"] " " (agent-label site)]
    [:span [:b "Scope"] " " (scope-label site)]
-   [:span [:b "Sampling"] " " (sampling-label site)]
-   [:span [:b "Date"] " " (date-label site)]])
+   [:span [:b "Sampling"] " " (sampling-label site)]])
 
 (defn- pct-width [a b]
   (let [p (or (model/pct a b) 0.0)]
@@ -884,12 +842,11 @@ pre.diff .meta { color: var(--soft); }
              (str/replace #"\.0$" ""))
          "%")))
 
-(defn- stat-cell [claims n & {:keys [loaded timeouts]}]
+(defn- stat-cell [claims n & {:keys [timeouts]}]
   (if (zero? n)
     [:span.cell-num.muted "—"]
     (let [cls (cond (= claims n) "ok" (zero? claims) "bad")
-          sub (->> [(when (and loaded (pos? loaded)) (str loaded " loaded"))
-                    (model/fmt-pct claims n)
+          sub (->> [(model/fmt-pct claims n)
                     (when (pos? (or timeouts 0))
                       (str timeouts " timeout" (when (> (or timeouts 0) 1) "s")))]
                    (remove nil?)
@@ -901,7 +858,6 @@ pre.diff .meta { color: var(--soft); }
   (if (zero? (:loaded stats))
     [:span.cell-num.muted "—"]
     (stat-cell (:loaded-claims stats) (:loaded stats)
-               :loaded (:loaded stats)
                :timeouts (:timeouts stats))))
 
 (defn- check-table
@@ -915,8 +871,8 @@ pre.diff .meta { color: var(--soft); }
        [:div.table-scroll
         [:table.matrix.compact.check-matrix
          [:thead
-          [:tr [:th "Check"] [:th "Control"] [:th "Auto"]
-           [:th "Auto, loaded"] [:th "Forced"]]]
+          [:tr [:th "Check"] [:th "No skill"] [:th "With skill"]
+           [:th "With skill, loaded"] [:th "With prompt"]]]
          [:tbody
           (for [k model/check-order
                 :let [row (get stats k)]
@@ -946,20 +902,20 @@ pre.diff .meta { color: var(--soft); }
                (and (pos? (:n forced))
                     (< (or (model/pct (:claims forced) (:n forced)) 0)
                        (or (model/pct (:loaded-claims auto) (:loaded auto)) 0)))
-               "Forced trails the loaded arm because a forced run can still miss the body."
+               "With prompt trails the loaded arm because an injected run can still miss the body."
 
                (< (:loaded auto) (:n auto))
-               "The loaded bar is where the skill works; the auto bar is what a user actually gets."
+               "The loaded bar is where the skill works; the with-skill bar is what a user actually gets."
 
-               :else "The loaded bar is where the skill works; the control bar is what the model does without it.")]
+               :else "The loaded bar is where the skill works; the no-skill bar is what the model does without it.")]
     [:div.panel
      [:h3 "Pass rate by arm"]
      [:div.arm-chart
-      (bar "Control" "no skill" "control" (:claims control) (:n control))
-      (bar "Auto" "skill available" "auto" (:claims auto) (:n auto))
-      (bar "Auto, loaded" "read event seen" "loaded"
+      (bar "No skill" "no skill visible" "control" (:claims control) (:n control))
+      (bar "With skill" "agent decides" "auto" (:claims auto) (:n auto))
+      (bar "With skill, loaded" "read SKILL.md" "loaded"
            (:loaded-claims auto) (:loaded auto))
-      (bar "Forced" "injected" "forced" (:claims forced) (:n forced))]
+      (bar "With prompt" "skill injected" "forced" (:claims forced) (:n forced))]
      [:div.how-note note]
      [:div.ledger-help {:style "margin-top:.55rem"}
       "Each bar uses its own denominator; the count and percentage sit to the right."]]))
@@ -970,22 +926,22 @@ pre.diff .meta { color: var(--soft); }
         forced (model/stats (model/by-arm (:runs site) :forced))]
     [:div.kpis
      [:div.kpi.accent
-      [:span.label "Auto-loaded"]
+      [:span.label "Skill loaded"]
       [:span.num (model/fmt-pct (:loaded auto) (:n auto))]
       [:span.sub (:loaded auto) "/" (:n auto)
-       " automatic runs opened SKILL.md"]]
+       " with-skill runs opened SKILL.md"]]
      [:div.kpi
       [:span.label "Passed when loaded"]
       [:span.num (model/fmt-pct (:loaded-claims auto) (:loaded auto))
        [:small " (" (model/frac (:loaded-claims auto) (:loaded auto)) ")"]]
       [:span.sub "every task check passed"]]
      [:div.kpi
-      [:span.label "Control passed"]
+      [:span.label "No skill passed"]
       [:span.num (model/fmt-pct (:claims control) (:n control))
        [:small " (" (model/frac (:claims control) (:n control)) ")"]]
       [:span.sub "no skill at all"]]
      [:div.kpi
-      [:span.label "Forced passed"]
+      [:span.label "With prompt passed"]
       [:span.num (model/fmt-pct (:claims forced) (:n forced))
        [:small " (" (model/frac (:claims forced) (:n forced)) ")"]]
       [:span.sub "skill injected into the prompt"]]]))
@@ -999,16 +955,16 @@ pre.diff .meta { color: var(--soft); }
      [:p "Loaded runs passed "
       [:b (model/frac (:loaded-claims auto) (:loaded auto))] " ("
       (model/fmt-pct (:loaded-claims auto) (:loaded auto))
-      "); the control passed " [:b (model/frac (:claims control) (:n control))]
+      "); the no-skill arm passed " [:b (model/frac (:claims control) (:n control))]
       " (" (model/fmt-pct (:claims control) (:n control))
       "). "
       (if (pos? (:cells paired))
         (str "In " (:cells paired) " matched cell" (when (not= 1 (:cells paired)) "s")
-             ", loaded beat control in " (:wins paired)
+             ", loaded beat no skill in " (:wins paired)
              ", tied in " (:ties paired) ", and lost in " (:losses paired) ". ")
-        "No matched cell has both a loaded and a control run. ")
+        "No matched cell has both a loaded and a no-skill run. ")
       (model/frac (:loaded auto) (:n auto))
-      " automatic attempts (" (model/fmt-pct (:loaded auto) (:n auto))
+      " with-skill attempts (" (model/fmt-pct (:loaded auto) (:n auto))
       ") opened a skill."]]))
 
 (defn- how-to-read [site]
@@ -1017,15 +973,10 @@ pre.diff .meta { color: var(--soft); }
    [:ul.how-list
     [:li [:b "Read the dots."] " One dot is one run. A filled dot means the agent opened "
      [:code "SKILL.md"] "; an empty one means it did not."]
-    [:li [:b (if (public? site) "Read the evidence cards." "Read the answer cards.")]
-     " They put one run from each arm side by side, "
+    [:li [:b "Open the ledger."]
      (if (public? site)
-       "with the checks it passed and the diff it produced."
-       "so the difference is visible without opening a transcript.")]
-    [:li [:b "Read the ledger."]
-     (if (public? site)
-       " Every run is listed with its read state, outcome, and failed checks; raw answers and logs stay local."
-       " Every run is listed with its read state, outcome, failed checks, and the raw artifacts.")]]
+       " Every run is listed with its arm, read state, outcome, failed checks, and the diff it produced; raw answers and logs stay local."
+       " Every run is listed with its arm, read state, outcome, failed checks, the diff it produced, an answer excerpt, and links to the raw artifacts.")]]
    [:div.how-note "Pass means every check the task defines passed. "
     "A timeout is a failed attempt, not a wrong answer."]])
 
@@ -1048,22 +999,22 @@ pre.diff .meta { color: var(--soft); }
                                 (model/frac (:loaded ms) (:n ms))))
                body (list
                      [:div.teaser-top [:h3 skill]
-                      [:span.runs (count runs) " runs"]]
+                      [:span.runs (plural (count runs) "run")]]
                      [:div.teaser-verdict
                       (for [{:keys [kind label]} tags]
                         [:span {:class (classes "tag" kind)} label])]
                      [:p (get-in site [:descriptions skill] "")]
-                     [:div.teaser-stat [:span "Auto-loaded"] [:b
-                                                              (model/frac (:loaded auto) (:n auto)) " · "
-                                                              (model/fmt-pct (:loaded auto) (:n auto))]]
+                     [:div.teaser-stat [:span "Skill loaded"] [:b
+                                                               (model/frac (:loaded auto) (:n auto)) " · "
+                                                               (model/fmt-pct (:loaded auto) (:n auto))]]
                      [:div.mini-track
                       [:div.mini-bar {:style (str "width:" (pct-width (:loaded auto) (:n auto)))}]]
-                     [:div.teaser-stat [:span "Pass when loaded"] [:b
-                                                                   (model/frac (:loaded-claims auto) (:loaded auto))]]
+                     [:div.teaser-stat [:span "Passed when loaded"] [:b
+                                                                     (model/frac (:loaded-claims auto) (:loaded auto))]]
                      [:div.teaser-foot
                       [:span (str/join " · " per-model)]
-                      [:span "control "
-                       (model/fmt-pct (:claims control) (:n control)) " · forced "
+                      [:span "no skill "
+                       (model/fmt-pct (:claims control) (:n control)) " · with prompt "
                        (model/fmt-pct (:claims forced) (:n forced))]])]]
      (a site (fs/path (:base site) "skills" (str skill ".html"))
         body {:class "skill-teaser"}))])
@@ -1074,8 +1025,8 @@ pre.diff .meta { color: var(--soft); }
     [:div.eyebrow "Models"] [:h2 "One row per model"]]
    [:table.matrix
     [:thead
-     [:tr [:th "Model"] [:th "Auto-loaded"] [:th "Pass when loaded"]
-      [:th "Control"] [:th "Forced"]]]
+     [:tr [:th "Model"] [:th "Skill loaded"] [:th "Passed when loaded"]
+      [:th "No skill passed"] [:th "With prompt passed"]]]
     [:tbody
      (for [m (:models site)
            :let [runs (filter #(= (:slug m) (:model-slug %)) (:runs site))
@@ -1096,49 +1047,28 @@ pre.diff .meta { color: var(--soft); }
                         :timeouts (:timeouts forced))]])]]))
 
 (defn- skill-header [site skill runs]
-  (let [cases (filter #(= skill (:skill %)) (:ordered-cases site))
-        models (filter (fn [m] (some #(= (:slug m) (:model-slug %)) runs))
-                       (:models site))
-        tags (model/skill-tags runs)
-        links (concat
-               (if (public? site)
-                 [(repo-a site (str ".apm/skills/" skill "/SKILL.md") "SKILL.md")]
-                 [(a site (skill-file site skill) "SKILL.md"
-                     {:title "The skill under test"})])
-               [(a site (fs/path (:base site) "index.html") "Overview")]
-               (when (and (not (public? site))
-                          (:combined? site)
-                          (:combined-dir site))
-                 [(a site (fs/path (:combined-dir site) "index.html")
-                     "Combined overview")])
-               (when (and (not (public? site))
-                          (not (:combined? site))
-                          (:combined-dir site))
-                 [(a site (fs/path (:combined-dir site) "skills" (str skill ".html"))
-                     "Combined skill page")])
-               (when-not (public? site)
-                 (for [m models]
-                   (a site (fs/path (:dir m) "skills" (str skill ".html"))
-                      (str (model-name m) " skill page"))))
-               (for [c cases]
-                 (if (:links? site)
-                   [:a {:href (str "#task-" (:name c))} (:name c)]
-                   (:name c))))]
+  (let [tags (model/skill-tags runs)
+        title (if (public? site)
+                (repo-a site (str ".apm/skills/" skill "/SKILL.md") skill)
+                (a site (skill-file site skill) skill
+                   {:title "The skill under test"}))]
     [:header.hero
-     [:div.eyebrow "Skill · " (count runs) " runs"
+     [:div.eyebrow "Skill · " (plural (count runs) "run")
       (when-not (:combined? site)
         (str " · " (model-name (first (:models site)))))]
-     [:h1 skill]
-     [:p.lede (get-in site [:descriptions skill] "")]
-     [:div.skill-links (interpose " · " links)]
-     (when (public? site)
-       [:div.install-line
-        [:code (str "apm install " (or (:repo-slug site) "just-sultanov/clojure-skills")
-                    (when-let [v (:package-version site)] (str "#v" v))
-                    " --skill " skill " --target agent-skills")]])
-     [:div.tags
-      (for [{:keys [kind label]} tags]
-        [:span {:class (classes "tag" kind)} label])]]))
+     [:div.skill-head
+      [:div
+       [:h1 title]
+       [:p.lede (get-in site [:descriptions skill] "")]
+       (when (public? site)
+         [:div.install-line
+          [:code (str "apm install " (or (:repo-slug site) "just-sultanov/clojure-skills")
+                      (when-let [v (:package-version site)] (str "#v" v))
+                      " --skill " skill " --target agent-skills")]])]
+      (when (seq tags)
+        [:div.tags
+         (for [{:keys [kind label]} tags]
+           [:span {:class (classes "tag" kind)} label])])]]))
 
 (defn- per-model-table [site _skill runs]
   (let [models (filter (fn [m] (some #(= (:slug m) (:model-slug %)) runs))
@@ -1146,8 +1076,8 @@ pre.diff .meta { color: var(--soft); }
     [:div.table-scroll
      [:table.matrix
       [:thead
-       [:tr [:th "Model"] [:th "Auto-loaded"] [:th "Pass when loaded"]
-        [:th "Control"] [:th "Forced"]]]
+       [:tr [:th "Model"] [:th "Skill loaded"] [:th "Passed when loaded"]
+        [:th "No skill passed"] [:th "With prompt passed"]]]
       [:tbody
        (for [m models
              :let [mrs (filter #(= (:slug m) (:model-slug %)) runs)
@@ -1169,7 +1099,7 @@ pre.diff .meta { color: var(--soft); }
         forced (model/stats (model/by-arm runs :forced))
         extra (cond
                 (zero? (:loaded auto))
-                " No automatic run loaded it."
+                " No with-skill run loaded it."
 
                 (and (= (:loaded-claims auto) (:loaded auto))
                      (< (:loaded auto) (:n auto)))
@@ -1181,12 +1111,12 @@ pre.diff .meta { color: var(--soft); }
      (verdict-panel runs)
      [:div.note
       [:div.reading
-       "The automatic arm read the skill in " [:b (:loaded auto) "/" (:n auto)]
+       "The with-skill arm read the skill in " [:b (:loaded auto) "/" (:n auto)]
        " attempts (" (model/fmt-pct (:loaded auto) (:n auto)) "). "
        "When it read it, " [:b (:loaded-claims auto) "/" (:loaded auto)]
        " runs passed (" (model/fmt-pct (:loaded-claims auto) (:loaded auto)) "). "
-       "The control passed " (model/fmt-pct (:claims control) (:n control))
-       "; the forced arm passed " (model/fmt-pct (:claims forced) (:n forced)) "."
+       "The no-skill arm passed " (model/fmt-pct (:claims control) (:n control))
+       "; the with-prompt arm passed " (model/fmt-pct (:claims forced) (:n forced)) "."
        extra]])))
 
 (defn- checks-chips [case-def]
@@ -1256,8 +1186,8 @@ pre.diff .meta { color: var(--soft); }
   [:div.table-scroll
    [:table.matrix
     [:thead
-     [:tr [:th "Model"] [:th "Auto-loaded"] [:th "Control"]
-      [:th "Auto (all)"] [:th "Auto, loaded only"] [:th "Forced"]]]
+     [:tr [:th "Model"] [:th "Skill loaded"] [:th "No skill passed"]
+      [:th "Passed when loaded"] [:th "With prompt passed"]]]
     [:tbody
      (for [m models
            :let [mrs (filter #(= (:slug m) (:model-slug %)) runs)]
@@ -1270,8 +1200,6 @@ pre.diff .meta { color: var(--soft); }
         [:td (stat-cell (:loaded auto) (:n auto))]
         [:td (stat-cell (:claims control) (:n control)
                         :timeouts (:timeouts control))]
-        [:td (stat-cell (:claims auto) (:n auto)
-                        :timeouts (:timeouts auto))]
         [:td (loaded-cell auto)]
         [:td (stat-cell (:claims forced) (:n forced)
                         :timeouts (:timeouts forced))]])]]])
@@ -1284,8 +1212,8 @@ pre.diff .meta { color: var(--soft); }
        [:div.table-scroll
         [:table.matrix.compact
          [:thead
-          [:tr [:th "Model"] [:th "Version"] [:th "Control"]
-           [:th "Auto (all)"] [:th "Auto, loaded only"] [:th "Forced"]]]
+          [:tr [:th "Model"] [:th "Version"] [:th "No skill passed"]
+           [:th "Passed when loaded"] [:th "With prompt passed"]]]
          [:tbody
           (for [m models
                 v versions
@@ -1301,8 +1229,6 @@ pre.diff .meta { color: var(--soft); }
              [:td.mono-cell v]
              [:td (stat-cell (:claims control) (:n control)
                              :timeouts (:timeouts control))]
-             [:td (stat-cell (:claims auto) (:n auto)
-                             :timeouts (:timeouts auto))]
              [:td (loaded-cell auto)]
              [:td (stat-cell (:claims forced) (:n forced)
                              :timeouts (:timeouts forced))]])]]]))))
@@ -1315,8 +1241,9 @@ pre.diff .meta { color: var(--soft); }
        [:div.table-scroll
         [:table.matrix.compact
          [:thead
-          [:tr [:th "Rule"] [:th "Version"] [:th "Control used"]
-           [:th "Auto used"] [:th "Auto illegal"] [:th "Forced used"]]]
+          [:tr [:th "Rule"] [:th "Version"] [:th "No skill used"]
+           [:th "With skill used"] [:th "With skill illegal"]
+           [:th "With prompt used"]]]
          [:tbody
           (for [{:keys [rule version control auto forced]} rows]
             [:tr
@@ -1376,88 +1303,6 @@ pre.diff .meta { color: var(--soft); }
        [:summary "Diff" (when-let [s (diff-summary diff)] (str " · " s))]
        [:pre.diff (interpose "\n" lines)]])))
 
-(defn- verdict [run]
-  (let [outcome (get-in run [:score :outcome])]
-    (cond
-      (= "completed" outcome)
-      (cond
-        (true? (:claim run)) ["pass" "PASS"]
-        (false? (:claim run)) ["fail" "FAIL"]
-        :else ["muted" "—"])
-
-      (= "timeout" outcome) ["timeout" "TIMEOUT"]
-      (= "error" outcome) ["error" "ERROR"]
-      :else [(or outcome "fail") (str/upper-case (str (or outcome "fail")))])))
-
-(defn- card-checks [run]
-  (when (seq (:checks run))
-    [:div.card-checks
-     (for [check (:checks run)]
-       [:span {:class (classes "chk" (if (:ok check) "ok" "bad"))
-               :title (str (get model/check-label (:name check) (name (:name check)))
-                           ": " (if (:ok check) "pass" "fail") " — " (:detail check))}
-        (get model/check-label (:name check) (name (:name check)))])]))
-
-(defn- answer-card [site run runs]
-  (if-not run
-    nil
-    (let [[cls label] (verdict run)
-          failed (when (seq (:failed run))
-                   [:span.ac-failed "missed "
-                    (str/join ", " (map name (:failed run)))])
-          card (cond
-                 (:loaded run) "read"
-                 (= :auto (:arm run)) "notread"
-                 :else "")
-          cell (cell-record runs run)
-          dir (run-dir run)
-          artifact (fn [file label*]
-                     (a site (fs/path dir file) label*))]
-      [:article {:class (classes "answer-card" card)}
-       [:div.ac-head
-        [:span {:class (classes "arm-badge" (name (:arm run)))}
-         (model/arm-label (:arm run))]
-        (cond
-          (= :control (:arm run)) [:span.load-badge.none "no skill"]
-          (= :forced (:arm run)) [:span.load-badge.injected "injected"]
-          (:loaded run) [:span.load-badge.read "read SKILL.md"]
-          :else [:span.load-badge.notread "not read"])
-        [:span.ac-run "run " (:run run) " · "
-         (or (:version run) "default")
-         (when cell (str " · " cell))]]
-       [:div.ac-result
-        [:span {:class (classes "verdict" cls)} label]
-        failed]
-       (when-not (public? site)
-         (if (str/blank? (str (:answer run)))
-           [:p.empty-answer "No answer — the run produced no final message."]
-           [:div.answer-body (h2/raw (md/->html (:answer run)))]))
-       (card-checks run)
-       (when-not (public? site)
-         [:div.ac-foot
-          (artifact "answer.md" "answer.md") " "
-          (artifact "score.json" "score.json") " "
-          (artifact "transcript.jsonl" "transcript") " "
-          (artifact "diff.patch" "diff")])
-       (diff-html (:diff run))])))
-
-(defn- answer-grid [site case-def runs models]
-  (for [m models
-        :let [mrs (filter #(= (:slug m) (:model-slug %)) runs)
-              reps (model/representatives mrs case-def)
-              auto (model/stats (model/by-arm mrs :auto))]
-        :when (seq mrs)]
-    [:div.model-block
-     [:div.model-block-head
-      [:span.m-name (model-name m)]
-      [:span.m-stat "auto-load " (:loaded auto) "/" (:n auto)
-       " · representative runs, all runs in the ledger"]]
-     [:div.answer-grid
-      (answer-card site (:control reps) mrs)
-      (answer-card site (:auto-unloaded reps) mrs)
-      (answer-card site (:auto-loaded reps) mrs)
-      (answer-card site (:forced reps) mrs)]]))
-
 (defn- claim-label [run]
   (let [outcome (get-in run [:score :outcome])]
     (cond
@@ -1475,7 +1320,7 @@ pre.diff .meta { color: var(--soft); }
   (let [[claim-cls claim-text] (claim-label run)
         outcome (get-in run [:score :outcome])
         read (cond
-               (= :control (:arm run)) ["off" "no skill"]
+               (= :control (:arm run)) ["off" "—"]
                (= :forced (:arm run)) ["on" "injected"]
                (:loaded run) ["on" "read"]
                :else ["off" "not read"])
@@ -1502,6 +1347,8 @@ pre.diff .meta { color: var(--soft); }
                             (if (:ok check) "pass" "fail") " — "
                             (:detail check))}
          (:label check)])]
+     [:td (or (diff-html (:diff run))
+              [:span.cell-num.muted "—"])]
      (when-not (public? site)
        [:td.answer-excerpt
         (if (str/blank? (str (:answer run)))
@@ -1523,24 +1370,24 @@ pre.diff .meta { color: var(--soft); }
                      :when (seq vrs)]
                  [m v vrs])]
     [:details.ledger
-     [:summary "All " (count runs) " runs · open the ledger"]
+     [:summary "All " (plural (count runs) "run") " · open the ledger"]
      [:p.ledger-help "Checks: B behavior · G gate · A answer · "
-      "S style · F files. Green = pass, red = fail. Filters in the sidebar "
-      "apply here."]
+      "S style · F files. Green = pass, red = fail. Diff opens the model's "
+      "fixture edits. Filters in the sidebar apply here."]
      (for [[m v vrs] groups
            :let [ordered (sort-by (juxt #(case (:arm %)
                                            :control 0 :auto 1 :forced 2 3)
                                         :run)
                                   vrs)]]
        [:details.ledger-group
-        [:summary (model-name m) " · " v " · " (count vrs) " runs"]
+        [:summary (model-name m) " · " v " · " (plural (count vrs) "run")]
         [:div.table-scroll
          [:table.runs
           [:thead
            [:tr [:th "#"] [:th "Arm"] [:th "Read"] [:th "Result"]
-            [:th "Checks"]
+            [:th "Checks"] [:th "Diff"]
             (when-not (public? site) [:th "Answer"])
-            (when-not (public? site) [:th "Artifacts"])]]
+            (when-not (public? site) [:th.run-links "Artifacts"])]]
           [:tbody (map #(ledger-row site %) ordered)]]]])]))
 
 (defn- task-section [site case-def runs models]
@@ -1559,10 +1406,7 @@ pre.diff .meta { color: var(--soft); }
         [:div.task-meta
          (if (seq (:versions case-def))
            (str/join ", " versions)
-           "single fixture")
-         [:br]
-         (or (:runs case-def) 1) " runs per cell · temp "
-         (or (:temperature case-def) "—")]]
+           "single fixture")]]
        [:p.claim (:claim case-def)]
        [:div.skill-links
         (if (public? site)
@@ -1584,7 +1428,6 @@ pre.diff .meta { color: var(--soft); }
          [:p.privacy-note "Published: counts, verdicts, and the model's edits to "
           "the scenario fixture. Raw answers, transcripts, and event logs stay "
           "local."])
-       (answer-grid site case-def crs models)
        (ledger site case-def crs models)])))
 
 (defn- brand [site overview]
@@ -1606,7 +1449,10 @@ pre.diff .meta { color: var(--soft); }
         skills (:skills site)
         models (:models site)]
     [:aside.sidebar
-     (brand site overview)
+     [:div.brand-wrap
+      (brand site overview)
+      (when-let [m (brand-meta site)]
+        [:div.brand-meta m])]
      [:div.nav
       [:div.nav-title "Report"]
       (if (:links? site)
@@ -1637,11 +1483,11 @@ pre.diff .meta { color: var(--soft); }
         [:span "Method & caveats"])]
      (when skill-page?
        (list
-        [:div.filter-head "Run ledger"]
+        [:div.filter-head "Run ledger filters"]
         (when (and (:combined? site)
                    (> (count (distinct (map :model-slug skill-runs))) 1))
           (list
-           [:div.filter-head "Model"]
+           [:div.filter-label "Model"]
            [:div.filter-group
             [:button.filter-btn.active {:data-group "model" :data-value "all"} "All"]
             (for [m models
@@ -1649,22 +1495,26 @@ pre.diff .meta { color: var(--soft); }
                               skill-runs)]
               [:button.filter-btn {:data-group "model" :data-value (:slug m)}
                (model-name m)])]))
+        [:div.filter-label "Arm"]
         [:div.filter-group
-         [:button.filter-btn.active {:data-group "arm" :data-value "all"} "All arms"]
-         [:button.filter-btn {:data-group "arm" :data-value "auto"} "Auto"]
-         [:button.filter-btn {:data-group "arm" :data-value "forced"} "Forced"]
-         [:button.filter-btn {:data-group "arm" :data-value "control"} "Control"]]
+         [:button.filter-btn.active {:data-group "arm" :data-value "all"} "Any arm"]
+         [:button.filter-btn {:data-group "arm" :data-value "auto"} "With skill"]
+         [:button.filter-btn {:data-group "arm" :data-value "forced"} "With prompt"]
+         [:button.filter-btn {:data-group "arm" :data-value "control"} "No skill"]]
+        [:div.filter-label "Read state"]
         [:div.filter-group
          [:button.filter-btn.active {:data-group "loaded" :data-value "all"}
           "Any read state"]
          [:button.filter-btn {:data-group "loaded" :data-value "yes"} "Read"]
          [:button.filter-btn {:data-group "loaded" :data-value "no"} "Not read"]]
-        [:div#filter-count.filter-count (count skill-runs) " runs shown"]
+        [:div#filter-count.filter-count
+         {:data-total (count skill-runs)}
+         "Showing all " (plural (count skill-runs) "run")]
         [:button.filter-reset "Reset filters"]))
      [:div.nav-foot
       (str/join " · " (map model-name models))
       [:br]
-      (count (:runs site)) " runs · " (agent-label site)
+      (agent-label site)
       [:br]
       (when (:combined-dir site)
         (a site (fs/path (:combined-dir site) "index.html") "Combined"))]]))
@@ -1676,8 +1526,8 @@ pre.diff .meta { color: var(--soft); }
         source (if (str/starts-with? rel "..") "the results tree" rel)]
     [:footer.footer
      [:span (if (public? site)
-              (str "Public report · " (count (:runs site)) " runs")
-              (str "Generated from " source " · " (count (:runs site)) " runs"))]
+              "Public report"
+              (str "Generated from " source))]
      (if (public? site)
        [:span (repo-a site "README.md" "clojure-skills")]
        [:span
@@ -1729,9 +1579,9 @@ pre.diff .meta { color: var(--soft); }
               "raw model messages stay local.")
         (if combined?
           (list "A skill only helps if the agent finds it. Each task runs in three arms: "
-                [:strong "control"] " (no skill), "
-                [:strong "auto"] " (the skill is available and the agent decides), and "
-                [:strong "forced"] " (the skill is injected). The report groups every "
+                [:strong "No skill"] " (no skill visible), "
+                [:strong "With skill"] " (the skill is available and the agent decides), and "
+                [:strong "With prompt"] " (the skill is injected). The report groups every "
                 "run by skill, then task, and shows the answer next to the read event.")
           (str "The same report as the combined page, filtered to one model. It answers "
                "a narrower question: with this model, where did a skill load by itself, "
@@ -1777,10 +1627,10 @@ pre.diff .meta { color: var(--soft); }
       [:div.panel
        [:h3 "Arms"]
        [:ul
-        [:li [:b "Control"] " — no skill is visible. It answers “what would the model do anyway?”"]
-        [:li [:b "Auto"] " — the skill is installed; the agent decides whether to open it. "
+        [:li [:b "No skill"] " — no skill is visible. It answers “what would the model do anyway?”"]
+        [:li [:b "With skill"] " — the skill is installed; the agent decides whether to open it. "
          "This is the experience a user gets."]
-        [:li [:b "Forced"] " — the skill body is injected, so loading is guaranteed. "
+        [:li [:b "With prompt"] " — the skill body is injected, so loading is guaranteed. "
          "It is the ceiling for “the skill was read”."]]]
       [:div.panel
        [:h3 "Claim pass"]
@@ -1793,44 +1643,18 @@ pre.diff .meta { color: var(--soft); }
       [:div.panel
        [:h3 "Limits"]
        [:ul (for [line limits] [:li line])]]]
-     [:div.source-links
-      [:b "Run metadata"]
-      (if (public? site)
-        [:span " " (agent-label site) " · "
-         (str/join " / "
-                   (for [m (:models site)
-                         :let [meta (model-meta m)
-                               rev (str (or (:harness-commit meta) "?"))]]
-                     (str (model-name m) " harness "
-                          (subs rev 0 (min 10 (count rev)))
-                          (when (:dirty meta) " (dirty tree)"))))]
+     (when-not (public? site)
+       [:div.source-links
+        [:b "Run metadata"]
         [:ul {:style "margin:.3rem 0 0 1rem;padding:0"}
          (for [m (:models site)
-               :let [meta (model-meta m)]]
+               :let [meta (model-meta m)
+                     rev (str (or (:harness-commit meta) "?"))]]
            [:li (:label m) ": "
             (a site (fs/path (:dir m) "meta.json")
                (str (:slug m) "/meta.json"))
-            " · harness "
-            (subs (str (or (:harness-commit meta) "?"))
-                  0 (min 10 (count (str (or (:harness-commit meta) "?")))))
-            (when (:dirty meta) " · dirty tree")])])
-      "Data: "
-      (if (public? site)
-        (repo-a site "bench/readme.md" "bench/readme.md")
-        (a site (fs/path (:root site) "bench" "readme.md") "bench/readme.md"))
-      (for [case-def (:ordered-cases site)]
-        (list " · " (if (public? site)
-                      (repo-a site (str "bench/scenarios/" (:skill case-def) "/"
-                                        (:name case-def) "/case.edn")
-                              (str (:name case-def) "/case.edn"))
-                      (a site (case-file case-def)
-                         (str (:name case-def) "/case.edn")))))
-      (for [skill (:skills site)]
-        (list " · " (if (public? site)
-                      (repo-a site (str ".apm/skills/" skill "/SKILL.md")
-                              (str skill "/SKILL.md"))
-                      (a site (skill-file site skill)
-                         (str skill "/SKILL.md")))))]]))
+            " · harness " (subs rev 0 (min 10 (count rev)))
+            (when (:dirty meta) " · dirty tree")])]])]))
 
 (defn render-overview
   "The overview page for a site: combined, or one model."
@@ -1856,7 +1680,7 @@ pre.diff .meta { color: var(--soft); }
           (footer site))))
 
 (defn render-skill
-  "One skill page: all its tasks, all page models, answer cards, ledger."
+  "One skill page: all its tasks, all page models, the run ledger."
   [site skill]
   (let [site (assoc site :page :skill :page-dir (fs/path (:base site) "skills"))
         runs (filter #(= skill (get-in % [:case-def :skill])) (:runs site))

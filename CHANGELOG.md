@@ -11,8 +11,8 @@ All notable changes to this package are documented here. The format follows
 - Benchmark reports: a per-skill verdict (never loads, body gap, no measured
   effect, works when loaded) derived from the counts; a per-check pass table
   by arm; a gate-by-version table with the illegal-use count; a paired
-  "loaded beat control in N of M cells" finding; a diff summary on every
-  evidence card; and a cell record on representative runs. A verdict from
+  "loaded beat no skill in N of M cells" finding; a diff summary in every
+  run-ledger row. A verdict from
   fewer than three attempts per compared arm is marked provisional.
   `bench:report --public DIR` writes a publication-safe tree — counts,
   verdicts, check tables, and fixture diffs, with no answer text, transcripts,
@@ -25,7 +25,7 @@ All notable changes to this package are documented here. The format follows
   scenario with and without the skill on real Clojure versions, scores
   behavior, gated code forms, answers, and untouched files, and writes a
   self-contained HTML report grouped by skill and task: the trigger dots,
-  per-check claim pass, answer cards, and the full run ledger, plus a compact
+  per-check claim pass, and the full run ledger with each run's diff, plus a compact
   `index.md` for a PR or release note. `bench:run --out` keeps one results
   directory per model and `bench:report` combines them into a shared report
   root; `--merge` (on `bench:run` with `--out`, or on `bench:report`) writes
@@ -45,8 +45,8 @@ All notable changes to this package are documented here. The format follows
 - Benchmark harness: `:reading` is now required in `case.edn`; the canned
   golden keeps `index.md` exact and stores each HTML page as a normalized
   structure, so CSS and class changes do not churn it; `pi` is pinned in
-  `mise.toml`; single-model report filters use the model label; the forced
-  answer card shows the newest version; and Markdown tables and links handle
+  `mise.toml`; single-model report filters use the model label; the with-prompt
+  representative run shows the newest version; and Markdown tables and links handle
   escaped pipes and nested parentheses.
 - Benchmark harness: report pages are rendered with `hiccup2.core` instead of
   hand-built strings, so text is escaped by construction; the table scroll

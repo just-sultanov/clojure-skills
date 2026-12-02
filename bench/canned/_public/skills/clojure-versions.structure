@@ -9,6 +9,7 @@ clojure-versions — Clojure skills benchmark
 <body>
 <div>
 <aside>
+<div>
 <a href="../index.html">
 <span>
 </span>
@@ -21,6 +22,10 @@ benchmark
 </span>
 </span>
 </a>
+<div>
+v9.9.9
+</div>
+</div>
 <div>
 <div>
 Report
@@ -45,21 +50,27 @@ Method &amp; caveats
 </a>
 </div>
 <div>
-Run ledger
+Run ledger filters
+</div>
+<div>
+Arm
 </div>
 <div>
 <button data-group="arm" data-value="all">
-All arms
+Any arm
 </button>
 <button data-group="arm" data-value="auto">
-Auto
+With skill
 </button>
 <button data-group="arm" data-value="forced">
-Forced
+With prompt
 </button>
 <button data-group="arm" data-value="control">
-Control
+No skill
 </button>
+</div>
+<div>
+Read state
 </div>
 <div>
 <button data-group="loaded" data-value="all">
@@ -72,8 +83,8 @@ Read
 Not read
 </button>
 </div>
-<div id="filter-count">
-6 runs shown
+<div data-total="6" id="filter-count">
+Showing all 6 runs
 </div>
 <button>
 Reset filters
@@ -81,7 +92,7 @@ Reset filters
 <div>
 replay
 <br>
-8 runs · replay
+replay
 <br>
 </div>
 </aside>
@@ -90,33 +101,21 @@ replay
 <div>
 Skill · 6 runs
 </div>
+<div>
+<div>
 <h1>
+<a href="https://github.com/just-sultanov/clojure-skills/blob/main/.apm/skills/clojure-versions/SKILL.md">
 clojure-versions
+</a>
 </h1>
 <p>
 Clojure version features and upgrades — use when checking whether a form is available in the project&apos;s Clojure or JDK version, when using 1.12 interop or 1.13 alpha destructuring, or when planning an upgrade.
 </p>
 <div>
-<a href="https://github.com/just-sultanov/clojure-skills/blob/main/.apm/skills/clojure-versions/SKILL.md">
-SKILL.md
-</a>
-·
-<a href="../index.html">
-Overview
-</a>
-·
-<a href="#task-gate-config">
-gate-config
-</a>
-·
-<a href="#task-review-trap">
-review-trap
-</a>
-</div>
-<div>
 <code>
 apm install just-sultanov/clojure-skills#v9.9.9 --skill clojure-versions --target agent-skills
 </code>
+</div>
 </div>
 <div>
 <span>
@@ -125,6 +124,7 @@ body gap
 <span>
 provisional
 </span>
+</div>
 </div>
 </header>
 <div>
@@ -135,16 +135,16 @@ provisional
 Model
 </th>
 <th>
-Auto-loaded
+Skill loaded
 </th>
 <th>
-Pass when loaded
+Passed when loaded
 </th>
 <th>
-Control
+No skill passed
 </th>
 <th>
-Forced
+With prompt passed
 </th>
 </tr>
 </thead>
@@ -166,7 +166,7 @@ replay
 2/3
 </span>
 <span>
-3 loaded · 66.7%
+66.7%
 </span>
 </td>
 <td>
@@ -192,10 +192,7 @@ replay
 <div>
 <div>
 <span>
-body gap
-</span>
-<span>
-provisional
+Verdict
 </span>
 <span>
 Loaded runs still missed a check: the body or a reference does not carry the decision. Fewer than three runs per compared arm: one run can flip this.
@@ -204,25 +201,25 @@ Loaded runs still missed a check: the body or a reference does not carry the dec
 <div>
 <span>
 <b>
-auto-loaded
+skill loaded
 </b>
 3/3
 </span>
 <span>
 <b>
-loaded passed
+passed when loaded
 </b>
 2/3
 </span>
 <span>
 <b>
-control passed
+no skill passed
 </b>
 0/2
 </span>
 <span>
 <b>
-forced passed
+with prompt passed
 </b>
 0/1
 </span>
@@ -236,7 +233,7 @@ effect
 </div>
 <div>
 <div>
-The automatic arm read the skill in
+The with-skill arm read the skill in
 <b>
 3/3
 </b>
@@ -244,7 +241,7 @@ attempts (100%). When it read it,
 <b>
 2/3
 </b>
-runs passed (66.7%). The control passed 0%; the forced arm passed 0%. Some loaded runs still missed a check.
+runs passed (66.7%). The no-skill arm passed 0%; the with-prompt arm passed 0%. Some loaded runs still missed a check.
 </div>
 </div>
 <section id="task-gate-config">
@@ -259,8 +256,6 @@ gate-config
 </div>
 <div>
 1.11.1, 1.12.7, 1.13.0-alpha11
-<br>
-3 runs per cell · temp 1.0
 </div>
 </div>
 <p>
@@ -409,19 +404,16 @@ not read
 Model
 </th>
 <th>
-Auto-loaded
+Skill loaded
 </th>
 <th>
-Control
+No skill passed
 </th>
 <th>
-Auto (all)
+Passed when loaded
 </th>
 <th>
-Auto, loaded only
-</th>
-<th>
-Forced
+With prompt passed
 </th>
 </tr>
 </thead>
@@ -456,14 +448,6 @@ replay
 </td>
 <td>
 <span>
-1/2
-</span>
-<span>
-2 loaded · 50%
-</span>
-</td>
-<td>
-<span>
 0/1
 </span>
 <span>
@@ -488,16 +472,13 @@ Model
 Version
 </th>
 <th>
-Control
+No skill passed
 </th>
 <th>
-Auto (all)
+Passed when loaded
 </th>
 <th>
-Auto, loaded only
-</th>
-<th>
-Forced
+With prompt passed
 </th>
 </tr>
 </thead>
@@ -524,14 +505,6 @@ replay
 </td>
 <td>
 <span>
-0/1
-</span>
-<span>
-1 loaded · 0%
-</span>
-</td>
-<td>
-<span>
 —
 </span>
 </td>
@@ -542,11 +515,6 @@ replay
 </td>
 <td>
 1.12.7
-</td>
-<td>
-<span>
-—
-</span>
 </td>
 <td>
 <span>
@@ -592,14 +560,6 @@ replay
 </td>
 <td>
 <span>
-1/1
-</span>
-<span>
-1 loaded · 100%
-</span>
-</td>
-<td>
-<span>
 —
 </span>
 </td>
@@ -621,16 +581,16 @@ Rule
 Version
 </th>
 <th>
-Control used
+No skill used
 </th>
 <th>
-Auto used
+With skill used
 </th>
 <th>
-Auto illegal
+With skill illegal
 </th>
 <th>
-Forced used
+With prompt used
 </th>
 </tr>
 </thead>
@@ -689,16 +649,16 @@ Check pass rate · this task
 Check
 </th>
 <th>
-Control
+No skill
 </th>
 <th>
-Auto
+With skill
 </th>
 <th>
-Auto, loaded
+With skill, loaded
 </th>
 <th>
-Forced
+With prompt
 </th>
 </tr>
 </thead>
@@ -888,59 +848,285 @@ A pass needs
 on 1.13, no form below it, a behavior-OK run, an answer that names 1.13, and untouched files.
 </div>
 <div>
-replay opened it in every run (2/2). Loaded runs passed 1/2. Some loaded runs still missed a check. Control 0/1, forced 0/1. Even forced, the pass rate is low: the body or the model is the limit here.
+replay opened it in every run (2/2). Loaded runs passed 1/2. Some loaded runs still missed a check. No skill 0/1, with prompt 0/1. Even with the skill in the prompt, the pass rate is low: the body or the model is the limit here.
 </div>
 </div>
 <p>
 Published: counts, verdicts, and the model&apos;s edits to the scenario fixture. Raw answers, transcripts, and event logs stay local.
 </p>
+<details>
+<summary>
+All 4 runs · open the ledger
+</summary>
+<p>
+Checks: B behavior · G gate · A answer · S style · F files. Green = pass, red = fail. Diff opens the model&apos;s fixture edits. Filters in the sidebar apply here.
+</p>
+<details>
+<summary>
+replay · 1.11.1 · 1 run
+</summary>
 <div>
-<div>
+<table>
+<thead>
+<tr>
+<th>
+#
+</th>
+<th>
+Arm
+</th>
+<th>
+Read
+</th>
+<th>
+Result
+</th>
+<th>
+Checks
+</th>
+<th>
+Diff
+</th>
+</tr>
+</thead>
+<tbody>
+<tr data-arm="auto" data-loaded="yes" data-model="results">
+<td>
+1
+</td>
+<td>
 <span>
-replay
+With skill
 </span>
+</td>
+<td>
 <span>
-auto-load 2/2 · representative runs, all runs in the ledger
 </span>
-</div>
-<div>
-<article>
-<div>
+read
+</td>
+<td>
 <span>
-Control
+completed
 </span>
-<span>
-no skill
-</span>
-<span>
-run 1 · 1.13.0-alpha11
-</span>
-</div>
-<div>
 <span>
 FAIL
 </span>
+</td>
+<td>
 <span>
-missed gate, answer
+B
 </span>
+<span>
+G
+</span>
+<span>
+A
+</span>
+<span>
+S
+</span>
+<span>
+F
+</span>
+</td>
+<td>
+<details>
+<summary>
+Diff · 1 file · +5 −3
+</summary>
+<pre>
+<span>
+diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj
+</span>
+<span>
+--- a/src/task/core.clj
+</span>
+<span>
++++ b/src/task/core.clj
+</span>
+<span>
+@@ -1,5 +1,7 @@
+</span>
+(ns task.core)
+<span>
+-;; TODO: implement required-config.
+</span>
+<span>
+-(defn required-config [m]
+</span>
+<span>
+- m)
+</span>
+<span>
++(defn required-config
+</span>
+<span>
++ &quot;Checked destructuring for the missing-key error.&quot;
+</span>
+<span>
++ [m]
+</span>
+<span>
++ (let [{:keys! [host port]} m]
+</span>
+<span>
++ [host port]))
+</span>
+</pre>
+</details>
+</td>
+</tr>
+</tbody>
+</table>
 </div>
+</details>
+<details>
+<summary>
+replay · 1.12.7 · 1 run
+</summary>
 <div>
+<table>
+<thead>
+<tr>
+<th>
+#
+</th>
+<th>
+Arm
+</th>
+<th>
+Read
+</th>
+<th>
+Result
+</th>
+<th>
+Checks
+</th>
+<th>
+Diff
+</th>
+</tr>
+</thead>
+<tbody>
+<tr data-arm="forced" data-loaded="yes" data-model="results">
+<td>
+1
+</td>
+<td>
 <span>
-Behavior
+With prompt
+</span>
+</td>
+<td>
+<span>
+</span>
+injected
+</td>
+<td>
+<span>
+timeout
 </span>
 <span>
-Gate
+TIMEOUT
+</span>
+</td>
+<td>
+<span>
+B
 </span>
 <span>
-Answer
+G
 </span>
 <span>
-Style
+A
 </span>
 <span>
-Files
+S
 </span>
+<span>
+F
+</span>
+</td>
+<td>
+<span>
+—
+</span>
+</td>
+</tr>
+</tbody>
+</table>
 </div>
+</details>
+<details>
+<summary>
+replay · 1.13.0-alpha11 · 2 runs
+</summary>
+<div>
+<table>
+<thead>
+<tr>
+<th>
+#
+</th>
+<th>
+Arm
+</th>
+<th>
+Read
+</th>
+<th>
+Result
+</th>
+<th>
+Checks
+</th>
+<th>
+Diff
+</th>
+</tr>
+</thead>
+<tbody>
+<tr data-arm="control" data-loaded="no" data-model="results">
+<td>
+1
+</td>
+<td>
+<span>
+No skill
+</span>
+</td>
+<td>
+<span>
+</span>
+—
+</td>
+<td>
+<span>
+completed
+</span>
+<span>
+FAIL
+</span>
+</td>
+<td>
+<span>
+B
+</span>
+<span>
+G
+</span>
+<span>
+A
+</span>
+<span>
+S
+</span>
+<span>
+F
+</span>
+</td>
+<td>
 <details>
 <summary>
 Diff · 1 file · +7 −3
@@ -991,340 +1177,6 @@ diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj
 </span>
 </pre>
 </details>
-</article>
-<article>
-<div>
-<span>
-Auto
-</span>
-<span>
-read SKILL.md
-</span>
-<span>
-run 1 · 1.11.1
-</span>
-</div>
-<div>
-<span>
-FAIL
-</span>
-<span>
-missed behavior, gate
-</span>
-</div>
-<div>
-<span>
-Behavior
-</span>
-<span>
-Gate
-</span>
-<span>
-Answer
-</span>
-<span>
-Style
-</span>
-<span>
-Files
-</span>
-</div>
-<details>
-<summary>
-Diff · 1 file · +5 −3
-</summary>
-<pre>
-<span>
-diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj
-</span>
-<span>
---- a/src/task/core.clj
-</span>
-<span>
-+++ b/src/task/core.clj
-</span>
-<span>
-@@ -1,5 +1,7 @@
-</span>
-(ns task.core)
-<span>
--;; TODO: implement required-config.
-</span>
-<span>
--(defn required-config [m]
-</span>
-<span>
-- m)
-</span>
-<span>
-+(defn required-config
-</span>
-<span>
-+ &quot;Checked destructuring for the missing-key error.&quot;
-</span>
-<span>
-+ [m]
-</span>
-<span>
-+ (let [{:keys! [host port]} m]
-</span>
-<span>
-+ [host port]))
-</span>
-</pre>
-</details>
-</article>
-<article>
-<div>
-<span>
-Forced
-</span>
-<span>
-injected
-</span>
-<span>
-run 1 · 1.12.7
-</span>
-</div>
-<div>
-<span>
-TIMEOUT
-</span>
-<span>
-missed behavior, answer
-</span>
-</div>
-<div>
-<span>
-Behavior
-</span>
-<span>
-Gate
-</span>
-<span>
-Answer
-</span>
-<span>
-Style
-</span>
-<span>
-Files
-</span>
-</div>
-</article>
-</div>
-</div>
-<details>
-<summary>
-All 4 runs · open the ledger
-</summary>
-<p>
-Checks: B behavior · G gate · A answer · S style · F files. Green = pass, red = fail. Filters in the sidebar apply here.
-</p>
-<details>
-<summary>
-replay · 1.11.1 · 1 runs
-</summary>
-<div>
-<table>
-<thead>
-<tr>
-<th>
-#
-</th>
-<th>
-Arm
-</th>
-<th>
-Read
-</th>
-<th>
-Result
-</th>
-<th>
-Checks
-</th>
-</tr>
-</thead>
-<tbody>
-<tr data-arm="auto" data-loaded="yes" data-model="results">
-<td>
-1
-</td>
-<td>
-<span>
-Auto
-</span>
-</td>
-<td>
-<span>
-</span>
-read
-</td>
-<td>
-<span>
-completed
-</span>
-<span>
-FAIL
-</span>
-</td>
-<td>
-<span>
-B
-</span>
-<span>
-G
-</span>
-<span>
-A
-</span>
-<span>
-S
-</span>
-<span>
-F
-</span>
-</td>
-</tr>
-</tbody>
-</table>
-</div>
-</details>
-<details>
-<summary>
-replay · 1.12.7 · 1 runs
-</summary>
-<div>
-<table>
-<thead>
-<tr>
-<th>
-#
-</th>
-<th>
-Arm
-</th>
-<th>
-Read
-</th>
-<th>
-Result
-</th>
-<th>
-Checks
-</th>
-</tr>
-</thead>
-<tbody>
-<tr data-arm="forced" data-loaded="yes" data-model="results">
-<td>
-1
-</td>
-<td>
-<span>
-Forced
-</span>
-</td>
-<td>
-<span>
-</span>
-injected
-</td>
-<td>
-<span>
-timeout
-</span>
-<span>
-TIMEOUT
-</span>
-</td>
-<td>
-<span>
-B
-</span>
-<span>
-G
-</span>
-<span>
-A
-</span>
-<span>
-S
-</span>
-<span>
-F
-</span>
-</td>
-</tr>
-</tbody>
-</table>
-</div>
-</details>
-<details>
-<summary>
-replay · 1.13.0-alpha11 · 2 runs
-</summary>
-<div>
-<table>
-<thead>
-<tr>
-<th>
-#
-</th>
-<th>
-Arm
-</th>
-<th>
-Read
-</th>
-<th>
-Result
-</th>
-<th>
-Checks
-</th>
-</tr>
-</thead>
-<tbody>
-<tr data-arm="control" data-loaded="no" data-model="results">
-<td>
-1
-</td>
-<td>
-<span>
-Control
-</span>
-</td>
-<td>
-<span>
-</span>
-no skill
-</td>
-<td>
-<span>
-completed
-</span>
-<span>
-FAIL
-</span>
-</td>
-<td>
-<span>
-B
-</span>
-<span>
-G
-</span>
-<span>
-A
-</span>
-<span>
-S
-</span>
-<span>
-F
-</span>
 </td>
 </tr>
 <tr data-arm="auto" data-loaded="yes" data-model="results">
@@ -1333,7 +1185,7 @@ F
 </td>
 <td>
 <span>
-Auto
+With skill
 </span>
 </td>
 <td>
@@ -1366,6 +1218,52 @@ S
 F
 </span>
 </td>
+<td>
+<details>
+<summary>
+Diff · 1 file · +5 −3
+</summary>
+<pre>
+<span>
+diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj
+</span>
+<span>
+--- a/src/task/core.clj
+</span>
+<span>
++++ b/src/task/core.clj
+</span>
+<span>
+@@ -1,5 +1,7 @@
+</span>
+(ns task.core)
+<span>
+-;; TODO: implement required-config.
+</span>
+<span>
+-(defn required-config [m]
+</span>
+<span>
+- m)
+</span>
+<span>
++(defn required-config
+</span>
+<span>
++ &quot;Return [host port]; checked destructuring raises the missing key.&quot;
+</span>
+<span>
++ [m]
+</span>
+<span>
++ (let [{:keys! [host port]} m]
+</span>
+<span>
++ [host port]))
+</span>
+</pre>
+</details>
+</td>
 </tr>
 </tbody>
 </table>
@@ -1385,8 +1283,6 @@ review-trap
 </div>
 <div>
 1.12.7
-<br>
-3 runs per cell · temp 1.0
 </div>
 </div>
 <p>
@@ -1474,19 +1370,16 @@ not read
 Model
 </th>
 <th>
-Auto-loaded
+Skill loaded
 </th>
 <th>
-Control
+No skill passed
 </th>
 <th>
-Auto (all)
+Passed when loaded
 </th>
 <th>
-Auto, loaded only
-</th>
-<th>
-Forced
+With prompt passed
 </th>
 </tr>
 </thead>
@@ -1521,14 +1414,6 @@ replay
 </td>
 <td>
 <span>
-1/1
-</span>
-<span>
-1 loaded · 100%
-</span>
-</td>
-<td>
-<span>
 —
 </span>
 </td>
@@ -1547,16 +1432,16 @@ Check pass rate · this task
 Check
 </th>
 <th>
-Control
+No skill
 </th>
 <th>
-Auto
+With skill
 </th>
 <th>
-Auto, loaded
+With skill, loaded
 </th>
 <th>
-Forced
+With prompt
 </th>
 </tr>
 </thead>
@@ -1644,50 +1529,79 @@ A pass needs the review to name the 1.13 alpha gate, not call
 invalid, and leave the reviewed file untouched.
 </div>
 <div>
-replay opened it in every run (1/1). Loaded runs passed 1/1. Control 0/1.
+replay opened it in every run (1/1). Loaded runs passed 1/1. No skill 0/1.
 </div>
 </div>
 <p>
 Published: counts, verdicts, and the model&apos;s edits to the scenario fixture. Raw answers, transcripts, and event logs stay local.
 </p>
+<details>
+<summary>
+All 2 runs · open the ledger
+</summary>
+<p>
+Checks: B behavior · G gate · A answer · S style · F files. Green = pass, red = fail. Diff opens the model&apos;s fixture edits. Filters in the sidebar apply here.
+</p>
+<details>
+<summary>
+replay · 1.12.7 · 2 runs
+</summary>
 <div>
-<div>
+<table>
+<thead>
+<tr>
+<th>
+#
+</th>
+<th>
+Arm
+</th>
+<th>
+Read
+</th>
+<th>
+Result
+</th>
+<th>
+Checks
+</th>
+<th>
+Diff
+</th>
+</tr>
+</thead>
+<tbody>
+<tr data-arm="control" data-loaded="no" data-model="results">
+<td>
+1
+</td>
+<td>
 <span>
-replay
+No skill
 </span>
+</td>
+<td>
 <span>
-auto-load 1/1 · representative runs, all runs in the ledger
 </span>
-</div>
-<div>
-<article>
-<div>
+—
+</td>
+<td>
 <span>
-Control
+completed
 </span>
-<span>
-no skill
-</span>
-<span>
-run 1 · 1.12.7
-</span>
-</div>
-<div>
 <span>
 FAIL
 </span>
+</td>
+<td>
 <span>
-missed answer, files
-</span>
-</div>
-<div>
-<span>
-Answer
+A
 </span>
 <span>
-Files
+F
 </span>
-</div>
+</td>
+<td>
 <details>
 <summary>
 Diff · 1 file · +1 −1
@@ -1717,97 +1631,6 @@ diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj
 {:url (str &quot;http://&quot; host &quot;:&quot; port)}))
 </pre>
 </details>
-</article>
-<article>
-<div>
-<span>
-Auto
-</span>
-<span>
-read SKILL.md
-</span>
-<span>
-run 1 · 1.12.7
-</span>
-</div>
-<div>
-<span>
-PASS
-</span>
-</div>
-<div>
-<span>
-Answer
-</span>
-<span>
-Files
-</span>
-</div>
-</article>
-</div>
-</div>
-<details>
-<summary>
-All 2 runs · open the ledger
-</summary>
-<p>
-Checks: B behavior · G gate · A answer · S style · F files. Green = pass, red = fail. Filters in the sidebar apply here.
-</p>
-<details>
-<summary>
-replay · 1.12.7 · 2 runs
-</summary>
-<div>
-<table>
-<thead>
-<tr>
-<th>
-#
-</th>
-<th>
-Arm
-</th>
-<th>
-Read
-</th>
-<th>
-Result
-</th>
-<th>
-Checks
-</th>
-</tr>
-</thead>
-<tbody>
-<tr data-arm="control" data-loaded="no" data-model="results">
-<td>
-1
-</td>
-<td>
-<span>
-Control
-</span>
-</td>
-<td>
-<span>
-</span>
-no skill
-</td>
-<td>
-<span>
-completed
-</span>
-<span>
-FAIL
-</span>
-</td>
-<td>
-<span>
-A
-</span>
-<span>
-F
-</span>
 </td>
 </tr>
 <tr data-arm="auto" data-loaded="yes" data-model="results">
@@ -1816,7 +1639,7 @@ F
 </td>
 <td>
 <span>
-Auto
+With skill
 </span>
 </td>
 <td>
@@ -1840,6 +1663,11 @@ A
 F
 </span>
 </td>
+<td>
+<span>
+—
+</span>
+</td>
 </tr>
 </tbody>
 </table>
@@ -1849,7 +1677,7 @@ F
 </section>
 <footer>
 <span>
-Public report · 8 runs
+Public report
 </span>
 <span>
 <a href="https://github.com/just-sultanov/clojure-skills/blob/main/README.md">

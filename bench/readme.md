@@ -305,36 +305,36 @@ without being told, and did the result change when it did? Every skill card,
 page header, and Markdown skill section carries a verdict derived from the
 counts:
 
-- `never loads` — no automatic run opened the skill; a description problem.
+- `never loads` — no with-skill run opened the skill; a description problem.
 - `body gap` — a loaded run still missed a check; the body or a reference did
   not carry the decision.
-- `no measured effect` — the control passed at least as often as the loaded
-  arm.
-- `works when loaded` — loaded runs passed more often than the control.
-- `untested` or `no control` — the comparison is incomplete.
+- `no measured effect` — the no-skill arm passed at least as often as the
+  loaded arm.
+- `works when loaded` — loaded runs passed more often than the no-skill arm.
+- `untested` or `no baseline` — the comparison is incomplete.
 
-A verdict never replaces the counts: the same page shows auto-loaded, loaded
-passes, control passes, forced passes, and the effect in percentage points.
+A verdict never replaces the counts: the same page shows skill loaded, passed
+when loaded, no skill passed, with prompt passed, and the effect in percentage
+points.
 
 `index.html` renders the report as an overview plus one page per skill: the
 finding, the pass rate by arm, skill cards with their verdict, and then every
 task with its prompt, checks, trigger map, the task matrix, a per-check pass
 table by arm (Behavior, Gate, Answer, Style, Files), a gate-by-version table
-when the case has `:use` rules (control used, auto used, auto illegal, forced
-used), the diagnosis, one evidence card per arm (read state, check verdicts,
-the cell record, and the diff), and the full run ledger. A claim pass means
+when the case has `:use` rules (no skill used, with skill used, with skill
+illegal, with prompt used), the diagnosis, and the full run ledger with each
+run's read state, check verdicts, diff, and answer excerpt. A claim pass means
 the run completed and every check the task defines passed: behavior, gate,
 answer, style, and files. A timeout or an error is a failed attempt, not a
-wrong answer, and it stays in the denominator. A representative card prints
-the cell record (`cell 2/3 passed`) so one lucky run cannot read as a pass
-rate. A verdict from fewer than three attempts per compared arm is marked
-`provisional`. The per-skill `gate met` counts runs at or above a `:use`
-rule's `:min-version`, plus any below-minimum run that uses the form (an
-illegal gate violation); a below-minimum run that leaves the form out is not
-counted, because that pass is trivial. `index.md` is the compact summary: the
-finding, the skill verdict table, one table per skill, the per-task matrix,
-the check and gate tables, brief representative-run lines, and links to the
-full pages.
+wrong answer, and it stays in the denominator. The ledger shows every run, so
+a lucky run cannot read as a pass rate. A verdict from fewer than three
+attempts per compared arm is marked `provisional`. The per-skill `gate met`
+counts runs at or above a `:use` rule's `:min-version`, plus any below-minimum
+run that uses the form (an illegal gate violation); a below-minimum run that
+leaves the form out is not counted, because that pass is trivial. `index.md`
+is the compact summary: the finding, the skill verdict table, one table per
+skill, the per-task matrix, the check and gate tables, brief representative-run
+lines, and links to the full pages.
 
 Nothing under `bench/results/` is committed. A single run without `--out`
 replaces the whole directory; `--out` keeps the previous models and refuses a
@@ -532,23 +532,22 @@ Rules:
 The report separates four questions that one "the skill helped" cannot answer:
 did the agent find the skill, did the skill change the code, did it change the
 answer, and would the agent have done it anyway. Every cell carries the
-control arm for the last question.
+no-skill arm for the last question.
 
 Open `bench/results/index.html` first: it shows the finding, the pass rate by
 arm, one card per skill with its verdict, and the model comparison. Each card
-opens a skill page with its tasks, trigger dots, evidence cards, per-check
-table, and the full ledger. The compact `bench/results/index.md` carries the
+opens a skill page with its tasks, trigger dots, per-check table, and the full
+ledger with each run's diff. The compact `bench/results/index.md` carries the
 same headline and per-task matrices for a PR or release note; the HTML is the
 artifact to read and the Markdown is the artifact to paste. A claim pass means
 the run completed and every check the task defines passed; a timeout or an
-error is a failed attempt, not a wrong answer. The forced evidence card uses
-the highest version with a forced run; the by-version table and the diagnosis
-carry the other versions.
+error is a failed attempt, not a wrong answer. The by-version table and the
+diagnosis carry every version; the ledger lists every run.
 
 The verdict is the one-line read of the counts: **never loads**, **body gap**,
-**no measured effect**, **works when loaded**, **untested**, or **no control**.
-The per-check table is the next thing to read: a gate that passes in the
-control and fails in the loaded arm means the skill changed the decision for
+**no measured effect**, **works when loaded**, **untested**, or **no baseline**.
+The per-check table is the next thing to read: a gate that passes with no
+skill and fails in the loaded arm means the skill changed the decision for
 the worse, while a check that fails in every arm points at the fixture or the
 model, not the skill. The public report at
 <https://just-sultanov.github.io/clojure-skills/> has the same verdicts and

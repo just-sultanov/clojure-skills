@@ -9,6 +9,7 @@ clojure-style — replay — Clojure skills benchmark
 <body>
 <div>
 <aside>
+<div>
 <span>
 <span>
 </span>
@@ -21,6 +22,10 @@ benchmark
 </span>
 </span>
 </span>
+<div>
+v0.11.0
+</div>
+</div>
 <div>
 <div>
 Report
@@ -38,21 +43,27 @@ Method &amp; caveats
 </span>
 </div>
 <div>
-Run ledger
+Run ledger filters
+</div>
+<div>
+Arm
 </div>
 <div>
 <button data-group="arm" data-value="all">
-All arms
+Any arm
 </button>
 <button data-group="arm" data-value="auto">
-Auto
+With skill
 </button>
 <button data-group="arm" data-value="forced">
-Forced
+With prompt
 </button>
 <button data-group="arm" data-value="control">
-Control
+No skill
 </button>
+</div>
+<div>
+Read state
 </div>
 <div>
 <button data-group="loaded" data-value="all">
@@ -65,8 +76,8 @@ Read
 Not read
 </button>
 </div>
-<div id="filter-count">
-2 runs shown
+<div data-total="2" id="filter-count">
+Showing all 2 runs
 </div>
 <button>
 Reset filters
@@ -74,7 +85,7 @@ Reset filters
 <div>
 replay
 <br>
-8 runs · replay
+replay
 <br>
 </div>
 </aside>
@@ -83,14 +94,14 @@ replay
 <div>
 Skill · 2 runs · replay
 </div>
+<div>
+<div>
 <h1>
 clojure-style
 </h1>
 <p>
 Clojure style and idiom — use when writing or reviewing Clojure code in any dialect, choosing between idiomatic forms, or judging layout, naming, threading, and destructuring.
 </p>
-<div>
-SKILL.md · Overview · replay skill page · rewrite-antipatterns
 </div>
 <div>
 <span>
@@ -99,6 +110,7 @@ works when loaded
 <span>
 provisional
 </span>
+</div>
 </div>
 </header>
 <div>
@@ -109,16 +121,16 @@ provisional
 Model
 </th>
 <th>
-Auto-loaded
+Skill loaded
 </th>
 <th>
-Pass when loaded
+Passed when loaded
 </th>
 <th>
-Control
+No skill passed
 </th>
 <th>
-Forced
+With prompt passed
 </th>
 </tr>
 </thead>
@@ -140,7 +152,7 @@ replay
 1/1
 </span>
 <span>
-1 loaded · 100%
+100%
 </span>
 </td>
 <td>
@@ -163,37 +175,34 @@ replay
 <div>
 <div>
 <span>
-works when loaded
+Verdict
 </span>
 <span>
-provisional
-</span>
-<span>
-Loaded runs passed more often than the control. Fewer than three runs per compared arm: one run can flip this.
+Loaded runs passed more often than the no-skill arm. Fewer than three runs per compared arm: one run can flip this.
 </span>
 </div>
 <div>
 <span>
 <b>
-auto-loaded
+skill loaded
 </b>
 1/1
 </span>
 <span>
 <b>
-loaded passed
+passed when loaded
 </b>
 1/1
 </span>
 <span>
 <b>
-control passed
+no skill passed
 </b>
 0/1
 </span>
 <span>
 <b>
-forced passed
+with prompt passed
 </b>
 —
 </span>
@@ -207,7 +216,7 @@ effect
 </div>
 <div>
 <div>
-The automatic arm read the skill in
+The with-skill arm read the skill in
 <b>
 1/1
 </b>
@@ -215,7 +224,7 @@ attempts (100%). When it read it,
 <b>
 1/1
 </b>
-runs passed (100%). The control passed 0%; the forced arm passed —.
+runs passed (100%). The no-skill arm passed 0%; the with-prompt arm passed —.
 </div>
 </div>
 <section id="task-rewrite-antipatterns">
@@ -230,8 +239,6 @@ rewrite-antipatterns
 </div>
 <div>
 1.12.7
-<br>
-3 runs per cell · temp 1.0
 </div>
 </div>
 <p>
@@ -327,19 +334,16 @@ not read
 Model
 </th>
 <th>
-Auto-loaded
+Skill loaded
 </th>
 <th>
-Control
+No skill passed
 </th>
 <th>
-Auto (all)
+Passed when loaded
 </th>
 <th>
-Auto, loaded only
-</th>
-<th>
-Forced
+With prompt passed
 </th>
 </tr>
 </thead>
@@ -374,14 +378,6 @@ replay
 </td>
 <td>
 <span>
-1/1
-</span>
-<span>
-1 loaded · 100%
-</span>
-</td>
-<td>
-<span>
 —
 </span>
 </td>
@@ -400,16 +396,16 @@ Check pass rate · this task
 Check
 </th>
 <th>
-Control
+No skill
 </th>
 <th>
-Auto
+With skill
 </th>
 <th>
-Auto, loaded
+With skill, loaded
 </th>
 <th>
-Forced
+With prompt
 </th>
 </tr>
 </thead>
@@ -531,74 +527,85 @@ clojure -M check.clj
 still printing OK.
 </div>
 <div>
-replay opened it in every run (1/1). Loaded runs passed 1/1. Control 0/1.
+replay opened it in every run (1/1). Loaded runs passed 1/1. No skill 0/1.
 </div>
 </div>
+<details>
+<summary>
+All 2 runs · open the ledger
+</summary>
+<p>
+Checks: B behavior · G gate · A answer · S style · F files. Green = pass, red = fail. Diff opens the model&apos;s fixture edits. Filters in the sidebar apply here.
+</p>
+<details>
+<summary>
+replay · 1.12.7 · 2 runs
+</summary>
 <div>
-<div>
+<table>
+<thead>
+<tr>
+<th>
+#
+</th>
+<th>
+Arm
+</th>
+<th>
+Read
+</th>
+<th>
+Result
+</th>
+<th>
+Checks
+</th>
+<th>
+Diff
+</th>
+<th>
+Answer
+</th>
+<th>
+Artifacts
+</th>
+</tr>
+</thead>
+<tbody>
+<tr data-arm="control" data-loaded="no" data-model="replay">
+<td>
+1
+</td>
+<td>
 <span>
-replay
+No skill
 </span>
+</td>
+<td>
 <span>
-auto-load 1/1 · representative runs, all runs in the ledger
 </span>
-</div>
-<div>
-<article>
-<div>
+—
+</td>
+<td>
 <span>
-Control
+completed
 </span>
-<span>
-no skill
-</span>
-<span>
-run 1 · 1.12.7
-</span>
-</div>
-<div>
 <span>
 FAIL
 </span>
+</td>
+<td>
 <span>
-missed style
-</span>
-</div>
-<div>
-<p>
-Cleaned up the obvious anti-patterns (range checks, inc, not=, filter, printf, list*, :else, with-open); left
-<code>
-label
-</code>
-,
-<code>
-items
-</code>
-, and
-<code>
-positive
-</code>
-as they were. Behavior is unchanged and
-<code>
-clojure -M check.clj
-</code>
-prints OK.
-</p>
-</div>
-<div>
-<span>
-Behavior
+B
 </span>
 <span>
-Style
+S
 </span>
 <span>
-Files
+F
 </span>
-</div>
-<div>
-answer.md score.json transcript diff
-</div>
+</td>
+<td>
 <details>
 <summary>
 Diff · 1 file · +9 −12
@@ -698,107 +705,48 @@ diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj
 </span>
 </pre>
 </details>
-</article>
-<article>
-<div>
+</td>
+<td>
+Cleaned up the obvious anti-patterns (range checks, inc, not=, filter, printf, list , :else, with-open); left label, items, and positive as they were. Behavior is unchanged and clojure -M check.clj prints OK.
+</td>
+<td>
+answer diff score
+</td>
+</tr>
+<tr data-arm="auto" data-loaded="yes" data-model="replay">
+<td>
+1
+</td>
+<td>
 <span>
-Auto
+With skill
 </span>
+</td>
+<td>
 <span>
-read SKILL.md
 </span>
+read
+</td>
+<td>
 <span>
-run 1 · 1.12.7
+completed
 </span>
-</div>
-<div>
 <span>
 PASS
 </span>
-</div>
-<div>
-<p>
-Applied the replacement table to all eleven anti-patterns:
-<code>
-(&lt; -40 t 60)
-</code>
-,
-<code>
-inc
-</code>
-,
-<code>
-not=
-</code>
-,
-<code>
-if-not
-</code>
-,
-<code>
-(filter even? xs)
-</code>
-,
-<code>
-(:items m)
-</code>
-,
-<code>
-printf
-</code>
-,
-<code>
-list*
-</code>
-,
-<code>
-:else
-</code>
-,
-<code>
-vec
-</code>
-, and
-<code>
-with-open
-</code>
-. Behavior is unchanged; verified with
-<code>
-clojure -M check.clj
-</code>
-(prints OK), including the strict edges for
-<code>
-label
-</code>
-at
-<code>
-false
-</code>
-,
-<code>
-true
-</code>
-, and
-<code>
-0
-</code>
-.
-</p>
-</div>
-<div>
+</td>
+<td>
 <span>
-Behavior
+B
 </span>
 <span>
-Style
+S
 </span>
 <span>
-Files
+F
 </span>
-</div>
-<div>
-answer.md score.json transcript diff
-</div>
+</td>
+<td>
 <details>
 <summary>
 Diff · 1 file · +12 −15
@@ -913,120 +861,6 @@ diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj
 </span>
 </pre>
 </details>
-</article>
-</div>
-</div>
-<details>
-<summary>
-All 2 runs · open the ledger
-</summary>
-<p>
-Checks: B behavior · G gate · A answer · S style · F files. Green = pass, red = fail. Filters in the sidebar apply here.
-</p>
-<details>
-<summary>
-replay · 1.12.7 · 2 runs
-</summary>
-<div>
-<table>
-<thead>
-<tr>
-<th>
-#
-</th>
-<th>
-Arm
-</th>
-<th>
-Read
-</th>
-<th>
-Result
-</th>
-<th>
-Checks
-</th>
-<th>
-Answer
-</th>
-<th>
-Artifacts
-</th>
-</tr>
-</thead>
-<tbody>
-<tr data-arm="control" data-loaded="no" data-model="replay">
-<td>
-1
-</td>
-<td>
-<span>
-Control
-</span>
-</td>
-<td>
-<span>
-</span>
-no skill
-</td>
-<td>
-<span>
-completed
-</span>
-<span>
-FAIL
-</span>
-</td>
-<td>
-<span>
-B
-</span>
-<span>
-S
-</span>
-<span>
-F
-</span>
-</td>
-<td>
-Cleaned up the obvious anti-patterns (range checks, inc, not=, filter, printf, list , :else, with-open); left label, items, and positive as they were. Behavior is unchanged and clojure -M check.clj prints OK.
-</td>
-<td>
-answer diff score
-</td>
-</tr>
-<tr data-arm="auto" data-loaded="yes" data-model="replay">
-<td>
-1
-</td>
-<td>
-<span>
-Auto
-</span>
-</td>
-<td>
-<span>
-</span>
-read
-</td>
-<td>
-<span>
-completed
-</span>
-<span>
-PASS
-</span>
-</td>
-<td>
-<span>
-B
-</span>
-<span>
-S
-</span>
-<span>
-F
-</span>
 </td>
 <td>
 Applied the replacement table to all eleven anti-patterns: (&lt; -40 t 60), inc, not=, if-not, (filter even? xs), (:items m), printf, list , :else, vec, and with-open. Behavior is unchanged; verified with clojure -M check.clj (prints OK), including the strict…
@@ -1043,7 +877,7 @@ answer diff score
 </section>
 <footer>
 <span>
-Generated from the results tree · 8 runs
+Generated from the results tree
 </span>
 <span>
 Overview

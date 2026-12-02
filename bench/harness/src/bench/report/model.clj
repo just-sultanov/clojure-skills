@@ -20,9 +20,9 @@
 
 (defn arm-label [arm]
   (case arm
-    :control "Control"
-    :auto "Auto"
-    :forced "Forced"
+    :control "No skill"
+    :auto "With skill"
+    :forced "With prompt"
     "Unknown"))
 
 ;; --- gates and checks ---------------------------------------------------
@@ -147,8 +147,8 @@
   (filter #(= arm (:arm %)) runs))
 
 (defn comparisons
-  "Per model, case, and version, the loaded automatic runs against the control.
-  Only cells that have both count; each is :win, :tie, or :loss for the skill.
+  "Per model, case, and version, the loaded with-skill runs against the no-skill
+  arm. Only cells that have both count; each is :win, :tie, or :loss for the skill.
   This is the paired read the pooled headline cannot give."
   [runs]
   (->> (group-by (juxt #(or (:model-slug %) (:model %) "?") :case :version) runs)
@@ -213,13 +213,14 @@
     (vec (concat declared extra))))
 
 (defn representatives
-  "At most one run per card: control, auto unloaded, auto loaded, forced.
-  Prefer the first version where the automatic arm has both a loaded and an
-  unloaded run; if no version has both, use the first version with an auto
-  run. Within that version take the first completed run (lowest number), or
-  the first run when none completed. The forced card uses the highest version
-  with a forced run, because the newest form is the one the skill must gate;
-  a missing control run in the preferred version falls back to its first run
+  "At most one run per arm and read state: no skill, with skill unloaded,
+  with skill loaded, with prompt. Prefer the first version where the automatic
+  arm has both a loaded and an unloaded run; if no version has both, use the
+  first version with an auto run. Within that version take the first completed
+  run (lowest number), or the first run when none completed. The with-prompt
+  representative uses the highest version with a forced run, because the newest
+  form is the one the skill must gate; a missing no-skill run in the preferred
+  version falls back to its first run
   in any version."
   [runs case-def]
   (let [runs (vec runs)
@@ -263,9 +264,9 @@
                   first)}))
 
 (defn effect
-  "The measured comparison behind a verdict: the automatic arm that loaded
-  the skill against the control, with the forced ceiling. Counts, never a
-  single percentage."
+  "The measured comparison behind a verdict: the with-skill arm that loaded
+  the skill against the no-skill arm, with the with-prompt ceiling. Counts,
+  never a single percentage."
   [runs]
   (let [auto (stats (by-arm runs :auto))
         control (stats (by-arm runs :control))
@@ -299,12 +300,12 @@
             (zero? auto)
             {:kind :untested
              :label "untested"
-             :detail "No automatic runs: nothing measures discovery."}
+             :detail "No with-skill runs: nothing measures discovery."}
 
             (zero? loaded)
             {:kind :never-loaded
              :label "never loads"
-             :detail "No automatic run opened the skill: a description problem, not a body problem."}
+             :detail "No with-skill run opened the skill: a description problem, not a body problem."}
 
             (< loaded-claims loaded)
             {:kind :body-gap
@@ -313,18 +314,18 @@
 
             (zero? control)
             {:kind :no-control
-             :label "no control"
-             :detail "No control runs: the skill's effect cannot be compared."}
+             :label "no baseline"
+             :detail "No runs without the skill: the skill's effect cannot be compared."}
 
             (>= (* control-claims loaded) (* loaded-claims control))
             {:kind :no-effect
              :label "no measured effect"
-             :detail "The control passed at least as often as the loaded arm."}
+             :detail "The no-skill arm passed at least as often as the loaded arm."}
 
             :else
             {:kind :works
              :label "works when loaded"
-             :detail "Loaded runs passed more often than the control."})]
+             :detail "Loaded runs passed more often than the no-skill arm."})]
     (assoc v :provisional? (or (< auto verdict-min-runs)
                                (< control verdict-min-runs)))))
 
@@ -442,7 +443,7 @@
         parts
         (cond-> []
           (zero? (:n auto))
-          (conj (str "No automatic runs for " model-label "."))
+          (conj (str "No runs with the skill available for " model-label "."))
 
           (pos? (:n auto))
           (conj (cond
@@ -480,24 +481,24 @@
           (conj "Some loaded runs still missed a check.")
 
           (pos? (:n control))
-          (conj (str "Control " (:claims control) "/" (:n control)
+          (conj (str "No skill " (:claims control) "/" (:n control)
                      (when (pos? (:n forced))
-                       (str ", forced " (:claims forced) "/" (:n forced)))
+                       (str ", with prompt " (:claims forced) "/" (:n forced)))
                      "."))
 
           (and (pos? (:loaded auto))
                (pos? (:n control))
                (>= (* (:claims control) (:loaded auto))
                    (* (:loaded-claims auto) (:n control))))
-          (conj "The control passed at least as often as the loaded arm.")
+          (conj "The no-skill arm passed at least as often as the loaded arm.")
 
           (and (zero? (:loaded auto))
                (> (:claims forced) (:claims auto)))
-          (conj "Forcing the skill is what moved this task.")
+          (conj "Injecting the skill into the prompt is what moved this task.")
 
           (and (pos? (:n forced)) (< (* 2 (:claims forced)) (:n forced))
                (pos? (:n control)) (< (* 2 (:claims control)) (:n control)))
-          (conj "Even forced, the pass rate is low: the body or the model is the limit here.")
+          (conj "Even with the skill in the prompt, the pass rate is low: the body or the model is the limit here.")
 
           (and (seq (get-in case-def [:code :use]))
                (seq versions)
@@ -511,7 +512,7 @@
                       top-forced (stats (filter #(and (= top (version-of %))
                                                       (= :forced (:arm %)))
                                                 runs))]
-                  (str "On " top ", forced runs passed " (:claims top-forced) "/"
+                  (str "On " top ", with-prompt runs passed " (:claims top-forced) "/"
                        (:n top-forced) ": the body did not carry the gated form "
                        "even when injected."))))]
     (str/join " " (distinct parts))))

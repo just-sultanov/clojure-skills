@@ -286,7 +286,7 @@
   (let [rows (model/gate-stats runs case-def (versions-of case-def runs))]
     (when (seq rows)
       (str "\nGate by version:\n\n"
-           "| rule | version | control used | auto used | auto illegal | forced used |\n"
+           "| rule | version | no skill used | with skill used | with skill illegal | with prompt used |\n"
            "| --- | --- | --- | --- | --- | --- |\n"
            (apply str
                   (for [{:keys [rule version control auto forced]} rows]
@@ -304,7 +304,7 @@
   (when s (if (str/starts-with? s "-") s (str "+" s))))
 
 (defn- skill-finding-table [site]
-  (str "| skill | model | verdict | auto-loaded | pass when loaded | control | forced |\n"
+  (str "| skill | model | verdict | skill loaded | passed when loaded | no skill | with prompt |\n"
        "| --- | --- | --- | --- | --- | --- | --- |\n"
        (apply str
               (for [skill (:skills site)
@@ -329,7 +329,7 @@
   (let [stats (model/check-stats runs)]
     (when (seq stats)
       (str "\nCheck pass rate:\n\n"
-           "| check | control | auto | loaded only | forced |\n"
+           "| check | no skill | with skill | passed when loaded | with prompt |\n"
            "| --- | --- | --- | --- | --- |\n"
            (apply str
                   (for [k model/check-order
@@ -380,7 +380,7 @@
       (str "### " (:name case-def) "\n\n"
            "Claim: " (:claim case-def) "\n\n"
            "Reading: " (or (:reading case-def) "the checks the task defines") "\n\n"
-           "| model | verdict | auto-load | control | auto | loaded only | forced |\n"
+           "| model | verdict | skill load | no skill | with skill | passed when loaded | with prompt |\n"
            "| --- | --- | --- | --- | --- | --- | --- |\n"
            (apply str
                   (for [m models
@@ -408,9 +408,9 @@
                               reps (model/representatives mrs case-def)]]
                     (str (when-let [r (:control reps)] (str (md-run site r) "\n\n"))
                          (when-let [r (:auto-unloaded reps)]
-                           (str (md-run site r "Auto, not read") "\n\n"))
+                           (str (md-run site r "With skill, not read") "\n\n"))
                          (when-let [r (:auto-loaded reps)]
-                           (str (md-run site r "Auto, read") "\n\n"))
+                           (str (md-run site r "With skill, read") "\n\n"))
                          (when-let [r (:forced reps)] (str (md-run site r) "\n\n")))))))))
 
 (defn render-md
@@ -451,15 +451,15 @@
                            "\n\n")))
                   "Finding: loaded runs passed " (model/frac (:loaded-claims auto) (:loaded auto))
                   " (" (model/fmt-pct (:loaded-claims auto) (:loaded auto))
-                  "); control passed " (model/frac (:claims control) (:n control))
+                  "); no skill passed " (model/frac (:claims control) (:n control))
                   " (" (model/fmt-pct (:claims control) (:n control))
-                  "); auto-loaded " (model/frac (:loaded auto) (:n auto))
+                  "); skill loaded " (model/frac (:loaded auto) (:n auto))
                   " (" (model/fmt-pct (:loaded auto) (:n auto)) "). "
                   (if (pos? (:cells paired))
-                    (str "Loaded beat control in " (:wins paired) " of "
+                    (str "Loaded beat no skill in " (:wins paired) " of "
                          (:cells paired) " matched cells (" (:ties paired) " ties, "
                          (:losses paired) " losses).\n\n")
-                    "No matched cell has both a loaded and a control run.\n\n")
+                    "No matched cell has both a loaded and a no-skill run.\n\n")
                   (skill-finding-table site))]
     (str head
          (apply str
@@ -473,9 +473,9 @@
                        (when (:provisional? verdict)
                          " Provisional: fewer than three runs per compared arm.")
                        " " (:detail verdict) " "
-                       "Auto-loaded " (model/frac (:loaded effect) (:auto effect))
+                       "Skill loaded " (model/frac (:loaded effect) (:auto effect))
                        "; loaded passed " (model/frac (:loaded-claims effect) (:loaded effect))
-                       " vs control " (model/frac (:control-claims effect) (:control effect))
+                       " vs no skill " (model/frac (:control-claims effect) (:control effect))
                        (when-let [d (:delta effect)]
                          (str " (" (md-signed d) " pts)"))
                        ".\n\n"

@@ -9,6 +9,7 @@ Clojure skills benchmark
 <body>
 <div>
 <aside>
+<div>
 <a href="index.html">
 <span>
 </span>
@@ -21,6 +22,10 @@ benchmark
 </span>
 </span>
 </a>
+<div>
+v9.9.9
+</div>
+</div>
 <div>
 <div>
 Report
@@ -41,7 +46,7 @@ Method &amp; caveats
 <div>
 replay
 <br>
-8 runs · replay
+replay
 <br>
 </div>
 </aside>
@@ -83,11 +88,6 @@ Sampling
 </b>
 temp — · top-p — · top-k —
 </span>
-<span>
-<b>
-Date
-</b>
-</span>
 </div>
 </header>
 <section id="overview">
@@ -100,23 +100,23 @@ Loaded runs passed
 <b>
 3/4
 </b>
-(75%); the control passed
+(75%); the no-skill arm passed
 <b>
 0/3
 </b>
-(0%). In 3 matched cells, loaded beat control in 3, tied in 0, and lost in 0. 4/4 automatic attempts (100%) opened a skill.
+(0%). In 3 matched cells, loaded beat no skill in 3, tied in 0, and lost in 0. 4/4 with-skill attempts (100%) opened a skill.
 </p>
 </div>
 <div>
 <div>
 <span>
-Auto-loaded
+Skill loaded
 </span>
 <span>
 100%
 </span>
 <span>
-4/4 automatic runs opened SKILL.md
+4/4 with-skill runs opened SKILL.md
 </span>
 </div>
 <div>
@@ -135,7 +135,7 @@ every task check passed
 </div>
 <div>
 <span>
-Control passed
+No skill passed
 </span>
 <span>
 0%
@@ -149,7 +149,7 @@ no skill at all
 </div>
 <div>
 <span>
-Forced passed
+With prompt passed
 </span>
 <span>
 0%
@@ -170,9 +170,9 @@ Pass rate by arm
 <div>
 <div>
 <div>
-Control
+No skill
 <span>
-no skill
+no skill visible
 </span>
 </div>
 <div>
@@ -188,9 +188,9 @@ no skill
 </div>
 <div>
 <div>
-Auto
+With skill
 <span>
-skill available
+agent decides
 </span>
 </div>
 <div>
@@ -206,9 +206,9 @@ skill available
 </div>
 <div>
 <div>
-Auto, loaded
+With skill, loaded
 <span>
-read event seen
+read SKILL.md
 </span>
 </div>
 <div>
@@ -224,9 +224,9 @@ read event seen
 </div>
 <div>
 <div>
-Forced
+With prompt
 <span>
-injected
+skill injected
 </span>
 </div>
 <div>
@@ -242,7 +242,7 @@ injected
 </div>
 </div>
 <div>
-Forced trails the loaded arm because a forced run can still miss the body.
+With prompt trails the loaded arm because an injected run can still miss the body.
 </div>
 <div>
 Each bar uses its own denominator; the count and percentage sit to the right.
@@ -265,15 +265,9 @@ SKILL.md
 </li>
 <li>
 <b>
-Read the evidence cards.
+Open the ledger.
 </b>
-They put one run from each arm side by side, with the checks it passed and the diff it produced.
-</li>
-<li>
-<b>
-Read the ledger.
-</b>
-Every run is listed with its read state, outcome, and failed checks; raw answers and logs stay local.
+Every run is listed with its arm, read state, outcome, failed checks, and the diff it produced; raw answers and logs stay local.
 </li>
 </ul>
 <div>
@@ -312,7 +306,7 @@ Clojure style and idiom — use when writing or reviewing Clojure code in any di
 </p>
 <div>
 <span>
-Auto-loaded
+Skill loaded
 </span>
 <b>
 1/1 · 100%
@@ -324,7 +318,7 @@ Auto-loaded
 </div>
 <div>
 <span>
-Pass when loaded
+Passed when loaded
 </span>
 <b>
 1/1
@@ -335,7 +329,7 @@ Pass when loaded
 replay 1/1
 </span>
 <span>
-control 0% · forced —
+no skill 0% · with prompt —
 </span>
 </div>
 </a>
@@ -361,7 +355,7 @@ Clojure version features and upgrades — use when checking whether a form is av
 </p>
 <div>
 <span>
-Auto-loaded
+Skill loaded
 </span>
 <b>
 3/3 · 100%
@@ -373,7 +367,7 @@ Auto-loaded
 </div>
 <div>
 <span>
-Pass when loaded
+Passed when loaded
 </span>
 <b>
 2/3
@@ -384,7 +378,7 @@ Pass when loaded
 replay 3/3
 </span>
 <span>
-control 0% · forced 0%
+no skill 0% · with prompt 0%
 </span>
 </div>
 </a>
@@ -404,16 +398,16 @@ One row per model
 Model
 </th>
 <th>
-Auto-loaded
+Skill loaded
 </th>
 <th>
-Pass when loaded
+Passed when loaded
 </th>
 <th>
-Control
+No skill passed
 </th>
 <th>
-Forced
+With prompt passed
 </th>
 </tr>
 </thead>
@@ -435,7 +429,7 @@ replay
 3/4
 </span>
 <span>
-4 loaded · 75%
+75%
 </span>
 </td>
 <td>
@@ -478,19 +472,19 @@ Arms
 <ul>
 <li>
 <b>
-Control
+No skill
 </b>
 — no skill is visible. It answers “what would the model do anyway?”
 </li>
 <li>
 <b>
-Auto
+With skill
 </b>
 — the skill is installed; the agent decides whether to open it. This is the experience a user gets.
 </li>
 <li>
 <b>
-Forced
+With prompt
 </b>
 — the skill body is injected, so loading is guaranteed. It is the ceiling for “the skill was read”.
 </li>
@@ -524,42 +518,10 @@ Small sample: three runs per cell are evidence, not a significance test.
 </ul>
 </div>
 </div>
-<div>
-<b>
-Run metadata
-</b>
-<span>
-replay · replay harness ?
-</span>
-Data:
-<a href="https://github.com/just-sultanov/clojure-skills/blob/main/bench/readme.md">
-bench/readme.md
-</a>
-·
-<a href="https://github.com/just-sultanov/clojure-skills/blob/main/bench/scenarios/clojure-style/rewrite-antipatterns/case.edn">
-rewrite-antipatterns/case.edn
-</a>
-·
-<a href="https://github.com/just-sultanov/clojure-skills/blob/main/bench/scenarios/clojure-versions/gate-config/case.edn">
-gate-config/case.edn
-</a>
-·
-<a href="https://github.com/just-sultanov/clojure-skills/blob/main/bench/scenarios/clojure-versions/review-trap/case.edn">
-review-trap/case.edn
-</a>
-·
-<a href="https://github.com/just-sultanov/clojure-skills/blob/main/.apm/skills/clojure-style/SKILL.md">
-clojure-style/SKILL.md
-</a>
-·
-<a href="https://github.com/just-sultanov/clojure-skills/blob/main/.apm/skills/clojure-versions/SKILL.md">
-clojure-versions/SKILL.md
-</a>
-</div>
 </section>
 <footer>
 <span>
-Public report · 8 runs
+Public report
 </span>
 <span>
 <a href="https://github.com/just-sultanov/clojure-skills/blob/main/README.md">
