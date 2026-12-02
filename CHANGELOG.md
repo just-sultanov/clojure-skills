@@ -8,6 +8,18 @@ All notable changes to this package are documented here. The format follows
 
 ### Added
 
+- Benchmark harness: `bench:run --case NAME` (repeatable or comma-separated)
+  narrows the matrix to the named cases, so filtering by skill no longer drags
+  in every case of that skill. `bench:run --rerun` writes into an existing
+  results directory instead of replacing it: the selected cells are replaced
+  whole, every other run stays byte-identical, and `meta.json` keeps the
+  original experiment fields while appending a `:reruns` record with the
+  selector, cells, harness revision, and fixture hashes. A rerun refuses a
+  target without `meta.json`, a cell absent from the stored matrix, changed run
+  numbers or temperature, a different model/agent/label/sampling/concurrency,
+  or a changed fixture. Reports disclose reruns with a Method caveat and an
+  `includes reruns` task badge. A partial rerun is a new sample, not a
+  replacement for the one-attempt fairness rule.
 - Benchmark reports: a per-skill verdict (never loads, body gap, no measured
   effect, works when loaded) derived from the counts; a per-check pass table
   by arm; a gate-by-version table with the illegal-use count; the effect in

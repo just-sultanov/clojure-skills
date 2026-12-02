@@ -298,9 +298,10 @@ report label (`--label`, for example `openrouter/deepseek-v4.1-flash-1017`),
 the sampling parameters the harness sent (`top-p`, `top-k`, and the per-run
 temperature in the matrix), the concurrency, the harness commit, whether the
 working tree was dirty when the matrix started, the fixture hashes, and the
-resolved matrix. What the adapter hardcodes — the `pi` model shape — is in the
-adapter, not in this file: the two arms of a model comparison must be run with
-the same adapter.
+resolved matrix. A later `--rerun` keeps those fields and appends a `:reruns`
+record; see [Selected reruns](#selected-reruns). What the adapter hardcodes —
+the `pi` model shape — is in the adapter, not in this file: the two arms of a
+model comparison must be run with the same adapter.
 
 `summary.json` aggregates each cell: runs, completed runs, claim passes,
 behavior passes, timeouts, errors, per-rule counts over completed runs, and
@@ -432,7 +433,9 @@ mise run bench:doctor -- --agent pi --model qwen3.8-27b \
 
 `bench:run` prints the matrix and an estimate before it starts, and supports
 `--dry-run`; the two `--dry-run` lines above preview a filtered matrix without
-running it. `--versions` and `--conditions` narrow a matrix for a quick pass;
+running it. `--case NAME` (repeatable or comma-separated) narrows the loaded
+cases before the matrix is built, so `--case gate-config` selects only that
+case; `--versions` and `--conditions` narrow a matrix for a quick pass;
 `--temperature`, `--top-p` and `--top-k` override the case's run mode and the
 sampling defaults; `--concurrency N` runs N sessions at once (default 1) and
 records N in `meta.json`, so it is part of the experiment rather than a free
@@ -451,6 +454,44 @@ same-named `--env` pair, so a stray variable cannot switch the arm; adapter
 names such as `BENCH_PI_*` pass through. `meta.json` records the `--env` names
 and never their values, so a comparison can state its endpoint without leaking
 the key.
+
+### Selected reruns
+
+`--rerun` writes into an existing results directory instead of deleting it.
+The unit is the cell (`case`, `version`, `condition`), never an individual
+run: `--case`, `--versions`, and `--conditions` select cells, and each selected
+cell is replaced whole. Every run outside the selection stays byte-identical;
+`summary.json`, the per-model report, and `--merge` regenerate as usual.
+
+```bash
+mise run bench:run -- --model qwen3.8-27b --label local/qwen3.8-27b \
+  --out bench/results/qwen3.8-27b --rerun \
+  --case gate-config --versions 1.13.0-alpha11 --conditions noskill
+```
+
+A rerun refuses (exit 2) before touching the results tree when the target is
+absent, empty, or has no `meta.json`; a selected cell is not in the stored
+matrix; the run numbers or temperature of a selected cell differ; `--model`,
+`--agent`, `--label`, `--top-p`, `--top-k`, or `--concurrency` differ from the
+stored experiment; or a selected fixture hashes differently. `--dry-run` prints
+the entries and the cells that would be replaced.
+
+`meta.json` keeps the original experiment fields and `:at`, merges the matrix
+records of the selected cells, and appends a `:reruns` vector. Each entry has
+`:at`, `:harness-commit`, `:dirty`, `:agent-version`, `:selector` (cases,
+versions, conditions, and the run count per case), `:cells`, and
+`:fixture-hashes`. A report over a meta.json with `:reruns` adds a Method
+caveat and an `includes reruns` badge on each affected task page; `index.md`
+carries the same caveat line. Readers ignore the unknown key, so older reports
+keep working.
+
+A partial rerun selected after seeing outcomes is a new sample, not a
+replacement for the one-attempt rule: it resamples only the cells that failed
+and inflates that arm's pass rate. Use `--rerun` for operational recovery (no
+outcome was observed, for example an adapter crash before a score) or for a
+whole-matrix rerun. A rerun of cells chosen because they timed out is a new
+sample and is disclosed as one; compare effect numbers only across experiments
+with the same selection policy.
 
 ### Several models
 
@@ -471,7 +512,10 @@ not average them.
 - One fresh fixture copy and one fresh session per run; no state carries over.
 - One attempt per run: a failed or timed-out run stays in the results as that
   outcome, and nothing retries it; the report counts them in its `timeouts`
-  and `errors` columns instead of folding them into a wrong answer.
+  and `errors` columns instead of folding them into a wrong answer. A `--rerun`
+  replaces whole cells and records itself in `meta.json`; a partial rerun is a
+  new sample, not a replacement for the one-attempt rule (see
+  [Selected reruns](#selected-reruns)).
 - Run modes and recording rules live in
   [Sources of variance](#sources-of-variance). Results from different agents
   are separate experiments.

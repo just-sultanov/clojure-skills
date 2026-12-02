@@ -503,6 +503,8 @@ h3 { font-size: 1.15rem; letter-spacing: -0.01em; }
 .tag.bad { color: var(--bad); border-color: rgba(166,58,46,0.35); background: var(--bad-tint); }
 .tag.ok { color: var(--ok); border-color: rgba(47,111,78,0.35); background: var(--ok-tint); }
 
+.task-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+
 .matrix { width: 100%; border-collapse: collapse; margin-top: 1.1rem; font-size: 0.82rem; }
 .matrix th {
   text-align: left;
@@ -1523,6 +1525,7 @@ pre.diff .meta { color: var(--soft); }
 
 (defn- task-header [site skill case-def runs models]
   (let [versions (versions-of case-def runs)
+        rerun? (contains? (model/rerun-cases models) (:name case-def))
         skill-page (a site (fs/path (:base site) "skills" (str skill ".html"))
                       skill)]
     [:header.hero
@@ -1534,6 +1537,11 @@ pre.diff .meta { color: var(--soft); }
      [:h1 (:name case-def)]
      [:p.lede (:claim case-def)]
      (task-reading case-def)
+     (when rerun?
+       [:div.task-tags
+        [:span {:class (classes "tag" "warn")
+                :title "One or more cells on this page were rerun; see Method & caveats."}
+         "includes reruns"]])
      [:div.meta-strip
       [:span [:b "Versions"] " "
        (if (seq (:versions case-def))
@@ -1730,6 +1738,7 @@ pre.diff .meta { color: var(--soft); }
         dirty (for [m (:models site)
                     :when (get-in m [:meta :dirty])]
                 (model-name m))
+        rerun-cells (vec (mapcat model/rerun-cells (:models site)))
         per-cell (->> (:ordered-cases site) (keep :runs) distinct sort)
         temps (->> (:ordered-cases site) (keep :temperature) distinct sort)
         sample (if (seq per-cell)
@@ -1739,6 +1748,15 @@ pre.diff .meta { color: var(--soft); }
                       "not a single percentage.")
                  "Small samples are evidence, not a significance test.")
         limits (cond-> [sample]
+                 (seq rerun-cells)
+                 (conj (str "Later reruns replaced "
+                            (plural (count rerun-cells) "cell")
+                            " after the original matrix. meta.json records each "
+                            "rerun's selector, cells, and harness revision. A "
+                            "partial rerun selected after seeing outcomes is a "
+                            "new sample, not a replacement for one attempt per "
+                            "run; compare it only with the same selection policy."))
+
                  (> (count revisions) 1)
                  (conj (str "Results cross " (count revisions)
                             " harness revisions; they are not averaged silently."))

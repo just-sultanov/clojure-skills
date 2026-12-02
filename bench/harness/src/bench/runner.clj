@@ -23,6 +23,11 @@
   `local/qwen3.8-27b`); meta.json records it as :label.
   --env KEY=VALUE (repeatable) passes a variable to the adapter session; the
   harness reads no configuration from the ambient environment.
+  --case NAME (repeatable or CSV) narrows the matrix to those case names,
+  next to --skill, --versions, and --conditions.
+  --rerun writes into an existing results directory instead of replacing it:
+  the selected cells are run again, every other cell stays as it is, and
+  meta.json records the rerun under :reruns.
   --concurrency N runs N sessions at once (default 1; recorded in meta.json).
   --merge (with --out) regenerates the combined HTML report over the sibling
   results directories and keeps every model's report.")
@@ -31,7 +36,7 @@
   #{"--skill" "--agent" "--model" "--label" "--runs" "--temperature" "--top-p"
     "--top-k" "--versions" "--conditions" "--out" "--concurrency"})
 
-(def ^:private flag-opts #{"--dry-run" "--merge"})
+(def ^:private flag-opts #{"--dry-run" "--merge" "--rerun"})
 
 (defn sampling
   "The sampling parameters of this run: the CLI overrides on top of the
@@ -75,6 +80,216 @@
         n (range 1 (inc (:runs c)))]
     {:case c :version v :condition cond :run n}))
 
+(defn entry-cell
+  "The unit a rerun replaces: case, version, condition. Never an individual
+  run: replacing only the failed attempts would make the cell a sample chosen
+  by outcome."
+  [entry]
+  [(:name (:case entry)) (or (:version entry) "default") (:name (:condition entry))])
+
+(defn- stored-cell [entry]
+  [(:case entry) (or (:version entry) "default") (:condition entry)])
+
+(defn selected-cells [entries]
+  (set (map entry-cell entries)))
+
+(defn cell-label [cell]
+  (str/join "/" cell))
+
+(defn matrix-record [entry]
+  {:case (:name (:case entry))
+   :version (or (:version entry) "default")
+   :condition (:name (:condition entry))
+   :run (:run entry)
+   :temperature (double (:temperature (:case entry)))})
+
+(defn matrix-records [entries]
+  (mapv matrix-record entries))
+
+(defn merge-matrix
+  "The stored matrix with the selected cells replaced by the new entries.
+  Every cell outside the selection keeps its stored record and the stored
+  order; a selected cell takes the place of its first stored entry."
+  [stored entries]
+  (let [selected (selected-cells entries)
+        records (matrix-records entries)
+        by-cell (group-by (fn [e] [(:case e) (:version e) (:condition e)]) records)
+        stored-cells (set (map stored-cell stored))
+        extra (remove #(contains? stored-cells (stored-cell %)) records)]
+    (loop [stored (seq stored) seen #{} out []]
+      (if-let [entry (first stored)]
+        (let [cell (stored-cell entry)]
+          (if (contains? selected cell)
+            (if (contains? seen cell)
+              (recur (rest stored) seen out)
+              (recur (rest stored) (conj seen cell)
+                     (into out (get by-cell cell))))
+            (recur (rest stored) seen (conj out entry))))
+        (vec (concat out extra))))))
+
+(defn rerun-target-error
+  "A rerun needs an existing, non-empty results directory with meta.json:
+  there is no experiment to extend otherwise."
+  [dir]
+  (cond
+    (not (fs/exists? dir))
+    (str "rerun target " dir " does not exist")
+
+    (not (fs/directory? dir))
+    (str "rerun target " dir " is not a directory")
+
+    (empty? (fs/list-dir dir))
+    (str "rerun target " dir " is empty")
+
+    (not (fs/exists? (fs/path dir "meta.json")))
+    (str "rerun target " dir " has no meta.json; it is not a results directory")
+
+    :else nil))
+
+(defn rerun-identity-error
+  "The flags that must equal the stored experiment. A nil :model is allowed
+  for --dry-run; a real run requires it before the first result is written."
+  [{:keys [model agent label sampling concurrency]} stored]
+  (let [checks (concat
+                (when model [[:model model]])
+                (when agent [[:agent agent]])
+                [[:top-p (:top-p sampling)]
+                 [:top-k (:top-k sampling)]
+                 [:concurrency concurrency]])
+        mismatch (some (fn [[k v]]
+                         (when (not= v (get stored k))
+                           (str "--" (name k) " " (pr-str v)
+                                " differs from the stored experiment ("
+                                (pr-str (get stored k)) ")")))
+                       checks)]
+    (or mismatch
+        (when (and (not (str/blank? label)) (not= label (:label stored)))
+          (str "--label " (pr-str label)
+               " differs from the stored experiment ("
+               (pr-str (:label stored)) ")")))))
+
+(defn rerun-selection-error
+  "Every selected cell must exist in the stored matrix with the same run
+  numbers and temperature. A changed sample size or mode is a new experiment,
+  not a retry."
+  [stored entries]
+  (let [by-cell (group-by stored-cell stored)
+        selected (group-by entry-cell entries)]
+    (cond
+      (empty? entries)
+      "no run matches the filters; nothing to rerun"
+
+      :else
+      (or (some (fn [cell]
+                  (when-not (contains? by-cell cell)
+                    (str "selected cell " (cell-label cell)
+                         " is not in the stored matrix")))
+                (sort (keys selected)))
+          (some (fn [[cell es]]
+                  (let [old (get by-cell cell)
+                        old-runs (set (map :run old))
+                        new-runs (set (map :run es))
+                        old-temps (set (map #(double (:temperature %)) old))
+                        new-temp (double (:temperature (:case (first es))))]
+                    (cond
+                      (not= old-runs new-runs)
+                      (str "cell " (cell-label cell) " has runs "
+                           (pr-str (sort new-runs)) " but the stored matrix has "
+                           (pr-str (sort old-runs))
+                           "; a rerun replaces the whole cell, not a different sample size")
+
+                      (not= old-temps #{new-temp})
+                      (str "cell " (cell-label cell) " runs at temperature "
+                           new-temp " but the stored matrix has "
+                           (pr-str (sort old-temps))
+                           "; a changed mode is a new experiment"))))
+                (sort-by key selected))))))
+
+(defn current-fixture-hashes
+  "Hash the selected case/version fixtures exactly as a run materializes
+  them: {{version}} substituted, solution overlays excluded."
+  [entries]
+  (let [tmp (u/temp-dir "bench-rerun-hash.")]
+    (try
+      (reduce
+       (fn [acc [i [case version]]]
+         (let [dest (fs/path tmp (str "fixture-" i))
+               key (str (:name case) "/" (or version "default"))]
+           (fs/create-dirs dest)
+           (case*/materialize case version dest)
+           (assoc acc key (u/tree-hash dest))))
+       {}
+       (map-indexed vector (distinct (map (juxt :case :version) entries))))
+      (finally
+        (fs/delete-tree tmp)))))
+
+(defn rerun-fixture-error
+  "The fixture of every selected cell must hash to the stored value. A changed
+  prompt fixture is a different experiment."
+  [stored-hashes current-hashes entries]
+  (let [stored-hash (fn [key]
+                      ;; JSON object keys come back as keywords from
+                      ;; cheshire, so a written \"case/version\" needs both.
+                      (or (get stored-hashes key)
+                          (get stored-hashes (keyword key))))]
+    (some (fn [[case version]]
+            (let [key (str (:name case) "/" (or version "default"))
+                  old (stored-hash key)
+                  new (get current-hashes key)]
+              (cond
+                (nil? old)
+                (str "stored meta has no fixture hash for " key
+                     "; cannot verify that the rerun measures the same fixture")
+
+                (not= old new)
+                (str "fixture changed for " key "; a rerun must measure the same fixture"))))
+          (distinct (map (juxt :case :version) entries)))))
+
+(defn rerun-record
+  "The :reruns entry: what was rerun, when, on which harness revision, and
+  the fixture hashes of the replaced cells."
+  [{:keys [entries at harness-commit dirty agent-version hashes]}]
+  (let [cells (->> entries selected-cells sort vec)
+        by-case (group-by #(-> % :case :name) entries)
+        runs (into (sorted-map)
+                   (for [[case-name es] by-case]
+                     [case-name (count (distinct (map :run es)))]))
+        fixture-keys (->> cells
+                          (map (fn [[case-name version]] (str case-name "/" version)))
+                          distinct
+                          sort
+                          vec)]
+    {:at at
+     :harness-commit harness-commit
+     :dirty dirty
+     :agent-version agent-version
+     :selector {:cases (->> cells (map first) distinct sort vec)
+                :versions (->> cells (map second) distinct sort vec)
+                :conditions (->> cells (map #(nth % 2)) distinct sort vec)
+                :runs runs}
+     :cells (mapv (fn [[case-name version condition]]
+                    {:case case-name :version version :condition condition})
+                  cells)
+     :fixture-hashes (select-keys hashes fixture-keys)}))
+
+(defn rerun-meta
+  "The stored meta with the selected cells replaced and the rerun appended.
+  The original experiment fields and :at stay; the rerun carries its own
+  revision and timestamps."
+  [stored entries rerun]
+  (-> stored
+      (assoc :matrix (merge-matrix (:matrix stored) entries))
+      (update :reruns (fnil conj []) (rerun-record (assoc rerun :entries entries)))))
+
+(defn delete-selected-cells!
+  "Remove only the run directories of the selected cells. Every run outside
+  the selection stays byte-identical."
+  [results entries]
+  (doseq [[case-name version condition] (sort (selected-cells entries))]
+    (let [dir (fs/path results "runs" case-name version condition)]
+      (when (fs/exists? dir)
+        (fs/delete-tree dir)))))
+
 (defn- run-matrix
   "Run every entry, at most concurrency sessions at once, and call f with the
   matrix index and the entry. Sequential at concurrency 1."
@@ -90,6 +305,13 @@
           (doseq [fut futures] (.get fut)))
         (finally
           (.shutdown pool))))))
+
+(defn rerun!
+  "Replace the selected cells: delete their run directories, then run the
+  entries. run-one is (fn [index entry]) and writes one run."
+  [results entries concurrency run-one]
+  (delete-selected-cells! results entries)
+  (run-matrix entries concurrency run-one))
 
 (defn- diff-patch
   "Unified diff pristine → work with stable paths and no timestamps.
@@ -205,19 +427,26 @@
       (fs/exists? (fs/path dir "meta.json"))))
 
 (defn- parse-args
-  "CLI args, rejecting unknown options and unparsable numbers. --env is
-  repeatable and peeled out first."
+  "CLI args, rejecting unknown options and unparsable numbers. --env and
+  --case are repeatable and peeled out first; --case also accepts CSV."
   [args]
-  (let [{:keys [values args]} (u/peel-option args "--env")
+  (let [{env-values :values args :args} (u/peel-option args "--env")
+        {case-values :values args :args} (u/peel-option args "--case")
         {:keys [opts flags]} (u/parse-cli args value-opts flag-opts)]
     {:opts opts
      :flags flags
+     :case-set (when (seq case-values)
+                 (->> case-values
+                      (mapcat #(str/split % #","))
+                      (map str/trim)
+                      (remove str/blank?)
+                      set))
      :runs (u/opt-long opts "--runs")
      :temperature (u/opt-double opts "--temperature")
      :top-p (u/opt-double opts "--top-p")
      :top-k (u/opt-long opts "--top-k")
      :concurrency (u/opt-long opts "--concurrency")
-     :agent-env (u/env-pairs values)}))
+     :agent-env (u/env-pairs env-values)}))
 
 (defn- describe-path
   "A path as it reads in meta.json: relative inside the repository, absolute
@@ -226,9 +455,37 @@
   (let [rel (str (fs/relativize root path))]
     (if (str/starts-with? rel "..") (str path) rel)))
 
+(defn- exit-usage!
+  "A bad invocation: report it on stderr and exit 2 before the results tree is
+  touched."
+  [message]
+  (binding [*out* *err*]
+    (println "bench:run:" message))
+  (System/exit 2))
+
+(defn- experiment-meta
+  "The meta.json of a fresh matrix. Every field describes what was measured;
+  a later rerun keeps these fields and appends its own record."
+  [{:keys [root results agent agent-version model label sampling agent-env
+           concurrency head dirty hashes entries at]}]
+  (cond-> {:agent agent
+           :agent-version agent-version
+           :model model
+           :results (describe-path root results)
+           :top-p (:top-p sampling)
+           :top-k (:top-k sampling)
+           :agent-env (vec (sort (keys agent-env)))
+           :concurrency concurrency
+           :harness-commit head
+           :dirty dirty
+           :fixture-hashes hashes
+           :matrix (matrix-records entries)
+           :at at}
+    (not (str/blank? label)) (assoc :label label)))
+
 (defn -main
   [& args]
-  (let [{:keys [opts flags runs temperature top-p top-k concurrency agent-env]}
+  (let [{:keys [opts flags runs temperature top-p top-k concurrency agent-env case-set]}
         (try (parse-args args)
              (catch Exception e
                (binding [*out* *err*]
@@ -237,6 +494,7 @@
                (System/exit 2)))
         sampling (sampling :top-p top-p :top-k top-k)
         dry-run (contains? flags "--dry-run")
+        rerun? (contains? flags "--rerun")
         merge? (contains? flags "--merge")
         concurrency (or concurrency 1)
         root (u/repo-root)
@@ -247,7 +505,8 @@
         version-set (u/csv-set (get opts "--versions"))
         cond-set (u/csv-set (get opts "--conditions"))
         skill-set (u/csv-set (get opts "--skill"))
-        cases (-> (case*/load-all root :skills skill-set) case*/die-on-errors!)
+        cases (-> (case*/load-all root :skills skill-set :cases case-set)
+                  case*/die-on-errors!)
         cases (map #(cond-> % runs (assoc :runs runs)
                             temperature (assoc :temperature temperature)) cases)
         entries (matrix-entries cases version-set cond-set)]
@@ -274,36 +533,51 @@
               (case*/mode-of case)))
     (when (empty? entries)
       (binding [*out* *err*]
-        (println "bench:run: no run matches the filters; check --skill, --versions and --conditions"))
+        (println "bench:run: no run matches the filters; check --skill, --case, --versions and --conditions"))
       (System/exit 2))
     (let [serial (reduce + (map #(-> % :case :timeout) entries))]
       (println "estimate: at most" serial "seconds serial;"
                (long (Math/ceil (/ (double serial) concurrency)))
                "seconds at concurrency" concurrency))
-    (when dry-run (System/exit 0))
-    (u/require-timeout!)
-    (when (str/blank? model)
-      (binding [*out* *err*]
-        (println "bench:run: --model is required (the adapter-specific model string)"))
-      (System/exit 2))
-    (let [adapter (fs/path (u/agents-dir root) agent)]
-      (when-not (fs/exists? adapter)
-        (binding [*out* *err*]
-          (println "bench:run: unknown agent" (pr-str agent) "- no adapter at" (str adapter)))
-        (System/exit 2)))
     (let [results (if out (fs/path root out) (u/results-dir root))
-          tmp (u/temp-dir "bench-run.")
-          state (atom {:hashes {}})
-          head (git-commit root)
-          dirty (dirty? root)]
-      (when-not (replaceable-results? (u/results-dir root) results)
+          target-problem (when rerun? (rerun-target-error results))
+          stored (when (and rerun? (nil? target-problem))
+                   (u/json-read (fs/path results "meta.json")))]
+      (when rerun?
+        (when target-problem (exit-usage! target-problem))
+        (when-some [problem (rerun-identity-error
+                             {:model model :agent agent :label label
+                              :sampling sampling :concurrency concurrency}
+                             stored)]
+          (exit-usage! problem))
+        (when-some [problem (rerun-selection-error (:matrix stored) entries)]
+          (exit-usage! problem))
+        (when-some [problem (rerun-fixture-error (:fixture-hashes stored)
+                                                 (current-fixture-hashes entries)
+                                                 entries)]
+          (exit-usage! problem))
+        (println "bench:run: rerun replaces" (count (selected-cells entries))
+                 "cell(s) in" (str results))
+        (doseq [cell (sort (selected-cells entries))]
+          (println "  replace" (cell-label cell))))
+      (when dry-run (System/exit 0))
+      (u/require-timeout!)
+      (when (str/blank? model)
         (binding [*out* *err*]
-          (println "bench:run: refusing to replace" (str results)
-                   "- it is neither empty nor a results directory"))
+          (println "bench:run: --model is required (the adapter-specific model string)"))
         (System/exit 2))
-      (fs/delete-tree results)
-      (fs/create-dirs results)
-      (let [total (count entries)
+      (let [adapter (fs/path (u/agents-dir root) agent)]
+        (when-not (fs/exists? adapter)
+          (binding [*out* *err*]
+            (println "bench:run: unknown agent" (pr-str agent) "- no adapter at" (str adapter)))
+          (System/exit 2)))
+      (let [tmp (u/temp-dir "bench-run.")
+            state (atom {:hashes {}})
+            head (git-commit root)
+            dirty (dirty? root)
+            agent-version (adapter-version root agent)
+            started-at (str (java.time.Instant/now))
+            total (count entries)
             done (atom 0)
             print-lock (Object.)
             run-one (fn [i {:keys [case version condition run]}]
@@ -327,40 +601,45 @@
                                     (if (:skill-loaded score) "yes" "no")
                                     "—"))
                           (flush))))]
-        (run-matrix entries concurrency run-one))
-      (u/json-write (fs/path results "meta.json")
-                    (cond-> {:agent agent
-                             :agent-version (adapter-version root agent)
-                             :model model
-                             :results (describe-path root results)
-                             :top-p (:top-p sampling)
-                             :top-k (:top-k sampling)
-                             :agent-env (vec (sort (keys agent-env)))
-                             :concurrency concurrency
-                             :harness-commit head
-                             :dirty dirty
-                             :fixture-hashes (:hashes @state)
-                             :matrix (mapv (fn [e] {:case (:name (:case e))
-                                                    :version (or (:version e) "default")
-                                                    :condition (:name (:condition e))
-                                                    :run (:run e)
-                                                    :temperature (double (:temperature (:case e)))})
-                                           entries)
-                             :at (str (java.time.Instant/now))}
-                      (not (str/blank? label)) (assoc :label label)))
-      (println "bench:run: wrote" (str results) "(" (count entries) "runs)")
-      (println "bench:run: report:" (report/write! root results))
-      (when merge?
-        (let [parent (fs/parent results)
-              default (u/results-dir root)
-              inside? (or (= (str results) (str default))
-                          (str/starts-with? (str results) (str default "/")))
-              from-parent (report/expand-dirs [parent])
-              dirs (if (some #(= (str %) (str results)) from-parent)
-                     from-parent
-                     (report/expand-dirs [results]))
-              target (if inside? default parent)]
-          (println "bench:run: combined report:"
-                   (report/write-combined! root dirs target))))
-      (fs/delete-tree tmp)
-      (System/exit 0))))
+        (if rerun?
+          (rerun! results entries concurrency run-one)
+          (do
+            (when-not (replaceable-results? (u/results-dir root) results)
+              (binding [*out* *err*]
+                (println "bench:run: refusing to replace" (str results)
+                         "- it is neither empty nor a results directory"))
+              (System/exit 2))
+            (fs/delete-tree results)
+            (fs/create-dirs results)
+            (run-matrix entries concurrency run-one)))
+        (let [finished-at (str (java.time.Instant/now))]
+          (u/json-write (fs/path results "meta.json")
+                        (if rerun?
+                          (rerun-meta stored entries {:at started-at
+                                                      :harness-commit head
+                                                      :dirty dirty
+                                                      :agent-version agent-version
+                                                      :hashes (:hashes @state)})
+                          (experiment-meta {:root root :results results :agent agent
+                                            :agent-version agent-version :model model
+                                            :label label :sampling sampling
+                                            :agent-env agent-env :concurrency concurrency
+                                            :head head :dirty dirty
+                                            :hashes (:hashes @state) :entries entries
+                                            :at finished-at}))))
+        (println "bench:run: wrote" (str results) "(" (count entries) "runs)")
+        (println "bench:run: report:" (report/write! root results))
+        (when merge?
+          (let [parent (fs/parent results)
+                default (u/results-dir root)
+                inside? (or (= (str results) (str default))
+                            (str/starts-with? (str results) (str default "/")))
+                from-parent (report/expand-dirs [parent])
+                dirs (if (some #(= (str %) (str results)) from-parent)
+                       from-parent
+                       (report/expand-dirs [results]))
+                target (if inside? default parent)]
+            (println "bench:run: combined report:"
+                     (report/write-combined! root dirs target))))
+        (fs/delete-tree tmp)
+        (System/exit 0)))))

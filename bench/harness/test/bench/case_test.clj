@@ -74,6 +74,17 @@
     (is (= "/skill:x do the thing"
            (case*/prompt-for (first cases) {:prompt-prefix "/skill:x "})))))
 
+(deftest load-all-can-select-cases-by-name
+  (let [root (make-root)
+        dir (make-case root valid-edn)
+        other (fs/path root "bench" "scenarios" "clojure-versions" "probe-two")]
+    (fs/copy-tree dir other)
+    (let [all (:cases (case*/load-all root))
+          picked (:cases (case*/load-all root :cases #{"probe-two"}))]
+      (is (= 2 (count all)))
+      (is (= ["probe-two"] (map :name picked)))
+      (is (= 1 (count picked))))))
+
 (deftest load-all-rejects-a-case-without-a-control-arm
   (let [root (make-root)
         _ (make-case root (pr-str {:skill "clojure-versions"

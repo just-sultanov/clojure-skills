@@ -443,3 +443,28 @@
     (is (str/includes? (slurp index) "Did the skill load"))
     (is (not (fs/exists? stale)))
     (is (fs/exists? (fs/path qwen "skills" "clojure-versions.html")))))
+
+(deftest a-report-discloses-later-reruns
+  (let [root (str (fs/create-temp-dir {:prefix "bench-report-rerun."}))
+        cases (fixture! root)
+        results (report-root! root)
+        qwen (fs/path results "qwen")
+        meta-file (fs/path qwen "meta.json")]
+    (u/json-write meta-file
+                  (assoc (u/json-read meta-file)
+                         :reruns [{:at "2026-12-02T00:00:00Z"
+                                   :harness-commit "abc"
+                                   :dirty false
+                                   :agent-version "1.7.0"
+                                   :cells [{:case "gate" :version "1.13"
+                                            :condition "skill"}]}]))
+    (report/write! root qwen {:cases cases})
+    (let [index (slurp (str (fs/path qwen "index.html")))
+          task (slurp (str (fs/path qwen "skills" "clojure-versions" "gate.html")))
+          other (slurp (str (fs/path qwen "skills" "clojure-style" "style.html")))
+          md (slurp (str (fs/path qwen "index.md")))]
+      (is (str/includes? index "Later reruns replaced 1 cell"))
+      (is (str/includes? task "includes reruns"))
+      (is (not (str/includes? other "includes reruns"))
+          "only the task with a rerun cell carries the badge")
+      (is (str/includes? md "Later reruns replaced 1 cell")))))

@@ -20,7 +20,10 @@ The harness reads no configuration from its own environment: every variable
 an adapter needs arrives with --env KEY=VALUE. --out keeps one run per
 directory, so several models accumulate instead of replacing each other;
 --merge writes the shared report root and keeps every per-model report.
---concurrency N runs N sessions at once (default 1) and records N in meta.json.
+--case NAME narrows the matrix to the named cases; --rerun replaces the
+selected cells in an existing results directory and records the rerun in
+meta.json; --concurrency N runs N sessions at once (default 1) and records N
+in meta.json.
 
 The agent workdir is a fresh temp copy outside this repository; results under
 bench/results/ hold the artifacts only. bench:publish writes the committed

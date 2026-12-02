@@ -335,6 +335,7 @@
         control (model/stats (model/by-arm (:runs site) :control))
         delta (model/points (:claims auto) (:n auto)
                             (:claims control) (:n control))
+        rerun-cells (vec (mapcat model/rerun-cells (:models site)))
         combined? (:combined? site)
         head (str "# Skill benchmark\n\n"
                   (when (public? site)
@@ -374,6 +375,12 @@
                   (if delta (str (md-signed delta) " points") "—")
                   "\n\n"
                   "Every ratio counts agent runs, not tasks.\n\n"
+                  (when (seq rerun-cells)
+                    (str "Later reruns replaced " (count rerun-cells)
+                         (if (= 1 (count rerun-cells)) " cell" " cells")
+                         "; see Method & caveats in the HTML report. A partial "
+                         "rerun selected after seeing outcomes is a new sample, "
+                         "not the one-attempt rule.\n\n"))
                   (skill-finding-table site))]
     (str (str/trimr head) "\n\n"
          (str/join "\n\n"

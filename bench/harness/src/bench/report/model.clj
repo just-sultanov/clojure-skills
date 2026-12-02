@@ -24,6 +24,19 @@
     :forced "With prompt"
     "Unknown"))
 
+;; --- reruns -------------------------------------------------------------
+
+(defn rerun-cells
+  "The cells a model's meta.json records as later reruns, once per cell even
+  when the same cell was rerun more than once."
+  [model]
+  (vec (distinct (mapcat :cells (get-in model [:meta :reruns])))))
+
+(defn rerun-cases
+  "The case names with at least one later rerun in these models."
+  [models]
+  (set (map :case (mapcat rerun-cells models))))
+
 ;; --- gates and checks ---------------------------------------------------
 
 (defn gate-rule-met?

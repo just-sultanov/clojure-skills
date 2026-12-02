@@ -141,9 +141,10 @@
 ;; --- loading -----------------------------------------------------------
 
 (defn load-all
-  "Every case under bench/scenarios. Returns {:cases [...] :errors [...]};
-  each case carries :dir, :name, :skill, the merged edn, and :label."
-  [root & {:keys [skills]}]
+  "Every case under bench/scenarios, optionally narrowed by skill or case name.
+  Returns {:cases [...] :errors [...]}; each case carries :dir, :name, :skill,
+  the merged edn, and :label."
+  [root & {:keys [skills cases]}]
   (let [errors (atom [])
         raw (for [skill-dir (->> (fs/list-dir (u/scenarios-dir root))
                                  (filter fs/directory?)
@@ -151,7 +152,8 @@
                   :when (or (nil? skills) (contains? skills (str (fs/file-name skill-dir))))
                   case-dir (->> (fs/list-dir skill-dir)
                                 (filter fs/directory?)
-                                (sort-by fs/file-name))]
+                                (sort-by fs/file-name))
+                  :when (or (nil? cases) (contains? cases (str (fs/file-name case-dir))))]
               {:dir (str case-dir)
                :skill (str (fs/file-name skill-dir))
                :name (str (fs/file-name case-dir))})
