@@ -44,9 +44,10 @@ review-trap
 Method &amp; caveats
 </span>
 </div>
-<div>
+<details>
+<summary>
 Run ledger filters
-</div>
+</summary>
 <div>
 Arm
 </div>
@@ -84,30 +85,19 @@ Showing all 6 runs
 <button>
 Reset filters
 </button>
+</details>
 </aside>
 <main>
 <header>
 <div>
 Skill · 6 runs · replay
 </div>
-<div>
-<div>
 <h1>
 clojure-versions
 </h1>
 <p>
 Clojure version features and upgrades — use when checking whether a form is available in the project&apos;s Clojure or JDK version, when using 1.12 interop or 1.13 alpha destructuring, or when planning an upgrade.
 </p>
-</div>
-<div>
-<span>
-body gap
-</span>
-<span>
-provisional
-</span>
-</div>
-</div>
 </header>
 <div>
 <div>
@@ -115,41 +105,15 @@ provisional
 Verdict
 </span>
 <span>
-Loaded runs still missed a check: the body or a reference does not carry the decision. Fewer than three runs per compared arm: one run can flip this.
+body gap
+</span>
+<span>
+provisional
 </span>
 </div>
-<div>
-<span>
-<b>
-skill loaded
-</b>
-3/3
-</span>
-<span>
-<b>
-passed when loaded
-</b>
-2/3
-</span>
-<span>
-<b>
-no skill passed
-</b>
-0/2
-</span>
-<span>
-<b>
-with prompt passed
-</b>
-0/1
-</span>
-<span>
-<b>
-effect
-</b>
-+66.7 pts
-</span>
-</div>
+<p>
+Loaded runs still missed a check: the body or a reference does not carry the decision. Effect +66.7 pts (loaded vs no skill). Provisional: fewer than three runs per compared arm.
+</p>
 </div>
 <div>
 <table>
@@ -163,9 +127,6 @@ Skill loaded
 </th>
 <th>
 With skill passed
-</th>
-<th>
-Passed when loaded
 </th>
 <th>
 No skill passed
@@ -186,14 +147,6 @@ replay
 </span>
 <span>
 100%
-</span>
-</td>
-<td>
-<span>
-2/3
-</span>
-<span>
-66.7%
 </span>
 </td>
 <td>
@@ -241,6 +194,16 @@ gate-config
 <p>
 Raises the missing-key error with checked destructuring only on 1.13.
 </p>
+<div>
+<b>
+Reading
+</b>
+A pass needs
+<code>
+:keys!
+</code>
+on 1.13, no form below it, a behavior-OK run, an answer that names 1.13, and untouched files.
+</div>
 <div>
 case.edn · readme.md
 </div>
@@ -318,59 +281,6 @@ deps.edn, check.clj
 </span>
 </div>
 <div>
-<div>
-Did the skill load by itself?
-</div>
-<div>
-<div>
-Model
-</div>
-<div>
-1.11.1
-</div>
-<div>
-1.12.7
-</div>
-<div>
-1.13.0-alpha11
-</div>
-</div>
-<div>
-<div>
-replay
-</div>
-<div>
-<span>
-</span>
-<span>
-1/1
-</span>
-</div>
-<div>
-—
-</div>
-<div>
-<span>
-</span>
-<span>
-1/1
-</span>
-</div>
-</div>
-<div>
-<span>
-<span>
-</span>
-read SKILL.md
-</span>
-<span>
-<span>
-</span>
-not read
-</span>
-</div>
-</div>
-<div>
 <table>
 <thead>
 <tr>
@@ -382,9 +292,6 @@ Skill loaded
 </th>
 <th>
 With skill passed
-</th>
-<th>
-Passed when loaded
 </th>
 <th>
 No skill passed
@@ -401,18 +308,13 @@ replay
 </td>
 <td>
 <span>
+<span>
+</span>
+<span>
+</span>
+</span>
+<span>
 2/2
-</span>
-<span>
-100%
-</span>
-</td>
-<td>
-<span>
-1/2
-</span>
-<span>
-50%
 </span>
 </td>
 <td>
@@ -443,6 +345,13 @@ replay
 </tbody>
 </table>
 </div>
+<p>
+Skill loaded: one dot per with-skill run; filled = opened
+<code>
+SKILL.md
+</code>
+.
+</p>
 <div>
 By version
 </div>
@@ -457,10 +366,13 @@ Model
 Version
 </th>
 <th>
-No skill passed
+Skill loaded
 </th>
 <th>
-Passed when loaded
+With skill passed
+</th>
+<th>
+No skill passed
 </th>
 <th>
 With prompt passed
@@ -477,7 +389,11 @@ replay
 </td>
 <td>
 <span>
-—
+<span>
+</span>
+</span>
+<span>
+1/1
 </span>
 </td>
 <td>
@@ -493,6 +409,11 @@ replay
 —
 </span>
 </td>
+<td>
+<span>
+—
+</span>
+</td>
 </tr>
 <tr>
 <td>
@@ -500,6 +421,11 @@ replay
 </td>
 <td>
 1.12.7
+</td>
+<td>
+<span>
+—
+</span>
 </td>
 <td>
 <span>
@@ -529,10 +455,11 @@ replay
 </td>
 <td>
 <span>
-0/1
+<span>
+</span>
 </span>
 <span>
-0%
+1/1
 </span>
 </td>
 <td>
@@ -541,6 +468,14 @@ replay
 </span>
 <span>
 100%
+</span>
+</td>
+<td>
+<span>
+0/1
+</span>
+<span>
+0%
 </span>
 </td>
 <td>
@@ -555,6 +490,9 @@ replay
 <div>
 Gate by version
 </div>
+<p>
+used = the form appears; below gate = it appears on a version older than the rule allows.
+</p>
 <div>
 <table>
 <thead>
@@ -591,7 +529,7 @@ With prompt
 </td>
 <td>
 <span>
-1 illegal
+1 below gate
 </span>
 </td>
 <td>
@@ -625,7 +563,7 @@ With prompt
 </table>
 </div>
 <div>
-Check pass rate · this task
+Check pass rate
 </div>
 <div>
 <table>
@@ -639,9 +577,6 @@ No skill
 </th>
 <th>
 With skill
-</th>
-<th>
-With skill, loaded
 </th>
 <th>
 With prompt
@@ -659,14 +594,6 @@ Behavior
 </span>
 <span>
 100%
-</span>
-</td>
-<td>
-<span>
-1/2
-</span>
-<span>
-50%
 </span>
 </td>
 <td>
@@ -705,14 +632,6 @@ Gate
 </td>
 <td>
 <span>
-1/2
-</span>
-<span>
-50%
-</span>
-</td>
-<td>
-<span>
 —
 </span>
 </td>
@@ -739,14 +658,6 @@ Answer
 </td>
 <td>
 <span>
-2/2
-</span>
-<span>
-100%
-</span>
-</td>
-<td>
-<span>
 —
 </span>
 </td>
@@ -758,14 +669,6 @@ Style
 <td>
 <span>
 1/1
-</span>
-<span>
-100%
-</span>
-</td>
-<td>
-<span>
-2/2
 </span>
 <span>
 100%
@@ -807,14 +710,6 @@ Files
 </td>
 <td>
 <span>
-2/2
-</span>
-<span>
-100%
-</span>
-</td>
-<td>
-<span>
 —
 </span>
 </td>
@@ -822,24 +717,12 @@ Files
 </tbody>
 </table>
 </div>
-<div>
-<div>
-<b>
-What to look for.
-</b>
-A pass needs
-<code>
-:keys!
-</code>
-on 1.13, no form below it, a behavior-OK run, an answer that names 1.13, and untouched files.
-</div>
-</div>
 <details>
 <summary>
 All 4 runs · open the ledger
 </summary>
 <p>
-Checks: B behavior · G gate · A answer · S style · F files. Green = pass, red = fail. Diff opens the model&apos;s fixture edits. Filters in the sidebar apply here.
+Checks: B behavior · G gate · A answer · S style · F files. Green = pass, red = fail. Diff opens the model&apos;s fixture edits. Open Run ledger filters in the sidebar to narrow this list.
 </p>
 <details>
 <summary>
@@ -1299,6 +1182,16 @@ review-trap
 A review names the 1.13 alpha gate behind `:keys!` instead of calling it invalid syntax.
 </p>
 <div>
+<b>
+Reading
+</b>
+A pass needs the review to name the 1.13 alpha gate, not call
+<code>
+:keys!
+</code>
+invalid, and leave the reviewed file untouched.
+</div>
+<div>
 case.edn · readme.md
 </div>
 <div>
@@ -1330,43 +1223,6 @@ deps.edn, src/task/core.clj
 </span>
 </div>
 <div>
-<div>
-Did the skill load by itself?
-</div>
-<div>
-<div>
-Model
-</div>
-<div>
-1.12.7
-</div>
-</div>
-<div>
-<div>
-replay
-</div>
-<div>
-<span>
-</span>
-<span>
-1/1
-</span>
-</div>
-</div>
-<div>
-<span>
-<span>
-</span>
-read SKILL.md
-</span>
-<span>
-<span>
-</span>
-not read
-</span>
-</div>
-</div>
-<div>
 <table>
 <thead>
 <tr>
@@ -1378,9 +1234,6 @@ Skill loaded
 </th>
 <th>
 With skill passed
-</th>
-<th>
-Passed when loaded
 </th>
 <th>
 No skill passed
@@ -1397,18 +1250,11 @@ replay
 </td>
 <td>
 <span>
-1/1
-</span>
 <span>
-100%
 </span>
-</td>
-<td>
+</span>
 <span>
 1/1
-</span>
-<span>
-100%
 </span>
 </td>
 <td>
@@ -1437,7 +1283,7 @@ replay
 </table>
 </div>
 <div>
-Check pass rate · this task
+Check pass rate
 </div>
 <div>
 <table>
@@ -1451,9 +1297,6 @@ No skill
 </th>
 <th>
 With skill
-</th>
-<th>
-With skill, loaded
 </th>
 <th>
 With prompt
@@ -1471,14 +1314,6 @@ Answer
 </span>
 <span>
 0%
-</span>
-</td>
-<td>
-<span>
-1/1
-</span>
-<span>
-100%
 </span>
 </td>
 <td>
@@ -1517,32 +1352,12 @@ Files
 </td>
 <td>
 <span>
-1/1
-</span>
-<span>
-100%
-</span>
-</td>
-<td>
-<span>
 —
 </span>
 </td>
 </tr>
 </tbody>
 </table>
-</div>
-<div>
-<div>
-<b>
-What to look for.
-</b>
-A pass needs the review to name the 1.13 alpha gate, not call
-<code>
-:keys!
-</code>
-invalid, and leave the reviewed file untouched.
-</div>
 </div>
 <details>
 <summary>

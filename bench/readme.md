@@ -305,7 +305,7 @@ still a read) — taken from `events.jsonl`, never from the raw transcript.
 
 The report answers two questions per skill: did the agent find the skill
 without being told, and did the result change when it did? Every skill card,
-page header, and Markdown skill section carries a verdict derived from the
+skill page, and Markdown skill section carries a verdict derived from the
 counts:
 
 - `never loads` — no with-skill run opened the skill; a description problem.
@@ -324,13 +324,13 @@ points.
 finding, the pass rate by arm (the three conditions: no skill, with skill,
 with prompt), the skill-discovery rate (how often the with-skill arm opened
 `SKILL.md`, with the passed-when-read split), skill cards with their
-verdict, and then every
-task with its prompt, checks, trigger map, the task matrix, a per-check pass
-table by arm (Behavior, Gate, Answer, Style, Files), a gate-by-version table
-when the case has `:use` rules (per arm: how many runs used the form and how
-many used it below the gate; a row where no arm touched the form is dropped),
-and the full run ledger with each run's read state, check verdicts, diff, and
-answer excerpt. A claim pass means the run completed and every
+verdict, and then every task with its claim, reading, prompt, checks, the
+task matrix with one read dot per with-skill run, a per-check pass table by
+arm (Behavior, Gate, Answer, Style, Files), a gate-by-version table when the
+case has `:use` rules (per arm: how many runs used the form and how many used
+it below the gate; a row where no arm touched the form is dropped), and the
+full run ledger with each run's read state, check verdicts, diff, and answer
+excerpt. A claim pass means the run completed and every
 check the task defines passed: behavior, gate, answer, style, and files. A
 timeout or an error is a failed attempt, not a wrong answer, and it stays in
 the denominator. The
@@ -545,8 +545,8 @@ no-skill arm for the last question.
 
 Open `bench/results/index.html` first: it shows the finding, the pass rate by
 arm, one card per skill with its verdict, and the model comparison. Each card
-opens a skill page with its tasks, trigger dots, per-check table, and the full
-ledger with each run's diff. The compact `bench/results/index.md` carries the
+opens a skill page with its tasks, read-state dots, per-check table, and the
+full ledger with each run's diff. The compact `bench/results/index.md` carries the
 same headline and per-task matrices for a PR or release note; the HTML is the
 artifact to read and the Markdown is the artifact to paste. A claim pass means
 the run completed and every check the task defines passed; a timeout or an

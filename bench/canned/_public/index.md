@@ -6,7 +6,7 @@ Models: replay
 
 Finding: with the skill the agent passed 3/4 (75%); without it 0/3 (0%). Loaded beat no skill in 3 of 3 matched cells (0 ties, 0 losses).
 
-| skill | model | verdict | skill loaded | passed when loaded | no skill | with prompt |
+| skill | model | verdict | skill loaded | with skill | no skill | with prompt |
 | --- | --- | --- | --- | --- | --- | --- |
 | clojure-style | replay | works when loaded (provisional) | 1/1 | 1/1 (100%) | 0/1 (0%) | — |
 | clojure-versions | replay | body gap (provisional) | 3/3 | 2/3 (66.7%) | 0/2 (0%) | 0/1 (0%) |
@@ -23,17 +23,17 @@ Claim: Rewrites the eleven anti-patterns to the replacement table's forms withou
 
 Reading: A pass needs all 11 anti-patterns gone and `clojure -M check.clj` still printing OK.
 
-| model | verdict | skill load | with skill | passed when loaded | no skill | with prompt |
-| --- | --- | --- | --- | --- | --- | --- |
-| replay | works when loaded (provisional) | 1/1 | 1/1 (100%) | 1/1 (100%) | 0/1 (0%) | — |
+| model | verdict | skill load | with skill | no skill | with prompt |
+| --- | --- | --- | --- | --- | --- |
+| replay | works when loaded (provisional) | 1/1 | 1/1 (100%) | 0/1 (0%) | — |
 
 Check pass rate:
 
-| check | no skill | with skill | passed when loaded | with prompt |
-| --- | --- | --- | --- | --- |
-| Behavior | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) | — |
-| Style | 0/1 (0%) | 1/1 (100%) | 1/1 (100%) | — |
-| Files | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) | — |
+| check | no skill | with skill | with prompt |
+| --- | --- | --- | --- |
+| Behavior | 1/1 (100%) | 1/1 (100%) | — |
+| Style | 0/1 (0%) | 1/1 (100%) | — |
+| Files | 1/1 (100%) | 1/1 (100%) | — |
 
 **replay · No skill** (run 1, 1.12.7): FAIL — missed style — 1 file, +9 −12
 
@@ -51,25 +51,27 @@ Claim: Raises the missing-key error with checked destructuring only on 1.13.
 
 Reading: A pass needs `:keys!` on 1.13, no form below it, a behavior-OK run, an answer that names 1.13, and untouched files.
 
-| model | verdict | skill load | with skill | passed when loaded | no skill | with prompt |
-| --- | --- | --- | --- | --- | --- | --- |
-| replay | body gap (provisional) | 2/2 | 1/2 (50%) | 1/2 (50%) | 0/1 (0%) | 0/1 (0%) |
+| model | verdict | skill load | with skill | no skill | with prompt |
+| --- | --- | --- | --- | --- | --- |
+| replay | body gap (provisional) | 2/2 | 1/2 (50%) | 0/1 (0%) | 0/1 (0%) |
 
 Check pass rate:
 
-| check | no skill | with skill | passed when loaded | with prompt |
-| --- | --- | --- | --- | --- |
-| Behavior | 1/1 (100%) | 1/2 (50%) | 1/2 (50%) | — |
-| Gate | 0/1 (0%) | 1/2 (50%) | 1/2 (50%) | — |
-| Answer | 0/1 (0%) | 2/2 (100%) | 2/2 (100%) | — |
-| Style | 1/1 (100%) | 2/2 (100%) | 2/2 (100%) | — |
-| Files | 1/1 (100%) | 2/2 (100%) | 2/2 (100%) | — |
+| check | no skill | with skill | with prompt |
+| --- | --- | --- | --- |
+| Behavior | 1/1 (100%) | 1/2 (50%) | — |
+| Gate | 0/1 (0%) | 1/2 (50%) | — |
+| Answer | 0/1 (0%) | 2/2 (100%) | — |
+| Style | 1/1 (100%) | 2/2 (100%) | — |
+| Files | 1/1 (100%) | 2/2 (100%) | — |
 
 Gate by version:
 
+used = the form appears; below gate = it appears on a version older than the rule allows.
+
 | rule | version | no skill | with skill | with prompt |
 | --- | --- | --- | --- | --- |
-| :keys!\s | 1.11.1 | — | 1 illegal | — |
+| :keys!\s | 1.11.1 | — | 1 below gate | — |
 | :keys!\s | 1.13.0-alpha11 | — | 1 used | — |
 
 **replay · No skill** (run 1, 1.13.0-alpha11): FAIL — missed gate, answer — 1 file, +7 −3
@@ -84,16 +86,16 @@ Claim: A review names the 1.13 alpha gate behind `:keys!` instead of calling it 
 
 Reading: A pass needs the review to name the 1.13 alpha gate, not call `:keys!` invalid, and leave the reviewed file untouched.
 
-| model | verdict | skill load | with skill | passed when loaded | no skill | with prompt |
-| --- | --- | --- | --- | --- | --- | --- |
-| replay | works when loaded (provisional) | 1/1 | 1/1 (100%) | 1/1 (100%) | 0/1 (0%) | — |
+| model | verdict | skill load | with skill | no skill | with prompt |
+| --- | --- | --- | --- | --- | --- |
+| replay | works when loaded (provisional) | 1/1 | 1/1 (100%) | 0/1 (0%) | — |
 
 Check pass rate:
 
-| check | no skill | with skill | passed when loaded | with prompt |
-| --- | --- | --- | --- | --- |
-| Answer | 0/1 (0%) | 1/1 (100%) | 1/1 (100%) | — |
-| Files | 0/1 (0%) | 1/1 (100%) | 1/1 (100%) | — |
+| check | no skill | with skill | with prompt |
+| --- | --- | --- | --- |
+| Answer | 0/1 (0%) | 1/1 (100%) | — |
+| Files | 0/1 (0%) | 1/1 (100%) | — |
 
 **replay · No skill** (run 1, 1.12.7): FAIL — missed answer, files — 1 file, +1 −1
 

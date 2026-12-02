@@ -337,9 +337,6 @@ Skill loaded
 With skill passed
 </th>
 <th>
-Passed when loaded
-</th>
-<th>
 No skill passed
 </th>
 <th>
@@ -358,14 +355,6 @@ replay
 </span>
 <span>
 100%
-</span>
-</td>
-<td>
-<span>
-3/4
-</span>
-<span>
-75%
 </span>
 </td>
 <td>
@@ -441,13 +430,19 @@ Task pages
 <ul>
 <li>
 <b>
+Start with the model table.
+</b>
+Skill loaded is discovery; With skill passed, No skill passed, and With prompt passed are pass rates. Passed when loaded appears when some runs did not read the skill.
+</li>
+<li>
+<b>
 Read the dots.
 </b>
-One dot is one run. A filled dot means the agent opened
+In a task table, one dot is one run: a filled dot means the agent opened
 <code>
 SKILL.md
 </code>
-; an empty one means it did not.
+.
 </li>
 <li>
 <b>
@@ -465,7 +460,7 @@ Claim pass
 A run passes when it completes and every check the task defines passes: behavior, gate, answer, style, files. A timeout is a failed attempt, not a wrong answer.
 </p>
 <p>
-The overview bars use attempts as the denominator. The per-task table also shows the loaded-only denominator, because that is where the skill actually had a chance to act.
+The overview bars use attempts as the denominator. When some with-skill runs did not read the skill, the task tables and the per-check table add the loaded-only denominator, because that is where the body had a chance to act.
 </p>
 </div>
 <div>

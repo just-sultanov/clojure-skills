@@ -334,6 +334,15 @@
     :body-gap {:kind "bad" :label (:label v)}
     {:kind "warn" :label (:label v)}))
 
+(defn loaded-split?
+  "True when some completed with-skill run did not read the skill. Only then
+  does a loaded-only column carry information the with-skill total does not."
+  [runs]
+  (boolean (some #(and (= :auto (:arm %))
+                       (:completed? %)
+                       (not (:loaded %)))
+                 runs)))
+
 (def check-order
   "Report order of the checks; a check a case does not define is absent."
   [:behavior :gate :answer :style :files])

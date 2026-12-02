@@ -57,9 +57,17 @@ All notable changes to this package are documented here. The format follows
   `completed` outcome label is gone (the verdict chip already says it), and
   the smallest type sizes were raised to a readable floor. Every by-model
   matrix gains a "with skill passed" column and one column order everywhere;
-  the gate table merges used/illegal into one self-describing cell per arm
-  and drops all-zero rows; Markdown blocks are joined with single blank
-  lines.
+  the gate table merges used and below-gate counts into one self-describing
+  cell per arm and drops all-zero rows; Markdown blocks are joined with
+  single blank lines.
+- Benchmark reports: the task section now leads with a readable claim and
+  reading. The standalone trigger map is gone: its read dots sit in the
+  `Skill loaded` cells of the task and by-version matrices, and every summary
+  table gains `With skill passed`. A loaded-only column appears only when
+  some completed with-skill run missed the skill. The gate table says
+  `below gate` with a one-line legend, the skill page header yields its
+  verdict and discovery badges to one verdict panel that no longer repeats
+  the table counts, and sidebar ledger filters collapse behind a summary.
 - Benchmark harness: `:reading` is now required in `case.edn`; the canned
   golden keeps `index.md` exact and stores each HTML page as a normalized
   structure, so CSS and class changes do not churn it; `pi` is pinned in

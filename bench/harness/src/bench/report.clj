@@ -283,11 +283,11 @@
     (vec (concat declared extra))))
 
 (defn- md-gate-cell
-  "One arm's gate counts, self-describing: `N used`, `N illegal`, or an em
+  "One arm's gate counts, self-describing: `N used`, `N below gate`, or an em
   dash when the arm never touched the form."
   [arm]
   (let [parts (->> [(when (pos? (:used arm)) (str (:used arm) " used"))
-                    (when (pos? (:illegal arm)) (str (:illegal arm) " illegal"))]
+                    (when (pos? (:illegal arm)) (str (:illegal arm) " below gate"))]
                    (remove nil?))]
     (if (seq parts) (str/join " · " parts) "—")))
 
@@ -300,6 +300,8 @@
                                     [control auto forced]))))]
     (when (seq rows)
       (str "Gate by version:\n\n"
+           "used = the form appears; below gate = it appears on a version "
+           "older than the rule allows.\n\n"
            "| rule | version | no skill | with skill | with prompt |\n"
            "| --- | --- | --- | --- | --- |\n"
            (apply str
@@ -318,33 +320,46 @@
   (when s (if (str/starts-with? s "-") s (str "+" s))))
 
 (defn- skill-finding-table [site]
-  (str "| skill | model | verdict | skill loaded | passed when loaded | no skill | with prompt |\n"
-       "| --- | --- | --- | --- | --- | --- | --- |\n"
-       (apply str
-              (for [skill (:skills site)
-                    model (:models site)
-                    :let [runs (filter #(and (= skill (get-in % [:case-def :skill]))
-                                             (= (:slug model) (:model-slug %)))
-                                       (:runs site))]
-                    :when (seq runs)
-                    :let [auto (model/stats (model/by-arm runs :auto))
-                          control (model/stats (model/by-arm runs :control))
-                          forced (model/stats (model/by-arm runs :forced))
-                          loaded (model/frac (:loaded auto) (:n auto))
-                          loaded-pass (md-rate (:loaded-claims auto) (:loaded auto))
-                          control-pass (md-rate (:claims control) (:n control))
-                          forced-pass (md-rate (:claims forced) (:n forced))
-                          verdict (md-verdict-label runs)]]
-                (str "| " (md-cell skill) " | " (md-cell (model-name model)) " | "
-                     (md-cell verdict) " | "
-                     loaded " | " loaded-pass " | " control-pass " | " forced-pass " |\n")))))
+  (let [split? (model/loaded-split? (:runs site))]
+    (str "| skill | model | verdict | skill loaded | with skill |"
+         (when split? " passed when loaded |")
+         " no skill | with prompt |\n"
+         "| --- | --- | --- | --- | --- |"
+         (when split? " --- |")
+         " --- | --- |\n"
+         (apply str
+                (for [skill (:skills site)
+                      model (:models site)
+                      :let [runs (filter #(and (= skill (get-in % [:case-def :skill]))
+                                               (= (:slug model) (:model-slug %)))
+                                         (:runs site))]
+                      :when (seq runs)
+                      :let [auto (model/stats (model/by-arm runs :auto))
+                            control (model/stats (model/by-arm runs :control))
+                            forced (model/stats (model/by-arm runs :forced))
+                            loaded (model/frac (:loaded auto) (:n auto))
+                            auto-pass (md-rate (:claims auto) (:n auto))
+                            loaded-pass (md-rate (:loaded-claims auto) (:loaded auto))
+                            control-pass (md-rate (:claims control) (:n control))
+                            forced-pass (md-rate (:claims forced) (:n forced))
+                            verdict (md-verdict-label runs)]]
+                  (str "| " (md-cell skill) " | " (md-cell (model-name model)) " | "
+                       (md-cell verdict) " | "
+                       loaded " | " auto-pass " | "
+                       (when split? (str loaded-pass " | "))
+                       control-pass " | " forced-pass " |\n"))))))
 
 (defn- md-check-table [runs]
-  (let [stats (model/check-stats runs)]
+  (let [stats (model/check-stats runs)
+        split? (model/loaded-split? runs)]
     (when (seq stats)
       (str "Check pass rate:\n\n"
-           "| check | no skill | with skill | passed when loaded | with prompt |\n"
-           "| --- | --- | --- | --- | --- |\n"
+           "| check | no skill | with skill |"
+           (when split? " passed when loaded |")
+           " with prompt |\n"
+           "| --- | --- | --- |"
+           (when split? " --- |")
+           " --- |\n"
            (apply str
                   (for [k model/check-order
                         :let [row (get stats k)]
@@ -352,8 +367,10 @@
                     (str "| " (model/check-label k)
                          " | " (md-check-rate (get row :control))
                          " | " (md-check-rate (get row :auto))
-                         " | " (md-check-rate (get row :loaded))
-                         " | " (md-check-rate (get row :forced))
+                         " | "
+                         (when split?
+                           (str (md-check-rate (get row :loaded)) " | "))
+                         (md-check-rate (get row :forced))
                          " |\n")))))))
 
 (defn- run-dir [run]
@@ -404,13 +421,18 @@
 (defn- md-task [site case-def]
   (let [runs (filter #(= (:name case-def) (:case %)) (:runs site))
         models (filter (fn [m] (some #(= (:slug m) (:model-slug %)) runs))
-                       (:models site))]
+                       (:models site))
+        split? (model/loaded-split? runs)]
     (when (seq runs)
       (->> [(str "### " (:name case-def)
                  "\n\nClaim: " (:claim case-def)
                  "\n\nReading: " (or (:reading case-def) "the checks the task defines"))
-            (str "| model | verdict | skill load | with skill | passed when loaded | no skill | with prompt |\n"
-                 "| --- | --- | --- | --- | --- | --- | --- |\n"
+            (str "| model | verdict | skill load | with skill |"
+                 (when split? " passed when loaded |")
+                 " no skill | with prompt |\n"
+                 "| --- | --- | --- | --- |"
+                 (when split? " --- |")
+                 " --- | --- |\n"
                  (apply str
                         (for [m models
                               :let [mrs (filter #(= (:slug m) (:model-slug %)) runs)
@@ -424,7 +446,8 @@
                                     forced-cell (md-rate (:claims forced) (:n forced))
                                     verdict (md-verdict-label mrs)]]
                           (str "| " (md-cell (model-name m)) " | " (md-cell verdict) " | "
-                               loaded " | " auto-cell " | " loaded-cell " | "
+                               loaded " | " auto-cell " | "
+                               (when split? (str loaded-cell " | "))
                                control-cell " | " forced-cell " |\n"))))
             (md-check-table runs)
             (md-gate-table case-def runs)

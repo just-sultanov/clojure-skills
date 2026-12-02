@@ -163,6 +163,14 @@
     (is (nil? (get-in stats [:gate :control]))
         "an arm with no completed run is absent, not a zero denominator")))
 
+(deftest loaded-split-appears-only-when-a-completed-run-missed-the-skill
+  (is (false? (model/loaded-split? [(run "1.12" :auto true 1 true true)]))
+      "all completed with-skill runs read the skill")
+  (is (true? (model/loaded-split? [(run "1.12" :auto false 1 true true)]))
+      "a completed run that did not read the skill separates the split")
+  (is (false? (model/loaded-split? [(run "1.12" :auto false 1 false true)]))
+      "an incomplete run carries no check evidence"))
+
 (deftest diff-stats-counts-changed-files-and-lines
   (is (= {:files ["src/a.clj"] :added 2 :removed 1}
          (model/diff-stats

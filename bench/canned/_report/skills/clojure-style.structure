@@ -42,9 +42,10 @@ clojure-versions
 Method &amp; caveats
 </span>
 </div>
-<div>
+<details>
+<summary>
 Run ledger filters
-</div>
+</summary>
 <div>
 Arm
 </div>
@@ -82,30 +83,19 @@ Showing all 2 runs
 <button>
 Reset filters
 </button>
+</details>
 </aside>
 <main>
 <header>
 <div>
 Skill · 2 runs · replay
 </div>
-<div>
-<div>
 <h1>
 clojure-style
 </h1>
 <p>
 Clojure style and idiom — use when writing or reviewing Clojure code in any dialect, choosing between idiomatic forms, or judging layout, naming, threading, and destructuring.
 </p>
-</div>
-<div>
-<span>
-works when loaded
-</span>
-<span>
-provisional
-</span>
-</div>
-</div>
 </header>
 <div>
 <div>
@@ -113,41 +103,15 @@ provisional
 Verdict
 </span>
 <span>
-Loaded runs passed more often than the no-skill arm. Fewer than three runs per compared arm: one run can flip this.
+works when loaded
+</span>
+<span>
+provisional
 </span>
 </div>
-<div>
-<span>
-<b>
-skill loaded
-</b>
-1/1
-</span>
-<span>
-<b>
-passed when loaded
-</b>
-1/1
-</span>
-<span>
-<b>
-no skill passed
-</b>
-0/1
-</span>
-<span>
-<b>
-with prompt passed
-</b>
-—
-</span>
-<span>
-<b>
-effect
-</b>
-+100 pts
-</span>
-</div>
+<p>
+Loaded runs passed more often than the no-skill arm. Effect +100 pts (loaded vs no skill). Provisional: fewer than three runs per compared arm.
+</p>
 </div>
 <div>
 <table>
@@ -163,9 +127,6 @@ Skill loaded
 With skill passed
 </th>
 <th>
-Passed when loaded
-</th>
-<th>
 No skill passed
 </th>
 <th>
@@ -177,14 +138,6 @@ With prompt passed
 <tr>
 <td>
 replay
-</td>
-<td>
-<span>
-1/1
-</span>
-<span>
-100%
-</span>
 </td>
 <td>
 <span>
@@ -237,6 +190,16 @@ rewrite-antipatterns
 Rewrites the eleven anti-patterns to the replacement table&apos;s forms without changing behavior.
 </p>
 <div>
+<b>
+Reading
+</b>
+A pass needs all 11 anti-patterns gone and
+<code>
+clojure -M check.clj
+</code>
+still printing OK.
+</div>
+<div>
 case.edn · readme.md
 </div>
 <div>
@@ -282,43 +245,6 @@ deps.edn, check.clj
 </span>
 </div>
 <div>
-<div>
-Did the skill load by itself?
-</div>
-<div>
-<div>
-Model
-</div>
-<div>
-1.12.7
-</div>
-</div>
-<div>
-<div>
-replay
-</div>
-<div>
-<span>
-</span>
-<span>
-1/1
-</span>
-</div>
-</div>
-<div>
-<span>
-<span>
-</span>
-read SKILL.md
-</span>
-<span>
-<span>
-</span>
-not read
-</span>
-</div>
-</div>
-<div>
 <table>
 <thead>
 <tr>
@@ -330,9 +256,6 @@ Skill loaded
 </th>
 <th>
 With skill passed
-</th>
-<th>
-Passed when loaded
 </th>
 <th>
 No skill passed
@@ -349,18 +272,11 @@ replay
 </td>
 <td>
 <span>
-1/1
-</span>
 <span>
-100%
 </span>
-</td>
-<td>
+</span>
 <span>
 1/1
-</span>
-<span>
-100%
 </span>
 </td>
 <td>
@@ -388,8 +304,15 @@ replay
 </tbody>
 </table>
 </div>
+<p>
+Skill loaded: one dot per with-skill run; filled = opened
+<code>
+SKILL.md
+</code>
+.
+</p>
 <div>
-Check pass rate · this task
+Check pass rate
 </div>
 <div>
 <table>
@@ -405,9 +328,6 @@ No skill
 With skill
 </th>
 <th>
-With skill, loaded
-</th>
-<th>
 With prompt
 </th>
 </tr>
@@ -416,14 +336,6 @@ With prompt
 <tr>
 <td>
 Behavior
-</td>
-<td>
-<span>
-1/1
-</span>
-<span>
-100%
-</span>
 </td>
 <td>
 <span>
@@ -469,14 +381,6 @@ Style
 </td>
 <td>
 <span>
-1/1
-</span>
-<span>
-100%
-</span>
-</td>
-<td>
-<span>
 —
 </span>
 </td>
@@ -503,14 +407,6 @@ Files
 </td>
 <td>
 <span>
-1/1
-</span>
-<span>
-100%
-</span>
-</td>
-<td>
-<span>
 —
 </span>
 </td>
@@ -518,24 +414,12 @@ Files
 </tbody>
 </table>
 </div>
-<div>
-<div>
-<b>
-What to look for.
-</b>
-A pass needs all 11 anti-patterns gone and
-<code>
-clojure -M check.clj
-</code>
-still printing OK.
-</div>
-</div>
 <details>
 <summary>
 All 2 runs · open the ledger
 </summary>
 <p>
-Checks: B behavior · G gate · A answer · S style · F files. Green = pass, red = fail. Diff opens the model&apos;s fixture edits. Filters in the sidebar apply here.
+Checks: B behavior · G gate · A answer · S style · F files. Green = pass, red = fail. Diff opens the model&apos;s fixture edits. Open Run ledger filters in the sidebar to narrow this list.
 </p>
 <details>
 <summary>
