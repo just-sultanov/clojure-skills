@@ -229,6 +229,7 @@ h1 {
   color: var(--ink);
 }
 .section { padding: 3.2rem 0 0; }
+#overview.section { padding-top: 0; }
 .section-head { margin-bottom: 1.4rem; }
 h2 { font-family: var(--font-serif); font-size: 2.1rem; letter-spacing: -0.02em; }
 h3 { font-size: 1.15rem; letter-spacing: -0.01em; }
@@ -238,10 +239,8 @@ h3 { font-size: 1.15rem; letter-spacing: -0.01em; }
   display: flex;
   align-items: baseline;
   gap: 1rem;
-  border-top: 1px solid var(--rule-strong);
   border-bottom: 1px solid var(--rule);
   padding: 1.1rem 0;
-  margin-top: 1.5rem;
 }
 .finding .f-label {
   font-family: var(--font-mono);
