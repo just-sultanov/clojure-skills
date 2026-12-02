@@ -9,10 +9,12 @@ All notable changes to this package are documented here. The format follows
 ### Changed
 
 - `clojure-versions`: the skill description now also triggers on a review of
-  code or a compile error for a form the project's Clojure or JDK version does
-  not have. The benchmark's `review-trap` case found the old wording loaded in
-  1/3 deepseek runs; the two misses called `:keys!` invalid syntax instead of a
-  1.13 alpha gate.
+  code or a compile error for a form or destructuring key the project's
+  version does not recognize, and names `:keys!`/`:req!` as the concrete
+  symptoms. The `review-trap` benchmark found the older wording loaded in 1/3
+  deepseek runs; the misses called `:keys!` invalid syntax instead of a 1.13
+  alpha gate. The review step now states that a review reports the gate and
+  the fix without editing the file.
 
 ### Fixed
 

@@ -48,7 +48,7 @@ Skill · 2 tasks · 6 runs · replay
 clojure-versions
 </h1>
 <p>
-Clojure version features and upgrades — use when reviewing code or a compile error that names a form the project&apos;s Clojure or JDK version lacks, when checking whether a form will work on that version, when using 1.12 interop or 1.13 alpha checked destructuring, or when planning an upgrade.
+Clojure version features and upgrades — use when reviewing code or a compile error for a form or destructuring key the project&apos;s Clojure or JDK version does not recognize (`:keys!`, `:req!`), when checking whether a form will work on that version, when using 1.12 interop or 1.13 alpha checked destructuring, or when planning an upgrade.
 </p>
 </header>
 <div>

@@ -1,6 +1,6 @@
 ---
 name: clojure-versions
-description: Clojure version features and upgrades — use when reviewing code or a compile error that names a form the project's Clojure or JDK version lacks, when checking whether a form will work on that version, when using 1.12 interop or 1.13 alpha checked destructuring, or when planning an upgrade.
+description: Clojure version features and upgrades — use when reviewing code or a compile error for a form or destructuring key the project's Clojure or JDK version does not recognize (`:keys!`, `:req!`), when checking whether a form will work on that version, when using 1.12 interop or 1.13 alpha checked destructuring, or when planning an upgrade.
 license: EPL-1.0
 ---
 
@@ -44,6 +44,9 @@ current version only on purpose.
 Find the row in [versions.md](references/versions.md). Record the first
 release, the status, and the source. When the row is missing, search
 `changes.md` and the release posts before answering, and add the row.
+
+A review reports the gate and the fix; it leaves the reviewed file untouched
+unless the user asks for the edit.
 
 Done when every form in the change has a gate and a source, or is stable
 before 1.11 and needs none.
