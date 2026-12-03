@@ -38,7 +38,9 @@ All notable changes to this package are documented here. The format follows
   `lazytest -v`), a green run that selected no tests (a misspelled var or an
   empty focus selector), and a pinned linter that rejects a form the compiler
   accepts (`:keys!`, `:req!`). On r10 trigger samples, deepseek moved from 1/3
-  to 10/10 for tooling and from 1/3 to 7/10 for testing; qwen is 10/10 for both.
+  to 10/10 for tooling; the new `empty-selection` case loads 9/10, while the
+  familiar `focus-one-test` loads 6/10 and its unloaded answers are correct (a
+  written exception). Qwen is 10/10 on both testing cases.
 - `clojure-versions`: the skill description now also triggers on a review of
   code or a compile error for a form or destructuring key the project's
   version does not recognize, and names `:keys!`/`:req!` as the concrete
