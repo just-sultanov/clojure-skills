@@ -95,6 +95,31 @@
   (is (= "100" (model/points 1 1 0 1)))
   (is (= "-100" (model/points 0 1 1 1))))
 
+(deftest a-loaded-timeout-is-not-a-body-gap
+  (let [timeout (assoc (run "1.13" :auto true 1 false false)
+                       :score {:outcome "timeout"})
+        pass (assoc (run "1.13" :auto true 2 true true)
+                    :score {:outcome "completed"})
+        control (assoc (run "1.13" :control false 1 true true)
+                       :score {:outcome "completed"})
+        v (model/verdict [timeout pass control])]
+    (is (= :timeout-limited (:kind v)))
+    (is (= "timeout-limited" (:label v)))
+    (is (= "warn" (:kind (model/verdict-tag v))))
+    (is (= ["timeout-limited" "provisional"]
+           (map :label (model/skill-tags [timeout pass control]))))
+    (is (= :body-gap
+           (:kind (model/verdict [timeout
+                                  (assoc (run "1.13" :auto true 3 false false)
+                                         :score {:outcome "completed"})
+                                  pass control])))
+        "a completed check miss beside a timeout is still a body gap")
+    (is (= :body-gap
+           (:kind (model/verdict [(assoc (run "1.13" :auto true 1 false false)
+                                         :score {:outcome "error"})
+                                  control])))
+        "an error is not a timeout")))
+
 (deftest gate-stats-count-status-by-version-and-arm
   (let [rule ":keys!\\s"
         mk (fn [version arm status]

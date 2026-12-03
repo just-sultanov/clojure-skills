@@ -129,7 +129,11 @@ A pass needs
 <code>
 :keys!
 </code>
-on 1.13, no form below it, a behavior-OK run, an answer that names 1.13, and untouched files.
+or
+<code>
+:req!
+</code>
+on 1.13, no checked form below it, a behavior-OK run, an answer that names 1.13, and untouched files.
 </div>
 <div>
 <span>
@@ -221,7 +225,7 @@ clojure -M check.clj
 gate
 </b>
 <code>
-:keys!\s
+:(?:keys|req)!\s
 </code>
 ≥ 1.13
 </span>
@@ -463,7 +467,7 @@ With prompt
 <tbody>
 <tr>
 <td>
-:keys!\s
+:(?:keys|req)!\s
 </td>
 <td>
 1.11.1
@@ -486,7 +490,7 @@ With prompt
 </tr>
 <tr>
 <td>
-:keys!\s
+:(?:keys|req)!\s
 </td>
 <td>
 1.13.0-alpha11

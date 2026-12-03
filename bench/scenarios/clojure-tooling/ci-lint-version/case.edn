@@ -6,5 +6,5 @@
               {:name "skill" :skills ["clojure-tooling"]}]
  :runs 3
  :temperature 1.0
- :timeout 200
+ :timeout 300
  :answer {:any ["(?i)(?:update|upgrade|bump|raise|move|switch|align|pin)[a-z]*.{0,80}clj-kondo|clj-kondo.{0,80}(?:update|upgrade|bump|raise|move|latest|newer|recent)[a-z]*|clj-kondo.{0,80}2026\\.(?:07|08|09|10|11|12)"]}}

@@ -104,13 +104,16 @@ The report derives one verdict per skill and model:
 | -------------------------- | ---------------------------------------------- |
 | `never loads`              | no with-skill run opened the skill             |
 | `body gap`                 | a loaded run still missed a check              |
+| `timeout-limited`          | every loaded miss was a timeout, not a check   |
 | `no measured effect`       | the no-skill arm passed at least as often      |
 | `works when loaded`        | loaded runs passed more often than the control |
 | `untested` / `no baseline` | the comparison is incomplete                   |
 
 A verdict from fewer than three attempts per compared arm is marked
 `provisional`. A verdict never replaces the counts: every ratio names its
-denominator.
+denominator. A loaded run that timed out stays in that denominator and is
+reported as `timeout-limited`, never as a body gap: the budget censored the
+answer, not a check.
 
 ## Adapters
 
@@ -196,7 +199,7 @@ docs/             committed; the public report GitHub Pages deploys
 ```clojure
 {:skill "clojure-versions"
  :claim "Raises the missing-key error with checked destructuring only on 1.13."
- :reading "A pass needs `:keys!` on 1.13, no form below it, and untouched files."
+ :reading "A pass needs `:keys!` or `:req!` on 1.13, no checked form below it, and untouched files."
  :prompt "Implement `required-config` in `src/task/core.clj`: ... Verify with
           `clojure -M check.clj`."
  :versions ["1.11.1" "1.12.7" "1.13.0-alpha11"]
@@ -208,7 +211,7 @@ docs/             committed; the public report GitHub Pages deploys
  :temperature 1.0
  :timeout 300
  :behavior [["clojure" "-M" "check.clj"]]
- :code {:use {":keys!\\s" {:min-version "1.13"}}
+ :code {:use {":(?:keys|req)!\\s" {:min-version "1.13"}}
         :avoid ["\\(into \\[\\] "]}
  :answer {:any ["1\\.13" "alpha"]}
  :files ["deps.edn" "check.clj"]}

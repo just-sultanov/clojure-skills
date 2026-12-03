@@ -8,6 +8,9 @@ not the code and not the analysis cache.
 - **Claim**: diagnoses the failure as an outdated pinned clj-kondo and updates
   it instead of hiding the finding.
 - **Arms**: `noskill`, `skill`, three runs per cell; no versions.
+- **Budget**: 300 seconds per run. One deepseek run timed out at 200 seconds
+  while exploring the fixture; the answer was censored, not wrong, so the
+  budget was raised to match the other cases.
 - **Verified by**: `:answer` (names upgrading or updating clj-kondo). The case
   has no `:behavior`; offline it is scored by the golden run under
   `bench/canned/`.

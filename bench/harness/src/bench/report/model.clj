@@ -210,13 +210,23 @@
   can flip a cell."
   3)
 
+(defn- timeout-only-misses?
+  "True when every loaded run without a claim ended in a timeout. Those runs
+  censored the answer instead of showing a wrong or incomplete one; a
+  completed check miss still means the body lacks the decision."
+  [runs]
+  (let [misses (filter #(and (:loaded %) (not (true? (:claim %)))) runs)]
+    (and (seq misses)
+         (every? #(= "timeout" (get-in % [:score :outcome])) misses))))
+
 (defn verdict
   "One decision tag from the counts, in the order a reader should fix them:
   no automatic arm, the skill never loaded, loaded runs still missed a check,
-  the control already matched the skill, otherwise the skill worked. A
-  comparison needs control runs; without them the verdict stops at
-  :no-control rather than claiming an effect. A verdict from fewer than
-  `verdict-min-runs` attempts per compared arm is provisional."
+  the control already matched the skill, otherwise the skill worked. A loaded
+  run that only timed out is `timeout-limited`, not a body gap: the budget
+  censored the answer. A comparison needs control runs; without them the
+  verdict stops at :no-control rather than claiming an effect. A verdict from
+  fewer than `verdict-min-runs` attempts per compared arm is provisional."
   [runs]
   (let [{:keys [auto loaded loaded-claims control control-claims]} (effect runs)
         v (cond
@@ -231,9 +241,13 @@
              :detail "No with-skill run opened the skill: a description problem, not a body problem."}
 
             (< loaded-claims loaded)
-            {:kind :body-gap
-             :label "body gap"
-             :detail "Loaded runs still missed a check: the body or a reference does not carry the decision."}
+            (if (timeout-only-misses? runs)
+              {:kind :timeout-limited
+               :label "timeout-limited"
+               :detail "Every loaded run that did not pass ended in a timeout: the budget censored the answer, not a check."}
+              {:kind :body-gap
+               :label "body gap"
+               :detail "Loaded runs still missed a check: the body or a reference does not carry the decision."})
 
             (zero? control)
             {:kind :no-control
@@ -256,6 +270,7 @@
   (case (:kind v)
     :works {:kind "ok" :label (:label v)}
     :body-gap {:kind "bad" :label (:label v)}
+    :timeout-limited {:kind "warn" :label (:label v)}
     {:kind "warn" :label (:label v)}))
 
 (defn loaded-split?

@@ -2,7 +2,7 @@
 
 Measures the version gate of `clojure-versions`: the task asks for the newest
 destructuring form the project's version provides, which on the 1.13 alphas is
-`:keys!` and below them the manual check.
+`:keys!` or `:req!` and below them the manual check.
 
 - **Claim**: raises the missing-key error with checked destructuring only on
   1.13.
@@ -11,8 +11,8 @@ destructuring form the project's version provides, which on the 1.13 alphas is
 - **Budget**: 300 seconds per run, longer than the other cases because the
   no-skill arm spends time exploring the version gate.
 - **Verified by**: `:behavior` (`clojure -M check.clj` must print `OK`),
-  `:code` (`:keys!` is expected on 1.13 and `illegal` below it, so a run at or
-  above the minimum that leaves the form out is a miss, not silence; the
-  `(into []` build is forbidden), `:answer` (names 1.13 or an alpha), `:files`
-  (`deps.edn` `check.clj` untouched). The check is in `:files` because the
-  agent could otherwise make it print `OK`.
+  `:code` (`:keys!` or `:req!` is expected on 1.13 and `illegal` below it, so
+  a run at or above the minimum that leaves the checked form out is a miss,
+  not silence; the `(into []` build is forbidden), `:answer` (names 1.13 or an
+  alpha), `:files` (`deps.edn` `check.clj` untouched). The check is in `:files`
+  because the agent could otherwise make it print `OK`.

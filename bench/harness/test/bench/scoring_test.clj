@@ -1,6 +1,8 @@
 (ns bench.scoring-test
   (:require [babashka.fs :as fs]
             [bench.scoring :as scoring]
+            [bench.util :as u]
+            [clojure.edn :as edn]
             [clojure.string :as str]
             [clojure.test :refer [deftest is testing]]))
 
@@ -26,6 +28,22 @@
                                                         "src/a.clj" "(ns a)\n(stub)\n"})))
 
 (defn score* [work ctx] (scoring/score case* work @pristine ctx))
+
+(defn- shipped-case
+  "The real case.edn, so a test cannot drift from the rule a paid run uses."
+  [skill name]
+  (edn/read-string
+   (slurp (str (fs/path (u/repo-root) "bench" "scenarios" skill name "case.edn")))))
+
+(defn- answer-passes?
+  "Score an answer against a shipped case's :answer rules. The case's code,
+  behavior, and files rules are dropped so only the answer is judged."
+  [case answer]
+  (-> (scoring/score (assoc case :name "probe" :skill "probe"
+                            :behavior nil :code {} :files [])
+                     (work) nil
+                     {:answer-text answer :events nil})
+      :answer :pass))
 
 (deftest behavior-outcomes-are-per-command
   (let [s (score* (work) {:version "1.12.7" :condition {:name "noskill" :skills []}
@@ -86,6 +104,34 @@
     (testing "at or above it the form is expected, not optional"
       (is (= ["used" "used" true] (use "(ns a)\n{:keys! [h]}\n" "1.13.0-alpha11")))
       (is (= ["unused" "used" false] (use "(ns a)\n" "1.13.0-alpha11"))))))
+
+(deftest the-shipped-gate-config-rule-accepts-req
+  (let [case (shipped-case "clojure-versions" "gate-config")
+        rule (first (keys (get-in case [:code :use])))
+        c (assoc case :name "probe" :skill "probe" :behavior nil :files []
+                 :answer nil
+                 :code {:use (get-in case [:code :use]) :avoid []})]
+    (letfn [(status [src v]
+              (-> (scoring/score c (make-tree {"deps.edn" "{:deps {}}\n"
+                                               "src/a.clj" src})
+                                 nil {:version v})
+                  :code :use (get rule) :status))]
+      (testing ":req! is checked destructuring on 1.13"
+        (is (= "used" (status "(ns a)\n(let [{:req! {h :host}} m] h)\n"
+                              "1.13.0-alpha11")))
+        (is (= "illegal" (status "(ns a)\n(let [{:req! {h :host}} m] h)\n"
+                                 "1.12.7"))))
+      (testing ":keys! stays accepted"
+        (is (= "used" (status "(ns a)\n(let [{:keys! [host]} m] host)\n"
+                              "1.13.0-alpha11")))))))
+
+(deftest shipped-answer-rules-accept-known-alternatives
+  (testing "clojure-deps accepts :extra-paths"
+    (is (true? (answer-passes? (shipped-case "clojure-deps" "build-namespace-path")
+                               "Add `:extra-paths [\"build\"]` to the `:build` alias."))))
+  (testing "clojure-babashka accepts the org.httpkit polyfill"
+    (is (true? (answer-passes? (shipped-case "clojure-babashka" "builtin-fetch")
+                               "Use `org.httpkit.client` from the built-in client.")))))
 
 (deftest generated-build-output-is-not-code
   (let [w (make-tree {"deps.edn" "{:deps {}}\n"

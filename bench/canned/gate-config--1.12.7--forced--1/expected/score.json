@@ -18,7 +18,7 @@
   },
   "code" : {
     "use" : {
-      ":keys!\\s" : {
+      ":(?:keys|req)!\\s" : {
         "status" : "unused",
         "expected" : "unused",
         "met" : true,
