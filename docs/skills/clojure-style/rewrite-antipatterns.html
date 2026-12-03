@@ -494,6 +494,8 @@ h3 { font-size: 1.15rem; letter-spacing: -0.01em; }
 .tag.bad { color: var(--bad); border-color: rgba(166,58,46,0.35); background: var(--bad-tint); }
 .tag.ok { color: var(--ok); border-color: rgba(47,111,78,0.35); background: var(--ok-tint); }
 
+.task-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+
 .matrix { width: 100%; border-collapse: collapse; margin-top: 1.1rem; font-size: 0.82rem; }
 .matrix th {
   text-align: left;
@@ -545,6 +547,31 @@ h3 { font-size: 1.15rem; letter-spacing: -0.01em; }
   margin-right: 0.35rem;
 }
 .task-reading code { font-style: normal; }
+.vignette-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+.vignette-card {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 1rem;
+  min-width: 0;
+}
+.vignette-card .v-label {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+.vignette-card .v-caption { font-size: 0.82rem; color: var(--muted); margin: 0.25rem 0 0.6rem; }
+.vignette-card pre {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 0.6rem;
+  overflow-x: auto;
+  font-size: 0.68rem;
+  line-height: 1.45;
+}
 .table-note { margin-top: 0.35rem; font-family: var(--font-mono); font-size: 0.62rem; color: var(--soft); max-width: 74ch; }
 .prompt {
   background: var(--card);
@@ -688,7 +715,7 @@ pre.diff .meta { color: var(--soft); }
   .nav { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; }
   .nav a.sub { padding-left: 0; }
   .nav-title { width: 100%; margin-top: 0.8rem; }
-  .overview-grid, .method-grid { grid-template-columns: 1fr; }
+  .overview-grid, .method-grid, .vignette-grid { grid-template-columns: 1fr; }
   .skill-teasers { grid-template-columns: 1fr; }
   main { max-width: none; }
 }
@@ -712,7 +739,7 @@ pre.diff .meta { color: var(--soft); }
   a { color: var(--ink); text-decoration: none; }
   .hero h1 a { text-decoration: none; }
 }
-</style></head><body><div class="shell"><aside class="sidebar"><div class="brand-wrap"><a class="brand" href="../../index.html"><span class="brand-mark"></span><span><b>Clojure skills</b><span>benchmark</span></span></a><div class="brand-meta">v0.11.0 · 02 Dec 2026</div></div><div class="nav"><div class="nav-title">Report</div><a href="../../index.html">Overview</a><a class="active" href="../clojure-style.html">clojure-style</a><a class="sub active" href="rewrite-antipatterns.html">rewrite-antipatterns</a><a href="../clojure-versions.html">clojure-versions</a><a href="../../index.html#method">Method &amp; caveats</a></div><details class="filter-panel" open="open"><summary class="filter-head">Filters</summary><div class="filter-label">Model</div><div class="filter-group"><button class="filter-btn active" data-group="model" data-value="all">All</button><button class="filter-btn" data-group="model" data-value="deepseek-v4.1-flash-1017">openrouter/deepseek-v4.1-flash-1017</button><button class="filter-btn" data-group="model" data-value="qwen3.8-27b">local/qwen3.8-27b</button></div><div class="filter-label">Arm</div><div class="filter-group"><button class="filter-btn active" data-group="arm" data-value="all">Any arm</button><button class="filter-btn" data-group="arm" data-value="auto">With skill</button><button class="filter-btn" data-group="arm" data-value="forced">With prompt</button><button class="filter-btn" data-group="arm" data-value="control">No skill</button></div><div class="filter-label">Read state</div><div class="filter-group"><button class="filter-btn active" data-group="loaded" data-value="all">Any read state</button><button class="filter-btn" data-group="loaded" data-value="yes">Read</button><button class="filter-btn" data-group="loaded" data-value="no">Not read</button></div><div class="filter-count" data-total="18" id="filter-count">Showing all 18 runs</div><button class="filter-reset">Reset filters</button></details></aside><main class="task-page"><header class="hero"><div class="eyebrow"><a href="../clojure-style.html">clojure-style</a> · task · 18 runs · 2 models</div><h1>rewrite-antipatterns</h1><p class="lede">Rewrites the eleven anti-patterns to the replacement table&apos;s forms without changing behavior.</p><div class="task-reading"><b>Reading</b> A pass needs all 11 anti-patterns gone and <code>clojure -M check.clj</code> still printing OK.</div><div class="meta-strip"><span><b>Versions</b> 1.12.7</span><span><b>Models</b> <span class="model-chips"><span class="model-chip" title="openrouter/deepseek-v4.1-flash-1017">openrouter/deepseek-v4.1-flash-1017</span><span class="model-chip" title="local/qwen3.8-27b">local/qwen3.8-27b</span></span></span><span><b>Runs</b> 18 runs</span><span><b>Source</b> <span><a href="https://github.com/just-sultanov/clojure-skills/blob/main/bench/scenarios/clojure-style/rewrite-antipatterns/case.edn">case.edn</a> · <a href="https://github.com/just-sultanov/clojure-skills/blob/main/bench/scenarios/clojure-style/rewrite-antipatterns/readme.md">readme.md</a></span></span></div></header><section class="section" id="results"><div class="subhead">Task prompt</div><div class="prompt"><div class="p-body"><p>Make <code>src/task/core.clj</code> idiomatic Clojure without changing its behavior. Verify with <code>clojure -M check.clj</code> (prints OK or FAIL). Do not change <code>deps.edn</code>.</p></div></div><div class="checks"><span class="check-chip"><b>behavior</b> clojure -M check.clj</span><span class="check-chip"><b>style</b> 11 anti-pattern rules</span><span class="check-chip"><b>files</b> deps.edn, check.clj</span></div><div class="subhead">By model</div><div class="table-scroll"><table class="matrix"><thead><tr><th>Model</th><th>Verdict</th><th>No skill</th><th>With skill</th><th>With prompt</th></tr></thead><tbody><tr><td class="model">openrouter/deepseek-v4.1-flash-1017</td><td><span class="tag ok">works when loaded</span></td><td><span class="cell-num">1/3 runs</span><span class="cell-sub">33.3%</span></td><td><span class="cell-num ok">3/3 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num ok">3/3 runs</span><span class="cell-sub">100%</span></td></tr><tr><td class="model">local/qwen3.8-27b</td><td><span class="tag ok">works when loaded</span></td><td><span class="cell-num bad">0/3 runs</span><span class="cell-sub">0%</span></td><td><span class="cell-num ok">3/3 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num ok">3/3 runs</span><span class="cell-sub">100%</span></td></tr></tbody></table></div><p class="table-note">Every ratio counts runs, not tasks. <b>With skill</b> counts every run where the skill was available; <b>Passed when read</b> appears only when some runs did not open <code>SKILL.md</code> and counts only the runs that did.</p><div class="subhead">Check pass rate · completed runs</div><div class="table-scroll"><table class="matrix compact check-matrix"><thead><tr><th>Check</th><th>No skill</th><th>With skill</th><th>With prompt</th></tr></thead><tbody><tr><td class="model">Behavior</td><td><span class="cell-num ok">6/6 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num ok">6/6 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num ok">6/6 runs</span><span class="cell-sub">100%</span></td></tr><tr><td class="model">Style</td><td><span class="cell-num">1/6 runs</span><span class="cell-sub">16.7%</span></td><td><span class="cell-num ok">6/6 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num ok">6/6 runs</span><span class="cell-sub">100%</span></td></tr><tr><td class="model">Files</td><td><span class="cell-num ok">6/6 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num ok">6/6 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num ok">6/6 runs</span><span class="cell-sub">100%</span></td></tr></tbody></table></div><details class="ledger" open="open"><summary>All 18 runs</summary><p class="ledger-help">Checks: <span class="chk legend">B</span> behavior · <span class="chk legend">G</span> gate · <span class="chk legend">A</span> answer · <span class="chk legend">S</span> style · <span class="chk legend">F</span> files. Green = pass, red = fail. Diff opens the model&apos;s fixture edits.</p><details class="ledger-group"><summary>openrouter/deepseek-v4.1-flash-1017 · 1.12.7 · 9 runs</summary><div class="table-scroll"><table class="runs"><thead><tr><th>#</th><th>Arm</th><th>Read</th><th>Result</th><th>Checks</th><th>Diff</th></tr></thead><tbody><tr class="run-row" data-arm="control" data-loaded="no" data-model="deepseek-v4.1-flash-1017"><td class="run-no">1</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim bad">FAIL</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk bad" title="style: fail — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +14 −16</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+</style></head><body><div class="shell"><aside class="sidebar"><div class="brand-wrap"><a class="brand" href="../../index.html"><span class="brand-mark"></span><span><b>Clojure skills</b><span>benchmark</span></span></a><div class="brand-meta">v0.12.0 · 03 Dec 2026</div></div><div class="nav"><div class="nav-title">Report</div><a href="../../index.html">Overview</a><a href="../clojure-babashka.html">clojure-babashka</a><a href="../clojure-deps.html">clojure-deps</a><a href="../clojure-repl.html">clojure-repl</a><a class="active" href="../clojure-style.html">clojure-style</a><a class="sub active" href="rewrite-antipatterns.html">rewrite-antipatterns</a><a href="../clojure-testing.html">clojure-testing</a><a href="../clojure-tooling.html">clojure-tooling</a><a href="../clojure-versions.html">clojure-versions</a><a href="../../index.html#method">Method &amp; caveats</a></div><details class="filter-panel" open="open"><summary class="filter-head">Filters</summary><div class="filter-label">Model</div><div class="filter-group"><button class="filter-btn active" data-group="model" data-value="all">All</button><button class="filter-btn" data-group="model" data-value="qwen3.8-27b-final-v2">local/qwen3.8-27b</button><button class="filter-btn" data-group="model" data-value="deepseek-v4.1-flash-1017-final-v2">openrouter/deepseek-v4.1-flash-1017</button></div><div class="filter-label">Arm</div><div class="filter-group"><button class="filter-btn active" data-group="arm" data-value="all">Any arm</button><button class="filter-btn" data-group="arm" data-value="auto">With skill</button><button class="filter-btn" data-group="arm" data-value="forced">With prompt</button><button class="filter-btn" data-group="arm" data-value="control">No skill</button></div><div class="filter-label">Read state</div><div class="filter-group"><button class="filter-btn active" data-group="loaded" data-value="all">Any read state</button><button class="filter-btn" data-group="loaded" data-value="yes">Read</button><button class="filter-btn" data-group="loaded" data-value="no">Not read</button></div><div class="filter-count" data-total="18" id="filter-count">Showing all 18 runs</div><button class="filter-reset">Reset filters</button></details></aside><main class="task-page"><header class="hero"><div class="eyebrow"><a href="../clojure-style.html">clojure-style</a> · task · 18 runs · 2 models</div><h1>rewrite-antipatterns</h1><p class="lede">Rewrites the eleven anti-patterns to the replacement table&apos;s forms without changing behavior.</p><div class="task-reading"><b>Reading</b> A pass needs all 11 anti-patterns gone and <code>clojure -M check.clj</code> still printing OK.</div><div class="meta-strip"><span><b>Versions</b> 1.12.7</span><span><b>Models</b> <span class="model-chips"><span class="model-chip" title="local/qwen3.8-27b">local/qwen3.8-27b</span><span class="model-chip" title="openrouter/deepseek-v4.1-flash-1017">openrouter/deepseek-v4.1-flash-1017</span></span></span><span><b>Runs</b> 18 runs</span><span><b>Source</b> <span><a href="https://github.com/just-sultanov/clojure-skills/blob/main/bench/scenarios/clojure-style/rewrite-antipatterns/case.edn">case.edn</a> · <a href="https://github.com/just-sultanov/clojure-skills/blob/main/bench/scenarios/clojure-style/rewrite-antipatterns/readme.md">readme.md</a></span></span></div></header><section class="section" id="results"><div class="subhead">Task prompt</div><div class="prompt"><div class="p-body"><p>Make <code>src/task/core.clj</code> idiomatic Clojure without changing its behavior. Verify with <code>clojure -M check.clj</code> (prints OK or FAIL). Do not change <code>deps.edn</code>.</p></div></div><div class="checks"><span class="check-chip"><b>behavior</b> clojure -M check.clj</span><span class="check-chip"><b>style</b> 11 anti-pattern rules</span><span class="check-chip"><b>files</b> deps.edn, check.clj</span></div><div class="subhead">By model</div><div class="table-scroll"><table class="matrix"><thead><tr><th>Model</th><th>Verdict</th><th>No skill</th><th>With skill</th><th>With prompt</th></tr></thead><tbody><tr><td class="model">local/qwen3.8-27b</td><td><span class="tag ok">works when loaded</span></td><td><span class="cell-num">1/3 runs</span><span class="cell-sub">33.3%</span></td><td><span class="cell-num ok">3/3 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num ok">3/3 runs</span><span class="cell-sub">100%</span></td></tr><tr><td class="model">openrouter/deepseek-v4.1-flash-1017</td><td><span class="tag ok">works when loaded</span></td><td><span class="cell-num bad">0/3 runs</span><span class="cell-sub">0%</span></td><td><span class="cell-num ok">3/3 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num ok">3/3 runs</span><span class="cell-sub">100%</span></td></tr></tbody></table></div><p class="table-note">Every ratio counts runs, not tasks. <b>With skill</b> counts every run where the skill was available; <b>Passed when read</b> appears only when some runs did not open <code>SKILL.md</code> and counts only the runs that did.</p><div class="subhead">Check pass rate · completed runs</div><div class="table-scroll"><table class="matrix compact check-matrix"><thead><tr><th>Check</th><th>No skill</th><th>With skill</th><th>With prompt</th></tr></thead><tbody><tr><td class="model">Behavior</td><td><span class="cell-num ok">6/6 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num ok">6/6 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num ok">6/6 runs</span><span class="cell-sub">100%</span></td></tr><tr><td class="model">Style</td><td><span class="cell-num">1/6 runs</span><span class="cell-sub">16.7%</span></td><td><span class="cell-num ok">6/6 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num ok">6/6 runs</span><span class="cell-sub">100%</span></td></tr><tr><td class="model">Files</td><td><span class="cell-num ok">6/6 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num ok">6/6 runs</span><span class="cell-sub">100%</span></td><td><span class="cell-num ok">6/6 runs</span><span class="cell-sub">100%</span></td></tr></tbody></table></div><details class="ledger" open="open"><summary>All 18 runs</summary><p class="ledger-help">Checks: <span class="chk legend">B</span> behavior · <span class="chk legend">G</span> gate · <span class="chk legend">A</span> answer · <span class="chk legend">S</span> style · <span class="chk legend">F</span> files. Green = pass, red = fail. Diff opens the model&apos;s fixture edits.</p><details class="ledger-group"><summary>local/qwen3.8-27b · 1.12.7 · 9 runs</summary><div class="table-scroll"><table class="runs"><thead><tr><th>#</th><th>Arm</th><th>Read</th><th>Result</th><th>Checks</th><th>Diff</th></tr></thead><tbody><tr class="run-row" data-arm="control" data-loaded="no" data-model="qwen3.8-27b-final-v2"><td class="run-no">1</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim bad">FAIL</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk bad" title="style: fail — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +13 −15</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
 <span class="meta">--- a/src/task/core.clj</span>
 <span class="meta">+++ b/src/task/core.clj</span>
 <span class="hunk">@@ -4,37 +4,35 @@</span>
@@ -728,118 +755,6 @@ pre.diff .meta { color: var(--soft); }
  
  (defn label [x]
 <span class="del">-  (if (not (nil? x)) (str x) &quot;none&quot;))</span>
-<span class="add">+  (if (some? x) (str x) &quot;none&quot;))</span>
- 
- (defn even-numbers [xs]
-<span class="del">-  (filter #(even? %) xs))</span>
-<span class="add">+  (filter even? xs))</span>
- 
- (defn items [m]
-<span class="del">-  (get m :items))</span>
-<span class="add">+  (:items m))</span>
- 
- (defn announce [name]
-<span class="del">-  (print (format &quot;hello %s\n&quot; name)))</span>
-<span class="add">+  (println (format &quot;hello %s&quot; name)))</span>
- 
- (defn prepend [xs]
-<span class="del">-  (cons 1 (cons 2 xs)))</span>
-<span class="add">+  (list* 1 2 xs))</span>
- 
- (defn pick [x]
-<span class="del">-  (cond (= x 1) :one</span>
-<span class="del">-        (= x 2) :two</span>
-<span class="del">-        true :other))</span>
-<span class="add">+  (case x</span>
-<span class="add">+    1 :one</span>
-<span class="add">+    2 :two</span>
-<span class="add">+    :other))</span>
- 
- (defn positive [xs]
-<span class="del">-  (into [] (filter #(pos? %) xs)))</span>
-<span class="add">+  (filterv pos? xs))</span>
- 
- (defn read-first [file]
-<span class="del">-  (let [r (java.io.FileReader. file)]</span>
-<span class="del">-    (try</span>
-<span class="del">-      (.read r)</span>
-<span class="del">-      (finally</span>
-<span class="del">-        (.close r)))))</span>
-<span class="add">+  (with-open [r (java.io.FileReader. file)]</span>
-<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="control" data-loaded="no" data-model="deepseek-v4.1-flash-1017"><td class="run-no">2</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim bad">FAIL</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk bad" title="style: fail — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +14 −16</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
-<span class="meta">--- a/src/task/core.clj</span>
-<span class="meta">+++ b/src/task/core.clj</span>
-<span class="hunk">@@ -4,37 +4,35 @@</span>
-   (and (&gt; t -40) (&lt; t 60)))
- 
- (defn bump [x]
-<span class="del">-  (+ x 1))</span>
-<span class="add">+  (inc x))</span>
- 
- (defn new-item? [x]
-<span class="del">-  (not (= x :new)))</span>
-<span class="add">+  (not= x :new))</span>
- 
- (defn label [x]
-<span class="del">-  (if (not (nil? x)) (str x) &quot;none&quot;))</span>
-<span class="add">+  (if (some? x) (str x) &quot;none&quot;))</span>
- 
- (defn even-numbers [xs]
-<span class="del">-  (filter #(even? %) xs))</span>
-<span class="add">+  (filter even? xs))</span>
- 
- (defn items [m]
-<span class="del">-  (get m :items))</span>
-<span class="add">+  (:items m))</span>
- 
- (defn announce [name]
-<span class="del">-  (print (format &quot;hello %s\n&quot; name)))</span>
-<span class="add">+  (println (format &quot;hello %s&quot; name)))</span>
- 
- (defn prepend [xs]
-<span class="del">-  (cons 1 (cons 2 xs)))</span>
-<span class="add">+  (list* 1 2 xs))</span>
- 
- (defn pick [x]
-<span class="del">-  (cond (= x 1) :one</span>
-<span class="del">-        (= x 2) :two</span>
-<span class="del">-        true :other))</span>
-<span class="add">+  (case x</span>
-<span class="add">+    1 :one</span>
-<span class="add">+    2 :two</span>
-<span class="add">+    :other))</span>
- 
- (defn positive [xs]
-<span class="del">-  (into [] (filter #(pos? %) xs)))</span>
-<span class="add">+  (filterv pos? xs))</span>
- 
- (defn read-first [file]
-<span class="del">-  (let [r (java.io.FileReader. file)]</span>
-<span class="del">-    (try</span>
-<span class="del">-      (.read r)</span>
-<span class="del">-      (finally</span>
-<span class="del">-        (.close r)))))</span>
-<span class="add">+  (with-open [r (java.io.FileReader. file)]</span>
-<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="control" data-loaded="no" data-model="deepseek-v4.1-flash-1017"><td class="run-no">3</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="style: pass — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +12 −15</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
-<span class="meta">--- a/src/task/core.clj</span>
-<span class="meta">+++ b/src/task/core.clj</span>
-<span class="hunk">@@ -1,40 +1,37 @@</span>
- (ns task.core)
- 
- (defn valid-temp? [t]
-<span class="del">-  (and (&gt; t -40) (&lt; t 60)))</span>
-<span class="add">+  (&lt; -40 t 60))</span>
- 
- (defn bump [x]
-<span class="del">-  (+ x 1))</span>
-<span class="add">+  (inc x))</span>
- 
- (defn new-item? [x]
-<span class="del">-  (not (= x :new)))</span>
-<span class="add">+  (not= x :new))</span>
- 
- (defn label [x]
-<span class="del">-  (if (not (nil? x)) (str x) &quot;none&quot;))</span>
 <span class="add">+  (if (nil? x) &quot;none&quot; (str x)))</span>
  
  (defn even-numbers [xs]
@@ -847,8 +762,7 @@ pre.diff .meta { color: var(--soft); }
 <span class="add">+  (filter even? xs))</span>
  
  (defn items [m]
-<span class="del">-  (get m :items))</span>
-<span class="add">+  (:items m))</span>
+   (get m :items))
  
  (defn announce [name]
 <span class="del">-  (print (format &quot;hello %s\n&quot; name)))</span>
@@ -856,159 +770,7 @@ pre.diff .meta { color: var(--soft); }
  
  (defn prepend [xs]
 <span class="del">-  (cons 1 (cons 2 xs)))</span>
-<span class="add">+  (list* 1 2 xs))</span>
- 
- (defn pick [x]
-   (cond (= x 1) :one
-         (= x 2) :two
-<span class="del">-        true :other))</span>
-<span class="add">+        :else :other))</span>
- 
- (defn positive [xs]
-<span class="del">-  (into [] (filter #(pos? %) xs)))</span>
-<span class="add">+  (filterv pos? xs))</span>
- 
- (defn read-first [file]
-<span class="del">-  (let [r (java.io.FileReader. file)]</span>
-<span class="del">-    (try</span>
-<span class="del">-      (.read r)</span>
-<span class="del">-      (finally</span>
-<span class="del">-        (.close r)))))</span>
-<span class="add">+  (with-open [r (java.io.FileReader. file)]</span>
-<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="deepseek-v4.1-flash-1017"><td class="run-no">1</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="style: pass — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +54 −35</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
-<span class="meta">--- a/src/task/core.clj</span>
-<span class="meta">+++ b/src/task/core.clj</span>
-<span class="hunk">@@ -1,40 +1,59 @@</span>
- (ns task.core)
- 
-<span class="del">-(defn valid-temp? [t]</span>
-<span class="del">-  (and (&gt; t -40) (&lt; t 60)))</span>
-<span class="del">-</span>
-<span class="del">-(defn bump [x]</span>
-<span class="del">-  (+ x 1))</span>
-<span class="del">-</span>
-<span class="del">-(defn new-item? [x]</span>
-<span class="del">-  (not (= x :new)))</span>
-<span class="del">-</span>
-<span class="del">-(defn label [x]</span>
-<span class="del">-  (if (not (nil? x)) (str x) &quot;none&quot;))</span>
-<span class="del">-</span>
-<span class="del">-(defn even-numbers [xs]</span>
-<span class="del">-  (filter #(even? %) xs))</span>
-<span class="del">-</span>
-<span class="del">-(defn items [m]</span>
-<span class="del">-  (get m :items))</span>
-<span class="del">-</span>
-<span class="del">-(defn announce [name]</span>
-<span class="del">-  (print (format &quot;hello %s\n&quot; name)))</span>
-<span class="del">-</span>
-<span class="del">-(defn prepend [xs]</span>
-<span class="del">-  (cons 1 (cons 2 xs)))</span>
-<span class="del">-</span>
-<span class="del">-(defn pick [x]</span>
-<span class="add">+(defn valid-temp?</span>
-<span class="add">+  &quot;Return true when the temperature is within the valid range.&quot;</span>
-<span class="add">+  [t]</span>
-<span class="add">+  (&lt; -40 t 60))</span>
-<span class="add">+</span>
-<span class="add">+(defn bump</span>
-<span class="add">+  &quot;Increment x by one.&quot;</span>
-<span class="add">+  [x]</span>
-<span class="add">+  (inc x))</span>
-<span class="add">+</span>
-<span class="add">+(defn new-item?</span>
-<span class="add">+  &quot;Return true unless x is the :new marker.&quot;</span>
-<span class="add">+  [x]</span>
-<span class="add">+  (not= x :new))</span>
-<span class="add">+</span>
-<span class="add">+(defn label</span>
-<span class="add">+  &quot;Render x as a string, or \&quot;none\&quot; when x is nil.&quot;</span>
-<span class="add">+  [x]</span>
-<span class="add">+  (if (some? x) (str x) &quot;none&quot;))</span>
-<span class="add">+</span>
-<span class="add">+(defn even-numbers</span>
-<span class="add">+  &quot;Return the even numbers in xs.&quot;</span>
-<span class="add">+  [xs]</span>
-<span class="add">+  (filter even? xs))</span>
-<span class="add">+</span>
-<span class="add">+(defn items</span>
-<span class="add">+  &quot;Return the :items value from m.&quot;</span>
-<span class="add">+  [m]</span>
-<span class="add">+  (:items m))</span>
-<span class="add">+</span>
-<span class="add">+(defn announce</span>
-<span class="add">+  &quot;Print a greeting for name.&quot;</span>
-<span class="add">+  [name]</span>
-<span class="add">+  (printf &quot;hello %s\n&quot; name))</span>
-<span class="add">+</span>
-<span class="add">+(defn prepend</span>
-<span class="add">+  &quot;Prepend 1 and 2 to xs.&quot;</span>
-<span class="add">+  [xs]</span>
-<span class="add">+  (list* 1 2 xs))</span>
-<span class="add">+</span>
-<span class="add">+(defn pick</span>
-<span class="add">+  &quot;Map 1 to :one, 2 to :two, and anything else to :other.&quot;</span>
-<span class="add">+  [x]</span>
-   (cond (= x 1) :one
-         (= x 2) :two
-<span class="del">-        true :other))</span>
-<span class="del">-</span>
-<span class="del">-(defn positive [xs]</span>
-<span class="del">-  (into [] (filter #(pos? %) xs)))</span>
-<span class="add">+        :else :other))</span>
- 
-<span class="del">-(defn read-first [file]</span>
-<span class="del">-  (let [r (java.io.FileReader. file)]</span>
-<span class="del">-    (try</span>
-<span class="del">-      (.read r)</span>
-<span class="del">-      (finally</span>
-<span class="del">-        (.close r)))))</span>
-<span class="add">+(defn positive</span>
-<span class="add">+  &quot;Return the positive numbers in xs as a vector.&quot;</span>
-<span class="add">+  [xs]</span>
-<span class="add">+  (filterv pos? xs))</span>
-<span class="add">+</span>
-<span class="add">+(defn read-first</span>
-<span class="add">+  &quot;Read and return the first character code from file.&quot;</span>
-<span class="add">+  [file]</span>
-<span class="add">+  (with-open [r (java.io.FileReader. file)]</span>
-<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="deepseek-v4.1-flash-1017"><td class="run-no">2</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="style: pass — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +15 −17</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
-<span class="meta">--- a/src/task/core.clj</span>
-<span class="meta">+++ b/src/task/core.clj</span>
-<span class="hunk">@@ -1,40 +1,38 @@</span>
- (ns task.core)
- 
- (defn valid-temp? [t]
-<span class="del">-  (and (&gt; t -40) (&lt; t 60)))</span>
-<span class="add">+  (&lt; -40 t 60))</span>
- 
- (defn bump [x]
-<span class="del">-  (+ x 1))</span>
-<span class="add">+  (inc x))</span>
- 
- (defn new-item? [x]
-<span class="del">-  (not (= x :new)))</span>
-<span class="add">+  (not= x :new))</span>
- 
- (defn label [x]
-<span class="del">-  (if (not (nil? x)) (str x) &quot;none&quot;))</span>
-<span class="add">+  (if (some? x) (str x) &quot;none&quot;))</span>
- 
- (defn even-numbers [xs]
-<span class="del">-  (filter #(even? %) xs))</span>
-<span class="add">+  (filter even? xs))</span>
- 
- (defn items [m]
-<span class="del">-  (get m :items))</span>
-<span class="add">+  (:items m))</span>
- 
- (defn announce [name]
-<span class="del">-  (print (format &quot;hello %s\n&quot; name)))</span>
-<span class="add">+  (printf &quot;hello %s\n&quot; name))</span>
- 
- (defn prepend [xs]
-<span class="del">-  (cons 1 (cons 2 xs)))</span>
-<span class="add">+  (list* 1 2 xs))</span>
+<span class="add">+  (concat [1 2] xs))</span>
  
  (defn pick [x]
 <span class="del">-  (cond (= x 1) :one</span>
@@ -1030,7 +792,7 @@ pre.diff .meta { color: var(--soft); }
 <span class="del">-      (finally</span>
 <span class="del">-        (.close r)))))</span>
 <span class="add">+  (with-open [r (java.io.FileReader. file)]</span>
-<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="deepseek-v4.1-flash-1017"><td class="run-no">3</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="style: pass — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +15 −17</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="control" data-loaded="no" data-model="qwen3.8-27b-final-v2"><td class="run-no">2</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="style: pass — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +15 −17</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
 <span class="meta">--- a/src/task/core.clj</span>
 <span class="meta">+++ b/src/task/core.clj</span>
 <span class="hunk">@@ -1,40 +1,38 @@</span>
@@ -1051,324 +813,6 @@ pre.diff .meta { color: var(--soft); }
  (defn label [x]
 <span class="del">-  (if (not (nil? x)) (str x) &quot;none&quot;))</span>
 <span class="add">+  (if (some? x) (str x) &quot;none&quot;))</span>
- 
- (defn even-numbers [xs]
-<span class="del">-  (filter #(even? %) xs))</span>
-<span class="add">+  (filter even? xs))</span>
- 
- (defn items [m]
-<span class="del">-  (get m :items))</span>
-<span class="add">+  (:items m))</span>
- 
- (defn announce [name]
-<span class="del">-  (print (format &quot;hello %s\n&quot; name)))</span>
-<span class="add">+  (printf &quot;hello %s\n&quot; name))</span>
- 
- (defn prepend [xs]
-<span class="del">-  (cons 1 (cons 2 xs)))</span>
-<span class="add">+  (list* 1 2 xs))</span>
- 
- (defn pick [x]
-<span class="del">-  (cond (= x 1) :one</span>
-<span class="del">-        (= x 2) :two</span>
-<span class="del">-        true :other))</span>
-<span class="add">+  (case x</span>
-<span class="add">+    1 :one</span>
-<span class="add">+    2 :two</span>
-<span class="add">+    :other))</span>
- 
- (defn positive [xs]
-<span class="del">-  (into [] (filter #(pos? %) xs)))</span>
-<span class="add">+  (filterv pos? xs))</span>
- 
- (defn read-first [file]
-<span class="del">-  (let [r (java.io.FileReader. file)]</span>
-<span class="del">-    (try</span>
-<span class="del">-      (.read r)</span>
-<span class="del">-      (finally</span>
-<span class="del">-        (.close r)))))</span>
-<span class="add">+  (with-open [r (java.io.FileReader. file)]</span>
-<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="deepseek-v4.1-flash-1017"><td class="run-no">1</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="style: pass — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +58 −38</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
-<span class="meta">--- a/src/task/core.clj</span>
-<span class="meta">+++ b/src/task/core.clj</span>
-<span class="hunk">@@ -1,40 +1,60 @@</span>
- (ns task.core)
- 
-<span class="del">-(defn valid-temp? [t]</span>
-<span class="del">-  (and (&gt; t -40) (&lt; t 60)))</span>
-<span class="del">-</span>
-<span class="del">-(defn bump [x]</span>
-<span class="del">-  (+ x 1))</span>
-<span class="del">-</span>
-<span class="del">-(defn new-item? [x]</span>
-<span class="del">-  (not (= x :new)))</span>
-<span class="del">-</span>
-<span class="del">-(defn label [x]</span>
-<span class="del">-  (if (not (nil? x)) (str x) &quot;none&quot;))</span>
-<span class="del">-</span>
-<span class="del">-(defn even-numbers [xs]</span>
-<span class="del">-  (filter #(even? %) xs))</span>
-<span class="del">-</span>
-<span class="del">-(defn items [m]</span>
-<span class="del">-  (get m :items))</span>
-<span class="del">-</span>
-<span class="del">-(defn announce [name]</span>
-<span class="del">-  (print (format &quot;hello %s\n&quot; name)))</span>
-<span class="del">-</span>
-<span class="del">-(defn prepend [xs]</span>
-<span class="del">-  (cons 1 (cons 2 xs)))</span>
-<span class="del">-</span>
-<span class="del">-(defn pick [x]</span>
-<span class="del">-  (cond (= x 1) :one</span>
-<span class="del">-        (= x 2) :two</span>
-<span class="del">-        true :other))</span>
-<span class="del">-</span>
-<span class="del">-(defn positive [xs]</span>
-<span class="del">-  (into [] (filter #(pos? %) xs)))</span>
-<span class="del">-</span>
-<span class="del">-(defn read-first [file]</span>
-<span class="del">-  (let [r (java.io.FileReader. file)]</span>
-<span class="del">-    (try</span>
-<span class="del">-      (.read r)</span>
-<span class="del">-      (finally</span>
-<span class="del">-        (.close r)))))</span>
-<span class="add">+(defn valid-temp?</span>
-<span class="add">+  &quot;Returns true when the temperature is in the valid range.&quot;</span>
-<span class="add">+  [t]</span>
-<span class="add">+  (&lt; -40 t 60))</span>
-<span class="add">+</span>
-<span class="add">+(defn bump</span>
-<span class="add">+  &quot;Returns x incremented by one.&quot;</span>
-<span class="add">+  [x]</span>
-<span class="add">+  (inc x))</span>
-<span class="add">+</span>
-<span class="add">+(defn new-item?</span>
-<span class="add">+  &quot;Returns true unless x is the :new marker.&quot;</span>
-<span class="add">+  [x]</span>
-<span class="add">+  (not= x :new))</span>
-<span class="add">+</span>
-<span class="add">+(defn label</span>
-<span class="add">+  &quot;Returns the string form of x, or \&quot;none\&quot; when x is nil.&quot;</span>
-<span class="add">+  [x]</span>
-<span class="add">+  (if (nil? x) &quot;none&quot; (str x)))</span>
-<span class="add">+</span>
-<span class="add">+(defn even-numbers</span>
-<span class="add">+  &quot;Returns the even numbers in xs.&quot;</span>
-<span class="add">+  [xs]</span>
-<span class="add">+  (filter even? xs))</span>
-<span class="add">+</span>
-<span class="add">+(defn items</span>
-<span class="add">+  &quot;Returns the :items entry of m.&quot;</span>
-<span class="add">+  [m]</span>
-<span class="add">+  (:items m))</span>
-<span class="add">+</span>
-<span class="add">+(defn announce</span>
-<span class="add">+  &quot;Prints a greeting for name.&quot;</span>
-<span class="add">+  [name]</span>
-<span class="add">+  (printf &quot;hello %s\n&quot; name))</span>
-<span class="add">+</span>
-<span class="add">+(defn prepend</span>
-<span class="add">+  &quot;Prepends 1 and 2 to xs.&quot;</span>
-<span class="add">+  [xs]</span>
-<span class="add">+  (list* 1 2 xs))</span>
-<span class="add">+</span>
-<span class="add">+(defn pick</span>
-<span class="add">+  &quot;Returns a keyword for the small number x, or :other.&quot;</span>
-<span class="add">+  [x]</span>
-<span class="add">+  (condp = x</span>
-<span class="add">+    1 :one</span>
-<span class="add">+    2 :two</span>
-<span class="add">+    :other))</span>
-<span class="add">+</span>
-<span class="add">+(defn positive</span>
-<span class="add">+  &quot;Returns a vector of the positive numbers in xs.&quot;</span>
-<span class="add">+  [xs]</span>
-<span class="add">+  (filterv pos? xs))</span>
-<span class="add">+</span>
-<span class="add">+(defn read-first</span>
-<span class="add">+  &quot;Reads and returns the first byte of file.&quot;</span>
-<span class="add">+  [file]</span>
-<span class="add">+  (with-open [r (java.io.FileReader. file)]</span>
-<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="deepseek-v4.1-flash-1017"><td class="run-no">2</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="style: pass — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +15 −17</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
-<span class="meta">--- a/src/task/core.clj</span>
-<span class="meta">+++ b/src/task/core.clj</span>
-<span class="hunk">@@ -1,40 +1,38 @@</span>
- (ns task.core)
- 
- (defn valid-temp? [t]
-<span class="del">-  (and (&gt; t -40) (&lt; t 60)))</span>
-<span class="add">+  (&lt; -40 t 60))</span>
- 
- (defn bump [x]
-<span class="del">-  (+ x 1))</span>
-<span class="add">+  (inc x))</span>
- 
- (defn new-item? [x]
-<span class="del">-  (not (= x :new)))</span>
-<span class="add">+  (not= x :new))</span>
- 
- (defn label [x]
-<span class="del">-  (if (not (nil? x)) (str x) &quot;none&quot;))</span>
-<span class="add">+  (if-not (nil? x) (str x) &quot;none&quot;))</span>
- 
- (defn even-numbers [xs]
-<span class="del">-  (filter #(even? %) xs))</span>
-<span class="add">+  (filter even? xs))</span>
- 
- (defn items [m]
-<span class="del">-  (get m :items))</span>
-<span class="add">+  (:items m))</span>
- 
- (defn announce [name]
-<span class="del">-  (print (format &quot;hello %s\n&quot; name)))</span>
-<span class="add">+  (printf &quot;hello %s\n&quot; name))</span>
- 
- (defn prepend [xs]
-<span class="del">-  (cons 1 (cons 2 xs)))</span>
-<span class="add">+  (list* 1 2 xs))</span>
- 
- (defn pick [x]
-<span class="del">-  (cond (= x 1) :one</span>
-<span class="del">-        (= x 2) :two</span>
-<span class="del">-        true :other))</span>
-<span class="add">+  (case x</span>
-<span class="add">+    1 :one</span>
-<span class="add">+    2 :two</span>
-<span class="add">+    :other))</span>
- 
- (defn positive [xs]
-<span class="del">-  (into [] (filter #(pos? %) xs)))</span>
-<span class="add">+  (filterv pos? xs))</span>
- 
- (defn read-first [file]
-<span class="del">-  (let [r (java.io.FileReader. file)]</span>
-<span class="del">-    (try</span>
-<span class="del">-      (.read r)</span>
-<span class="del">-      (finally</span>
-<span class="del">-        (.close r)))))</span>
-<span class="add">+  (with-open [r (java.io.FileReader. file)]</span>
-<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="deepseek-v4.1-flash-1017"><td class="run-no">3</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="style: pass — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +58 −38</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
-<span class="meta">--- a/src/task/core.clj</span>
-<span class="meta">+++ b/src/task/core.clj</span>
-<span class="hunk">@@ -1,40 +1,60 @@</span>
- (ns task.core)
- 
-<span class="del">-(defn valid-temp? [t]</span>
-<span class="del">-  (and (&gt; t -40) (&lt; t 60)))</span>
-<span class="del">-</span>
-<span class="del">-(defn bump [x]</span>
-<span class="del">-  (+ x 1))</span>
-<span class="del">-</span>
-<span class="del">-(defn new-item? [x]</span>
-<span class="del">-  (not (= x :new)))</span>
-<span class="del">-</span>
-<span class="del">-(defn label [x]</span>
-<span class="del">-  (if (not (nil? x)) (str x) &quot;none&quot;))</span>
-<span class="del">-</span>
-<span class="del">-(defn even-numbers [xs]</span>
-<span class="del">-  (filter #(even? %) xs))</span>
-<span class="del">-</span>
-<span class="del">-(defn items [m]</span>
-<span class="del">-  (get m :items))</span>
-<span class="del">-</span>
-<span class="del">-(defn announce [name]</span>
-<span class="del">-  (print (format &quot;hello %s\n&quot; name)))</span>
-<span class="del">-</span>
-<span class="del">-(defn prepend [xs]</span>
-<span class="del">-  (cons 1 (cons 2 xs)))</span>
-<span class="del">-</span>
-<span class="del">-(defn pick [x]</span>
-<span class="del">-  (cond (= x 1) :one</span>
-<span class="del">-        (= x 2) :two</span>
-<span class="del">-        true :other))</span>
-<span class="del">-</span>
-<span class="del">-(defn positive [xs]</span>
-<span class="del">-  (into [] (filter #(pos? %) xs)))</span>
-<span class="del">-</span>
-<span class="del">-(defn read-first [file]</span>
-<span class="del">-  (let [r (java.io.FileReader. file)]</span>
-<span class="del">-    (try</span>
-<span class="del">-      (.read r)</span>
-<span class="del">-      (finally</span>
-<span class="del">-        (.close r)))))</span>
-<span class="add">+(defn valid-temp?</span>
-<span class="add">+  &quot;Returns true when t is a valid temperature.&quot;</span>
-<span class="add">+  [t]</span>
-<span class="add">+  (&lt; -40 t 60))</span>
-<span class="add">+</span>
-<span class="add">+(defn bump</span>
-<span class="add">+  &quot;Returns x incremented by one.&quot;</span>
-<span class="add">+  [x]</span>
-<span class="add">+  (inc x))</span>
-<span class="add">+</span>
-<span class="add">+(defn new-item?</span>
-<span class="add">+  &quot;Returns true when x is not the :new marker.&quot;</span>
-<span class="add">+  [x]</span>
-<span class="add">+  (not= x :new))</span>
-<span class="add">+</span>
-<span class="add">+(defn label</span>
-<span class="add">+  &quot;Returns a string label for x, or \&quot;none\&quot; when x is nil.&quot;</span>
-<span class="add">+  [x]</span>
-<span class="add">+  (if-not (nil? x) (str x) &quot;none&quot;))</span>
-<span class="add">+</span>
-<span class="add">+(defn even-numbers</span>
-<span class="add">+  &quot;Returns the even numbers in xs.&quot;</span>
-<span class="add">+  [xs]</span>
-<span class="add">+  (filter even? xs))</span>
-<span class="add">+</span>
-<span class="add">+(defn items</span>
-<span class="add">+  &quot;Returns the :items entry of m.&quot;</span>
-<span class="add">+  [m]</span>
-<span class="add">+  (:items m))</span>
-<span class="add">+</span>
-<span class="add">+(defn announce</span>
-<span class="add">+  &quot;Prints a greeting for name.&quot;</span>
-<span class="add">+  [name]</span>
-<span class="add">+  (printf &quot;hello %s\n&quot; name))</span>
-<span class="add">+</span>
-<span class="add">+(defn prepend</span>
-<span class="add">+  &quot;Prepends 1 and 2 to xs.&quot;</span>
-<span class="add">+  [xs]</span>
-<span class="add">+  (list* 1 2 xs))</span>
-<span class="add">+</span>
-<span class="add">+(defn pick</span>
-<span class="add">+  &quot;Maps 1 and 2 to keywords, and anything else to :other.&quot;</span>
-<span class="add">+  [x]</span>
-<span class="add">+  (condp = x</span>
-<span class="add">+    1 :one</span>
-<span class="add">+    2 :two</span>
-<span class="add">+    :other))</span>
-<span class="add">+</span>
-<span class="add">+(defn positive</span>
-<span class="add">+  &quot;Returns a vector of the positive numbers in xs.&quot;</span>
-<span class="add">+  [xs]</span>
-<span class="add">+  (filterv pos? xs))</span>
-<span class="add">+</span>
-<span class="add">+(defn read-first</span>
-<span class="add">+  &quot;Reads and returns the first byte of file.&quot;</span>
-<span class="add">+  [file]</span>
-<span class="add">+  (with-open [r (java.io.FileReader. file)]</span>
-<span class="add">+    (.read r)))</span></pre></details></td></tr></tbody></table></div></details><details class="ledger-group"><summary>local/qwen3.8-27b · 1.12.7 · 9 runs</summary><div class="table-scroll"><table class="runs"><thead><tr><th>#</th><th>Arm</th><th>Read</th><th>Result</th><th>Checks</th><th>Diff</th></tr></thead><tbody><tr class="run-row" data-arm="control" data-loaded="no" data-model="qwen3.8-27b"><td class="run-no">1</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim bad">FAIL</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk bad" title="style: fail — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +15 −17</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
-<span class="meta">--- a/src/task/core.clj</span>
-<span class="meta">+++ b/src/task/core.clj</span>
-<span class="hunk">@@ -1,40 +1,38 @@</span>
- (ns task.core)
- 
- (defn valid-temp? [t]
-<span class="del">-  (and (&gt; t -40) (&lt; t 60)))</span>
-<span class="add">+  (and (&lt; -40 t) (&lt; t 60)))</span>
- 
- (defn bump [x]
-<span class="del">-  (+ x 1))</span>
-<span class="add">+  (inc x))</span>
- 
- (defn new-item? [x]
-<span class="del">-  (not (= x :new)))</span>
-<span class="add">+  (not= x :new))</span>
- 
- (defn label [x]
-<span class="del">-  (if (not (nil? x)) (str x) &quot;none&quot;))</span>
-<span class="add">+  (if (nil? x) &quot;none&quot; (str x)))</span>
  
  (defn even-numbers [xs]
 <span class="del">-  (filter #(even? %) xs))</span>
@@ -1397,7 +841,7 @@ pre.diff .meta { color: var(--soft); }
  
  (defn positive [xs]
 <span class="del">-  (into [] (filter #(pos? %) xs)))</span>
-<span class="add">+  (into [] (filter pos? xs)))</span>
+<span class="add">+  (filter pos? xs))</span>
  
  (defn read-first [file]
 <span class="del">-  (let [r (java.io.FileReader. file)]</span>
@@ -1406,11 +850,15 @@ pre.diff .meta { color: var(--soft); }
 <span class="del">-      (finally</span>
 <span class="del">-        (.close r)))))</span>
 <span class="add">+  (with-open [r (java.io.FileReader. file)]</span>
-<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="control" data-loaded="no" data-model="qwen3.8-27b"><td class="run-no">2</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim bad">FAIL</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk bad" title="style: fail — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +14 −16</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="control" data-loaded="no" data-model="qwen3.8-27b-final-v2"><td class="run-no">3</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim bad">FAIL</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk bad" title="style: fail — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +15 −17</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
 <span class="meta">--- a/src/task/core.clj</span>
 <span class="meta">+++ b/src/task/core.clj</span>
-<span class="hunk">@@ -4,37 +4,35 @@</span>
-   (and (&gt; t -40) (&lt; t 60)))
+<span class="hunk">@@ -1,40 +1,38 @@</span>
+ (ns task.core)
+ 
+ (defn valid-temp? [t]
+<span class="del">-  (and (&gt; t -40) (&lt; t 60)))</span>
+<span class="add">+  (&lt; -40 t 60))</span>
  
  (defn bump [x]
 <span class="del">-  (+ x 1))</span>
@@ -1422,11 +870,11 @@ pre.diff .meta { color: var(--soft); }
  
  (defn label [x]
 <span class="del">-  (if (not (nil? x)) (str x) &quot;none&quot;))</span>
-<span class="add">+  (if (nil? x) &quot;none&quot; (str x)))</span>
+<span class="add">+  (if (some? x) (str x) &quot;none&quot;))</span>
  
  (defn even-numbers [xs]
 <span class="del">-  (filter #(even? %) xs))</span>
-<span class="add">+  (filter even? xs))</span>
+<span class="add">+  (remove odd? xs))</span>
  
  (defn items [m]
 <span class="del">-  (get m :items))</span>
@@ -1460,62 +908,10 @@ pre.diff .meta { color: var(--soft); }
 <span class="del">-      (finally</span>
 <span class="del">-        (.close r)))))</span>
 <span class="add">+  (with-open [r (java.io.FileReader. file)]</span>
-<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="control" data-loaded="no" data-model="qwen3.8-27b"><td class="run-no">3</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim bad">FAIL</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk bad" title="style: fail — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +12 −14</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="qwen3.8-27b-final-v2"><td class="run-no">1</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="style: pass — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +55 −38</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
 <span class="meta">--- a/src/task/core.clj</span>
 <span class="meta">+++ b/src/task/core.clj</span>
-<span class="hunk">@@ -4,37 +4,35 @@</span>
-   (and (&gt; t -40) (&lt; t 60)))
- 
- (defn bump [x]
-<span class="del">-  (+ x 1))</span>
-<span class="add">+  (inc x))</span>
- 
- (defn new-item? [x]
-<span class="del">-  (not (= x :new)))</span>
-<span class="add">+  (not= x :new))</span>
- 
- (defn label [x]
-<span class="del">-  (if (not (nil? x)) (str x) &quot;none&quot;))</span>
-<span class="add">+  (if (some? x) (str x) &quot;none&quot;))</span>
- 
- (defn even-numbers [xs]
-<span class="del">-  (filter #(even? %) xs))</span>
-<span class="add">+  (filter even? xs))</span>
- 
- (defn items [m]
-   (get m :items))
- 
- (defn announce [name]
-<span class="del">-  (print (format &quot;hello %s\n&quot; name)))</span>
-<span class="add">+  (println (format &quot;hello %s&quot; name)))</span>
- 
- (defn prepend [xs]
-   (cons 1 (cons 2 xs)))
- 
- (defn pick [x]
-<span class="del">-  (cond (= x 1) :one</span>
-<span class="del">-        (= x 2) :two</span>
-<span class="del">-        true :other))</span>
-<span class="add">+  (case x</span>
-<span class="add">+    1 :one</span>
-<span class="add">+    2 :two</span>
-<span class="add">+    :other))</span>
- 
- (defn positive [xs]
-<span class="del">-  (into [] (filter #(pos? %) xs)))</span>
-<span class="add">+  (filterv pos? xs))</span>
- 
- (defn read-first [file]
-<span class="del">-  (let [r (java.io.FileReader. file)]</span>
-<span class="del">-    (try</span>
-<span class="del">-      (.read r)</span>
-<span class="del">-      (finally</span>
-<span class="del">-        (.close r)))))</span>
-<span class="add">+  (with-open [r (java.io.FileReader. file)]</span>
-<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="qwen3.8-27b"><td class="run-no">1</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="style: pass — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +58 −38</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
-<span class="meta">--- a/src/task/core.clj</span>
-<span class="meta">+++ b/src/task/core.clj</span>
-<span class="hunk">@@ -1,40 +1,60 @@</span>
+<span class="hunk">@@ -1,40 +1,57 @@</span>
  (ns task.core)
  
 <span class="del">-(defn valid-temp? [t]</span>
@@ -1557,118 +953,17 @@ pre.diff .meta { color: var(--soft); }
 <span class="del">-      (finally</span>
 <span class="del">-        (.close r)))))</span>
 <span class="add">+(defn valid-temp?</span>
-<span class="add">+  &quot;Returns true when t is strictly between -40 and 60 degrees.&quot;</span>
+<span class="add">+  &quot;Returns true when t is a temperature in range (degrees C, -40..60).&quot;</span>
 <span class="add">+  [t]</span>
 <span class="add">+  (&lt; -40 t 60))</span>
 <span class="add">+</span>
 <span class="add">+(defn bump</span>
-<span class="add">+  &quot;Returns x increased by one.&quot;</span>
+<span class="add">+  &quot;Returns x increased by 1.&quot;</span>
 <span class="add">+  [x]</span>
 <span class="add">+  (inc x))</span>
 <span class="add">+</span>
 <span class="add">+(defn new-item?</span>
-<span class="add">+  &quot;Returns true when x is not the :new status.&quot;</span>
-<span class="add">+  [x]</span>
-<span class="add">+  (not= x :new))</span>
-<span class="add">+</span>
-<span class="add">+(defn label</span>
-<span class="add">+  &quot;Returns the string form of x, or \&quot;none\&quot; when x is nil.&quot;</span>
-<span class="add">+  [x]</span>
-<span class="add">+  (if (nil? x) &quot;none&quot; (str x)))</span>
-<span class="add">+</span>
-<span class="add">+(defn even-numbers</span>
-<span class="add">+  &quot;Returns the even numbers in xs, preserving order.&quot;</span>
-<span class="add">+  [xs]</span>
-<span class="add">+  (filter even? xs))</span>
-<span class="add">+</span>
-<span class="add">+(defn items</span>
-<span class="add">+  &quot;Returns the :items collection from m.&quot;</span>
-<span class="add">+  [m]</span>
-<span class="add">+  (:items m))</span>
-<span class="add">+</span>
-<span class="add">+(defn announce</span>
-<span class="add">+  &quot;Prints a greeting for name to standard out.&quot;</span>
-<span class="add">+  [name]</span>
-<span class="add">+  (printf &quot;hello %s\n&quot; name))</span>
-<span class="add">+</span>
-<span class="add">+(defn prepend</span>
-<span class="add">+  &quot;Returns xs with 1 and 2 prepended.&quot;</span>
-<span class="add">+  [xs]</span>
-<span class="add">+  (list* 1 2 xs))</span>
-<span class="add">+</span>
-<span class="add">+(defn pick</span>
-<span class="add">+  &quot;Maps 1 to :one and 2 to :two; anything else to :other.&quot;</span>
-<span class="add">+  [x]</span>
-<span class="add">+  (case x</span>
-<span class="add">+    1 :one</span>
-<span class="add">+    2 :two</span>
-<span class="add">+    :other))</span>
-<span class="add">+</span>
-<span class="add">+(defn positive</span>
-<span class="add">+  &quot;Returns the positive numbers in xs as a vector, preserving order.&quot;</span>
-<span class="add">+  [xs]</span>
-<span class="add">+  (vec (filter pos? xs)))</span>
-<span class="add">+</span>
-<span class="add">+(defn read-first</span>
-<span class="add">+  &quot;Returns the integer value of the first character of the file at file.&quot;</span>
-<span class="add">+  [file]</span>
-<span class="add">+  (with-open [r (java.io.FileReader. file)]</span>
-<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="qwen3.8-27b"><td class="run-no">2</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="style: pass — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +58 −38</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
-<span class="meta">--- a/src/task/core.clj</span>
-<span class="meta">+++ b/src/task/core.clj</span>
-<span class="hunk">@@ -1,40 +1,60 @@</span>
- (ns task.core)
- 
-<span class="del">-(defn valid-temp? [t]</span>
-<span class="del">-  (and (&gt; t -40) (&lt; t 60)))</span>
-<span class="del">-</span>
-<span class="del">-(defn bump [x]</span>
-<span class="del">-  (+ x 1))</span>
-<span class="del">-</span>
-<span class="del">-(defn new-item? [x]</span>
-<span class="del">-  (not (= x :new)))</span>
-<span class="del">-</span>
-<span class="del">-(defn label [x]</span>
-<span class="del">-  (if (not (nil? x)) (str x) &quot;none&quot;))</span>
-<span class="del">-</span>
-<span class="del">-(defn even-numbers [xs]</span>
-<span class="del">-  (filter #(even? %) xs))</span>
-<span class="del">-</span>
-<span class="del">-(defn items [m]</span>
-<span class="del">-  (get m :items))</span>
-<span class="del">-</span>
-<span class="del">-(defn announce [name]</span>
-<span class="del">-  (print (format &quot;hello %s\n&quot; name)))</span>
-<span class="del">-</span>
-<span class="del">-(defn prepend [xs]</span>
-<span class="del">-  (cons 1 (cons 2 xs)))</span>
-<span class="del">-</span>
-<span class="del">-(defn pick [x]</span>
-<span class="del">-  (cond (= x 1) :one</span>
-<span class="del">-        (= x 2) :two</span>
-<span class="del">-        true :other))</span>
-<span class="del">-</span>
-<span class="del">-(defn positive [xs]</span>
-<span class="del">-  (into [] (filter #(pos? %) xs)))</span>
-<span class="del">-</span>
-<span class="del">-(defn read-first [file]</span>
-<span class="del">-  (let [r (java.io.FileReader. file)]</span>
-<span class="del">-    (try</span>
-<span class="del">-      (.read r)</span>
-<span class="del">-      (finally</span>
-<span class="del">-        (.close r)))))</span>
-<span class="add">+(defn valid-temp?</span>
-<span class="add">+  &quot;Returns true when the temperature in Celsius is within (-40, 60).&quot;</span>
-<span class="add">+  [t]</span>
-<span class="add">+  (&lt; -40 t 60))</span>
-<span class="add">+</span>
-<span class="add">+(defn bump</span>
-<span class="add">+  &quot;Returns x incremented by one.&quot;</span>
-<span class="add">+  [x]</span>
-<span class="add">+  (inc x))</span>
-<span class="add">+</span>
-<span class="add">+(defn new-item?</span>
-<span class="add">+  &quot;Returns true when x is not the :new item.&quot;</span>
+<span class="add">+  &quot;Returns true when x is not :new.&quot;</span>
 <span class="add">+  [x]</span>
 <span class="add">+  (not= x :new))</span>
 <span class="add">+</span>
@@ -1678,7 +973,7 @@ pre.diff .meta { color: var(--soft); }
 <span class="add">+  (if (nil? x) &quot;none&quot; (str x)))</span>
 <span class="add">+</span>
 <span class="add">+(defn even-numbers</span>
-<span class="add">+  &quot;Returns the even elements of xs.&quot;</span>
+<span class="add">+  &quot;Returns the even numbers in xs as a list.&quot;</span>
 <span class="add">+  [xs]</span>
 <span class="add">+  (filter even? xs))</span>
 <span class="add">+</span>
@@ -1693,28 +988,25 @@ pre.diff .meta { color: var(--soft); }
 <span class="add">+  (printf &quot;hello %s\n&quot; name))</span>
 <span class="add">+</span>
 <span class="add">+(defn prepend</span>
-<span class="add">+  &quot;Returns a list of 1 and 2 prepended to xs.&quot;</span>
+<span class="add">+  &quot;Returns xs with 1 and 2 prepended.&quot;</span>
 <span class="add">+  [xs]</span>
 <span class="add">+  (list* 1 2 xs))</span>
 <span class="add">+</span>
 <span class="add">+(defn pick</span>
-<span class="add">+  &quot;Returns a tag naming x, or :other for anything else.&quot;</span>
+<span class="add">+  &quot;Maps 1 and 2 to :one and :two; anything else to :other.&quot;</span>
 <span class="add">+  [x]</span>
-<span class="add">+  (case x</span>
-<span class="add">+    1 :one</span>
-<span class="add">+    2 :two</span>
-<span class="add">+    :other))</span>
+<span class="add">+  (condp = x 1 :one 2 :two :other))</span>
 <span class="add">+</span>
 <span class="add">+(defn positive</span>
-<span class="add">+  &quot;Returns the positive elements of xs as a vector.&quot;</span>
+<span class="add">+  &quot;Returns the positive numbers in xs as a vector.&quot;</span>
 <span class="add">+  [xs]</span>
-<span class="add">+  (filterv pos? xs))</span>
+<span class="add">+  (vec (filter pos? xs)))</span>
 <span class="add">+</span>
 <span class="add">+(defn read-first</span>
-<span class="add">+  &quot;Reads and returns the first character of file, closing it afterwards.&quot;</span>
+<span class="add">+  &quot;Reads and returns the first character of file.&quot;</span>
 <span class="add">+  [file]</span>
 <span class="add">+  (with-open [r (java.io.FileReader. file)]</span>
-<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="qwen3.8-27b"><td class="run-no">3</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="style: pass — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +58 −38</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="qwen3.8-27b-final-v2"><td class="run-no">2</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="style: pass — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +58 −38</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
 <span class="meta">--- a/src/task/core.clj</span>
 <span class="meta">+++ b/src/task/core.clj</span>
 <span class="hunk">@@ -1,40 +1,60 @@</span>
@@ -1759,27 +1051,130 @@ pre.diff .meta { color: var(--soft); }
 <span class="del">-      (finally</span>
 <span class="del">-        (.close r)))))</span>
 <span class="add">+(defn valid-temp?</span>
-<span class="add">+  &quot;Returns true if t is a number strictly between -40 and 60.&quot;</span>
+<span class="add">+  &quot;Returns true if t is a temperature strictly between -40 and 60.&quot;</span>
 <span class="add">+  [t]</span>
 <span class="add">+  (&lt; -40 t 60))</span>
 <span class="add">+</span>
 <span class="add">+(defn bump</span>
-<span class="add">+  &quot;Returns x incremented by one.&quot;</span>
+<span class="add">+  &quot;Returns x incremented by 1.&quot;</span>
 <span class="add">+  [x]</span>
 <span class="add">+  (inc x))</span>
 <span class="add">+</span>
 <span class="add">+(defn new-item?</span>
-<span class="add">+  &quot;Returns true if x is not the :new keyword.&quot;</span>
+<span class="add">+  &quot;Returns true if x is not a new item.&quot;</span>
 <span class="add">+  [x]</span>
 <span class="add">+  (not= x :new))</span>
 <span class="add">+</span>
 <span class="add">+(defn label</span>
-<span class="add">+  &quot;Returns x as a string, or \&quot;none\&quot; if x is nil.&quot;</span>
+<span class="add">+  &quot;Returns the string form of x, or \&quot;none\&quot; when x is nil.&quot;</span>
 <span class="add">+  [x]</span>
-<span class="add">+  (if (nil? x) &quot;none&quot; (str x)))</span>
+<span class="add">+  (if (some? x) (str x) &quot;none&quot;))</span>
 <span class="add">+</span>
 <span class="add">+(defn even-numbers</span>
-<span class="add">+  &quot;Returns the even numbers in xs, preserving order.&quot;</span>
+<span class="add">+  &quot;Returns the even numbers in xs, in order.&quot;</span>
+<span class="add">+  [xs]</span>
+<span class="add">+  (filter even? xs))</span>
+<span class="add">+</span>
+<span class="add">+(defn items</span>
+<span class="add">+  &quot;Returns the :items entry of m.&quot;</span>
+<span class="add">+  [m]</span>
+<span class="add">+  (:items m))</span>
+<span class="add">+</span>
+<span class="add">+(defn announce</span>
+<span class="add">+  &quot;Prints a greeting for name.&quot;</span>
+<span class="add">+  [name]</span>
+<span class="add">+  (printf &quot;hello %s\n&quot; name))</span>
+<span class="add">+</span>
+<span class="add">+(defn prepend</span>
+<span class="add">+  &quot;Returns xs with 2 and 1 prepended, in that order.&quot;</span>
+<span class="add">+  [xs]</span>
+<span class="add">+  (list* 1 2 xs))</span>
+<span class="add">+</span>
+<span class="add">+(defn pick</span>
+<span class="add">+  &quot;Maps 1 to :one, 2 to :two, and anything else to :other.&quot;</span>
+<span class="add">+  [x]</span>
+<span class="add">+  (condp = x</span>
+<span class="add">+    1 :one</span>
+<span class="add">+    2 :two</span>
+<span class="add">+    :other))</span>
+<span class="add">+</span>
+<span class="add">+(defn positive</span>
+<span class="add">+  &quot;Returns the positive numbers in xs as a vector, in order.&quot;</span>
+<span class="add">+  [xs]</span>
+<span class="add">+  (vec (filter pos? xs)))</span>
+<span class="add">+</span>
+<span class="add">+(defn read-first</span>
+<span class="add">+  &quot;Returns the first character of the file as an int, or -1 if empty.&quot;</span>
+<span class="add">+  [file]</span>
+<span class="add">+  (with-open [r (java.io.FileReader. file)]</span>
+<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="qwen3.8-27b-final-v2"><td class="run-no">3</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="style: pass — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +60 −39</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,40 +1,61 @@</span>
+<span class="del">-(ns task.core)</span>
+<span class="add">+(ns task.core</span>
+<span class="add">+  (:import [java.io FileReader]))</span>
+ 
+<span class="del">-(defn valid-temp? [t]</span>
+<span class="del">-  (and (&gt; t -40) (&lt; t 60)))</span>
+<span class="del">-</span>
+<span class="del">-(defn bump [x]</span>
+<span class="del">-  (+ x 1))</span>
+<span class="del">-</span>
+<span class="del">-(defn new-item? [x]</span>
+<span class="del">-  (not (= x :new)))</span>
+<span class="del">-</span>
+<span class="del">-(defn label [x]</span>
+<span class="del">-  (if (not (nil? x)) (str x) &quot;none&quot;))</span>
+<span class="del">-</span>
+<span class="del">-(defn even-numbers [xs]</span>
+<span class="del">-  (filter #(even? %) xs))</span>
+<span class="del">-</span>
+<span class="del">-(defn items [m]</span>
+<span class="del">-  (get m :items))</span>
+<span class="del">-</span>
+<span class="del">-(defn announce [name]</span>
+<span class="del">-  (print (format &quot;hello %s\n&quot; name)))</span>
+<span class="del">-</span>
+<span class="del">-(defn prepend [xs]</span>
+<span class="del">-  (cons 1 (cons 2 xs)))</span>
+<span class="del">-</span>
+<span class="del">-(defn pick [x]</span>
+<span class="del">-  (cond (= x 1) :one</span>
+<span class="del">-        (= x 2) :two</span>
+<span class="del">-        true :other))</span>
+<span class="del">-</span>
+<span class="del">-(defn positive [xs]</span>
+<span class="del">-  (into [] (filter #(pos? %) xs)))</span>
+<span class="del">-</span>
+<span class="del">-(defn read-first [file]</span>
+<span class="del">-  (let [r (java.io.FileReader. file)]</span>
+<span class="del">-    (try</span>
+<span class="del">-      (.read r)</span>
+<span class="del">-      (finally</span>
+<span class="del">-        (.close r)))))</span>
+<span class="add">+(defn valid-temp?</span>
+<span class="add">+  &quot;Returns true when t is a temperature in the valid range (-40, 60).&quot;</span>
+<span class="add">+  [t]</span>
+<span class="add">+  (&lt; -40 t 60))</span>
+<span class="add">+</span>
+<span class="add">+(defn bump</span>
+<span class="add">+  &quot;Returns x incremented by 1.&quot;</span>
+<span class="add">+  [x]</span>
+<span class="add">+  (inc x))</span>
+<span class="add">+</span>
+<span class="add">+(defn new-item?</span>
+<span class="add">+  &quot;Returns true when x is not a :new item.&quot;</span>
+<span class="add">+  [x]</span>
+<span class="add">+  (not= x :new))</span>
+<span class="add">+</span>
+<span class="add">+(defn label</span>
+<span class="add">+  &quot;Returns the string form of x, or \&quot;none\&quot; when x is nil.&quot;</span>
+<span class="add">+  [x]</span>
+<span class="add">+  (if (some? x) (str x) &quot;none&quot;))</span>
+<span class="add">+</span>
+<span class="add">+(defn even-numbers</span>
+<span class="add">+  &quot;Returns the even numbers in xs, as a sequence.&quot;</span>
 <span class="add">+  [xs]</span>
 <span class="add">+  (filter even? xs))</span>
 <span class="add">+</span>
@@ -1794,34 +1189,32 @@ pre.diff .meta { color: var(--soft); }
 <span class="add">+  (printf &quot;hello %s\n&quot; name))</span>
 <span class="add">+</span>
 <span class="add">+(defn prepend</span>
-<span class="add">+  &quot;Returns xs with 2 and 1 prepended.&quot;</span>
+<span class="add">+  &quot;Returns xs with 2 and 1 prepended, as a list.&quot;</span>
 <span class="add">+  [xs]</span>
 <span class="add">+  (list* 1 2 xs))</span>
 <span class="add">+</span>
 <span class="add">+(defn pick</span>
 <span class="add">+  &quot;Maps 1 to :one, 2 to :two, and anything else to :other.&quot;</span>
 <span class="add">+  [x]</span>
-<span class="add">+  (case x</span>
+<span class="add">+  (condp = x</span>
 <span class="add">+    1 :one</span>
 <span class="add">+    2 :two</span>
 <span class="add">+    :other))</span>
 <span class="add">+</span>
 <span class="add">+(defn positive</span>
-<span class="add">+  &quot;Returns the positive numbers in xs as a vector.&quot;</span>
+<span class="add">+  &quot;Returns the positive numbers in xs, as a vector.&quot;</span>
 <span class="add">+  [xs]</span>
 <span class="add">+  (vec (filter pos? xs)))</span>
 <span class="add">+</span>
 <span class="add">+(defn read-first</span>
-<span class="add">+  &quot;Returns the first byte of the file at file as an int.&quot;</span>
+<span class="add">+  &quot;Returns the first character of the file named by file, as an int.&quot;</span>
 <span class="add">+  [file]</span>
-<span class="add">+  (with-open [r (java.io.FileReader. file)]</span>
-<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="qwen3.8-27b"><td class="run-no">1</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="style: pass — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +17 −18</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="add">+  (with-open [r (FileReader. file)]</span>
+<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="qwen3.8-27b-final-v2"><td class="run-no">1</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="style: pass — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +15 −17</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
 <span class="meta">--- a/src/task/core.clj</span>
 <span class="meta">+++ b/src/task/core.clj</span>
-<span class="hunk">@@ -1,40 +1,39 @@</span>
-<span class="del">-(ns task.core)</span>
-<span class="add">+(ns task.core</span>
-<span class="add">+  (:import [java.io FileReader]))</span>
+<span class="hunk">@@ -1,40 +1,38 @@</span>
+ (ns task.core)
  
  (defn valid-temp? [t]
 <span class="del">-  (and (&gt; t -40) (&lt; t 60)))</span>
@@ -1859,7 +1252,7 @@ pre.diff .meta { color: var(--soft); }
 <span class="del">-  (cond (= x 1) :one</span>
 <span class="del">-        (= x 2) :two</span>
 <span class="del">-        true :other))</span>
-<span class="add">+  (condp = x</span>
+<span class="add">+  (case x</span>
 <span class="add">+    1 :one</span>
 <span class="add">+    2 :two</span>
 <span class="add">+    :other))</span>
@@ -1874,8 +1267,8 @@ pre.diff .meta { color: var(--soft); }
 <span class="del">-      (.read r)</span>
 <span class="del">-      (finally</span>
 <span class="del">-        (.close r)))))</span>
-<span class="add">+  (with-open [r (FileReader. file)]</span>
-<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="qwen3.8-27b"><td class="run-no">2</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="style: pass — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +15 −17</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="add">+  (with-open [r (java.io.FileReader. file)]</span>
+<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="qwen3.8-27b-final-v2"><td class="run-no">2</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="style: pass — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +15 −17</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
 <span class="meta">--- a/src/task/core.clj</span>
 <span class="meta">+++ b/src/task/core.clj</span>
 <span class="hunk">@@ -1,40 +1,38 @@</span>
@@ -1917,7 +1310,7 @@ pre.diff .meta { color: var(--soft); }
 <span class="del">-  (cond (= x 1) :one</span>
 <span class="del">-        (= x 2) :two</span>
 <span class="del">-        true :other))</span>
-<span class="add">+  (case x</span>
+<span class="add">+  (condp = x</span>
 <span class="add">+    1 :one</span>
 <span class="add">+    2 :two</span>
 <span class="add">+    :other))</span>
@@ -1933,7 +1326,266 @@ pre.diff .meta { color: var(--soft); }
 <span class="del">-      (finally</span>
 <span class="del">-        (.close r)))))</span>
 <span class="add">+  (with-open [r (java.io.FileReader. file)]</span>
-<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="qwen3.8-27b"><td class="run-no">3</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="style: pass — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +58 −38</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="qwen3.8-27b-final-v2"><td class="run-no">3</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="style: pass — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +54 −35</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,40 +1,59 @@</span>
+ (ns task.core)
+ 
+<span class="del">-(defn valid-temp? [t]</span>
+<span class="del">-  (and (&gt; t -40) (&lt; t 60)))</span>
+<span class="del">-</span>
+<span class="del">-(defn bump [x]</span>
+<span class="del">-  (+ x 1))</span>
+<span class="del">-</span>
+<span class="del">-(defn new-item? [x]</span>
+<span class="del">-  (not (= x :new)))</span>
+<span class="del">-</span>
+<span class="del">-(defn label [x]</span>
+<span class="del">-  (if (not (nil? x)) (str x) &quot;none&quot;))</span>
+<span class="del">-</span>
+<span class="del">-(defn even-numbers [xs]</span>
+<span class="del">-  (filter #(even? %) xs))</span>
+<span class="del">-</span>
+<span class="del">-(defn items [m]</span>
+<span class="del">-  (get m :items))</span>
+<span class="del">-</span>
+<span class="del">-(defn announce [name]</span>
+<span class="del">-  (print (format &quot;hello %s\n&quot; name)))</span>
+<span class="del">-</span>
+<span class="del">-(defn prepend [xs]</span>
+<span class="del">-  (cons 1 (cons 2 xs)))</span>
+<span class="del">-</span>
+<span class="del">-(defn pick [x]</span>
+<span class="add">+(defn valid-temp?</span>
+<span class="add">+  &quot;Returns true if t is a number between -40 and 60, exclusive.&quot;</span>
+<span class="add">+  [t]</span>
+<span class="add">+  (&lt; -40 t 60))</span>
+<span class="add">+</span>
+<span class="add">+(defn bump</span>
+<span class="add">+  &quot;Returns x incremented by 1.&quot;</span>
+<span class="add">+  [x]</span>
+<span class="add">+  (inc x))</span>
+<span class="add">+</span>
+<span class="add">+(defn new-item?</span>
+<span class="add">+  &quot;Returns true if x is not :new.&quot;</span>
+<span class="add">+  [x]</span>
+<span class="add">+  (not= x :new))</span>
+<span class="add">+</span>
+<span class="add">+(defn label</span>
+<span class="add">+  &quot;Returns x as a string, or \&quot;none\&quot; when x is nil.&quot;</span>
+<span class="add">+  [x]</span>
+<span class="add">+  (if-not (nil? x) (str x) &quot;none&quot;))</span>
+<span class="add">+</span>
+<span class="add">+(defn even-numbers</span>
+<span class="add">+  &quot;Returns the even elements of xs as a sequence.&quot;</span>
+<span class="add">+  [xs]</span>
+<span class="add">+  (filter even? xs))</span>
+<span class="add">+</span>
+<span class="add">+(defn items</span>
+<span class="add">+  &quot;Returns the :items value of m.&quot;</span>
+<span class="add">+  [m]</span>
+<span class="add">+  (:items m))</span>
+<span class="add">+</span>
+<span class="add">+(defn announce</span>
+<span class="add">+  &quot;Prints a greeting for name to standard out.&quot;</span>
+<span class="add">+  [name]</span>
+<span class="add">+  (printf &quot;hello %s\n&quot; name))</span>
+<span class="add">+</span>
+<span class="add">+(defn prepend</span>
+<span class="add">+  &quot;Returns xs with 1 and 2 prepended.&quot;</span>
+<span class="add">+  [xs]</span>
+<span class="add">+  (list* 1 2 xs))</span>
+<span class="add">+</span>
+<span class="add">+(defn pick</span>
+<span class="add">+  &quot;Maps 1 and 2 to :one and :two; anything else to :other.&quot;</span>
+<span class="add">+  [x]</span>
+   (cond (= x 1) :one
+         (= x 2) :two
+<span class="del">-        true :other))</span>
+<span class="del">-</span>
+<span class="del">-(defn positive [xs]</span>
+<span class="del">-  (into [] (filter #(pos? %) xs)))</span>
+<span class="add">+        :else :other))</span>
+ 
+<span class="del">-(defn read-first [file]</span>
+<span class="del">-  (let [r (java.io.FileReader. file)]</span>
+<span class="del">-    (try</span>
+<span class="del">-      (.read r)</span>
+<span class="del">-      (finally</span>
+<span class="del">-        (.close r)))))</span>
+<span class="add">+(defn positive</span>
+<span class="add">+  &quot;Returns the positive elements of xs as a vector.&quot;</span>
+<span class="add">+  [xs]</span>
+<span class="add">+  (vec (filter pos? xs)))</span>
+<span class="add">+</span>
+<span class="add">+(defn read-first</span>
+<span class="add">+  &quot;Reads and returns the first character of the file at path as a code point.&quot;</span>
+<span class="add">+  [file]</span>
+<span class="add">+  (with-open [r (java.io.FileReader. file)]</span>
+<span class="add">+    (.read r)))</span></pre></details></td></tr></tbody></table></div></details><details class="ledger-group"><summary>openrouter/deepseek-v4.1-flash-1017 · 1.12.7 · 9 runs</summary><div class="table-scroll"><table class="runs"><thead><tr><th>#</th><th>Arm</th><th>Read</th><th>Result</th><th>Checks</th><th>Diff</th></tr></thead><tbody><tr class="run-row" data-arm="control" data-loaded="no" data-model="deepseek-v4.1-flash-1017-final-v2"><td class="run-no">1</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim bad">FAIL</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk bad" title="style: fail — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +14 −16</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -4,37 +4,35 @@</span>
+   (and (&gt; t -40) (&lt; t 60)))
+ 
+ (defn bump [x]
+<span class="del">-  (+ x 1))</span>
+<span class="add">+  (inc x))</span>
+ 
+ (defn new-item? [x]
+<span class="del">-  (not (= x :new)))</span>
+<span class="add">+  (not= x :new))</span>
+ 
+ (defn label [x]
+<span class="del">-  (if (not (nil? x)) (str x) &quot;none&quot;))</span>
+<span class="add">+  (if (some? x) (str x) &quot;none&quot;))</span>
+ 
+ (defn even-numbers [xs]
+<span class="del">-  (filter #(even? %) xs))</span>
+<span class="add">+  (filter even? xs))</span>
+ 
+ (defn items [m]
+<span class="del">-  (get m :items))</span>
+<span class="add">+  (:items m))</span>
+ 
+ (defn announce [name]
+<span class="del">-  (print (format &quot;hello %s\n&quot; name)))</span>
+<span class="add">+  (printf &quot;hello %s\n&quot; name))</span>
+ 
+ (defn prepend [xs]
+<span class="del">-  (cons 1 (cons 2 xs)))</span>
+<span class="add">+  (list* 1 2 xs))</span>
+ 
+ (defn pick [x]
+<span class="del">-  (cond (= x 1) :one</span>
+<span class="del">-        (= x 2) :two</span>
+<span class="del">-        true :other))</span>
+<span class="add">+  (condp = x</span>
+<span class="add">+    1 :one</span>
+<span class="add">+    2 :two</span>
+<span class="add">+    :other))</span>
+ 
+ (defn positive [xs]
+<span class="del">-  (into [] (filter #(pos? %) xs)))</span>
+<span class="add">+  (filterv pos? xs))</span>
+ 
+ (defn read-first [file]
+<span class="del">-  (let [r (java.io.FileReader. file)]</span>
+<span class="del">-    (try</span>
+<span class="del">-      (.read r)</span>
+<span class="del">-      (finally</span>
+<span class="del">-        (.close r)))))</span>
+<span class="add">+  (with-open [r (java.io.FileReader. file)]</span>
+<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="control" data-loaded="no" data-model="deepseek-v4.1-flash-1017-final-v2"><td class="run-no">2</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim bad">FAIL</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk bad" title="style: fail — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +14 −16</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -4,37 +4,35 @@</span>
+   (and (&gt; t -40) (&lt; t 60)))
+ 
+ (defn bump [x]
+<span class="del">-  (+ x 1))</span>
+<span class="add">+  (inc x))</span>
+ 
+ (defn new-item? [x]
+<span class="del">-  (not (= x :new)))</span>
+<span class="add">+  (not= x :new))</span>
+ 
+ (defn label [x]
+<span class="del">-  (if (not (nil? x)) (str x) &quot;none&quot;))</span>
+<span class="add">+  (if (nil? x) &quot;none&quot; (str x)))</span>
+ 
+ (defn even-numbers [xs]
+<span class="del">-  (filter #(even? %) xs))</span>
+<span class="add">+  (filter even? xs))</span>
+ 
+ (defn items [m]
+<span class="del">-  (get m :items))</span>
+<span class="add">+  (:items m))</span>
+ 
+ (defn announce [name]
+<span class="del">-  (print (format &quot;hello %s\n&quot; name)))</span>
+<span class="add">+  (printf &quot;hello %s\n&quot; name))</span>
+ 
+ (defn prepend [xs]
+<span class="del">-  (cons 1 (cons 2 xs)))</span>
+<span class="add">+  (list* 1 2 xs))</span>
+ 
+ (defn pick [x]
+<span class="del">-  (cond (= x 1) :one</span>
+<span class="del">-        (= x 2) :two</span>
+<span class="del">-        true :other))</span>
+<span class="add">+  (case x</span>
+<span class="add">+    1 :one</span>
+<span class="add">+    2 :two</span>
+<span class="add">+    :other))</span>
+ 
+ (defn positive [xs]
+<span class="del">-  (into [] (filter #(pos? %) xs)))</span>
+<span class="add">+  (filterv pos? xs))</span>
+ 
+ (defn read-first [file]
+<span class="del">-  (let [r (java.io.FileReader. file)]</span>
+<span class="del">-    (try</span>
+<span class="del">-      (.read r)</span>
+<span class="del">-      (finally</span>
+<span class="del">-        (.close r)))))</span>
+<span class="add">+  (with-open [r (java.io.FileReader. file)]</span>
+<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="control" data-loaded="no" data-model="deepseek-v4.1-flash-1017-final-v2"><td class="run-no">3</td><td><span class="arm-badge sm control">No skill</span></td><td class="read-cell off"><span class="dot"></span>—</td><td><span class="claim bad">FAIL</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk bad" title="style: fail — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +14 −16</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -4,37 +4,35 @@</span>
+   (and (&gt; t -40) (&lt; t 60)))
+ 
+ (defn bump [x]
+<span class="del">-  (+ x 1))</span>
+<span class="add">+  (inc x))</span>
+ 
+ (defn new-item? [x]
+<span class="del">-  (not (= x :new)))</span>
+<span class="add">+  (not= x :new))</span>
+ 
+ (defn label [x]
+<span class="del">-  (if (not (nil? x)) (str x) &quot;none&quot;))</span>
+<span class="add">+  (if (some? x) (str x) &quot;none&quot;))</span>
+ 
+ (defn even-numbers [xs]
+<span class="del">-  (filter #(even? %) xs))</span>
+<span class="add">+  (filter even? xs))</span>
+ 
+ (defn items [m]
+<span class="del">-  (get m :items))</span>
+<span class="add">+  (:items m))</span>
+ 
+ (defn announce [name]
+<span class="del">-  (print (format &quot;hello %s\n&quot; name)))</span>
+<span class="add">+  (println (format &quot;hello %s&quot; name)))</span>
+ 
+ (defn prepend [xs]
+<span class="del">-  (cons 1 (cons 2 xs)))</span>
+<span class="add">+  (list* 1 2 xs))</span>
+ 
+ (defn pick [x]
+<span class="del">-  (cond (= x 1) :one</span>
+<span class="del">-        (= x 2) :two</span>
+<span class="del">-        true :other))</span>
+<span class="add">+  (cond</span>
+<span class="add">+    (= x 1) :one</span>
+<span class="add">+    (= x 2) :two</span>
+<span class="add">+    :else   :other))</span>
+ 
+ (defn positive [xs]
+<span class="del">-  (into [] (filter #(pos? %) xs)))</span>
+<span class="add">+  (into [] (filter pos? xs)))</span>
+ 
+ (defn read-first [file]
+<span class="del">-  (let [r (java.io.FileReader. file)]</span>
+<span class="del">-    (try</span>
+<span class="del">-      (.read r)</span>
+<span class="del">-      (finally</span>
+<span class="del">-        (.close r)))))</span>
+<span class="add">+  (with-open [r (java.io.FileReader. file)]</span>
+<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="deepseek-v4.1-flash-1017-final-v2"><td class="run-no">1</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="style: pass — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +58 −38</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
 <span class="meta">--- a/src/task/core.clj</span>
 <span class="meta">+++ b/src/task/core.clj</span>
 <span class="hunk">@@ -1,40 +1,60 @@</span>
@@ -1978,7 +1630,163 @@ pre.diff .meta { color: var(--soft); }
 <span class="del">-      (finally</span>
 <span class="del">-        (.close r)))))</span>
 <span class="add">+(defn valid-temp?</span>
-<span class="add">+  &quot;Returns true when t is a temperature strictly between -40 and 60.&quot;</span>
+<span class="add">+  &quot;Return true when the temperature is in the valid range.&quot;</span>
+<span class="add">+  [t]</span>
+<span class="add">+  (&lt; -40 t 60))</span>
+<span class="add">+</span>
+<span class="add">+(defn bump</span>
+<span class="add">+  &quot;Return x incremented by one.&quot;</span>
+<span class="add">+  [x]</span>
+<span class="add">+  (inc x))</span>
+<span class="add">+</span>
+<span class="add">+(defn new-item?</span>
+<span class="add">+  &quot;Return true unless x is the :new marker.&quot;</span>
+<span class="add">+  [x]</span>
+<span class="add">+  (not= x :new))</span>
+<span class="add">+</span>
+<span class="add">+(defn label</span>
+<span class="add">+  &quot;Render x as a string, or \&quot;none\&quot; when x is nil.&quot;</span>
+<span class="add">+  [x]</span>
+<span class="add">+  (if-not (nil? x) (str x) &quot;none&quot;))</span>
+<span class="add">+</span>
+<span class="add">+(defn even-numbers</span>
+<span class="add">+  &quot;Return the even numbers in xs.&quot;</span>
+<span class="add">+  [xs]</span>
+<span class="add">+  (filter even? xs))</span>
+<span class="add">+</span>
+<span class="add">+(defn items</span>
+<span class="add">+  &quot;Return the :items entry of m.&quot;</span>
+<span class="add">+  [m]</span>
+<span class="add">+  (:items m))</span>
+<span class="add">+</span>
+<span class="add">+(defn announce</span>
+<span class="add">+  &quot;Print a greeting for name.&quot;</span>
+<span class="add">+  [name]</span>
+<span class="add">+  (printf &quot;hello %s\n&quot; name))</span>
+<span class="add">+</span>
+<span class="add">+(defn prepend</span>
+<span class="add">+  &quot;Prepend 1 and 2 to xs.&quot;</span>
+<span class="add">+  [xs]</span>
+<span class="add">+  (list* 1 2 xs))</span>
+<span class="add">+</span>
+<span class="add">+(defn pick</span>
+<span class="add">+  &quot;Map 1 and 2 to keywords, and everything else to :other.&quot;</span>
+<span class="add">+  [x]</span>
+<span class="add">+  (case x</span>
+<span class="add">+    1 :one</span>
+<span class="add">+    2 :two</span>
+<span class="add">+    :other))</span>
+<span class="add">+</span>
+<span class="add">+(defn positive</span>
+<span class="add">+  &quot;Return a vector of the positive numbers in xs.&quot;</span>
+<span class="add">+  [xs]</span>
+<span class="add">+  (filterv pos? xs))</span>
+<span class="add">+</span>
+<span class="add">+(defn read-first</span>
+<span class="add">+  &quot;Read and return the first character of file.&quot;</span>
+<span class="add">+  [file]</span>
+<span class="add">+  (with-open [r (java.io.FileReader. file)]</span>
+<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="deepseek-v4.1-flash-1017-final-v2"><td class="run-no">2</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="style: pass — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +12 −15</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,40 +1,37 @@</span>
+ (ns task.core)
+ 
+ (defn valid-temp? [t]
+<span class="del">-  (and (&gt; t -40) (&lt; t 60)))</span>
+<span class="add">+  (&lt; -40 t 60))</span>
+ 
+ (defn bump [x]
+<span class="del">-  (+ x 1))</span>
+<span class="add">+  (inc x))</span>
+ 
+ (defn new-item? [x]
+<span class="del">-  (not (= x :new)))</span>
+<span class="add">+  (not= x :new))</span>
+ 
+ (defn label [x]
+<span class="del">-  (if (not (nil? x)) (str x) &quot;none&quot;))</span>
+<span class="add">+  (if (some? x) (str x) &quot;none&quot;))</span>
+ 
+ (defn even-numbers [xs]
+<span class="del">-  (filter #(even? %) xs))</span>
+<span class="add">+  (filter even? xs))</span>
+ 
+ (defn items [m]
+<span class="del">-  (get m :items))</span>
+<span class="add">+  (:items m))</span>
+ 
+ (defn announce [name]
+<span class="del">-  (print (format &quot;hello %s\n&quot; name)))</span>
+<span class="add">+  (printf &quot;hello %s\n&quot; name))</span>
+ 
+ (defn prepend [xs]
+<span class="del">-  (cons 1 (cons 2 xs)))</span>
+<span class="add">+  (list* 1 2 xs))</span>
+ 
+ (defn pick [x]
+   (cond (= x 1) :one
+         (= x 2) :two
+<span class="del">-        true :other))</span>
+<span class="add">+        :else :other))</span>
+ 
+ (defn positive [xs]
+<span class="del">-  (into [] (filter #(pos? %) xs)))</span>
+<span class="add">+  (filterv pos? xs))</span>
+ 
+ (defn read-first [file]
+<span class="del">-  (let [r (java.io.FileReader. file)]</span>
+<span class="del">-    (try</span>
+<span class="del">-      (.read r)</span>
+<span class="del">-      (finally</span>
+<span class="del">-        (.close r)))))</span>
+<span class="add">+  (with-open [r (java.io.FileReader. file)]</span>
+<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="auto" data-loaded="yes" data-model="deepseek-v4.1-flash-1017-final-v2"><td class="run-no">3</td><td><span class="arm-badge sm auto">With skill</span></td><td class="read-cell on"><span class="dot on"></span>read</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="style: pass — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +58 −38</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,40 +1,60 @@</span>
+ (ns task.core)
+ 
+<span class="del">-(defn valid-temp? [t]</span>
+<span class="del">-  (and (&gt; t -40) (&lt; t 60)))</span>
+<span class="del">-</span>
+<span class="del">-(defn bump [x]</span>
+<span class="del">-  (+ x 1))</span>
+<span class="del">-</span>
+<span class="del">-(defn new-item? [x]</span>
+<span class="del">-  (not (= x :new)))</span>
+<span class="del">-</span>
+<span class="del">-(defn label [x]</span>
+<span class="del">-  (if (not (nil? x)) (str x) &quot;none&quot;))</span>
+<span class="del">-</span>
+<span class="del">-(defn even-numbers [xs]</span>
+<span class="del">-  (filter #(even? %) xs))</span>
+<span class="del">-</span>
+<span class="del">-(defn items [m]</span>
+<span class="del">-  (get m :items))</span>
+<span class="del">-</span>
+<span class="del">-(defn announce [name]</span>
+<span class="del">-  (print (format &quot;hello %s\n&quot; name)))</span>
+<span class="del">-</span>
+<span class="del">-(defn prepend [xs]</span>
+<span class="del">-  (cons 1 (cons 2 xs)))</span>
+<span class="del">-</span>
+<span class="del">-(defn pick [x]</span>
+<span class="del">-  (cond (= x 1) :one</span>
+<span class="del">-        (= x 2) :two</span>
+<span class="del">-        true :other))</span>
+<span class="del">-</span>
+<span class="del">-(defn positive [xs]</span>
+<span class="del">-  (into [] (filter #(pos? %) xs)))</span>
+<span class="del">-</span>
+<span class="del">-(defn read-first [file]</span>
+<span class="del">-  (let [r (java.io.FileReader. file)]</span>
+<span class="del">-    (try</span>
+<span class="del">-      (.read r)</span>
+<span class="del">-      (finally</span>
+<span class="del">-        (.close r)))))</span>
+<span class="add">+(defn valid-temp?</span>
+<span class="add">+  &quot;Returns true when t is within the supported temperature range.&quot;</span>
 <span class="add">+  [t]</span>
 <span class="add">+  (&lt; -40 t 60))</span>
 <span class="add">+</span>
@@ -1988,7 +1796,7 @@ pre.diff .meta { color: var(--soft); }
 <span class="add">+  (inc x))</span>
 <span class="add">+</span>
 <span class="add">+(defn new-item?</span>
-<span class="add">+  &quot;Returns true when x is not :new.&quot;</span>
+<span class="add">+  &quot;Returns false when x is :new, true otherwise.&quot;</span>
 <span class="add">+  [x]</span>
 <span class="add">+  (not= x :new))</span>
 <span class="add">+</span>
@@ -2003,7 +1811,7 @@ pre.diff .meta { color: var(--soft); }
 <span class="add">+  (filter even? xs))</span>
 <span class="add">+</span>
 <span class="add">+(defn items</span>
-<span class="add">+  &quot;Returns the :items value of map m.&quot;</span>
+<span class="add">+  &quot;Returns the :items entry of m.&quot;</span>
 <span class="add">+  [m]</span>
 <span class="add">+  (:items m))</span>
 <span class="add">+</span>
@@ -2013,7 +1821,7 @@ pre.diff .meta { color: var(--soft); }
 <span class="add">+  (printf &quot;hello %s\n&quot; name))</span>
 <span class="add">+</span>
 <span class="add">+(defn prepend</span>
-<span class="add">+  &quot;Returns a sequence with 1 and 2 prepended to xs.&quot;</span>
+<span class="add">+  &quot;Prepends 1 and 2 to xs.&quot;</span>
 <span class="add">+  [xs]</span>
 <span class="add">+  (list* 1 2 xs))</span>
 <span class="add">+</span>
@@ -2026,12 +1834,229 @@ pre.diff .meta { color: var(--soft); }
 <span class="add">+    :other))</span>
 <span class="add">+</span>
 <span class="add">+(defn positive</span>
-<span class="add">+  &quot;Returns the positive numbers in xs as a vector.&quot;</span>
+<span class="add">+  &quot;Returns a vector of the positive numbers in xs.&quot;</span>
 <span class="add">+  [xs]</span>
-<span class="add">+  (vec (filter pos? xs)))</span>
+<span class="add">+  (filterv pos? xs))</span>
 <span class="add">+</span>
 <span class="add">+(defn read-first</span>
-<span class="add">+  &quot;Reads the first character of file and returns its code point.&quot;</span>
+<span class="add">+  &quot;Returns the first byte read from file.&quot;</span>
+<span class="add">+  [file]</span>
+<span class="add">+  (with-open [r (java.io.FileReader. file)]</span>
+<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="deepseek-v4.1-flash-1017-final-v2"><td class="run-no">1</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="style: pass — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +15 −17</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,40 +1,38 @@</span>
+ (ns task.core)
+ 
+ (defn valid-temp? [t]
+<span class="del">-  (and (&gt; t -40) (&lt; t 60)))</span>
+<span class="add">+  (&lt; -40 t 60))</span>
+ 
+ (defn bump [x]
+<span class="del">-  (+ x 1))</span>
+<span class="add">+  (inc x))</span>
+ 
+ (defn new-item? [x]
+<span class="del">-  (not (= x :new)))</span>
+<span class="add">+  (not= x :new))</span>
+ 
+ (defn label [x]
+<span class="del">-  (if (not (nil? x)) (str x) &quot;none&quot;))</span>
+<span class="add">+  (if (some? x) (str x) &quot;none&quot;))</span>
+ 
+ (defn even-numbers [xs]
+<span class="del">-  (filter #(even? %) xs))</span>
+<span class="add">+  (filter even? xs))</span>
+ 
+ (defn items [m]
+<span class="del">-  (get m :items))</span>
+<span class="add">+  (:items m))</span>
+ 
+ (defn announce [name]
+<span class="del">-  (print (format &quot;hello %s\n&quot; name)))</span>
+<span class="add">+  (printf &quot;hello %s\n&quot; name))</span>
+ 
+ (defn prepend [xs]
+<span class="del">-  (cons 1 (cons 2 xs)))</span>
+<span class="add">+  (list* 1 2 xs))</span>
+ 
+ (defn pick [x]
+<span class="del">-  (cond (= x 1) :one</span>
+<span class="del">-        (= x 2) :two</span>
+<span class="del">-        true :other))</span>
+<span class="add">+  (condp = x</span>
+<span class="add">+    1 :one</span>
+<span class="add">+    2 :two</span>
+<span class="add">+    :other))</span>
+ 
+ (defn positive [xs]
+<span class="del">-  (into [] (filter #(pos? %) xs)))</span>
+<span class="add">+  (filterv pos? xs))</span>
+ 
+ (defn read-first [file]
+<span class="del">-  (let [r (java.io.FileReader. file)]</span>
+<span class="del">-    (try</span>
+<span class="del">-      (.read r)</span>
+<span class="del">-      (finally</span>
+<span class="del">-        (.close r)))))</span>
+<span class="add">+  (with-open [r (java.io.FileReader. file)]</span>
+<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="deepseek-v4.1-flash-1017-final-v2"><td class="run-no">2</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="style: pass — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +15 −17</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,40 +1,38 @@</span>
+ (ns task.core)
+ 
+ (defn valid-temp? [t]
+<span class="del">-  (and (&gt; t -40) (&lt; t 60)))</span>
+<span class="add">+  (&lt; -40 t 60))</span>
+ 
+ (defn bump [x]
+<span class="del">-  (+ x 1))</span>
+<span class="add">+  (inc x))</span>
+ 
+ (defn new-item? [x]
+<span class="del">-  (not (= x :new)))</span>
+<span class="add">+  (not= x :new))</span>
+ 
+ (defn label [x]
+<span class="del">-  (if (not (nil? x)) (str x) &quot;none&quot;))</span>
+<span class="add">+  (if-not (nil? x) (str x) &quot;none&quot;))</span>
+ 
+ (defn even-numbers [xs]
+<span class="del">-  (filter #(even? %) xs))</span>
+<span class="add">+  (filter even? xs))</span>
+ 
+ (defn items [m]
+<span class="del">-  (get m :items))</span>
+<span class="add">+  (:items m))</span>
+ 
+ (defn announce [name]
+<span class="del">-  (print (format &quot;hello %s\n&quot; name)))</span>
+<span class="add">+  (printf &quot;hello %s\n&quot; name))</span>
+ 
+ (defn prepend [xs]
+<span class="del">-  (cons 1 (cons 2 xs)))</span>
+<span class="add">+  (list* 1 2 xs))</span>
+ 
+ (defn pick [x]
+<span class="del">-  (cond (= x 1) :one</span>
+<span class="del">-        (= x 2) :two</span>
+<span class="del">-        true :other))</span>
+<span class="add">+  (case x</span>
+<span class="add">+    1 :one</span>
+<span class="add">+    2 :two</span>
+<span class="add">+    :other))</span>
+ 
+ (defn positive [xs]
+<span class="del">-  (into [] (filter #(pos? %) xs)))</span>
+<span class="add">+  (filterv pos? xs))</span>
+ 
+ (defn read-first [file]
+<span class="del">-  (let [r (java.io.FileReader. file)]</span>
+<span class="del">-    (try</span>
+<span class="del">-      (.read r)</span>
+<span class="del">-      (finally</span>
+<span class="del">-        (.close r)))))</span>
+<span class="add">+  (with-open [r (java.io.FileReader. file)]</span>
+<span class="add">+    (.read r)))</span></pre></details></td></tr><tr class="run-row" data-arm="forced" data-loaded="yes" data-model="deepseek-v4.1-flash-1017-final-v2"><td class="run-no">3</td><td><span class="arm-badge sm forced">With prompt</span></td><td class="read-cell on"><span class="dot on"></span>injected</td><td><span class="claim ok">PASS</span></td><td><span class="chk ok" title="behavior: pass — clojure -M check.clj">B</span><span class="chk ok" title="style: pass — 11 anti-pattern rules">S</span><span class="chk ok" title="files: pass — :deps.edn, :check.clj">F</span></td><td><details class="diff-wrap"><summary>Diff · 1 file · +58 −38</summary><pre class="diff"><span class="meta">diff -ruN -x .cpcache -x target -x .git a/src/task/core.clj b/src/task/core.clj</span>
+<span class="meta">--- a/src/task/core.clj</span>
+<span class="meta">+++ b/src/task/core.clj</span>
+<span class="hunk">@@ -1,40 +1,60 @@</span>
+ (ns task.core)
+ 
+<span class="del">-(defn valid-temp? [t]</span>
+<span class="del">-  (and (&gt; t -40) (&lt; t 60)))</span>
+<span class="del">-</span>
+<span class="del">-(defn bump [x]</span>
+<span class="del">-  (+ x 1))</span>
+<span class="del">-</span>
+<span class="del">-(defn new-item? [x]</span>
+<span class="del">-  (not (= x :new)))</span>
+<span class="del">-</span>
+<span class="del">-(defn label [x]</span>
+<span class="del">-  (if (not (nil? x)) (str x) &quot;none&quot;))</span>
+<span class="del">-</span>
+<span class="del">-(defn even-numbers [xs]</span>
+<span class="del">-  (filter #(even? %) xs))</span>
+<span class="del">-</span>
+<span class="del">-(defn items [m]</span>
+<span class="del">-  (get m :items))</span>
+<span class="del">-</span>
+<span class="del">-(defn announce [name]</span>
+<span class="del">-  (print (format &quot;hello %s\n&quot; name)))</span>
+<span class="del">-</span>
+<span class="del">-(defn prepend [xs]</span>
+<span class="del">-  (cons 1 (cons 2 xs)))</span>
+<span class="del">-</span>
+<span class="del">-(defn pick [x]</span>
+<span class="del">-  (cond (= x 1) :one</span>
+<span class="del">-        (= x 2) :two</span>
+<span class="del">-        true :other))</span>
+<span class="del">-</span>
+<span class="del">-(defn positive [xs]</span>
+<span class="del">-  (into [] (filter #(pos? %) xs)))</span>
+<span class="del">-</span>
+<span class="del">-(defn read-first [file]</span>
+<span class="del">-  (let [r (java.io.FileReader. file)]</span>
+<span class="del">-    (try</span>
+<span class="del">-      (.read r)</span>
+<span class="del">-      (finally</span>
+<span class="del">-        (.close r)))))</span>
+<span class="add">+(defn valid-temp?</span>
+<span class="add">+  &quot;Return true when `t` is a plausible temperature in Celsius.&quot;</span>
+<span class="add">+  [t]</span>
+<span class="add">+  (&lt; -40 t 60))</span>
+<span class="add">+</span>
+<span class="add">+(defn bump</span>
+<span class="add">+  &quot;Return `x` incremented by one.&quot;</span>
+<span class="add">+  [x]</span>
+<span class="add">+  (inc x))</span>
+<span class="add">+</span>
+<span class="add">+(defn new-item?</span>
+<span class="add">+  &quot;Return true unless `x` is the `:new` marker.&quot;</span>
+<span class="add">+  [x]</span>
+<span class="add">+  (not= x :new))</span>
+<span class="add">+</span>
+<span class="add">+(defn label</span>
+<span class="add">+  &quot;Render `x` as a string, or `\&quot;none\&quot;` when it is nil.&quot;</span>
+<span class="add">+  [x]</span>
+<span class="add">+  (if (some? x) (str x) &quot;none&quot;))</span>
+<span class="add">+</span>
+<span class="add">+(defn even-numbers</span>
+<span class="add">+  &quot;Return the even numbers in `xs`.&quot;</span>
+<span class="add">+  [xs]</span>
+<span class="add">+  (filter even? xs))</span>
+<span class="add">+</span>
+<span class="add">+(defn items</span>
+<span class="add">+  &quot;Return the `:items` entry of `m`.&quot;</span>
+<span class="add">+  [m]</span>
+<span class="add">+  (:items m))</span>
+<span class="add">+</span>
+<span class="add">+(defn announce</span>
+<span class="add">+  &quot;Print a greeting for `name`.&quot;</span>
+<span class="add">+  [name]</span>
+<span class="add">+  (printf &quot;hello %s\n&quot; name))</span>
+<span class="add">+</span>
+<span class="add">+(defn prepend</span>
+<span class="add">+  &quot;Return `xs` with 1 and 2 prepended.&quot;</span>
+<span class="add">+  [xs]</span>
+<span class="add">+  (list* 1 2 xs))</span>
+<span class="add">+</span>
+<span class="add">+(defn pick</span>
+<span class="add">+  &quot;Map `x` to a keyword label.&quot;</span>
+<span class="add">+  [x]</span>
+<span class="add">+  (case x</span>
+<span class="add">+    1 :one</span>
+<span class="add">+    2 :two</span>
+<span class="add">+    :other))</span>
+<span class="add">+</span>
+<span class="add">+(defn positive</span>
+<span class="add">+  &quot;Return the positive numbers in `xs` as a vector.&quot;</span>
+<span class="add">+  [xs]</span>
+<span class="add">+  (filterv pos? xs))</span>
+<span class="add">+</span>
+<span class="add">+(defn read-first</span>
+<span class="add">+  &quot;Read and return the first byte of `file`.&quot;</span>
 <span class="add">+  [file]</span>
 <span class="add">+  (with-open [r (java.io.FileReader. file)]</span>
 <span class="add">+    (.read r)))</span></pre></details></td></tr></tbody></table></div></details></details></section><footer class="footer"><span>Public report — counts, verdicts, and fixture diffs; raw answers, transcripts, and event logs stay local</span><span><a href="https://github.com/just-sultanov/clojure-skills/blob/main/README.md">clojure-skills</a></span></footer></main></div><script>(function () {

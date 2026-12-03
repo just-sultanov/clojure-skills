@@ -254,6 +254,15 @@
 (defn- model-name [model]
   (str (or (:label model) (:slug model) "?")))
 
+(defn- meta-date
+  "The run time as an ISO string. bench:run stores epoch milliseconds; the
+  canned and older reports store an ISO string."
+  [at]
+  (cond
+    (number? at) (str (java.time.Instant/ofEpochMilli (long at)))
+    (string? at) at
+    :else (str at)))
+
 (defn- md-signed [s]
   (when s (if (str/starts-with? s "-") s (str "+" s))))
 
@@ -337,6 +346,27 @@
                             (:claims control) (:n control))
         rerun-cells (vec (mapcat model/rerun-cells (:models site)))
         combined? (:combined? site)
+        metas (keep :meta (:models site))
+        revisions (distinct (keep :harness-commit metas))
+        concurrency (distinct (keep :concurrency metas))
+        temps (->> metas (mapcat #(keep :temperature (:matrix %))) distinct sort)
+        top-p (distinct (keep :top-p metas))
+        top-k (distinct (keep :top-k metas))
+        measured-at (some-> (->> metas (keep :at) (sort-by str) first)
+                            meta-date (subs 0 10))
+        provenance (when (seq revisions)
+                     (str "Measured from harness commit "
+                          (str/join ", " (map #(subs % 0 (min 10 (count %))) revisions))
+                          (when measured-at (str " on " measured-at))
+                          " · concurrency "
+                          (if (seq concurrency) (str/join ", " concurrency) "—")
+                          " · sampling temperature "
+                          (if (seq temps) (str/join " / " temps) "—")
+                          " · top-p "
+                          (if (seq top-p) (str/join " / " top-p) "—")
+                          " · top-k "
+                          (if (seq top-k) (str/join " / " top-k) "—")
+                          ".\n\n"))
         head (str "# Skill benchmark\n\n"
                   (when (public? site)
                     (str "Public report: counts, verdicts, and fixture diffs only. "
@@ -379,6 +409,7 @@
                   "evidence needs the r10 sample. Passed when read is an association, "
                   "not proof that reading caused the pass; the with-prompt arm is the "
                   "body evidence. The r10 trigger sample is in bench/triggers.md.\n\n"
+                  provenance
                   (when (seq rerun-cells)
                     (str "Later reruns replaced " (count rerun-cells)
                          (if (= 1 (count rerun-cells)) " cell" " cells")

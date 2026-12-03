@@ -126,8 +126,11 @@ Each task runs without the skill, with the skill installed, and with it forced
 into the prompt; the harness records whether the agent opened `SKILL.md` and
 scores behavior, code, the answer, and untouched files.
 
-The current report covers `clojure-style` and `clojure-versions`. The tables
-and per-skill verdicts are in the
+The current report covers seven skills: `clojure-versions`, `clojure-style`,
+`clojure-tooling`, `clojure-repl`, `clojure-testing`, `clojure-deps`, and
+`clojure-babashka`. It is generated from main at the harness commit shown in
+the report; the install lines in the report point at the current release tag.
+The tables and per-skill verdicts are in the
 [live report](https://just-sultanov.github.io/clojure-skills/); the harness,
 scenarios, and scoring rules are in [bench/readme.md](bench/readme.md).
 

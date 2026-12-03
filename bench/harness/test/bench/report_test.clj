@@ -223,6 +223,7 @@
   (fs/create-dirs dir)
   (u/json-write (fs/path dir "meta.json")
                 {:agent "pi" :agent-version "1.7.0" :model label
+                 :harness-commit "abc1234" :concurrency 1
                  :top-p 0.95 :top-k 20
                  :matrix [{:case "gate" :version "1.13" :temperature 1.0}]
                  :at "2026-12-01T00:00:00Z"}))
@@ -267,7 +268,10 @@
     (is (fs/exists? (fs/path results "skills" "clojure-versions" "gate.html")))
     (testing "combined overview"
       (is (str/includes? combined "href=\"skills/clojure-versions.html\""))
-      (is (str/includes? combined "href=\"qwen/index.html\"")))
+      (is (str/includes? combined "href=\"qwen/index.html\""))
+      (is (str/includes? combined "Harness commit abc1234 on 2026-12-01"))
+      (is (str/includes? (slurp (str (fs/path results "index.md")))
+                         "Measured from harness commit abc1234 on 2026-12-01")))
     (testing "combined skill page"
       (is (str/includes? skill "href=\"../index.html\""))
       (is (str/includes? skill "href=\"clojure-style.html\""))

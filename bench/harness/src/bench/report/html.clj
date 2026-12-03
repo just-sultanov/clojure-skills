@@ -890,10 +890,20 @@ pre.diff .meta { color: var(--soft); }
     (str (if (seq names) (str/join " / " names) "?")
          (when (seq versions) (str " " (str/join " / " versions))))))
 
+(defn- meta-date
+  "The run time as an ISO string. bench:run stores epoch milliseconds; the
+  canned and older reports store an ISO string."
+  [at]
+  (cond
+    (number? at) (str (java.time.Instant/ofEpochMilli (long at)))
+    (string? at) at
+    :else (str at)))
+
 (defn- dates [site]
   (->> (:models site)
        (keep #(get-in % [:meta :at]))
-       (map #(subs (str %) 0 (min 10 (count (str %)))))
+       (map meta-date)
+       (map #(subs % 0 (min 10 (count %))))
        distinct
        sort))
 
@@ -1782,6 +1792,22 @@ pre.diff .meta { color: var(--soft); }
 (defn- method-section [site]
   (let [metas (keep model-meta (:models site))
         revisions (distinct (keep :harness-commit metas))
+        concurrency (distinct (keep :concurrency metas))
+        top-p (distinct (keep :top-p metas))
+        top-k (distinct (keep :top-k metas))
+        measured-at (some-> (->> metas (keep :at) (sort-by str) first) meta-date)
+        provenance (when (seq revisions)
+                     (str "Harness commit "
+                          (str/join ", " (map #(subs % 0 (min 10 (count %))) revisions))
+                          (when measured-at
+                            (str " on " (subs (str measured-at) 0 (min 10 (count (str measured-at))))))
+                          " · concurrency "
+                          (if (seq concurrency) (str/join ", " concurrency) "—")
+                          " · top-p "
+                          (if (seq top-p) (str/join " / " top-p) "—")
+                          " · top-k "
+                          (if (seq top-k) (str/join " / " top-k) "—")
+                          "."))
         dirty (for [m (:models site)
                     :when (get-in m [:meta :dirty])]
                 (model-name m))
@@ -1863,6 +1889,10 @@ pre.diff .meta { color: var(--soft); }
         (repo-a site "bench/triggers.md" "bench/triggers.md") "."]
        [:p {:style "margin-top:.5rem"} "The forced-arm review is in "
         (repo-a site "bench/forced-review.md" "bench/forced-review.md") "."]]
+      (when provenance
+        [:div.panel
+         [:h3 "Provenance"]
+         [:p provenance]])
       [:div.panel
        [:h3 "Limits"]
        [:ul (for [line limits] [:li line])]]]

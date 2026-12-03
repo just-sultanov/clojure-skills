@@ -37,6 +37,9 @@ All notable changes to this package are documented here. The format follows
   Method section states that every ratio carries its `n`, 3-run cells are
   samples, `passed when read` is an association, and the with-prompt arm is
   the body evidence.
+- Benchmark report: the overview and Method section state the harness commit,
+  date, concurrency, and sampling; the published report is the final v2
+  matrix.
 - `clojure-testing` and `clojure-tooling`: the descriptions now name the
   concrete symptom the trigger probes exercise — a slow full suite that needs
   one test or namespace selected (`kaocha --focus`, `test-runner -v/-n`,
