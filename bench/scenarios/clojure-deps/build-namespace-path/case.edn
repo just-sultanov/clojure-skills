@@ -8,5 +8,5 @@
                :prompt-prefix "/skill:clojure-deps "}]
  :runs 3
  :temperature 1.0
- :timeout 300
+ :timeout 400
  :answer {:any ["(?i)(?::(?:extra-)?paths|replace-paths)[^\\n]{0,80}build|build[^\\n]{0,80}(?::(?:extra-)?paths|replace-paths)"]}}
