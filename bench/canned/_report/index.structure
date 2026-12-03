@@ -713,6 +713,9 @@ compares runs that happened to open the skill with runs that did not; the groups
 <p>
 The r10 trigger sample is in bench/triggers.md.
 </p>
+<p>
+The forced-arm review is in bench/forced-review.md.
+</p>
 </div>
 <div>
 <h3>

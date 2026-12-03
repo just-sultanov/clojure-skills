@@ -1860,7 +1860,9 @@ pre.diff .meta { color: var(--soft); }
         "pass. The with-prompt arm is the body evidence: the skill is injected, so a "
         "failed check there is a body gap."]
        [:p {:style "margin-top:.5rem"} "The r10 trigger sample is in "
-        (repo-a site "bench/triggers.md" "bench/triggers.md") "."]]
+        (repo-a site "bench/triggers.md" "bench/triggers.md") "."]
+       [:p {:style "margin-top:.5rem"} "The forced-arm review is in "
+        (repo-a site "bench/forced-review.md" "bench/forced-review.md") "."]]
       [:div.panel
        [:h3 "Limits"]
        [:ul (for [line limits] [:li line])]]]

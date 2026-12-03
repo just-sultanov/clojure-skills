@@ -388,7 +388,8 @@ A case names its mode with `:temperature` and `:runs`:
 The shipped scenarios measure the trigger rate and run sampling; a case that
 only gates a form runs the gate check. `bench:run --temperature` overrides the
 case, and the report labels the mode next to every cell. The r10 trigger
-samples and their per-model diagnosis are in [triggers.md](triggers.md).
+samples and their per-model diagnosis are in [triggers.md](triggers.md); the
+forced-arm scores are in [forced-review.md](forced-review.md).
 
 What changes the numbers:
 
