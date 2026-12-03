@@ -1,0 +1,20 @@
+{
+  "run" : 1,
+  "skill" : "clojure-tooling",
+  "skills-read" : [ "clojure-tooling" ],
+  "mode" : "sampling",
+  "behavior" : null,
+  "outcome" : "completed",
+  "condition" : "skill",
+  "case" : "ci-lint-version",
+  "answer" : {
+    "pass" : true
+  },
+  "code" : {
+    "use" : { },
+    "avoid" : { }
+  },
+  "files" : { },
+  "version" : null,
+  "skill-loaded" : true
+}

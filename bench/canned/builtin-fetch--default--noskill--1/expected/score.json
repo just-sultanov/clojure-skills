@@ -1,0 +1,20 @@
+{
+  "run" : 1,
+  "skill" : "clojure-babashka",
+  "skills-read" : [ ],
+  "mode" : "sampling",
+  "behavior" : null,
+  "outcome" : "completed",
+  "condition" : "noskill",
+  "case" : "builtin-fetch",
+  "answer" : {
+    "pass" : false
+  },
+  "code" : {
+    "use" : { },
+    "avoid" : { }
+  },
+  "files" : { },
+  "version" : null,
+  "skill-loaded" : false
+}

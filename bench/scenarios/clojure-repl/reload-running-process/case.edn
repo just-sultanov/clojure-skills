@@ -1,0 +1,10 @@
+{:skill "clojure-repl"
+ :claim "Picks up an edited file in a running REPL with `require :reload`, and names a protocol or record change as the restart case."
+ :reading "A pass needs the answer to name `require` with `:reload` (or `:reload-all`) as what the running session evaluates."
+ :prompt "I changed `app.core/label` in `src/app/core.clj` to return `\"v2\"`, but the long-running worker I am attached to still prints `\"v1\"` when it calls the function. A fresh `clojure -M -e` prints `v2`. What do I evaluate in the running REPL so it picks up the file, and which change would still need a restart?"
+ :conditions [{:name "noskill" :skills []}
+              {:name "skill" :skills ["clojure-repl"]}]
+ :runs 3
+ :temperature 1.0
+ :timeout 200
+ :answer {:any ["(?i):reload(?:-all)?\\b|alter-var-root"]}}

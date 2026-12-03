@@ -1,0 +1,240 @@
+<html>
+<head>
+<meta>
+<meta content="width=device-width, initial-scale=1" name="viewport">
+<title>
+clojure-testing — Clojure skills benchmark
+</title>
+</head>
+<body>
+<div>
+<aside>
+<div>
+<a href="../index.html">
+<span>
+</span>
+<span>
+<b>
+Clojure skills
+</b>
+<span>
+benchmark
+</span>
+</span>
+</a>
+<div>
+v9.9.9
+</div>
+</div>
+<div>
+<div>
+Report
+</div>
+<a href="../index.html">
+Overview
+</a>
+<a href="clojure-babashka.html">
+clojure-babashka
+</a>
+<a href="clojure-deps.html">
+clojure-deps
+</a>
+<a href="clojure-repl.html">
+clojure-repl
+</a>
+<a href="clojure-style.html">
+clojure-style
+</a>
+<a href="clojure-testing.html">
+clojure-testing
+</a>
+<a href="clojure-testing/focus-one-test.html">
+focus-one-test
+</a>
+<a href="clojure-tooling.html">
+clojure-tooling
+</a>
+<a href="clojure-versions.html">
+clojure-versions
+</a>
+<a href="../index.html#method">
+Method &amp; caveats
+</a>
+</div>
+</aside>
+<main>
+<header>
+<div>
+Skill · 1 task · 2 runs
+</div>
+<h1>
+<a href="https://github.com/just-sultanov/clojure-skills/blob/main/.apm/skills/clojure-testing/SKILL.md">
+clojure-testing
+</a>
+</h1>
+<p>
+clojure.test and test frameworks — use when a slow full suite should not be rerun for one test or namespace (kaocha --focus, test-runner -v/-n, lazytest -v), or when writing or running unit or property tests, adding fixtures, choosing a test runner, or diagnosing a failing test.
+</p>
+<div>
+<code>
+apm install just-sultanov/clojure-skills#v9.9.9 --skill clojure-testing --target agent-skills
+</code>
+</div>
+</header>
+<div>
+<div>
+<span>
+Verdict
+</span>
+<span>
+works when loaded
+</span>
+<span>
+provisional
+</span>
+</div>
+<p>
+Loaded runs passed more often than the no-skill arm. Effect +100 pts (loaded vs no skill). Provisional: fewer than three runs per compared arm.
+</p>
+</div>
+<div>
+<table>
+<thead>
+<tr>
+<th>
+Model
+</th>
+<th>
+Verdict
+</th>
+<th>
+No skill
+</th>
+<th>
+With skill
+</th>
+<th>
+With prompt
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+replay
+</td>
+<td>
+<span>
+works when loaded
+</span>
+<span>
+provisional
+</span>
+</td>
+<td>
+<span>
+0/1 run
+</span>
+<span>
+0%
+</span>
+</td>
+<td>
+<span>
+1/1 run
+</span>
+<span>
+100%
+</span>
+</td>
+<td>
+<span>
+—
+</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="tasks">
+<div>
+<div>
+Coverage
+</div>
+<h2>
+Tasks
+</h2>
+<p>
+Each card opens the task page with its prompt, checks, per-version counts, and full run ledger.
+</p>
+</div>
+<div>
+<a href="clojure-testing/focus-one-test.html">
+<div>
+<h3>
+focus-one-test
+</h3>
+<span>
+1 version · 2 runs
+</span>
+</div>
+<p>
+Runs one kaocha test by name with `--focus` instead of rerunning the whole suite.
+</p>
+<div>
+<span>
+works when loaded
+</span>
+<span>
+provisional
+</span>
+<span>
+<b>
+replay
+</b>
+works when loaded · provisional
+</span>
+</div>
+<div>
+<div>
+<span>
+No skill
+</span>
+<b>
+0/1 run · 0%
+</b>
+</div>
+<div>
+<span>
+With skill
+</span>
+<b>
+1/1 run · 100%
+</b>
+</div>
+<div>
+<span>
+With prompt
+</span>
+<b>
+—
+</b>
+</div>
+</div>
+</a>
+</div>
+</section>
+<footer>
+<span>
+Public report — counts, verdicts, and fixture diffs; raw answers, transcripts, and event logs stay local
+</span>
+<span>
+<a href="https://github.com/just-sultanov/clojure-skills/blob/main/README.md">
+clojure-skills
+</a>
+</span>
+</footer>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,5 @@
+$ ./clj-kondo --lint src
+src/app/core.clj:7:26: error: Unresolved symbol: host
+src/app/core.clj:7:35: error: Unresolved symbol: port
+linting took 7ms, errors: 2, warnings: 0
+Error: Process completed with exit code 1.

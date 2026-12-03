@@ -33,11 +33,26 @@ Report
 <a href="../index.html">
 Overview
 </a>
+<a href="clojure-babashka.html">
+clojure-babashka
+</a>
+<a href="clojure-deps.html">
+clojure-deps
+</a>
+<a href="clojure-repl.html">
+clojure-repl
+</a>
 <a href="clojure-style.html">
 clojure-style
 </a>
 <a href="clojure-style/rewrite-antipatterns.html">
 rewrite-antipatterns
+</a>
+<a href="clojure-testing.html">
+clojure-testing
+</a>
+<a href="clojure-tooling.html">
+clojure-tooling
 </a>
 <a href="clojure-versions.html">
 clojure-versions

@@ -7,9 +7,12 @@ real Clojure versions, records whether the agent read `SKILL.md`, runs the
 fixture commands and scores the edited source, answer, and untouched files,
 and writes a before/after report. Nothing here ships in the APM package.
 
-Two skills have scenarios: `clojure-versions` (`gate-config`, `review-trap`)
-and `clojure-style` (`rewrite-antipatterns`). The [Coverage](#coverage) table
-lists every skill and what verifies it.
+Seven skills have scenarios: `clojure-versions` (`gate-config`,
+`review-trap`), `clojure-style` (`rewrite-antipatterns`), `clojure-tooling`
+(`ci-lint-version`), `clojure-repl` (`reload-running-process`),
+`clojure-testing` (`focus-one-test`), `clojure-deps`
+(`build-namespace-path`), and `clojure-babashka` (`builtin-fetch`). The
+[Coverage](#coverage) table lists every skill and what verifies it.
 
 Scope: declarative scenarios, an adapter contract, execution of the version
 matrix, scoring, and a generated report. Out of scope: a web dashboard, a
@@ -418,12 +421,12 @@ takes minutes, costs money, and is non-deterministic.
 | ------------------ | --------------------------------------- | ----------------------------- |
 | `clojure-versions` | `gate-config`, `review-trap`            | behavior, code, answer, files |
 | `clojure-style`    | `rewrite-antipatterns`                  | behavior, code                |
-| `clojure-testing`  | none: no scenario yet                   | —                             |
-| `clojure-deps`     | none: no scenario yet                   | —                             |
-| `clojure-tooling`  | none: no scenario yet                   | —                             |
-| `clojure-babashka` | none: no scenario yet                   | —                             |
+| `clojure-testing`  | `focus-one-test`                        | answer                        |
+| `clojure-deps`     | `build-namespace-path`                  | answer                        |
+| `clojure-tooling`  | `ci-lint-version`                       | answer                        |
+| `clojure-babashka` | `builtin-fetch`                         | answer                        |
 | `clojure-editing`  | none: the `form` CLI is tested directly | `clojure-editing:test`        |
-| `clojure-repl`     | none: needs a live REPL and a free port | —                             |
+| `clojure-repl`     | `reload-running-process`                | answer                        |
 
 The table is the contract `bench:check` enforces, parsed with the column
 shape above: a row carries either a scenario, a pointer to existing tests, or

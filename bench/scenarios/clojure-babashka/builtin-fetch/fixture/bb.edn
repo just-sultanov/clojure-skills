@@ -1,0 +1,3 @@
+{:paths ["src"]
+ :tasks {fetch {:doc "Fetch the status page and print its code"
+                :exec-fn app.fetch/status}}}

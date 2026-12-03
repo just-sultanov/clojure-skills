@@ -1,0 +1,20 @@
+{
+  "run" : 1,
+  "skill" : "clojure-deps",
+  "skills-read" : [ ],
+  "mode" : "sampling",
+  "behavior" : null,
+  "outcome" : "completed",
+  "condition" : "noskill",
+  "case" : "build-namespace-path",
+  "answer" : {
+    "pass" : false
+  },
+  "code" : {
+    "use" : { },
+    "avoid" : { }
+  },
+  "files" : { },
+  "version" : null,
+  "skill-loaded" : false
+}

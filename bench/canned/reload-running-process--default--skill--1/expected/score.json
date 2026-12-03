@@ -1,0 +1,20 @@
+{
+  "run" : 1,
+  "skill" : "clojure-repl",
+  "skills-read" : [ "clojure-repl" ],
+  "mode" : "sampling",
+  "behavior" : null,
+  "outcome" : "completed",
+  "condition" : "skill",
+  "case" : "reload-running-process",
+  "answer" : {
+    "pass" : true
+  },
+  "code" : {
+    "use" : { },
+    "avoid" : { }
+  },
+  "files" : { },
+  "version" : null,
+  "skill-loaded" : true
+}

@@ -1,0 +1,10 @@
+{:skill "clojure-testing"
+ :claim "Runs one kaocha test by name with `--focus` instead of rerunning the whole suite."
+ :reading "A pass needs the answer to give the `--focus` command for `app.core-test/parse-config-test`."
+ :prompt "The full `clojure -M:test` suite takes about 20 minutes. Before pushing I only need `app.core-test/parse-config-test`. What exact command runs just that test with the project's kaocha setup?"
+ :conditions [{:name "noskill" :skills []}
+              {:name "skill" :skills ["clojure-testing"]}]
+ :runs 3
+ :temperature 1.0
+ :timeout 200
+ :answer {:any ["(?i)--focus\\b|kaocha\\.repl/run"]}}

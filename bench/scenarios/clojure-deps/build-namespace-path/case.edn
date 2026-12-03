@@ -1,0 +1,10 @@
+{:skill "clojure-deps"
+ :claim "Explains that `-T` puts only `.` on the classpath and fixes the moved build namespace by adding its directory to the alias paths."
+ :reading "A pass needs the answer to name a path key (`:paths`, `:extra-paths`, or `:replace-paths`) that puts `build/` on the tool classpath."
+ :prompt "I moved `build.clj` into `build/` to keep the project root tidy; its namespace is still `build`. Now `clojure -T:build jar` fails with `Namespace could not be found on classpath: build`. What does `-T` put on the classpath, and what is the smallest `deps.edn` change that fixes it?"
+ :conditions [{:name "noskill" :skills []}
+              {:name "skill" :skills ["clojure-deps"]}]
+ :runs 3
+ :temperature 1.0
+ :timeout 200
+ :answer {:any ["(?i)(?::(?:extra-)?paths|replace-paths)[^\\n]{0,80}build|build[^\\n]{0,80}(?::(?:extra-)?paths|replace-paths)"]}}

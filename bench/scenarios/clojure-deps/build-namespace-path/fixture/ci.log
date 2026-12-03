@@ -1,0 +1,3 @@
+$ clojure -T:build jar
+Namespace could not be found on classpath: build
+Error: Process completed with exit code 1.
