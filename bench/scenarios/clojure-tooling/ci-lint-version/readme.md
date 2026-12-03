@@ -11,6 +11,7 @@ not the code and not the analysis cache.
 - **Budget**: 300 seconds per run. One deepseek run timed out at 200 seconds
   while exploring the fixture; the answer was censored, not wrong, so the
   budget was raised to match the other cases.
-- **Verified by**: `:answer` (names upgrading or updating clj-kondo). The case
+- **Verified by**: `:answer` (names the version bump or the workflow's new
+  pinned clj-kondo; a recommendation to suppress the finding fails). The case
   has no `:behavior`; offline it is scored by the golden run under
   `bench/canned/`.

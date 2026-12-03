@@ -134,7 +134,7 @@ Full page: [skills/clojure-tooling.html](skills/clojure-tooling.html)
 
 Claim: Diagnoses a CI lint failure on 1.13 syntax as an outdated pinned clj-kondo and updates it instead of hiding the finding.
 
-Reading: A pass needs the answer to name upgrading or updating the pinned clj-kondo as the fix.
+Reading: A pass needs the answer to name the update to the pinned clj-kondo, the workflow's new version, or the exact version bump; suppression is not a fix.
 
 Task page: [skills/clojure-tooling/ci-lint-version.html](skills/clojure-tooling/ci-lint-version.html)
 

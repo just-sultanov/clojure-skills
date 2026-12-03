@@ -190,7 +190,7 @@ parse-config-test
 <b>
 answer
 </b>
-/(?is)(?=.*(?:\b1\s*tests?\b|one\s+test|tests?.{0,80}?\b1\b))(?=.*(?:0\s*tests?|zero\s*tests?|no\s*tests?|none of the tests|all\s+\d+\s+tests?\s+were\s+skipped|\d+\s+tests?\s+were\s+skipped|skipped\s+all\s+\d+\s+tests?|nothing\s+ran|empty\s+selection))(?=.*(?:exit|return).{0,40}?\b0\b)(?=.*(?:not\s+(?:a\s+)?(?:pass|passing|successful|success)|isn&apos;?t\s+(?:a\s+)?(?:pass|passing)|doesn&apos;?t\s+pass|didn&apos;?t\s+pass|did\s+not\s+pass|zero\s+tests?\s+is\s+not|empty\s+selection\s+is\s+not|(?:did|does|do)\s+not\s+test|didn&apos;?t\s+test|doesn&apos;?t\s+test|(?:verified|tested)\s+nothing|not\s+because[^\n]{0,60}pass|false\s+green|masquerad\w*\s+as\s+success|proves?\s+nothing|not\s+because|as\s+a\s+failure|zero\s+test\s+coverage))/
+/(?is)(?=.*(?:\b1\s*tests?\b|one\s+test|(?:tests?|test count).{0,200}?\b1\b))(?=.*(?:0\s*tests?|zero\s*tests?|no\s*tests?|none of the tests|all\s+\d+\s+tests?\s+were\s+skipped|\d+\s+tests?\s+were\s+skipped|skipped\s+all\s+\d+\s+tests?|nothing\s+ran|empty\s+selection|(?:tests?|test count).{0,200}?\b0\b))(?=.*(?:exit|return).{0,100}?\b0\b)(?=.*(?:not\s+(?:a\s+)?(?:pass|passing|successful|success)|isn&apos;?t\s+(?:a\s+)?(?:pass|passing)|doesn&apos;?t\s+pass|didn&apos;?t\s+pass|did\s+not\s+pass|zero\s+tests?\s+is\s+not|empty\s+selection\s+is\s+not|(?:did|does|do)\s+not\s+test|didn&apos;?t\s+test|doesn&apos;?t\s+test|(?:verified|tested)\s+nothing|not\s+because|false[- ]green|false\s+positive|masquerad\w*\s+as\s+success|proves?\s+nothing|as\s+a\s+failure|zero\s+test\s+coverage|zero\s+assertions|ran\s+zero|executed\s+zero|selects?\s+nothing|matched\s+no|matches\s+no|no\s+test\s+execution|footgun|zero\s+times|no\s+tests?\s+(?:ran|were\s+run|executed)))/
 </span>
 <span>
 <b>

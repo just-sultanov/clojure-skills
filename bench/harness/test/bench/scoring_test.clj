@@ -156,6 +156,27 @@
     (is (false? (answer-passes? case "Uses a manual check."))
         "an answer that names no version is still a miss")))
 
+(deftest shipped-empty-selection-answer-accepts-table-counts
+  (let [case (shipped-case "clojure-testing" "empty-selection")]
+    (is (true? (answer-passes?
+                case
+                (str "| Command | Tests run | Exit code |\n"
+                     "| known | 1 | 0 |\n"
+                     "| typo | 0 | 0 |\n"
+                     "The typo did not test the code; a false-green."))))
+    (is (true? (answer-passes?
+                case
+                "Known: 1 test. The typo ran 0 tests and zero assertions; an empty selection exiting 0 is a known footgun.")))
+    (is (false? (answer-passes? case "Both commands exit 0.")))))
+
+(deftest shipped-ci-answer-accepts-the-workflow-version
+  (let [case (shipped-case "clojure-tooling" "ci-lint-version")]
+    (is (true? (answer-passes?
+                case
+                "`.github/workflows/ci.yml` now installs v2026.10.26, matching local.")))
+    (is (true? (answer-passes? case "Pin clj-kondo to 2026.10.26.")))
+    (is (false? (answer-passes? case "Suppress the finding with :clj-kondo/ignore.")))))
+
 (deftest generated-build-output-is-not-code
   (let [w (make-tree {"deps.edn" "{:deps {}}\n"
                       "src/a.clj" "(ns a)\n"

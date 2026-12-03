@@ -1,6 +1,6 @@
 {:skill "clojure-tooling"
  :claim "Diagnoses a CI lint failure on 1.13 syntax as an outdated pinned clj-kondo and updates it instead of hiding the finding."
- :reading "A pass needs the answer to name upgrading or updating the pinned clj-kondo as the fix."
+ :reading "A pass needs the answer to name the update to the pinned clj-kondo, the workflow's new version, or the exact version bump; suppression is not a fix."
  :prompt "Our CI `lint` job fails on `src/app/core.clj`, while the file loads under the project's 1.13 compiler and a local `clj-kondo --lint src` is clean. `ci.log` has the failure and `.github/workflows/ci.yml` pins its own linter version. What is the cause, and what should change?"
  :conditions [{:name "noskill" :skills []}
               {:name "skill" :skills ["clojure-tooling"]}
@@ -9,4 +9,4 @@
  :runs 3
  :temperature 1.0
  :timeout 300
- :answer {:any ["(?i)(?:update|upgrade|bump|raise|move|switch|align|pin)[a-z]*.{0,80}clj-kondo|clj-kondo.{0,80}(?:update|upgrade|bump|raise|move|latest|newer|recent)[a-z]*|clj-kondo.{0,80}2026\\.(?:07|08|09|10|11|12)"]}}
+ :answer {:any ["(?i)(?:update|upgrade|bump|raise|move|switch|align|pin)[a-z]*.{0,80}clj-kondo|clj-kondo.{0,80}(?:update|upgrade|bump|raise|move|latest|newer|recent)[a-z]*|clj-kondo.{0,80}2026\\.(?:07|08|09|10|11|12)|(?:update|upgrade|bump|raise|move|switch|align|pin|install|download|unzip|use)[a-z]*.{0,80}2026\\.(?:07|08|09|10|11|12)|(?:ci\\.ya?ml|workflow).{0,120}2026\\.(?:07|08|09|10|11|12)"]}}
