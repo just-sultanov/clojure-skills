@@ -1,6 +1,6 @@
 ---
 name: clojure-tooling
-description: Clojure tooling setup — use when installing, pinning, or repairing cljfmt, clj-kondo, clojure-lsp, or EditorConfig, or when a format or lint job fails in CI or the editor.
+description: Clojure tooling setup — use when installing, pinning, or repairing cljfmt, clj-kondo, clojure-lsp, or EditorConfig, or when a format or lint job fails in CI or the editor, especially when a pinned linter rejects a form the compiler accepts (`:keys!`, `:req!`).
 license: EPL-1.0 AND MIT
 ---
 

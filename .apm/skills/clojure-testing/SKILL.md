@@ -1,6 +1,6 @@
 ---
 name: clojure-testing
-description: clojure.test and test frameworks — use when writing or running unit or property tests, adding fixtures, choosing or configuring a test runner (cognitect test-runner, kaocha, lazytest), running one test from the CLI or REPL, or diagnosing a failing test.
+description: clojure.test and test frameworks — use when a slow full suite should not be rerun for one test or namespace (kaocha --focus, test-runner -v/-n, lazytest -v), or when writing or running unit or property tests, adding fixtures, choosing a test runner, or diagnosing a failing test.
 license: CC-BY-3.0 AND EPL-1.0 AND EPL-2.0
 ---
 
