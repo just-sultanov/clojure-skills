@@ -6,8 +6,24 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Benchmark trigger probes for the remaining skills: `clojure-tooling`
+  (`ci-lint-version`), `clojure-repl` (`reload-running-process`),
+  `clojure-testing` (`focus-one-test`), `clojure-deps`
+  (`build-namespace-path`), and `clojure-babashka` (`builtin-fetch`). Each
+  case asks for the concrete fix a symptom needs and scores only the skill
+  trigger and the answer; the Coverage table now names a scenario for every
+  skill except `clojure-editing`, which keeps its own test suite.
+
 ### Changed
 
+- `clojure-testing` and `clojure-tooling`: the descriptions now name the
+  concrete symptom the trigger probes exercise — a slow full suite that needs
+  one test or namespace selected (`kaocha --focus`, `test-runner -v/-n`,
+  `lazytest -v`), and a pinned linter that rejects a form the compiler accepts
+  (`:keys!`, `:req!`). On r10 trigger samples, deepseek moved from 1/3 to
+  10/10 for tooling and from 1/3 to 6/10 for testing; qwen is 10/10 for both.
 - `clojure-versions`: the skill description now also triggers on a review of
   code or a compile error for a form or destructuring key the project's
   version does not recognize, and names `:keys!`/`:req!` as the concrete
