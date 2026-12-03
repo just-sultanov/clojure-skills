@@ -27,6 +27,11 @@ All notable changes to this package are documented here. The format follows
   treated as code, and the `gate-config` answer check accepts the project's
   version instead of requiring 1.13. Both were false negatives found by the
   r10 samples.
+- Benchmark answer gates: `empty-selection` accepts table test counts and
+  "false positive"/"selects nothing"/"zero assertions" wording;
+  `ci-lint-version` accepts a workflow version bump without repeating
+  `clj-kondo`. Both were false negatives found by the first final matrix and
+  fixed before the v2 run.
 - Benchmark report: the `gate-config` task page shows the same prompt on
   1.11/1.12 and 1.13.0-alpha11 with the reference snippet for each, and the
   Method section states that every ratio carries its `n`, 3-run cells are
