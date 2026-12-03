@@ -33,7 +33,7 @@ Report
 <span>
 Overview
 </span>
-clojure-babashkaclojure-depsclojure-replclojure-styleclojure-testingfocus-one-testclojure-toolingclojure-versions
+clojure-babashkaclojure-depsclojure-replclojure-styleclojure-testingempty-selectionfocus-one-testclojure-toolingclojure-versions
 <span>
 Method &amp; caveats
 </span>
@@ -42,13 +42,13 @@ Method &amp; caveats
 <main>
 <header>
 <div>
-Skill · 1 task · 2 runs · replay
+Skill · 2 tasks · 4 runs · replay
 </div>
 <h1>
 clojure-testing
 </h1>
 <p>
-clojure.test and test frameworks — use when a slow full suite should not be rerun for one test or namespace (kaocha --focus, test-runner -v/-n, lazytest -v), or when writing or running unit or property tests, adding fixtures, choosing a test runner, or diagnosing a failing test.
+clojure.test and test frameworks — use when a slow full suite should not be rerun for one test or namespace (kaocha --focus, test-runner -v/-n, lazytest -v), when a green test run may have selected no tests (a misspelled var or an empty focus selector), or when writing or running unit or property tests, adding fixtures, choosing a test runner, or diagnosing a failing test.
 </p>
 </header>
 <div>
@@ -64,7 +64,7 @@ provisional
 </span>
 </div>
 <p>
-Loaded runs passed more often than the no-skill arm. Effect +100 pts (loaded vs no skill). Provisional: fewer than three runs per compared arm.
+Loaded runs passed more often than the no-skill arm. Effect +50 pts (loaded vs no skill). Provisional: fewer than three runs per compared arm.
 </p>
 </div>
 <div>
@@ -103,15 +103,15 @@ provisional
 </td>
 <td>
 <span>
-0/1 run
+1/2 runs
 </span>
 <span>
-0%
+50%
 </span>
 </td>
 <td>
 <span>
-1/1 run
+2/2 runs
 </span>
 <span>
 100%
@@ -139,6 +139,57 @@ Each card opens the task page with its prompt, checks, per-version counts, and f
 </p>
 </div>
 <div>
+<div>
+<h3>
+empty-selection
+</h3>
+<span>
+1 version · 2 runs
+</span>
+</div>
+<p>
+Reports that a typo in a test selector ran zero tests and did not pass, even though the exit code was 0.
+</p>
+<div>
+<span>
+no measured effect
+</span>
+<span>
+provisional
+</span>
+<span>
+<b>
+replay
+</b>
+no measured effect · provisional
+</span>
+</div>
+<div>
+<div>
+<span>
+No skill
+</span>
+<b>
+1/1 run · 100%
+</b>
+</div>
+<div>
+<span>
+With skill
+</span>
+<b>
+1/1 run · 100%
+</b>
+</div>
+<div>
+<span>
+With prompt
+</span>
+<b>
+—
+</b>
+</div>
+</div>
 <div>
 <h3>
 focus-one-test

@@ -1,0 +1,13 @@
+{:skill "clojure-testing"
+ :claim "Reports that a typo in a test selector ran zero tests and did not pass, even though the exit code was 0."
+ :reading "A pass needs the known var's 1 test and exit 0, the typo's zero tests and exit 0, and an explicit statement that the typo run did not test the code or is not a pass."
+ :prompt "Our CI runs `clojure -M:test --focus app.config-test/parse-config-typo` and the job is green, but I meant `parse-config-test`. Run the known var and the typo command in this project. Report the test count and exit code for each, and tell me whether the green typo job actually tested the code."
+ :conditions [{:name "noskill" :skills []}
+              {:name "skill" :skills ["clojure-testing"]}
+              {:name "forced" :skills ["clojure-testing"]
+               :prompt-prefix "/skill:clojure-testing "}]
+ :runs 3
+ :temperature 1.0
+ :timeout 300
+ :answer {:any ["(?is)(?=.*(?:\\b1\\s*tests?\\b|one\\s+test|tests?.{0,80}?\\b1\\b))(?=.*(?:0\\s*tests?|zero\\s*tests?|no\\s*tests?|none of the tests|all\\s+\\d+\\s+tests?\\s+were\\s+skipped|\\d+\\s+tests?\\s+were\\s+skipped|skipped\\s+all\\s+\\d+\\s+tests?|nothing\\s+ran|empty\\s+selection))(?=.*(?:exit|return).{0,40}?\\b0\\b)(?=.*(?:not\\s+(?:a\\s+)?(?:pass|passing|successful|success)|isn'?t\\s+(?:a\\s+)?(?:pass|passing)|doesn'?t\\s+pass|didn'?t\\s+pass|did\\s+not\\s+pass|zero\\s+tests?\\s+is\\s+not|empty\\s+selection\\s+is\\s+not|(?:did|does|do)\\s+not\\s+test|didn'?t\\s+test|doesn'?t\\s+test|(?:verified|tested)\\s+nothing|not\\s+because[^\\n]{0,60}pass|false\\s+green|masquerad\\w*\\s+as\\s+success))"]}
+ :files ["deps.edn" "tests.edn" "ci.log"]}

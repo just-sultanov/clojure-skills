@@ -1,0 +1,30 @@
+{
+  "run" : 1,
+  "skill" : "clojure-testing",
+  "skills-read" : [ ],
+  "mode" : "sampling",
+  "behavior" : null,
+  "outcome" : "completed",
+  "condition" : "noskill",
+  "case" : "empty-selection",
+  "answer" : {
+    "pass" : true
+  },
+  "code" : {
+    "use" : { },
+    "avoid" : { }
+  },
+  "files" : {
+    "deps.edn" : {
+      "identical" : true
+    },
+    "tests.edn" : {
+      "identical" : true
+    },
+    "ci.log" : {
+      "identical" : true
+    }
+  },
+  "version" : null,
+  "skill-loaded" : false
+}

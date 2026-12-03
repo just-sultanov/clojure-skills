@@ -48,6 +48,9 @@ clojure-style
 <a href="../clojure-testing.html">
 clojure-testing
 </a>
+<a href="empty-selection.html">
+empty-selection
+</a>
 <a href="focus-one-test.html">
 focus-one-test
 </a>

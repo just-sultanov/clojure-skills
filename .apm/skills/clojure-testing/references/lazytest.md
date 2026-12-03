@@ -102,6 +102,7 @@ clojure -M:test --watch
   `-i`/`--include`, `-e`/`--exclude`, `--output`, `--hook`, `--md`,
   `--watch`, `--delay`. `--namespace` and `--var` combine inclusively;
   `--exclude` wins over `--include`.
+- A misspelled `-v`/`--var` selects nothing, and the process can still exit 0.
 - `{:focus true}` in the metadata map — which every suite and case macro
   takes after the docstring — runs only that test or suite; `{:skip true}`
   removes it, and `:skip` wins. Both flags also exist for a red/green

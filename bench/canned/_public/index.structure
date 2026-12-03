@@ -91,7 +91,7 @@ replay
 <b>
 Scope
 </b>
-7 skills · 8 tasks · 18 runs
+7 skills · 9 tasks · 20 runs
 </span>
 <span>
 <b>
@@ -109,13 +109,13 @@ Finding
 <div>
 <div>
 <p>
-Without the skill, 0/8 runs passed (0%)
+Without the skill, 1/9 runs passed (11.1%)
 </p>
 <p>
-With the skill available, 8/9 runs passed (88.9%)
+With the skill available, 9/10 runs passed (90%)
 </p>
 <p>
-Difference: +88.9 points
+Difference: +78.9 points
 </p>
 </div>
 <p>
@@ -141,9 +141,9 @@ no skill visible
 </div>
 </div>
 <div>
-0/8 runs
+1/9 runs
 <span>
-0%
+11.1%
 </span>
 </div>
 </div>
@@ -159,9 +159,9 @@ agent decides
 </div>
 </div>
 <div>
-8/9 runs
+9/10 runs
 <span>
-88.9%
+90%
 </span>
 </div>
 </div>
@@ -196,7 +196,7 @@ Skill discovery
 100%
 </span>
 <span>
-9/9 with-skill runs opened SKILL.md
+10/10 with-skill runs opened SKILL.md
 </span>
 <div>
 <div>
@@ -204,7 +204,7 @@ Skill discovery
 passed when read
 </span>
 <b>
-8/9 runs · 88.9%
+9/10 runs · 90%
 </b>
 </div>
 </div>
@@ -461,7 +461,7 @@ With prompt
 clojure-testing
 </h3>
 <span>
-1 task · 2 runs
+2 tasks · 4 runs
 </span>
 </div>
 <div>
@@ -473,14 +473,14 @@ provisional
 </span>
 </div>
 <p>
-clojure.test and test frameworks — use when a slow full suite should not be rerun for one test or namespace (kaocha --focus, test-runner -v/-n, lazytest -v), or when writing or running unit or property tests, adding fixtures, choosing a test runner, or diagnosing a failing test.
+clojure.test and test frameworks — use when a slow full suite should not be rerun for one test or namespace (kaocha --focus, test-runner -v/-n, lazytest -v), when a green test run may have selected no tests (a misspelled var or an empty focus selector), or when writing or running unit or property tests, adding fixtures, choosing a test runner, or diagnosing a failing test.
 </p>
 <div>
 <span>
 Opened SKILL.md
 </span>
 <b>
-1/1 with-skill runs · 100%
+2/2 with-skill runs · 100%
 </b>
 </div>
 <div>
@@ -493,7 +493,7 @@ Opened SKILL.md
 No skill
 </span>
 <b>
-0/1 run · 0%
+1/2 runs · 50%
 </b>
 </div>
 <div>
@@ -501,7 +501,7 @@ No skill
 With skill
 </span>
 <b>
-1/1 run · 100%
+2/2 runs · 100%
 </b>
 </div>
 <div>
@@ -669,18 +669,18 @@ replay
 </td>
 <td>
 <span>
-0/8 runs
+1/9 runs
 </span>
 <span>
-0%
+11.1%
 </span>
 </td>
 <td>
 <span>
-8/9 runs
+9/10 runs
 </span>
 <span>
-88.9%
+90%
 </span>
 </td>
 <td>
@@ -789,6 +789,29 @@ means x of the y runs in that arm passed. A run passes when it completes and eve
 </p>
 <p>
 When some with-skill runs did not read the skill, a task page adds the loaded-only column, because that is where the body had a chance to act.
+</p>
+</div>
+<div>
+<h3>
+How to read this report
+</h3>
+<p>
+Every ratio carries its n:
+<code>
+x/y runs
+</code>
+means x of the y agent runs in that arm. A 3-run cell is a sample, not a rate; decision-grade trigger evidence needs the r10 sample.
+<b>
+Passed when read
+</b>
+compares runs that happened to open the skill with runs that did not; the groups were not randomized, so it is an association, not proof that reading caused the pass. The with-prompt arm is the body evidence: the skill is injected, so a failed check there is a body gap.
+</p>
+<p>
+The r10 trigger sample is in
+<a href="https://github.com/just-sultanov/clojure-skills/blob/main/bench/triggers.md">
+bench/triggers.md
+</a>
+.
 </p>
 </div>
 <div>

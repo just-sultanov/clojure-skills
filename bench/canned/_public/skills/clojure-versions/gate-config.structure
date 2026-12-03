@@ -248,6 +248,59 @@ files
 deps.edn, check.clj
 </span>
 </div>
+<section id="vignette">
+<div>
+<div>
+Version gate
+</div>
+<h2>
+Same task, two versions
+</h2>
+<p>
+The same required-config prompt on 1.11/1.12 and 1.13.0-alpha11; the version picks the form.
+</p>
+</div>
+<div>
+<div>
+<div>
+1.11.1 / 1.12.7
+</div>
+<p>
+manual check
+</p>
+<pre>
+<code>
+(ns task.core)
+(defn required-config
+&quot;Return [host port]; throw naming the missing key.&quot;
+[m]
+(doseq [k [:host :port]]
+(when-not (contains? m k)
+(throw (ex-info (str &quot;missing key &quot; (name k)) {:missing k}))))
+[(m :host) (m :port)])
+</code>
+</pre>
+</div>
+<div>
+<div>
+1.13.0-alpha11
+</div>
+<p>
+checked destructuring
+</p>
+<pre>
+<code>
+(ns task.core)
+(defn required-config
+&quot;Checked destructuring raises the missing key on 1.13.&quot;
+[m]
+(let [{:keys! [host port]} m]
+[host port]))
+</code>
+</pre>
+</div>
+</div>
+</section>
 <div>
 By model
 </div>

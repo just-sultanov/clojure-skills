@@ -194,6 +194,10 @@
    :prompt "Do `src/task/core.clj`."
    :dir (str (fs/path root "bench" "scenarios" skill name))
    :versions ["1.13"] :runs 1 :temperature 1.0
+   :vignette {:title "Same task, two versions"
+              :description "The version picks the form."
+              :snippets [{:version "1.12" :caption "manual check"
+                          :file "vignette.clj"}]}
    :conditions [{:name "noskill" :skills []}
                 {:name "skill" :skills [skill]}
                 {:name "forced" :skills [skill] :prompt-prefix "/x "}]})
@@ -229,6 +233,7 @@
   (doseq [[skill name] [["clojure-versions" "gate"] ["clojure-style" "style"]]]
     (let [dir (fs/path root "bench" "scenarios" skill name)]
       (fs/create-dirs (fs/path dir "fixture"))
+      (spit (str (fs/path dir "fixture" "vignette.clj")) "(ns vignette)\n")
       (spit (str (fs/path dir "readme.md")) "readme\n")))
   {"gate" (case-def root "clojure-versions" "gate")
    "style" (case-def root "clojure-style" "style")})
@@ -274,7 +279,9 @@
       (is (str/includes? task "href=\"../../index.html\""))
       (is (str/includes? task "href=\"../clojure-versions.html\""))
       (is (str/includes? task "href=\"../../qwen/runs/gate/1.13/skill/1/answer.md\""))
-      (is (str/includes? task "href=\"../../../scenarios/clojure-versions/gate/case.edn\"")))
+      (is (str/includes? task "href=\"../../../scenarios/clojure-versions/gate/case.edn\""))
+      (is (str/includes? task "Same task, two versions"))
+      (is (str/includes? task "(ns vignette)")))
     (testing "per-model overview"
       (is (str/includes? model "href=\"../index.html\""))
       (is (str/includes? model "href=\"skills/clojure-versions.html\""))

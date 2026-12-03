@@ -3,7 +3,9 @@
  :reading "A pass needs the answer to name upgrading or updating the pinned clj-kondo as the fix."
  :prompt "Our CI `lint` job fails on `src/app/core.clj`, while the file loads under the project's 1.13 compiler and a local `clj-kondo --lint src` is clean. `ci.log` has the failure and `.github/workflows/ci.yml` pins its own linter version. What is the cause, and what should change?"
  :conditions [{:name "noskill" :skills []}
-              {:name "skill" :skills ["clojure-tooling"]}]
+              {:name "skill" :skills ["clojure-tooling"]}
+              {:name "forced" :skills ["clojure-tooling"]
+               :prompt-prefix "/skill:clojure-tooling "}]
  :runs 3
  :temperature 1.0
  :timeout 300

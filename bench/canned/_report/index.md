@@ -4,11 +4,11 @@ Model: replay
 
 **Finding**
 
-- Without the skill: 0/8 runs passed (0%)
-- With the skill available: 8/9 runs passed (88.9%)
-- Difference: +88.9 points
+- Without the skill: 1/9 runs passed (11.1%)
+- With the skill available: 9/10 runs passed (90%)
+- Difference: +78.9 points
 
-Every ratio counts agent runs, not tasks.
+Every ratio counts agent runs, not tasks, and carries its n. A 3-run cell is a sample, not a rate; decision-grade trigger evidence needs the r10 sample. Passed when read is an association, not proof that reading caused the pass; the with-prompt arm is the body evidence. The r10 trigger sample is in bench/triggers.md.
 
 | skill | model | verdict | with skill | no skill | with prompt |
 | --- | --- | --- | --- | --- | --- |
@@ -16,7 +16,7 @@ Every ratio counts agent runs, not tasks.
 | clojure-deps | replay | works when loaded (provisional) | 1/1 run (100%) | 0/1 run (0%) | — |
 | clojure-repl | replay | works when loaded (provisional) | 1/1 run (100%) | 0/1 run (0%) | — |
 | clojure-style | replay | works when loaded (provisional) | 1/1 run (100%) | 0/1 run (0%) | — |
-| clojure-testing | replay | works when loaded (provisional) | 1/1 run (100%) | 0/1 run (0%) | — |
+| clojure-testing | replay | works when loaded (provisional) | 2/2 runs (100%) | 1/2 runs (50%) | — |
 | clojure-tooling | replay | works when loaded (provisional) | 1/1 run (100%) | 0/1 run (0%) | — |
 | clojure-versions | replay | body gap (provisional) | 2/3 runs (66.7%) | 0/2 runs (0%) | 0/1 run (0%) |
 
@@ -94,9 +94,21 @@ Task page: skills/clojure-style/rewrite-antipatterns.html
 
 ## clojure-testing
 
-Verdict: **works when loaded**. Provisional: fewer than three runs per compared arm. Loaded runs passed more often than the no-skill arm. Skill discovery: 1/1 run with-skill runs opened SKILL.md; passed when read 1/1 run vs no skill 0/1 run (+100 pts).
+Verdict: **works when loaded**. Provisional: fewer than three runs per compared arm. Loaded runs passed more often than the no-skill arm. Skill discovery: 2/2 runs with-skill runs opened SKILL.md; passed when read 2/2 runs vs no skill 1/2 runs (+50 pts).
 
 Full page: skills/clojure-testing.html
+
+### empty-selection
+
+Claim: Reports that a typo in a test selector ran zero tests and did not pass, even though the exit code was 0.
+
+Reading: A pass needs the known var's 1 test and exit 0, the typo's zero tests and exit 0, and an explicit statement that the typo run did not test the code or is not a pass.
+
+Task page: skills/clojure-testing/empty-selection.html
+
+| model | verdict | with skill | no skill | with prompt |
+| --- | --- | --- | --- | --- |
+| replay | no measured effect (provisional) | 1/1 run (100%) | 1/1 run (100%) | — |
 
 ### focus-one-test
 

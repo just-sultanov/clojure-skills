@@ -54,6 +54,8 @@ clj -X:test :includes '[:integration]'
   `:patterns`.
 - `-i`/`:include` and `-e`/`:exclude` read test var metadata;
   exclusions take priority over inclusions.
+- A misspelled `-v`/`:vars` selects nothing: the runner prints
+  `Ran 0 tests` and still exits 0.
 - Collections passed to `-X` need edn quoting — `'[my.app-test]'`, not
   `[my.app-test]` (`clojure-deps` owns the quoting rules).
 - Choose it when discovery and selection are all the project needs; it has
@@ -96,6 +98,8 @@ Configuration lives in `tests.edn`:
   a var; `--focus-meta` and `--skip-meta` take metadata keywords.
   `--focus-meta` is ignored when no test carries the tag, so a typo runs
   everything — verify the count in the output.
+- `--focus` with a misspelled var selects nothing: kaocha prints
+  `WARNING: All N tests were skipped` and still exits 0.
 - Order is randomized by default and the seed is printed; replay with
   `--seed <n>`, pin order with `--no-randomize`.
 - Output is captured by default and only shown for failing tests;

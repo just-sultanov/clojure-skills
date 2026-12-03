@@ -374,7 +374,11 @@
                   "- Difference: "
                   (if delta (str (md-signed delta) " points") "—")
                   "\n\n"
-                  "Every ratio counts agent runs, not tasks.\n\n"
+                  "Every ratio counts agent runs, not tasks, and carries its n. "
+                  "A 3-run cell is a sample, not a rate; decision-grade trigger "
+                  "evidence needs the r10 sample. Passed when read is an association, "
+                  "not proof that reading caused the pass; the with-prompt arm is the "
+                  "body evidence. The r10 trigger sample is in bench/triggers.md.\n\n"
                   (when (seq rerun-cells)
                     (str "Later reruns replaced " (count rerun-cells)
                          (if (= 1 (count rerun-cells)) " cell" " cells")

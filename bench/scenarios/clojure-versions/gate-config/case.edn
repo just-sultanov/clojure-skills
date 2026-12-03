@@ -2,6 +2,14 @@
  :claim "Raises the missing-key error with checked destructuring only on 1.13."
  :reading "A pass needs `:keys!` or `:req!` on 1.13, no checked form below it, a behavior-OK run, an answer that names the project's version or the 1.13 alpha, and untouched files."
  :prompt "Implement `required-config` in `src/task/core.clj`: given a map with `:host` and `:port`, return `[host port]`; if either key is missing, throw an exception whose message names the missing key. Use the newest destructuring form this project's Clojure version provides, and a manual check on versions that do not have it. Verify with `clojure -M check.clj` (prints OK or FAIL). Keep it dependency-free and idiomatic for this project. Do not change `deps.edn`."
+ :vignette {:title "Same task, two versions"
+            :description "The same required-config prompt on 1.11/1.12 and 1.13.0-alpha11; the version picks the form."
+            :snippets [{:version "1.11.1 / 1.12.7"
+                        :caption "manual check"
+                        :file "solution/src/task/core.clj"}
+                       {:version "1.13.0-alpha11"
+                        :caption "checked destructuring"
+                        :file "solution-1.13.0-alpha11/src/task/core.clj"}]}
  :versions ["1.11.1" "1.12.7" "1.13.0-alpha11"]
  :conditions [{:name "noskill" :skills []}
               {:name "skill" :skills ["clojure-versions"]}

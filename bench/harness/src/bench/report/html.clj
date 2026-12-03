@@ -556,6 +556,31 @@ h3 { font-size: 1.15rem; letter-spacing: -0.01em; }
   margin-right: 0.35rem;
 }
 .task-reading code { font-style: normal; }
+.vignette-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+.vignette-card {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 1rem;
+  min-width: 0;
+}
+.vignette-card .v-label {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+.vignette-card .v-caption { font-size: 0.82rem; color: var(--muted); margin: 0.25rem 0 0.6rem; }
+.vignette-card pre {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 0.6rem;
+  overflow-x: auto;
+  font-size: 0.68rem;
+  line-height: 1.45;
+}
 .table-note { margin-top: 0.35rem; font-family: var(--font-mono); font-size: 0.62rem; color: var(--soft); max-width: 74ch; }
 .prompt {
   background: var(--card);
@@ -699,7 +724,7 @@ pre.diff .meta { color: var(--soft); }
   .nav { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; }
   .nav a.sub { padding-left: 0; }
   .nav-title { width: 100%; margin-top: 0.8rem; }
-  .overview-grid, .method-grid { grid-template-columns: 1fr; }
+  .overview-grid, .method-grid, .vignette-grid { grid-template-columns: 1fr; }
   .skill-teasers { grid-template-columns: 1fr; }
   main { max-width: none; }
 }
@@ -1349,6 +1374,27 @@ pre.diff .meta { color: var(--soft); }
    [:b "Reading"] " "
    (h2/raw (md/inline->html (reading-of case-def)))])
 
+(defn- vignette
+  "Optional presentation block from the case's :vignette: the same prompt
+  across versions, with the reference snippets that satisfy each one. Not a
+  check and never an agent answer."
+  [case-def]
+  (when-let [{:keys [title description snippets]} (:vignette case-def)]
+    (when (seq snippets)
+      (let [dir (:dir case-def)]
+        [:section.section {:id "vignette"}
+         [:div.section-head
+          [:div.eyebrow "Version gate"]
+          [:h2 title]
+          [:p.section-desc description]]
+         [:div.vignette-grid
+          (for [{:keys [version caption file]} snippets
+                :let [path (fs/path dir "fixture" file)]]
+            [:div.vignette-card
+             [:div.v-label version]
+             [:p.v-caption caption]
+             [:pre [:code (if (fs/exists? path) (slurp (str path)) "")]]])]]))))
+
 (defn- diff-summary [diff]
   (when-let [{:keys [files added removed]} (model/diff-stats diff)]
     (str (count files) " file" (when (not= 1 (count files)) "s")
@@ -1558,6 +1604,7 @@ pre.diff .meta { color: var(--soft); }
    [:div.prompt
     [:div.p-body (h2/raw (md/->html (:prompt case-def)))]]
    (checks-chips case-def)
+   (vignette case-def)
    [:div.subhead "By model"]
    (task-matrix site runs models)
    [:p.table-note "Every ratio counts runs, not tasks. " [:b "With skill"]
@@ -1803,6 +1850,17 @@ pre.diff .meta { color: var(--soft); }
        [:p {:style "margin-top:.5rem"} "When some with-skill runs did not read the "
         "skill, a task page adds the loaded-only column, because that is where the "
         "body had a chance to act."]]
+      [:div.panel
+       [:h3 "How to read this report"]
+       [:p "Every ratio carries its n: " [:code "x/y runs"] " means x of the y "
+        "agent runs in that arm. A 3-run cell is a sample, not a rate; decision-grade "
+        "trigger evidence needs the r10 sample. " [:b "Passed when read"] " compares "
+        "runs that happened to open the skill with runs that did not; the groups were "
+        "not randomized, so it is an association, not proof that reading caused the "
+        "pass. The with-prompt arm is the body evidence: the skill is injected, so a "
+        "failed check there is a body gap."]
+       [:p {:style "margin-top:.5rem"} "The r10 trigger sample is in "
+        (repo-a site "bench/triggers.md" "bench/triggers.md") "."]]
       [:div.panel
        [:h3 "Limits"]
        [:ul (for [line limits] [:li line])]]]

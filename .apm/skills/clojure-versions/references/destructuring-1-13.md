@@ -117,6 +117,29 @@ are ignored.
   says.
 - A non-map argument throws `IllegalArgumentException`.
 
+## Same task, two versions
+
+`required-config` returns `[host port]` and throws when either key is absent.
+The project's version picks the form:
+
+```clojure
+;; 1.11-1.12: no checked destructuring; validate the keys, then read them
+(defn required-config [m]
+  (doseq [k [:host :port]]
+    (when-not (contains? m k)
+      (throw (ex-info (str "missing key " (name k)) {:missing k}))))
+  [(m :host) (m :port)])
+
+;; 1.13 alpha: the checked form throws and names the missing key
+(defn required-config [m]
+  (let [{:keys! [host port]} m]
+    [host port]))
+```
+
+The task is identical; only the gate changes. `:req!` is the checked form
+when a binding renames or destructures (`{:req! {h :host}}`), and `:missing`
+turns the throw into a collected map when the caller can act on it.
+
 ## Reading code written against another alpha
 
 Between alphas, `:select` gained deep traversal and `:or` filling, `:defaults`

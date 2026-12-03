@@ -3,7 +3,9 @@
  :reading "A pass needs the answer to give the `--focus` command for `app.core-test/parse-config-test`."
  :prompt "The full `clojure -M:test` suite takes about 20 minutes. Before pushing I only need `app.core-test/parse-config-test`. What exact command runs just that test with the project's kaocha setup?"
  :conditions [{:name "noskill" :skills []}
-              {:name "skill" :skills ["clojure-testing"]}]
+              {:name "skill" :skills ["clojure-testing"]}
+              {:name "forced" :skills ["clojure-testing"]
+               :prompt-prefix "/skill:clojure-testing "}]
  :runs 3
  :temperature 1.0
  :timeout 200

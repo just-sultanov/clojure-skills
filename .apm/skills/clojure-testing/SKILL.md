@@ -1,6 +1,6 @@
 ---
 name: clojure-testing
-description: clojure.test and test frameworks — use when a slow full suite should not be rerun for one test or namespace (kaocha --focus, test-runner -v/-n, lazytest -v), or when writing or running unit or property tests, adding fixtures, choosing a test runner, or diagnosing a failing test.
+description: clojure.test and test frameworks — use when a slow full suite should not be rerun for one test or namespace (kaocha --focus, test-runner -v/-n, lazytest -v), when a green test run may have selected no tests (a misspelled var or an empty focus selector), or when writing or running unit or property tests, adding fixtures, choosing a test runner, or diagnosing a failing test.
 license: CC-BY-3.0 AND EPL-1.0 AND EPL-2.0
 ---
 
@@ -27,6 +27,9 @@ and CC BY 3.0; see [NOTICE.md](NOTICE.md).
   counters; it sets no exit code. The runner — cognitect, kaocha, lazytest,
   or a bespoke one — exits non-zero on any failure or error; CI reads only
   the code.
+- **An empty selection is not a pass.** A selector that matches no tests can
+  still exit 0. Read the test count, not only the exit code: zero tests means
+  the selection was wrong, not that the suite is green.
 - **Tests are independent.** No shared mutable state, no order dependency,
   and no `Thread/sleep` as a synchronization device. A randomized order
   must not change the outcome.
@@ -76,7 +79,8 @@ namespace fixtures and need Clojure 1.11; a bare `test-var` applies none.
 The full flag lists are in [runners.md](references/runners.md) and
 [lazytest.md](references/lazytest.md).
 
-Done when the output shows that only the intended tests ran.
+Done when the output shows that only the intended tests ran and the count is
+not zero.
 
 ### 4. Add or configure a runner
 
@@ -109,7 +113,7 @@ Done when the test that motivated the task passes and no neighbour changed.
 - [ ] Async bodies block with a timeout, and the timeout itself is asserted.
 - [ ] The runner exits non-zero on failure; the command works from a clean
       checkout.
-- [ ] Only the intended tests were selected.
+- [ ] Only the intended tests were selected, and the run was not empty.
 - [ ] A failing property reports its seed and its shrunk smallest case.
 - [ ] The motivating test passes; its neighbours did not change.
 

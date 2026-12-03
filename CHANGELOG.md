@@ -10,20 +10,35 @@ All notable changes to this package are documented here. The format follows
 
 - Benchmark trigger probes for the remaining skills: `clojure-tooling`
   (`ci-lint-version`), `clojure-repl` (`reload-running-process`),
-  `clojure-testing` (`focus-one-test`), `clojure-deps`
+  `clojure-testing` (`focus-one-test`, `empty-selection`), `clojure-deps`
   (`build-namespace-path`), and `clojure-babashka` (`builtin-fetch`). Each
-  case asks for the concrete fix a symptom needs and scores only the skill
-  trigger and the answer; the Coverage table now names a scenario for every
-  skill except `clojure-editing`, which keeps its own test suite.
+  case asks for the concrete fix a symptom needs and scores the skill trigger
+  and the answer; the Coverage table now names a scenario for every skill
+  except `clojure-editing`, which keeps its own test suite.
+- `clojure-testing`: the body and runner references now state that an empty
+  test selection is not a pass — a selector that matches no tests can still
+  exit 0. The new `empty-selection` benchmark asks for the test count and
+  exit code of a known var and a typo, and requires the answer to call the
+  empty run a failure.
 
 ### Changed
 
+- Benchmark scoring: a string passed to `read-string` or `load-string` is
+  treated as code, and the `gate-config` answer check accepts the project's
+  version instead of requiring 1.13. Both were false negatives found by the
+  r10 samples.
+- Benchmark report: the `gate-config` task page shows the same prompt on
+  1.11/1.12 and 1.13.0-alpha11 with the reference snippet for each, and the
+  Method section states that every ratio carries its `n`, 3-run cells are
+  samples, `passed when read` is an association, and the with-prompt arm is
+  the body evidence.
 - `clojure-testing` and `clojure-tooling`: the descriptions now name the
   concrete symptom the trigger probes exercise — a slow full suite that needs
   one test or namespace selected (`kaocha --focus`, `test-runner -v/-n`,
-  `lazytest -v`), and a pinned linter that rejects a form the compiler accepts
-  (`:keys!`, `:req!`). On r10 trigger samples, deepseek moved from 1/3 to
-  10/10 for tooling and from 1/3 to 6/10 for testing; qwen is 10/10 for both.
+  `lazytest -v`), a green run that selected no tests (a misspelled var or an
+  empty focus selector), and a pinned linter that rejects a form the compiler
+  accepts (`:keys!`, `:req!`). On r10 trigger samples, deepseek moved from 1/3
+  to 10/10 for tooling and from 1/3 to 7/10 for testing; qwen is 10/10 for both.
 - `clojure-versions`: the skill description now also triggers on a review of
   code or a compile error for a form or destructuring key the project's
   version does not recognize, and names `:keys!`/`:req!` as the concrete

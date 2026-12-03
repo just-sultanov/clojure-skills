@@ -1,0 +1,2 @@
+[ci] $ clojure -M:test --focus app.config-test/parse-config-typo
+[ci] job status: success (exit 0)

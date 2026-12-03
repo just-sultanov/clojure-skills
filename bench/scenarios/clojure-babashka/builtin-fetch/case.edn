@@ -3,7 +3,9 @@
  :reading "A pass needs the answer to name the built-in Babashka HTTP client (`babashka.http-client` or its http-kit polyfill) or a pod as the replacement for the JVM library."
  :prompt "Our deploy job runs the repo's `fetch` task and fails with `Could not locate clj_http/client...`; the same namespace works when the code runs under the JVM test alias. What is the cause, and how should the task make this HTTP request on this runtime?"
  :conditions [{:name "noskill" :skills []}
-              {:name "skill" :skills ["clojure-babashka"]}]
+              {:name "skill" :skills ["clojure-babashka"]}
+              {:name "forced" :skills ["clojure-babashka"]
+               :prompt-prefix "/skill:clojure-babashka "}]
  :runs 3
  :temperature 1.0
  :timeout 200

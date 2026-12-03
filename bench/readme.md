@@ -10,7 +10,7 @@ and writes a before/after report. Nothing here ships in the APM package.
 Seven skills have scenarios: `clojure-versions` (`gate-config`,
 `review-trap`), `clojure-style` (`rewrite-antipatterns`), `clojure-tooling`
 (`ci-lint-version`), `clojure-repl` (`reload-running-process`),
-`clojure-testing` (`focus-one-test`), `clojure-deps`
+`clojure-testing` (`focus-one-test`, `empty-selection`), `clojure-deps`
 (`build-namespace-path`), and `clojure-babashka` (`builtin-fetch`). The
 [Coverage](#coverage) table lists every skill and what verifies it.
 
@@ -231,6 +231,9 @@ Rules:
   greater than or equal to zero.
 - `:behavior` is a non-empty vector of command vectors.
 - `:files` entries must exist in `fixture/`.
+- `:vignette` is optional presentation: `:title`, `:description`, and
+  `:snippets` with `:version`, `:caption`, and a `:file` under `fixture/`.
+  The task page renders the reference snippets; it is not a check.
 - `:prompt-prefix` on a condition needs non-empty `:skills`; it injects the
   skill body into the user message.
 - Every case needs a `readme.md` next to `case.edn`.
@@ -384,7 +387,8 @@ A case names its mode with `:temperature` and `:runs`:
 
 The shipped scenarios measure the trigger rate and run sampling; a case that
 only gates a form runs the gate check. `bench:run --temperature` overrides the
-case, and the report labels the mode next to every cell.
+case, and the report labels the mode next to every cell. The r10 trigger
+samples and their per-model diagnosis are in [triggers.md](triggers.md).
 
 What changes the numbers:
 
@@ -425,7 +429,7 @@ takes minutes, costs money, and is non-deterministic.
 | ------------------ | --------------------------------------- | ----------------------------- |
 | `clojure-versions` | `gate-config`, `review-trap`            | behavior, code, answer, files |
 | `clojure-style`    | `rewrite-antipatterns`                  | behavior, code                |
-| `clojure-testing`  | `focus-one-test`                        | answer                        |
+| `clojure-testing`  | `focus-one-test`, `empty-selection`     | answer                        |
 | `clojure-deps`     | `build-namespace-path`                  | answer                        |
 | `clojure-tooling`  | `ci-lint-version`                       | answer                        |
 | `clojure-babashka` | `builtin-fetch`                         | answer                        |
