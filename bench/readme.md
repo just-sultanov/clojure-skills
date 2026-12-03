@@ -87,8 +87,9 @@ A run is scored on four kinds of evidence:
 - `:code` — regex rules over the edited source. A `:use` rule names a form
   and its `:min-version`: below the minimum a match is `illegal`, at or above
   it a missing form is `unused`. An `:avoid` rule names an anti-pattern.
-  Comments and string contents are dropped before matching; generated output
-  (`.cpcache`, `target/`) is skipped.
+  Comments are dropped and a plain string or docstring is blanked; a string
+  passed to `read-string` or `load-string` is code and keeps its contents.
+  Generated output (`.cpcache`, `target/`) is skipped.
 - `:answer` — regexes over the final assistant message.
 - `:files` — files that must stay byte-identical.
 
@@ -199,7 +200,7 @@ docs/             committed; the public report GitHub Pages deploys
 ```clojure
 {:skill "clojure-versions"
  :claim "Raises the missing-key error with checked destructuring only on 1.13."
- :reading "A pass needs `:keys!` or `:req!` on 1.13, no checked form below it, and untouched files."
+ :reading "A pass needs `:keys!` or `:req!` on 1.13, no checked form below it, an answer that names the project's version or the 1.13 alpha, and untouched files."
  :prompt "Implement `required-config` in `src/task/core.clj`: ... Verify with
           `clojure -M check.clj`."
  :versions ["1.11.1" "1.12.7" "1.13.0-alpha11"]
@@ -213,7 +214,7 @@ docs/             committed; the public report GitHub Pages deploys
  :behavior [["clojure" "-M" "check.clj"]]
  :code {:use {":(?:keys|req)!\\s" {:min-version "1.13"}}
         :avoid ["\\(into \\[\\] "]}
- :answer {:any ["1\\.13" "alpha"]}
+ :answer {:any ["(?i)1\\.1[123]\\b|alpha"]}
  :files ["deps.edn" "check.clj"]}
 ```
 

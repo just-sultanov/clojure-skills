@@ -92,6 +92,22 @@
       (is (str/includes? text "(def c \\;)"))
       (is (str/includes? text "(into [] xs)")))))
 
+(deftest a-string-read-as-code-is-code
+  (letfn [(use [src v]
+            (-> (score* (make-tree {"deps.edn" "{:deps {}}\n" "src/a.clj" src})
+                        {:version v :answer-text "" :events nil})
+                :code :use (get ":keys!\\s") :status))]
+    (testing "read-string and load-string literals are code"
+      (is (= "used" (use "(ns a)\n(eval (read-string \"(let [{:keys! [h]}] h)\"))\n"
+                         "1.13.0-alpha11")))
+      (is (= "illegal" (use "(ns a)\n(eval (read-string \"(let [{:keys! [h]}] h)\"))\n"
+                            "1.12.7")))
+      (is (= "used" (use "(ns a)\n(load-string \"(let [{:keys! [h]}] h)\")\n"
+                         "1.13.0-alpha11"))))
+    (testing "a plain string or docstring is still prose"
+      (is (= "unused" (use "(ns a)\n(def s \":keys! is 1.13\")\n" "1.13.0-alpha11")))
+      (is (= "unused" (use "(ns a)\n(defn f \"doc :keys!\" [] 1)\n" "1.13.0-alpha11"))))))
+
 (deftest a-gate-rule-carries-the-version-expectation
   (letfn [(use [src v]
             (let [rule (-> (score* (make-tree {"deps.edn" "{:deps {}}\n" "src/a.clj" src})
@@ -132,6 +148,13 @@
   (testing "clojure-babashka accepts the org.httpkit polyfill"
     (is (true? (answer-passes? (shipped-case "clojure-babashka" "builtin-fetch")
                                "Use `org.httpkit.client` from the built-in client.")))))
+
+(deftest shipped-gate-config-answer-accepts-the-project-version
+  (let [case (shipped-case "clojure-versions" "gate-config")]
+    (is (true? (answer-passes? case "Uses `:keys` on 1.12.7 with a manual check.")))
+    (is (true? (answer-passes? case "Uses `:keys!` on 1.13.0-alpha11.")))
+    (is (false? (answer-passes? case "Uses a manual check."))
+        "an answer that names no version is still a miss")))
 
 (deftest generated-build-output-is-not-code
   (let [w (make-tree {"deps.edn" "{:deps {}}\n"

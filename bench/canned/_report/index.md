@@ -138,7 +138,7 @@ Full page: skills/clojure-versions.html
 
 Claim: Raises the missing-key error with checked destructuring only on 1.13.
 
-Reading: A pass needs `:keys!` or `:req!` on 1.13, no checked form below it, a behavior-OK run, an answer that names 1.13, and untouched files.
+Reading: A pass needs `:keys!` or `:req!` on 1.13, no checked form below it, a behavior-OK run, an answer that names the project's version or the 1.13 alpha, and untouched files.
 
 Task page: skills/clojure-versions/gate-config.html
 

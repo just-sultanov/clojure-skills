@@ -36,10 +36,19 @@
   [path]
   (contains? #{"clj" "cljc" "cljs" "edn"} (fs/extension path)))
 
+(defn- executed-string?
+  "True when the text before the opening quote ends with read-string or
+  load-string: that literal is Clojure source, not prose."
+  [text start]
+  (boolean (re-find #"(?:^|[\s(])(?:clojure\.core/)?(?:read-string|load-string)\s*$"
+                    (subs text 0 start))))
+
 (defn code-text
   "Clojure source with ; comments removed and string contents blanked: a
-  :code rule judges code, not prose. Newlines survive, so a blanked string
-  does not join the lines around it."
+  :code rule judges code, not prose. A string passed to read-string or
+  load-string is code and keeps its contents; a docstring or a plain string
+  does not. Newlines survive, so a blanked string does not join the lines
+  around it."
   [text]
   (let [n (count text)
         skip-string (fn [start]
@@ -65,10 +74,14 @@
 
             (= c \")
             (let [j (skip-string i)]
-              (dotimes [k (- j i)]
-                (let [ch (.charAt text (+ i k))]
-                  (.append out (if (= ch \newline) ch \space))))
-              (recur j out))
+              (if (executed-string? text i)
+                (let [end (if (= j n) n (dec j))]
+                  (.append out (subs text (inc i) (max (inc i) end)))
+                  (recur j out))
+                (do (dotimes [k (- j i)]
+                      (let [ch (.charAt text (+ i k))]
+                        (.append out (if (= ch \newline) ch \space))))
+                    (recur j out))))
 
             (= c \;)
             (recur (or (str/index-of text "\n" i) n) out)
