@@ -4,6 +4,15 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Release workflow: restore the `~/.m2` cache before `bench:test`, as the CI
+  bench job does. On a cold runner the Clojure CLI prints `Downloading:` lines
+  into the recorded behavior output, so the canned bench replay failed and no
+  release was published.
+
 ## [0.12.1] - 2026-12-07
 
 ### Added

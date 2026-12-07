@@ -31,6 +31,14 @@ jobs:
         with:
           fetch-depth: 0
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      # The bench replay compares recorded behavior output byte for byte. On a
+      # cold ~/.m2 the Clojure CLI prints `Downloading:` lines into that
+      # output, so restore the same cache the CI bench job uses.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: m2-${{ runner.os }}-${{ hashFiles('bench/scenarios/**/deps.edn') }}
+          restore-keys: m2-${{ runner.os }}-
       - name: Check that the tag is on main
         run: |
           git fetch --no-tags origin main
