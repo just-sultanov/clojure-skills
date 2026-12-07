@@ -14,7 +14,7 @@ the Eclipse Public License 1.0, CC BY-SA 4.0, and MIT
 - Source: <https://github.com/babashka/babashka>
 - Author: Michiel Borkent and contributors
 - License: EPL-1.0
-- Pinned revision: eeddba4fe10ff53c2bc20b98d57ae8ed0e0eb40c (2026-11-30)
+- Pinned revision: 1dbadd9f0f565892fbd72e91d7278219d2516b09 (2026-12-06)
 
 ## babashka/book
 

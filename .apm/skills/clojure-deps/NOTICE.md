@@ -12,7 +12,7 @@ is in [LICENSE](LICENSE) next to this file.
 - Source: <https://github.com/clojure/clojure-site>
 - Author: Rich Hickey, Alex Miller, and contributors
 - License: EPL-1.0
-- Pinned revision: 26d1fccb3e80bc3a78a521c7d37533c9f225634c (2026-12-02)
+- Pinned revision: 77e531adf53efecd26f823817acaf30e234b93a6 (2026-12-04)
 
 ## clojure/tools.deps
 
@@ -20,7 +20,7 @@ is in [LICENSE](LICENSE) next to this file.
 - Source: <https://github.com/clojure/tools.deps>
 - Author: Rich Hickey, Alex Miller, and contributors
 - License: EPL-1.0
-- Pinned revision: 2a09cb8646c7cfc993a7a337d21169b51ee64aff (2026-11-19)
+- Pinned revision: 7f0f8ac91d69103130e4a89a34a80a9ebdf0526b (2026-12-03)
 
 ## clojure/tools.build
 
@@ -36,7 +36,7 @@ is in [LICENSE](LICENSE) next to this file.
 - Source: <https://github.com/clojure/clojure>
 - Author: Rich Hickey and contributors
 - License: EPL-1.0
-- Pinned revision: 979233bb1047b8ffa3979024c97d02aa4c289e3a (2026-12-02)
+- Pinned revision: fa861c4ea728b99cdd8daee82de3ae7bb8dfea77 (2026-12-04)
 
 Adaptations: Copyright 2026 Ilshat Sultanov.
 
