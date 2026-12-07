@@ -68,12 +68,23 @@ install it by tag. Keep these rules:
 - Any change under `.apm/skills/` changes the lockfile hashes: run
   `mise run apm:check` and commit the regenerated `apm.lock.yaml` with the
   skill change.
+- **A release needs explicit approval.** Do not run `mise run release` or
+  `mise run publish`, and do not choose the version, until the user has agreed
+  to the release and the version. A plan step that mentions a release is not
+  approval. If a release workflow fails, stop and report; do not ship a
+  follow-up release to make it green without asking.
 - Releasing is `mise run release <version>`: it sets `version:` in
   `apm.yml`, updates the README install lines, regenerates the lockfile,
   runs the checks and the bench replay, commits the release files, and tags
   `v<version>` on the same commit. It refuses to run until `CHANGELOG.md` has a
   section for that version. Push with
   `mise run publish`. Never move a published tag.
+- **The release workflow owns the GitHub release.** It publishes the release
+  together with its zip and checksum. Do not create, edit, delete, or upload
+  release assets by hand. Releases here are immutable: assets cannot be added
+  after publication, and deleting a release burns its tag name for good. If the
+  workflow fails, report it and wait; create any replacement release with its
+  assets in one step, or as a draft.
 - **The tag sits on the release commit.** Commit every change of the phase
   first; `mise run release` then writes the `release: v<version>` commit and
   that commit, as the tip, is the one tagged. Never tag a later commit, never
