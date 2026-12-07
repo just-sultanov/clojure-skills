@@ -59,7 +59,7 @@ clojure -Spath | tr ':' '\n' | grep 'org/clojure/clojure/'
 For a one-off check without touching the project, override the coordinate:
 
 ```bash
-clojure -Sdeps '{:deps {org.clojure/clojure {:mvn/version "1.13.0-alpha11"}}}' \
+clojure -Sdeps '{:deps {org.clojure/clojure {:mvn/version "1.13.0-alpha12"}}}' \
   -M -e '*clojure-version*'
 ```
 
@@ -150,12 +150,12 @@ true
 The last command throws `Don't know how to create ISeq from: ...` on 1.11.1
 and returns `true` on 1.12.8: that is the `empty?` change in one line.
 
-## Worked run: 1.12.8 to 1.13.0-alpha11
+## Worked run: 1.12.8 to 1.13.0-alpha12
 
 ```bash
-$ clojure -Sdeps '{:deps {org.clojure/clojure {:mvn/version "1.13.0-alpha11"}}}' \
+$ clojure -Sdeps '{:deps {org.clojure/clojure {:mvn/version "1.13.0-alpha12"}}}' \
     -M -e '*clojure-version*'
-{:major 1, :minor 13, :incremental 0, :qualifier "alpha11"}
+{:major 1, :minor 13, :incremental 0, :qualifier "alpha12"}
 $ java -version
 openjdk version "21.0.13.1" 2026-11-17 LTS
 ```
@@ -164,7 +164,7 @@ With Java 17 or newer confirmed, run the suite through the override until the
 project is ready to pin the alpha:
 
 ```bash
-clojure -Sdeps '{:deps {org.clojure/clojure {:mvn/version "1.13.0-alpha11"}}}' -M:test
+clojure -Sdeps '{:deps {org.clojure/clojure {:mvn/version "1.13.0-alpha12"}}}' -M:test
 ```
 
 An alpha is not a target for production on its own: pin it only behind a team

@@ -23,6 +23,11 @@ All notable changes to this package are documented here. The format follows
 
 ### Changed
 
+- `clojure-versions`: the skill now follows Clojure 1.13.0-alpha12. The core
+  additions reference covers the new `assoc-some` and `regex?`, and the version
+  matrix records the widened `subs` (`CharSequence`), `clojure.java.io`
+  (`java.nio.file.Path`), and `vector-of` (`reduce-kv`) support. Both upstream
+  pins moved to 2026-12-04.
 - Benchmark scoring: a string passed to `read-string` or `load-string` is
   treated as code, and the `gate-config` answer check accepts the project's
   version instead of requiring 1.13. Both were false negatives found by the

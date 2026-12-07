@@ -86,11 +86,19 @@ gone. See [serialization.md](serialization.md).
 | `selector`                                         | 1.13.0-alpha8  | alpha   | alpha8 post  |
 | `:req!`                                            | 1.13.0-alpha10 | alpha   | alpha10 post |
 | `:req!` fix for a nested map with `:missing`       | 1.13.0-alpha11 | alpha   | alpha11 post |
+| `assoc-some`                                       | 1.13.0-alpha12 | alpha   | alpha12 post |
+| `regex?`                                           | 1.13.0-alpha12 | alpha   | alpha12 post |
+| `subs` accepts `CharSequence`                      | 1.13.0-alpha12 | alpha   | alpha12 post |
+| `clojure.java.io` accepts `java.nio.file.Path`     | 1.13.0-alpha12 | alpha   | alpha12 post |
+| `vector-of` supports `reduce-kv`                   | 1.13.0-alpha12 | alpha   | alpha12 post |
 
-The current alpha is 1.13.0-alpha11. Alpha2 was a build fix; alpha11 only fixes
-`:req!`. The alpha10 post also changed how a namespace-qualified
-`:namespaced/keys` directive treats unqualified keywords, which matters when
-reading code written against earlier alphas.
+The current alpha is 1.13.0-alpha12. It adds two core functions,
+`assoc-some` and `regex?`, widens `subs` to `CharSequence`,
+`clojure.java.io` to `java.nio.file.Path`, and makes `vector-of` support
+`reduce-kv`. Alpha2 was a build fix; alpha11 only fixed `:req!`. The alpha10
+post also changed how a namespace-qualified `:namespaced/keys` directive treats
+unqualified keywords, which matters when reading code written against earlier
+alphas.
 
 ## Forms this skill does not teach
 
@@ -116,4 +124,4 @@ is the change log entry or the release post you read.
 - Clojure 1.12.7: <https://clojure.org/news/2026/11/18/clojure-1-12-7>
 - Clojure 1.12.8: <https://clojure.org/news/2026/12/02/clojure-1-12-8>
 - Clojure 1.13 alphas: <https://clojure.org/news/2026/07/02/clojure-1-13-alpha1>
-  through <https://clojure.org/news/2026/10/27/clojure-1-13-alpha11>
+  through <https://clojure.org/news/2026/12/04/clojure-1-13-alpha12>

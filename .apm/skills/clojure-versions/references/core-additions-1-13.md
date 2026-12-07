@@ -1,8 +1,9 @@
 # Core additions in 1.13
 
-Six functions that replace a hand-written loop or helper. All are available
-in the current 1.13 alpha ([versions.md](versions.md)), and all carry
-`:added "1.13"` metadata, so `(:added (meta #'fn))` confirms the gate.
+Eight functions that replace a hand-written loop, helper, or interop check. All
+are available in the current 1.13 alpha ([versions.md](versions.md)). All but
+`assoc-some` carry `:added "1.13"` metadata, so `(:added (meta #'fn))` confirms
+the gate.
 
 ## `some-vals`
 
@@ -17,6 +18,22 @@ left, and accepts `nil` as the map.
 
 Use it where `(into {} (remove (comp nil? val) m))` used to sit, and remember
 that it can return `nil` rather than `{}`.
+
+## `assoc-some`
+
+Like `assoc`, but pairs whose value is `nil` are skipped. It takes any number
+of key-value pairs and throws `IllegalArgumentException` on an odd trailing
+argument.
+
+```clojure
+(assoc-some {:a 1} :b nil)  ; {:a 1}
+(assoc-some {:a 1} :b 2)    ; {:a 1, :b 2}
+(assoc-some {:a 1} :a nil)  ; {:a 1}
+```
+
+Use it where `(cond-> m (some? v) (assoc :k v))` or a `nil` check before
+`assoc` used to sit. Unlike `some-vals`, it returns the map with or without the
+addition; it never returns `nil`.
 
 ## `merge-deep` and `merge-deep-with`
 
@@ -58,6 +75,19 @@ checked destructuring directives when a lookup lives outside a binding form.
 It is the function behind `:keys!`, not a defaulting lookup: use `get` with a
 default when absence is normal.
 
+## `regex?`
+
+Returns true when the value is a compiled `java.util.regex.Pattern`, false for
+anything else, including a string.
+
+```clojure
+(regex? #"x")  ; true
+(regex? "x")   ; false
+```
+
+Use it where `(instance? java.util.regex.Pattern x)` used to sit. It is a
+predicate only: it does not compile a string, and it does not match.
+
 ## `clojure.walk/transform-keys`
 
 Recursively transforms every map key with `f`. It lives in `clojure.walk`, not
@@ -76,6 +106,7 @@ after `f` loses an entry, just as in `into {}`.
 ## Confirming a gate
 
 `(:added (meta #'some-vals))` returns `"1.13"`; the same check works for
-`merge-deep`, `merge-deep-with`, `tap->`, and `req!`. `transform-keys` needs
-`clojure.walk` required first. A `nil` means the var is older than the
-metadata convention or missing. See [verification.md](verification.md).
+`merge-deep`, `merge-deep-with`, `tap->`, `req!`, and `regex?`. `assoc-some`
+reports `"1.13.0"` instead. `transform-keys` needs `clojure.walk` required
+first. A `nil` means the var is older than the metadata convention or missing.
+See [verification.md](verification.md).

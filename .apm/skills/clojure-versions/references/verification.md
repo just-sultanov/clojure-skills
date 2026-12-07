@@ -11,7 +11,7 @@ runs, not with a page that may lag.
 | Which CLI build is installed?                 | `clojure -Sdescribe`                                                                                       |
 | Which version did dependency resolution pick? | `clojure -Stree \| grep 'org.clojure/clojure '`                                                            |
 | Where is the Clojure jar?                     | `clojure -Spath \| tr ':' '\n' \| grep org/clojure/clojure/`                                               |
-| What does a scratch JVM say?                  | `clojure -Sdeps '{:deps {org.clojure/clojure {:mvn/version "1.13.0-alpha11"}}}' -M -e '*clojure-version*'` |
+| What does a scratch JVM say?                  | `clojure -Sdeps '{:deps {org.clojure/clojure {:mvn/version "1.13.0-alpha12"}}}' -M -e '*clojure-version*'` |
 | Which JDK is running?                         | `java -version`                                                                                            |
 | What bytecode did the build emit?             | `javap -verbose -cp target/classes your.main \| grep 'major version'`                                      |
 

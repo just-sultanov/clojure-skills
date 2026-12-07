@@ -85,7 +85,7 @@ EPL 1.0.
 - Source: <https://github.com/clojure/clojure-site>
 - Author: Rich Hickey, Alex Miller, and contributors
 - License: EPL-1.0
-- Pinned revision: 26d1fccb3e80bc3a78a521c7d37533c9f225634c (2026-12-02)
+- Pinned revision: 77e531adf53efecd26f823817acaf30e234b93a6 (2026-12-04)
 
 ### clojure/clojure
 
@@ -93,7 +93,7 @@ EPL 1.0.
 - Source: <https://github.com/clojure/clojure>
 - Author: Rich Hickey and contributors
 - License: EPL-1.0
-- Pinned revision: 979233bb1047b8ffa3979024c97d02aa4c289e3a (2026-12-02)
+- Pinned revision: fa861c4ea728b99cdd8daee82de3ae7bb8dfea77 (2026-12-04)
 
 ### Changes
 
@@ -104,7 +104,10 @@ The upstream pages and posts were condensed into one skill for coding agents:
 - Java interop, destructuring, core additions, migration, the Java baseline,
   serialization, and verification each have one reference file.
 - Prose was rewritten as imperative instructions and every example was
-  re-verified against Clojure 1.12.8 and 1.13.0-alpha11.
+  re-verified against Clojure 1.12.8 and 1.13.0-alpha12.
+- Alpha12's `assoc-some` and `regex?` are covered in the core additions
+  reference, along with the widened `subs`, `clojure.java.io`, and `vector-of`
+  support.
 - The serialization reference follows 1.12.8: writing a function is always
   allowed, deserialization is gated by `*deserialize-code*` (default false),
   and the removed `clojure.serializable.fns` property is not taught.

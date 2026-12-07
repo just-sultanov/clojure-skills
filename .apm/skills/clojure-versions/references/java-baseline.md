@@ -9,7 +9,7 @@ baseline moves.
 | -------------- | ----------------- | ------------------ | ------ |
 | 1.11.x         | Java 8 and newer  | Java 8             | stable |
 | 1.12.x         | Java 8 and newer  | Java 8             | stable |
-| 1.13.0-alpha11 | Java 17 and newer | Java 17            | alpha  |
+| 1.13.0-alpha12 | Java 17 and newer | Java 17            | alpha  |
 
 The 1.12.0 notes mark Java 8 as its last baseline: 1.12 still produces Java 8
 bytecode, and 1.13 raises both the runtime and the bytecode to Java 17. The
