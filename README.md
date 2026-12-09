@@ -65,11 +65,15 @@ APM is optional: the `skills` CLI and the release zip install the same files.
 With the [`skills` CLI](https://github.com/vercel-labs/skills):
 
 ```bash
-npx skills add https://github.com/just-sultanov/clojure-skills/tree/v0.12.2/.apm/skills/clojure-style
+npx skills add just-sultanov/clojure-skills@v0.12.2
 ```
 
-Replace the last path segment with another skill directory to install that
-skill.
+The CLI finds every skill in the repository. Pass `--skill <name>` to install
+one:
+
+```bash
+npx skills add just-sultanov/clojure-skills@v0.12.2 --skill clojure-style
+```
 
 To install by hand, copy a skill directory into the location your agent reads.
 From a clone it is `.apm/skills/<skill-name>/`; from the

@@ -2,15 +2,15 @@
 #MISE description="Install one skill through the skills CLI in a temp directory"
 set -euo pipefail
 
-url="${1:?usage: skills:smoke <github-tree-url> [skill]}"
+source="${1:?usage: skills:smoke <source> [skill]}"
 skill="${2:-clojure-style}"
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 cd "$tmp"
 
-npx -y skills@latest add "$url" \
+npx -y skills@latest add "$source" \
   --skill "$skill" --copy -y --agent claude-code
 
 test -f ".claude/skills/$skill/SKILL.md"
-echo "skills:smoke: installed $skill from $url"
+echo "skills:smoke: installed $skill from $source"

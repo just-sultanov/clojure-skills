@@ -95,7 +95,7 @@ jobs:
       - name: Smoke-test the skills CLI at the tag
         run: >-
           ./bin/skills/smoke
-          "https://github.com/${GITHUB_REPOSITORY}/tree/${GITHUB_REF_NAME}/.apm/skills/clojure-style"
+          "${GITHUB_REPOSITORY}@${GITHUB_REF_NAME}" clojure-style
       - name: Archive and checksum
         run: |
           bundles=(dist/*/)

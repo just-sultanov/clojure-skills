@@ -146,8 +146,8 @@ if (!version) {
   if (!readme.includes(`clojure-skills#v${version}`)) {
     errors.push(`README.md: install line does not use v${version}`);
   }
-  if (!readme.includes(`tree/v${version}/`)) {
-    errors.push(`README.md: skills CLI URL does not use v${version}`);
+  if (!readme.includes(`clojure-skills@v${version}`)) {
+    errors.push(`README.md: skills CLI source does not use v${version}`);
   }
   const catalog = new Set(
     [...readme.matchAll(/\.apm\/skills\/([^/)\s]+)\/SKILL\.md/g)].map((match) => match[1]),
