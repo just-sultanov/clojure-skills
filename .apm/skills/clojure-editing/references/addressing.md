@@ -7,8 +7,10 @@ to recover is in [results.md](results.md).
 ## `--at`
 
 Parse the value as exactly one form; zero or several is usage. The matcher is
-tree equality over the written form. Whitespace, commas, and comments are
-never significant; `#_` is skipped unless `--include-uneval`.
+tree equality: the argument must parse to the same tree as the target, so
+whitespace and line breaks never matter and `(f x)` matches a form written
+across several lines. Commas and comments are never significant; `#_` is
+skipped unless `--include-uneval`.
 
 | tag               | written as                                   | comparison                         | notes                                             |
 | ----------------- | -------------------------------------------- | ---------------------------------- | ------------------------------------------------- |
@@ -43,9 +45,11 @@ with a `--include-uneval` hint when the only forms there are inside `#_`.
 Matches top-level forms whose head is one of `def`, `defn`, `defn-`,
 `defmacro`, `defmulti`, `defonce`, `defprotocol`, `deftype`, `defrecord`,
 `definterface`, `definline`, `deftest`, plus `ns`. The name is the second
-significant child; `:meta` is unwrapped on the form and on the name. Duplicate
-names are exit 2. `defmethod` is not a var and `defspec` is not in the
-recognised set; address both with `--at`.
+significant child, and `:meta` is unwrapped on the form and on the name. An
+`ns` form is the exception: its name is the literal `ns`, so address it with
+`--var ns`, never with the namespace symbol. Duplicate names are exit 2.
+`defmethod` is not a var and `defspec` is not in the recognised set; address
+both with `--at`.
 
 A `defn` inside `(do …)`, `(comment …)`, or any other form is not a var. A
 top-level `#?` branch is a top-level scope, so in `.cljc` the same name in two

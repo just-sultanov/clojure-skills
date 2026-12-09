@@ -19,6 +19,16 @@ All notable changes to this package are documented here. The format follows
   narrower address, or a live `%0`. `references/payloads.md` separates the
   payload-drop warning from the guard.
 
+### Changed
+
+- `clojure-editing`: `--var` on a duplicated name now ends with a hint —
+  `--feature` for a `.cljc` reader-conditional branch, `--line <row>` for a
+  repeated definition. The references also state that an `ns` form is addressed
+  as `--var ns` rather than by its namespace symbol, that `--feature` hides the
+  unselected branches from `--at` and `--line`, that a `:require` group is a
+  list of libspec forms, that `--at` ignores whitespace and line breaks, and
+  that `replace` writes the payload's own indentation.
+
 ## [0.13.1] - 2026-12-09
 
 ### Changed

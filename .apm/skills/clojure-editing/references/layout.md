@@ -14,6 +14,9 @@ indent(C) = the column of C's first child, when that child starts on the line
 ```
 
 The whitespace before `C` is copied verbatim; the inserted columns are spaces.
+This formula places inserted forms and `append` children only. `replace`
+writes the payload's own text, indentation included, so a payload must be
+indented the way the file should read.
 
 | collection                    | anchor               | placement                                                                                                                                                        |
 | ----------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -23,6 +26,11 @@ The whitespace before `C` is copied verbatim; the inserted columns are spaces.
 | empty `[]`, `()`, `#{}`, `{}` | -                    | no padding: `[x]`, `(x)`, `#{x}`, `{:a 1}`                                                                                                                       |
 | any                           | trailing `;` comment | after the comment's newline, never between the form and its `;`                                                                                                  |
 | any                           | preceding comment    | before the comment, so it stays with the anchor                                                                                                                  |
+
+A `ns` `:require`, `:import`, or `:refer-clojure` group is a _list_ of separate
+libspec forms — `(:require [a] [b])` — not a vector of vectors. Address a single
+libspec (`--at '[a]'`) to insert beside it, or the whole group to `append`
+inside it.
 
 `append` places the new children after the last child of the addressed
 collection, using the same table, so a multiline vector grows by one row at

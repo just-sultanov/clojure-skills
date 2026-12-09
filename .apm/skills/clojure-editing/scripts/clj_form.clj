@@ -1243,7 +1243,12 @@
                              (map (fn [{:keys [node]}]
                                     (str file ":" (:row (meta node)) ":"
                                          (:col (meta node))))
-                                  found)))))))
+                                  found))
+                   (if (str/ends-with? (str file) ".cljc")
+                     "; hint: pass --feature to pick a reader-conditional branch"
+                     (str "; hint: pass --line "
+                          (:row (meta (:node (first found))))
+                          " to pick one")))))))
 
 (defn name-value? [value]
   (and (string? value) (pos? (count value))
