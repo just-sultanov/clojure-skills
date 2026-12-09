@@ -45,8 +45,11 @@ Read the stderr message before retrying; every code has one fix.
 A `5` is a decision, not a bug ([payloads.md](payloads.md)):
 
 - `N comments and M #_ would be dropped` — the anchor or removal unit holds
-  comments or `#_` that the new text would delete. Move them into the payload,
-  or pass `--force` and accept one warning.
+  comments or `#_` that the new text would delete. The guard reads the anchor,
+  not the payload, so carrying the text in `--with` does not clear it: narrow
+  the address until the comment falls outside the edited span, or keep the
+  anchor with a live `%0` ([payloads.md](payloads.md)). `--force` drops them
+  with one warning.
 - `%0 is not live code` — the payload has `%0` only inside a string, a
   comment, or `#_`. Fix the payload; `--force` drops the anchor.
 - A pair-side hint (`anchor the key`, `anchor the value`) — swap

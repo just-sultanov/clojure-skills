@@ -1,0 +1,9 @@
+replace
+c.cljc
+--var
+f
+--with
+%0
+--no-format
+--feature
+:clj

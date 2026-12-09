@@ -33,9 +33,11 @@ string, a regex, or `#_` they are plain text.
 
 A payload writes its forms, verbatim: a comment or `#_` inside a written form
 travels with it, and anything outside the forms is dropped with one
-`dropped … from the payload` warning. Move the comment inside the payload
-form, or add it with Edit and re-check. `replace` writes its one form, so a
-second form is exit 1 and a trailing comment warns.
+`dropped … from the payload` warning. That warning concerns the payload alone
+and never clears the guard, which reads the anchor: to keep a comment clear of
+both, write it inside a payload form, or leave it outside the edited span (see
+the table below). `replace` writes its one form, so a second form is exit 1 and
+a trailing comment warns.
 
 ## The guard
 

@@ -4,6 +4,21 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `clojure-editing`: `replace --feature :x` on a `.cljc` no longer writes the
+  form with the unselected reader-conditional branches removed. `%0` expands to
+  the anchor's text as the file holds it, which is what `references/payloads.md`
+  already promised, so the no-op `replace --with '%0'` probe prints `unchanged`
+  again instead of rewriting the file.
+- `clojure-editing`: the exit-5 recovery text in `references/results.md` told
+  the agent to move a comment into the payload, which cannot clear the guard
+  because the guard reads the anchor. It now names the two routes that work: a
+  narrower address, or a live `%0`. `references/payloads.md` separates the
+  payload-drop warning from the guard.
+
 ## [0.13.1] - 2026-12-09
 
 ### Changed

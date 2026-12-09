@@ -472,7 +472,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:e1efadba1543989633a4eb981437a6fbc6992353283e50c92b74cda279b27654
+  content_hash: sha256:8de0593245acc73a2444004907c7724e6c484d270e9064dbfe984a2165681632
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/clojure-editing/references/project.md
@@ -490,7 +490,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:8644bc74e565af3128e807278a3bb5a94f4cd1d9134c9d95a2c1c930b2aff4b2
+  content_hash: sha256:fa7ad9008844bd8f3b5f53e418027f8f3f607ab024786c0309f9eaf706877931
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/clojure-editing/scripts/bb.edn
@@ -508,7 +508,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:717bbd704dbb135439a93487a58f5772e358bd47dc067fce2b83033761254d81
+  content_hash: sha256:2fd28aad7c215734eeee50c80c08021a9ebc615bdb7e5c574d93dc490f84eae8
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/clojure-editing/scripts/clj_form_test.clj
@@ -1489,7 +1489,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:e1efadba1543989633a4eb981437a6fbc6992353283e50c92b74cda279b27654
+  content_hash: sha256:8de0593245acc73a2444004907c7724e6c484d270e9064dbfe984a2165681632
 - kind: project-relative
   target: claude
   value: .claude/skills/clojure-editing/references/project.md
@@ -1507,7 +1507,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:8644bc74e565af3128e807278a3bb5a94f4cd1d9134c9d95a2c1c930b2aff4b2
+  content_hash: sha256:fa7ad9008844bd8f3b5f53e418027f8f3f607ab024786c0309f9eaf706877931
 - kind: project-relative
   target: claude
   value: .claude/skills/clojure-editing/scripts/bb.edn
@@ -1525,7 +1525,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:717bbd704dbb135439a93487a58f5772e358bd47dc067fce2b83033761254d81
+  content_hash: sha256:2fd28aad7c215734eeee50c80c08021a9ebc615bdb7e5c574d93dc490f84eae8
 - kind: project-relative
   target: claude
   value: .claude/skills/clojure-editing/scripts/clj_form_test.clj
@@ -2327,11 +2327,11 @@ local_deployed_file_hashes:
   .agents/skills/clojure-editing/references/commands.md: sha256:53331a01a3d69ced1fa6a56ffeaf788704f9173bbd14b8e9328ced1a64a49de1
   .agents/skills/clojure-editing/references/layout.md: sha256:3c7a67ba5c1fa62c90b228d0e89c47107a74b1a06e28a8996df6a1450b747eee
   .agents/skills/clojure-editing/references/pairs.md: sha256:e53a77c6c4f1c5fdaf8cc234908ceb7adfaa244ea4b7ae9ad10a9c2ac7c6458e
-  .agents/skills/clojure-editing/references/payloads.md: sha256:e1efadba1543989633a4eb981437a6fbc6992353283e50c92b74cda279b27654
+  .agents/skills/clojure-editing/references/payloads.md: sha256:8de0593245acc73a2444004907c7724e6c484d270e9064dbfe984a2165681632
   .agents/skills/clojure-editing/references/project.md: sha256:06fd77272f1efd782d3f169ca3ceb90ce4af41b07047f2c5fe32947fb8ba2574
-  .agents/skills/clojure-editing/references/results.md: sha256:8644bc74e565af3128e807278a3bb5a94f4cd1d9134c9d95a2c1c930b2aff4b2
+  .agents/skills/clojure-editing/references/results.md: sha256:fa7ad9008844bd8f3b5f53e418027f8f3f607ab024786c0309f9eaf706877931
   .agents/skills/clojure-editing/scripts/bb.edn: sha256:97c43ea55651f9543d94d8c698d9042cdcc70ab78905e61b0f1936ebe2ecf9ad
-  .agents/skills/clojure-editing/scripts/clj_form.clj: sha256:717bbd704dbb135439a93487a58f5772e358bd47dc067fce2b83033761254d81
+  .agents/skills/clojure-editing/scripts/clj_form.clj: sha256:2fd28aad7c215734eeee50c80c08021a9ebc615bdb7e5c574d93dc490f84eae8
   .agents/skills/clojure-editing/scripts/clj_form_test.clj: sha256:52457a21b9ebbb0ee0fbd21662aba30fc57757d493d93d5284e350f19d36aec7
   .agents/skills/clojure-repl/LICENSE: sha256:f3d8dc494be2e7ea9cd31ac2fb902e35dce7ff8181b9b30d05861b47c339cb25
   .agents/skills/clojure-repl/NOTICE.md: sha256:99062edce442e86bcb8f8331f44216133547979d67362b5d5e8e78ef78df5141
@@ -2420,11 +2420,11 @@ local_deployed_file_hashes:
   .claude/skills/clojure-editing/references/commands.md: sha256:53331a01a3d69ced1fa6a56ffeaf788704f9173bbd14b8e9328ced1a64a49de1
   .claude/skills/clojure-editing/references/layout.md: sha256:3c7a67ba5c1fa62c90b228d0e89c47107a74b1a06e28a8996df6a1450b747eee
   .claude/skills/clojure-editing/references/pairs.md: sha256:e53a77c6c4f1c5fdaf8cc234908ceb7adfaa244ea4b7ae9ad10a9c2ac7c6458e
-  .claude/skills/clojure-editing/references/payloads.md: sha256:e1efadba1543989633a4eb981437a6fbc6992353283e50c92b74cda279b27654
+  .claude/skills/clojure-editing/references/payloads.md: sha256:8de0593245acc73a2444004907c7724e6c484d270e9064dbfe984a2165681632
   .claude/skills/clojure-editing/references/project.md: sha256:06fd77272f1efd782d3f169ca3ceb90ce4af41b07047f2c5fe32947fb8ba2574
-  .claude/skills/clojure-editing/references/results.md: sha256:8644bc74e565af3128e807278a3bb5a94f4cd1d9134c9d95a2c1c930b2aff4b2
+  .claude/skills/clojure-editing/references/results.md: sha256:fa7ad9008844bd8f3b5f53e418027f8f3f607ab024786c0309f9eaf706877931
   .claude/skills/clojure-editing/scripts/bb.edn: sha256:97c43ea55651f9543d94d8c698d9042cdcc70ab78905e61b0f1936ebe2ecf9ad
-  .claude/skills/clojure-editing/scripts/clj_form.clj: sha256:717bbd704dbb135439a93487a58f5772e358bd47dc067fce2b83033761254d81
+  .claude/skills/clojure-editing/scripts/clj_form.clj: sha256:2fd28aad7c215734eeee50c80c08021a9ebc615bdb7e5c574d93dc490f84eae8
   .claude/skills/clojure-editing/scripts/clj_form_test.clj: sha256:52457a21b9ebbb0ee0fbd21662aba30fc57757d493d93d5284e350f19d36aec7
   .claude/skills/clojure-repl/LICENSE: sha256:f3d8dc494be2e7ea9cd31ac2fb902e35dce7ff8181b9b30d05861b47c339cb25
   .claude/skills/clojure-repl/NOTICE.md: sha256:99062edce442e86bcb8f8331f44216133547979d67362b5d5e8e78ef78df5141

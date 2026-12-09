@@ -1655,7 +1655,14 @@
                       file ":" row ":" col))))
       (case command
         :replace
-        (let [expanded (expand-payload (read-payload opts) (n/string anchor))
+        ;; %0 carries the anchor's text as the file holds it. `--feature`
+        ;; filters the tree for addressing, but the payload must not inherit
+        ;; that filter: the write would drop the unselected branches of a
+        ;; reader conditional inside the anchor.
+        (let [anchor-span (node-span starts (:text source) anchor)
+              anchor-text (subs (:text source)
+                                (:start anchor-span) (:end anchor-span))
+              expanded (expand-payload (read-payload opts) anchor-text)
               forms (:forms expanded)]
           (when (> (count forms) 1)
             (fail 1 (str "replace takes exactly one form; the payload has "
@@ -1678,7 +1685,7 @@
               (warn! (str "dropped " (describe-dropped dropped)
                           " from the payload"))))
           (edit-and-report source index
-                           (assoc (node-span starts (:text source) anchor)
+                           (assoc anchor-span
                                   :text (n/string (first forms)))
                            anchor opts parity?))
 
