@@ -16,6 +16,23 @@ One self-contained babashka file, no `:deps`, no network, no state. It never
 writes `.cpcache` or touches `~/.m2`. POSIX only: it copies POSIX modes,
 follows symlinks, and moves with `ATOMIC_MOVE`.
 
+## Global command (optional)
+
+[`bbin`](https://github.com/babashka/bbin) can install the script as
+`clj-form` on `PATH`. It copies the file, so the installed command is a
+snapshot. After upgrading the skill, rerun the same `bbin install` command;
+`clj-form --version` prints the version of the installed copy. From the
+resolved skill directory:
+
+```sh
+bbin install "$SKILL_DIR/scripts/form.clj" --as clj-form
+```
+
+`clj-form` takes the same arguments as the `bb` invocation above. Installing
+it requires `bbin`; running it requires `bb` and `~/.local/bin` on `PATH`.
+Remove it with `bbin uninstall clj-form`. When it is not installed, the
+absolute-path invocation always works.
+
 The suffix selects the dialect: `.clj`, `.cljs`, and `.cljc` get `--var` and
 parity; `.edn` parses and takes every operation except `--var`; any other
 suffix is usage (3). `.bb` is not supported.
@@ -29,6 +46,7 @@ form insert  <file> ADDR (--before|--after) --with '<form>...'
 form append  <file> ADDR --with '<form>...'
 form remove  <file> ADDR
 form --help
+form --version
 ```
 
 `ADDR` is exactly one of `--at`, `--line`, and `--var`; zero or two is usage

@@ -7,6 +7,7 @@ Usage:
   form append  <file> ADDR --with '<form>...'
   form remove  <file> ADDR
   form --help
+  form --version
 
 ADDR is exactly one of:
   --at '<form>'        match one form by tree equality
@@ -26,6 +27,7 @@ Flags:
   --eol <mode>         mixed EOL: keep-majority or normalize
   --feature <name>     .cljc reader-conditional branch, e.g. :clj
   --help               this text
+  --version            print the version
 
 Exit codes: 0 ok, 1 parse or validity, 2 no match or ambiguous,
             3 usage, 4 I/O, 5 refused.

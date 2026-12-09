@@ -4,6 +4,15 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `clojure-editing`: `form --version` prints the CLI version, and
+  `references/commands.md` documents an optional global `clj-form` command
+  installed from the current skill with `bbin`, including reinstalling it
+  after a skill upgrade.
+
 ## [0.12.3] - 2026-12-09
 
 ### Changed

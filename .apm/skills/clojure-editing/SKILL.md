@@ -3,7 +3,7 @@ name: clojure-editing
 description: Whole-form Clojure edits with the bundled form CLI — use when adding, replacing, or deleting a defn or any whole form in a .clj/.cljs/.cljc/.edn file, when brackets or parens are unbalanced, when a file no longer parses, or when checking a file after a hand edit.
 license: Apache-2.0
 compatibility: Requires Babashka (bb) on PATH. The form CLI relies on POSIX file modes and symlinks, so Windows is not supported.
-allowed-tools: Bash(bb ${CLAUDE_SKILL_DIR}/scripts/form.clj *)
+allowed-tools: Bash(bb ${CLAUDE_SKILL_DIR}/scripts/form.clj *), Bash(clj-form *)
 ---
 
 # Clojure editing
@@ -20,11 +20,17 @@ clojure-lsp, and the project's own tools.
 - **A POSIX filesystem.** Babashka runs on Windows, but the `form` CLI's
   safety contract — file modes, symlinks, and `ATOMIC_MOVE` — is POSIX-only;
   Windows is not supported.
+- **`clj-form` is optional and versioned separately.** `bbin` copies the
+  script, so reinstall it after upgrading the skill; `clj-form --version`
+  prints the copy's version. The absolute `bb` invocation always works.
+  [commands.md](references/commands.md#global-command-optional) has the
+  install line.
 - **`cljfmt` is optional.** When it is on `PATH`, the edit is formatted; when
   it is missing, formatting is skipped with a warning. `--no-format` skips it
   explicitly.
 - **Claude Code pre-approves the command.** The `allowed-tools` line matches
-  the expanded `bb …` command; other harnesses ask before running it.
+  the expanded `bb …` and `clj-form …` commands; other harnesses ask before
+  running them.
 
 ## Ground rules
 
@@ -35,7 +41,7 @@ clojure-lsp, and the project's own tools.
 - **Never balance brackets by hand.** If a call fails, the address or the
   payload is wrong; fix that instead of editing around the tool.
 - **Do not `cd` into the skill.** File arguments and diff paths belong to the
-  caller's directory; invoke the script by absolute path.
+  caller's directory; invoke the script by absolute path or `clj-form`.
 - **Formatting is the last step.** cljfmt runs only on a file that was already
   clean; `--no-format` skips it.
 - **A refusal is a decision.** `--force` drops only the comments or `#_` the
@@ -52,13 +58,14 @@ The skill directory is:
 - the parent of the `SKILL.md` path in Pi's `location="…"`;
 - otherwise the directory two levels above `scripts/form.clj`.
 
-Call it as `bb "$SKILL_DIR/scripts/form.clj" …`, with `$SKILL_DIR` the resolved
+Call it as `clj-form …` when the optional global command is installed, or as
+`bb "$SKILL_DIR/scripts/form.clj" …` otherwise. `$SKILL_DIR` is the resolved
 absolute directory written literally into every command. No harness exports
 `$SKILL_DIR`; the name is a placeholder for the path above. A wrapper — a
 `SKILL_DIR=` prefix on the line, or the `form()` shorthand from the Examples —
 is not covered by the `allowed-tools` pre-approval, which matches only the
-expanded `bb …` command. The bit is not executable and must not be: APM hashes
-bytes, not modes.
+expanded `bb …` and `clj-form …` commands. The bit is not executable and must
+not be: APM hashes bytes, not modes.
 
 ## Workflow
 

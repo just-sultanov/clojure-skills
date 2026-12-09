@@ -1379,6 +1379,7 @@
     "  form append  <file> ADDR --with '<form>...'"
     "  form remove  <file> ADDR"
     "  form --help"
+    "  form --version"
     ""
     "ADDR is exactly one of:"
     "  --at '<form>'        match one form by tree equality"
@@ -1398,6 +1399,7 @@
     "  --eol <mode>         mixed EOL: keep-majority or normalize"
     "  --feature <name>     .cljc reader-conditional branch, e.g. :clj"
     "  --help               this text"
+    "  --version            print the version"
     ""
     "Exit codes: 0 ok, 1 parse or validity, 2 no match or ambiguous,"
     "            3 usage, 4 I/O, 5 refused."
@@ -1408,6 +1410,10 @@
 
 (defn print-help! []
   (println help-text)
+  0)
+
+(defn print-version! []
+  (println VERSION)
   0)
 
 (def ^:private cli-spec
@@ -1423,7 +1429,8 @@
    :force {:ref nil}
    :eol {:ref "<mode>" :coerce (fn [value] (keyword (str/replace value #"^:" "")))}
    :feature {:ref "<name>" :coerce (fn [value] (keyword (str/replace value #"^:" "")))}
-   :help {:ref nil}})
+   :help {:ref nil}
+   :version {:ref nil}})
 
 (defn extract-repeat [args]
   (loop [remaining (vec args) values [] out []]
@@ -1470,7 +1477,7 @@
     :else true))
 
 (defn check-flags! [command opts]
-  (let [allowed (conj (allowed-flags command) :help)]
+  (let [allowed (conj (allowed-flags command) :help :version)]
     (doseq [flag (keys (filter flag-present? opts))]
       (when-not (contains? allowed flag)
         (usage! (str (name command) " does not accept --" (name flag)))))
@@ -1782,13 +1789,18 @@
     (= "--help" (first args))
     (print-help!)
 
+    (= "--version" (first args))
+    (print-version!)
+
     :else
     (let [command (command-name (first args))]
       (when-not command
         (usage! (str "unknown command: " (first args))))
       (let [{:keys [opts positional]} (parse-args (rest args))]
-        (if (:help opts)
-          (print-help!)
+        (cond
+          (:help opts) (print-help!)
+          (:version opts) (print-version!)
+          :else
           (do
             (check-flags! command opts)
             (case command
