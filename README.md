@@ -39,7 +39,7 @@ With [APM](https://github.com/microsoft/apm), the package manager for agent
 skills, instructions and MCP servers:
 
 ```bash
-apm install just-sultanov/clojure-skills#v0.12.3 --target agent-skills
+apm install just-sultanov/clojure-skills#v0.13.0 --target agent-skills
 ```
 
 `--target` is required in a project that has no harness marker yet; without
@@ -54,7 +54,7 @@ Pass a comma-separated list to install for several harnesses. `--skill`
 selects one skill by name:
 
 ```bash
-apm install just-sultanov/clojure-skills#v0.12.3 --skill clojure-style --target agent-skills
+apm install just-sultanov/clojure-skills#v0.13.0 --skill clojure-style --target agent-skills
 ```
 
 Requires APM 0.39 or newer. Add `-g` to install for your user account
@@ -65,14 +65,14 @@ APM is optional: the `skills` CLI and the release zip install the same files.
 With the [`skills` CLI](https://github.com/vercel-labs/skills):
 
 ```bash
-npx skills add just-sultanov/clojure-skills@v0.12.3
+npx skills add just-sultanov/clojure-skills@v0.13.0
 ```
 
 The CLI finds every skill in the repository. Pass `--skill <name>` to install
 one:
 
 ```bash
-npx skills add just-sultanov/clojure-skills@v0.12.3 --skill clojure-style
+npx skills add just-sultanov/clojure-skills@v0.13.0 --skill clojure-style
 ```
 
 To install by hand, copy a skill directory into the location your agent reads.
