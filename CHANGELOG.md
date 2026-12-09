@@ -4,6 +4,31 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- README: install with `npx skills add just-sultanov/clojure-skills@v0.12.3`.
+  The `skills` CLI already finds every skill in the repository, so the deep
+  `.apm/skills/<name>` tree URL is gone. `bin/release`, `bin/docs/check`,
+  `bin/skills/smoke`, and the CI and release workflows use the same source
+  form.
+
+### Fixed
+
+- `clojure-editing`: declare `license: Apache-2.0` and a `compatibility` line
+  for the Babashka and POSIX requirements. The skill now states that Babashka
+  itself runs on Windows, but the bundled `form` CLI relies on POSIX file
+  modes and symlinks, so Windows is not supported.
+- `clojure-babashka`: declare the `bb` runtime requirement in `compatibility`.
+- `clojure-versions`: name `changes.md` as the upstream Clojure change log at
+  the revision pinned in `NOTICE.md`, so the agent does not look for a local
+  file.
+
+Install: `apm install just-sultanov/clojure-skills#v0.12.3 --target agent-skills`
+
+**Full Changelog**: [v0.12.2...v0.12.3](https://github.com/just-sultanov/clojure-skills/compare/v0.12.2...v0.12.3)
+
 ## [0.12.2] - 2026-12-07
 
 ### Fixed
