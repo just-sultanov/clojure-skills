@@ -9,7 +9,7 @@ recover is in [results.md](results.md); how an address matches in
 ## Invocation
 
 ```bash
-bb "$SKILL_DIR/scripts/form.clj" <command> <file> [ADDR] [flags]
+bb "$SKILL_DIR/scripts/clj_form.clj" <command> <file> [ADDR] [flags]
 ```
 
 One self-contained babashka file, no `:deps`, no network, no state. It never
@@ -25,7 +25,7 @@ snapshot. After upgrading the skill, rerun the same `bbin install` command;
 resolved skill directory:
 
 ```sh
-bbin install "$SKILL_DIR/scripts/form.clj" --as clj-form
+bbin install "$SKILL_DIR/scripts/clj_form.clj" --as clj-form
 ```
 
 `clj-form` takes the same arguments as the `bb` invocation above. Installing
@@ -40,19 +40,19 @@ suffix is usage (3). `.bb` is not supported.
 ## Commands
 
 ```text
-form check   <file>...
-form replace <file> ADDR --with '<form>'
-form insert  <file> ADDR (--before|--after) --with '<form>...'
-form append  <file> ADDR --with '<form>...'
-form remove  <file> ADDR
-form --help
-form --version
+clj-form check   <file>...
+clj-form replace <file> ADDR --with '<form>'
+clj-form insert  <file> ADDR (--before|--after) --with '<form>...'
+clj-form append  <file> ADDR --with '<form>...'
+clj-form remove  <file> ADDR
+clj-form --help
+clj-form --version
 ```
 
 `ADDR` is exactly one of `--at`, `--line`, and `--var`; zero or two is usage
-(3). `form` with no command prints the synopsis to stderr and exits 3 with
-`run form --help`; `form --help` prints every command and flag to stdout and
-exits 0.
+(3). `clj-form` with no command prints the synopsis to stderr and exits 3 with
+`run clj-form --help`; `clj-form --help` prints every command and flag to
+stdout and exits 0.
 
 `append` requires a collection anchor: a list, vector, set, map, or `#(...)`.
 Anything else is a usage error (3).
@@ -88,40 +88,40 @@ Anything else is a usage error (3).
 
 The commands run from the caller's directory. Define the shorthand once per
 session, with the resolved skill directory written literally, and every call
-shortens to `form <command> …`:
+shortens to `clj-form <command> …`:
 
 ```bash
 # once per session. A function, not an alias: an alias does not expand in a
-# non-interactive bash, and the tool's own help calls it `form` too. Replace
-# the path with the resolved skill directory.
-form() { bb /absolute/path/to/clojure-editing/scripts/form.clj "$@"; }
+# non-interactive bash, and the tool's own help calls it `clj-form` too.
+# Replace the path with the resolved skill directory.
+clj-form() { bb /absolute/path/to/clojure-editing/scripts/clj_form.clj "$@"; }
 
 # parse and pair parity
-form check src/app.clj
+clj-form check src/app.clj
 
 # the shallowest form starting on a line, when the text is hard to copy
-form replace src/app.clj --line 19 --with '(other)'
+clj-form replace src/app.clj --line 19 --with '(other)'
 
 # replace one exact form; %0 reinserts it verbatim
-form replace src/app.clj \
+clj-form replace src/app.clj \
   --in handler --at '(send-email (:user req) (:msg req))' --with '(retry 3 %0)'
 
 # insert a sibling after a top-level definition; --before mirrors it
-form insert src/app.clj --var handler --after --with '(defn health [] :ok)'
+clj-form insert src/app.clj --var handler --after --with '(defn health [] :ok)'
 
 # append to the collection the address names, here a pair into a map
-form append src/app.clj --at '{:a 1 :b 2}' --with ':c 3'
+clj-form append src/app.clj --at '{:a 1 :b 2}' --with ':c 3'
 
 # remove a definition by name and its blank line. If the definition has an
 # end-of-line comment, the guard refuses unless you pass --force.
-form remove src/app.clj --var old-helper
+clj-form remove src/app.clj --var old-helper
 
 # a payload with quotes or backslashes reads from stdin
 echo '(prn "100% done")' |
-  form insert src/app.clj --at '(other)' --before --with -
+  clj-form insert src/app.clj --at '(other)' --before --with -
 
 # a form inside #_ needs --include-uneval
-form replace src/app.clj --at '(legacy 1)' --include-uneval --with '(modern 2)'
+clj-form replace src/app.clj --at '(legacy 1)' --include-uneval --with '(modern 2)'
 ```
 
 The arguments are the full invocation's: the `doc-examples` golden fixture runs
@@ -133,4 +133,4 @@ published example is pinned by a real run.
 No lint, rename, multi-file edit, daemon, state, content hashes, or cache. No
 `wrap`, `raise`, `splice`, wildcard, `--count`, `--stdout`, `--edn`, `apply`,
 `parse`, or clj-kondo verification yet. A token edit inside a form is Edit's
-job, followed by `form check`.
+job, followed by `clj-form check`.

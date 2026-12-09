@@ -1,1 +1,1 @@
-FORM_TEST_HOOK=repoint-symlink
+CLJ_FORM_TEST_HOOK=repoint-symlink

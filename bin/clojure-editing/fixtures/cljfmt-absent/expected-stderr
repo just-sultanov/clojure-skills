@@ -1,1 +1,1 @@
-form: warning: cljfmt not found; skipped formatting
+clj-form: warning: cljfmt not found; skipped formatting

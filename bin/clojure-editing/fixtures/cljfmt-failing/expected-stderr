@@ -1,1 +1,1 @@
-form: cljfmt failed (exit 2); nothing was written; hint: pass --no-format to skip formatting
+clj-form: cljfmt failed (exit 2); nothing was written; hint: pass --no-format to skip formatting

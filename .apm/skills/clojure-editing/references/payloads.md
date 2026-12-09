@@ -49,7 +49,7 @@ second form is exit 1 and a trailing comment warns.
 
 The refusal is one line with the counts, the first location, and
 `; pass --force to drop them`. A forced drop prints one
-`form: warning: dropped … (--force)`.
+`clj-form: warning: dropped … (--force)`.
 
 `--force` never turns an ambiguous address into a match and never changes a
 pair side ([pairs.md](pairs.md)).

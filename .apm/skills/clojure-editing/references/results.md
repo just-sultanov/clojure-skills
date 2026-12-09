@@ -17,14 +17,14 @@ cljfmt. How to build a call is in [commands.md](commands.md); addresses in
   diff is capped at 40 lines plus `… N more lines`.
 - `--dry-run` prints the diff and `dry-run: not written`; an unchanged edit
   prints `unchanged` only.
-- `form check <file>...` streams `ok <file>` or `file:row:col: <message>` per
+- `clj-form check <file>...` streams `ok <file>` or `file:row:col: <message>` per
   file, then `check: <N> files, <M> findings`. It continues after a failure,
   exits 4 if any file cannot be read, else 1 for findings, else 0.
 
-Edit diagnostics go to stderr with the `form:` prefix; warnings read
-`form: warning: …`. `check` findings and product output go to stdout. A
+Edit diagnostics go to stderr with the `clj-form:` prefix; warnings read
+`clj-form: warning: …`. `check` findings and product output go to stdout. A
 message names the fix when there is one (`; hint: …`). No stack traces unless
-`FORM_DEBUG=1`, which adds the class, message, the stack, and the captured
+`CLJ_FORM_DEBUG=1`, which adds the class, message, the stack, and the captured
 cljfmt streams.
 
 ## Exit codes
@@ -117,4 +117,4 @@ left as written, which keeps the diff minimal and a CRLF file from looking
 dirty. A missing binary prints one warning and continues. Any other check
 exit, a non-zero fix, or fix output that does not parse is exit 1 with
 `nothing was written` and a `--no-format` hint. cljfmt's own streams are
-captured and never printed unless `FORM_DEBUG=1`.
+captured and never printed unless `CLJ_FORM_DEBUG=1`.

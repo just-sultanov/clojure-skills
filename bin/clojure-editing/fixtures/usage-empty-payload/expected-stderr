@@ -1,2 +1,2 @@
-form: --with needs a value; run form --help
-form: empty payload; pass a form with --with; run form --help
+clj-form: --with needs a value; run clj-form --help
+clj-form: empty payload; pass a form with --with; run clj-form --help

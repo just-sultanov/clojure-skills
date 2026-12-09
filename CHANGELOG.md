@@ -4,6 +4,17 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- `clojure-editing`: the bundled CLI is named `clj-form` throughout — the
+  script is `scripts/clj_form.clj` (Clojure's underscore filename for the
+  `clj-form` namespace), the help and diagnostics read `clj-form:`, the
+  examples call `clj-form`, and the `bbin` line keeps `--as clj-form` because
+  the file basename is `clj_form`. The `FORM_LOG`, `FORM_DEBUG`, and
+  fixture-hook variables are now `CLJ_FORM_*`.
+
 ## [0.13.0] - 2026-12-09
 
 ### Added

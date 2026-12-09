@@ -1,8 +1,8 @@
-(ns form-test
+(ns clj-form-test
   (:require [babashka.fs :as fs]
+            [clj-form :as f]
             [clojure.string :as str]
             [clojure.test :refer [deftest is testing]]
-            [form :as f]
             [rewrite-clj.node :as n])
   (:import (java.nio ByteBuffer)
            (java.nio.file LinkOption)
@@ -195,7 +195,7 @@
         (f/write-atomic! (str file) "(defn f [] 2)\n")
         (is (= "(defn f [] 2)\n" (slurp file)))
         (is (= "rw-r-----" (fs/posix->str (fs/posix-file-permissions file))))
-        (is (empty? (fs/glob dir ".form-*")))
+        (is (empty? (fs/glob dir ".clj-form-*")))
         (spit target "(defn f [] 1)\n")
         (fs/create-sym-link link target)
         (f/write-atomic! (str link) "(defn f [] 3)\n")

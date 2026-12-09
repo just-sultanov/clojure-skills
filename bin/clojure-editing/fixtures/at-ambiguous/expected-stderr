@@ -1,1 +1,1 @@
-form: ambiguous address: 2 matches: amb.clj:2:3 (foo 1), amb.clj:5:3 (foo 1); pass a narrower address
+clj-form: ambiguous address: 2 matches: amb.clj:2:3 (foo 1), amb.clj:5:3 (foo 1); pass a narrower address

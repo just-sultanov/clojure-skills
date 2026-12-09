@@ -1,7 +1,7 @@
 {:paths ["."]
  :min-bb-version "1.13.230"
  :tasks {test {:doc "Run the unit tests"
-               :task (do (require 'form-test)
+               :task (do (require 'clj-form-test)
                          (let [{:keys [fail error]}
-                               (clojure.test/run-tests 'form-test)]
+                               (clojure.test/run-tests 'clj-form-test)]
                            (System/exit (if (zero? (+ fail error)) 0 1))))}}}

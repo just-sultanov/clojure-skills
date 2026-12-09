@@ -7,11 +7,11 @@
 #                   blocks separated by a blank line; bb and the script are
 #                   prepended by this runner
 #   input/          tree copied into a temp root before the run
-#   setup.sh        optional; runs in the temp root with FORM_CASE set
+#   setup.sh        optional; runs in the temp root with CLJ_FORM_CASE set
 #   check.sh        optional; runs after the blocks, asserts bytes the
 #                   repository cannot store (CRLF, BOM, invalid UTF-8,
 #                   symlinks); a case with check.sh has no expected/ tree
-#   env             optional KEY=VALUE lines for the blocks (FORM_TEST_HOOK)
+#   env             optional KEY=VALUE lines for the blocks (CLJ_FORM_TEST_HOOK)
 #   path            optional PATH entries, one per line; relative entries
 #                   resolve against the case directory, and the bb directory
 #                   is always prepended
@@ -29,7 +29,7 @@ case $self in
 esac
 SKILL_DIR=$(cd "$script_dir/../../.apm/skills/clojure-editing" && pwd)
 FIXTURES=$script_dir/fixtures
-FORM=$SKILL_DIR/scripts/form.clj
+CLJ_FORM=$SKILL_DIR/scripts/clj_form.clj
 
 if ! BB=$(command -v bb); then
   echo "clojure-editing:test: bb is not on PATH" >&2
@@ -49,7 +49,7 @@ done
 
 bb --config "$SKILL_DIR/scripts/bb.edn" run test
 
-work=$(mktemp -d "${TMPDIR:-/tmp}/form-fixtures.XXXXXX")
+work=$(mktemp -d "${TMPDIR:-/tmp}/clj-form-fixtures.XXXXXX")
 trap 'rm -rf "$work"' EXIT INT TERM
 
 compare_tree() {
@@ -103,7 +103,7 @@ run_case() {
     cp -R "$case_dir/input/." "$root/"
   fi
   if [ -f "$case_dir/setup.sh" ]; then
-    (cd "$root" && FORM_CASE=$case_dir sh "$case_dir/setup.sh")
+    (cd "$root" && CLJ_FORM_CASE=$case_dir sh "$case_dir/setup.sh")
   fi
 
   awk -v dir="$blocks" '
@@ -150,15 +150,15 @@ run_case() {
     code=0
     (
       cd "$root"
-      unset FORM_TEST_HOOK FORM_LOG FORM_DEBUG || true
-      export FORM_TEST_NONCE=fixture-runner
+      unset CLJ_FORM_TEST_HOOK CLJ_FORM_LOG CLJ_FORM_DEBUG || true
+      export CLJ_FORM_TEST_NONCE=fixture-runner
       if [ -f "$case_dir/env" ]; then
         while IFS= read -r assignment; do
           [ -z "$assignment" ] && continue
           export "$assignment"
         done < "$case_dir/env"
       fi
-      LC_ALL=C PATH=$run_path "$BB" "$FORM" "$@" < "$input"
+      LC_ALL=C PATH=$run_path "$BB" "$CLJ_FORM" "$@" < "$input"
     ) > "$out" 2> "$err" || code=$?
     printf '%s\n' "$code" >> "$work/$name.exits"
     sed -e "s|$root|<TMP>|g" -e "s|$SKILL_DIR|<SKILL>|g" "$out" >> "$work/$name.stdout"
@@ -205,7 +205,7 @@ run_case() {
     diff -u "$case_dir/expected-stderr" "$work/$name.stderr" > "$work/$name.stderr.diff" || status=1
   fi
   if [ "$status" -eq 0 ] && [ -f "$case_dir/check.sh" ]; then
-    (cd "$root" && FORM_CASE=$case_dir sh "$case_dir/check.sh") || status=1
+    (cd "$root" && CLJ_FORM_CASE=$case_dir sh "$case_dir/check.sh") || status=1
   fi
 
   if [ "$status" -ne 0 ]; then

@@ -1,13 +1,13 @@
-form: structural editing of one Clojure file
+clj-form: structural editing of one Clojure file
 
 Usage:
-  form check   <file>...
-  form replace <file> ADDR --with '<form>'
-  form insert  <file> ADDR (--before|--after) --with '<form>...'
-  form append  <file> ADDR --with '<form>...'
-  form remove  <file> ADDR
-  form --help
-  form --version
+  clj-form check   <file>...
+  clj-form replace <file> ADDR --with '<form>'
+  clj-form insert  <file> ADDR (--before|--after) --with '<form>...'
+  clj-form append  <file> ADDR --with '<form>...'
+  clj-form remove  <file> ADDR
+  clj-form --help
+  clj-form --version
 
 ADDR is exactly one of:
   --at '<form>'        match one form by tree equality

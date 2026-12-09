@@ -1,2 +1,2 @@
-usage: form (check <file>... | replace|insert|append|remove <file> ADDR ...)
-form: no command given; run form --help
+usage: clj-form (check <file>... | replace|insert|append|remove <file> ADDR ...)
+clj-form: no command given; run clj-form --help

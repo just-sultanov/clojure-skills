@@ -1,9 +1,9 @@
-(ns form
+(ns clj-form
   "Structural editing of one Clojure file.
 
   Every command addresses one form as text and owns brackets, layout and
-  validity. Invoke as `bb form.clj <command> ...`. Loading this namespace does
-  not run -main: the last form checks *file*."
+  validity. Invoke as `bb clj-form.clj <command> ...`. Loading this namespace
+  does not run -main: the last form checks *file*."
   (:require [babashka.cli :as cli]
             [babashka.fs :as fs]
             [babashka.process :as process]
@@ -44,7 +44,7 @@
 ;; Output
 
 (defn warn! [message]
-  (binding [*out* *err*] (println (str "form: warning: " message))))
+  (binding [*out* *err*] (println (str "clj-form: warning: " message))))
 
 (declare fail usage! take-value require-address preview suffix)
 
@@ -846,10 +846,10 @@
 
 (defn run-hook! [path]
   ;; Fixture hooks. Armed only when the test runner also sets
-  ;; FORM_TEST_NONCE, so a stray FORM_TEST_HOOK in a user environment
+  ;; CLJ_FORM_TEST_NONCE, so a stray CLJ_FORM_TEST_HOOK in a user environment
   ;; cannot touch the file.
-  (when (System/getenv "FORM_TEST_NONCE")
-    (case (System/getenv "FORM_TEST_HOOK")
+  (when (System/getenv "CLJ_FORM_TEST_NONCE")
+    (case (System/getenv "CLJ_FORM_TEST_HOOK")
       "concurrent-change"
       (let [real (str (fs/real-path path))]
         (spit real (str (slurp real) ";; concurrent write\n")))
@@ -880,7 +880,7 @@
                     (not= (:real expected) (:real after))
                     (not= (:link expected) (:link after)))
             (throw (ex-info "file changed since read; re-read and retry" {:exit 4}))))
-        (let [temp (Files/createTempFile (fs/path (fs/parent (str original))) ".form-" ".tmp"
+        (let [temp (Files/createTempFile (fs/path (fs/parent (str original))) ".clj-form-" ".tmp"
                                          (make-array java.nio.file.attribute.FileAttribute 0))]
           (try
             (when-let [mode (file-mode original)]
@@ -1328,7 +1328,7 @@
   (throw (ex-info message {:exit exit :hint hint})))
 
 (defn usage! [message]
-  (fail 3 (str message "; run form --help")))
+  (fail 3 (str message "; run clj-form --help")))
 
 (defn take-value [opts opt-key]
   (let [value (get opts opt-key)]
@@ -1370,16 +1370,16 @@
 (def ^:private help-text
   (str/join
    "\n"
-   ["form: structural editing of one Clojure file"
+   ["clj-form: structural editing of one Clojure file"
     ""
     "Usage:"
-    "  form check   <file>..."
-    "  form replace <file> ADDR --with '<form>'"
-    "  form insert  <file> ADDR (--before|--after) --with '<form>...'"
-    "  form append  <file> ADDR --with '<form>...'"
-    "  form remove  <file> ADDR"
-    "  form --help"
-    "  form --version"
+    "  clj-form check   <file>..."
+    "  clj-form replace <file> ADDR --with '<form>'"
+    "  clj-form insert  <file> ADDR (--before|--after) --with '<form>...'"
+    "  clj-form append  <file> ADDR --with '<form>...'"
+    "  clj-form remove  <file> ADDR"
+    "  clj-form --help"
+    "  clj-form --version"
     ""
     "ADDR is exactly one of:"
     "  --at '<form>'        match one form by tree equality"
@@ -1406,7 +1406,7 @@
     ""]))
 
 (def ^:private synopsis
-  "usage: form (check <file>... | replace|insert|append|remove <file> ADDR ...)")
+  "usage: clj-form (check <file>... | replace|insert|append|remove <file> ADDR ...)")
 
 (defn print-help! []
   (println help-text)
@@ -1522,12 +1522,12 @@
 (defn log! [log-key value] (swap! log-state assoc log-key value))
 
 (defn write-log! [exit wall-ms]
-  (when-let [path (System/getenv "FORM_LOG")]
+  (when-let [path (System/getenv "CLJ_FORM_LOG")]
     (try
       (let [data (merge @log-state {:exit exit :wall_ms wall-ms :version VERSION
                                     :ts (str (java.time.Instant/now))})]
         (spit path (str (json/generate-string data) "\n") :append true))
-      (catch Exception _ (warn! (str "cannot write FORM_LOG " path))))))
+      (catch Exception _ (warn! (str "cannot write CLJ_FORM_LOG " path))))))
 
 ;; ---------------------------------------------------------------------------
 ;; Editing
@@ -1592,7 +1592,7 @@
           formatted (format-text text edited dir (:no-format opts))]
       (when-let [message (:warning formatted)] (warn! message))
       (when-let [error (:error formatted)]
-        (when (System/getenv "FORM_DEBUG")
+        (when (System/getenv "CLJ_FORM_DEBUG")
           (doseq [line (:debug error)]
             (binding [*out* *err*] (println line))))
         (fail (:exit error) (:msg error)))
@@ -1824,10 +1824,10 @@
               code (or exit 1)
               message (or message (ex-message e))]
           (binding [*out* *err*]
-            (println (str "form: " message (when hint (str "; hint: " hint)))))
+            (println (str "clj-form: " message (when hint (str "; hint: " hint)))))
           (when (= 2 code)
             (log! :ambiguous (str/includes? (str message) "ambiguous")))
-          (when (System/getenv "FORM_DEBUG")
+          (when (System/getenv "CLJ_FORM_DEBUG")
             (binding [*out* *err*]
               (println (str (.getName (class e)) ": " message)))
             (.printStackTrace e))
@@ -1835,8 +1835,8 @@
           code))
       (catch Exception e
         (binding [*out* *err*]
-          (println (str "form: internal error: " (ex-message e))))
-        (when (System/getenv "FORM_DEBUG")
+          (println (str "clj-form: internal error: " (ex-message e))))
+        (when (System/getenv "CLJ_FORM_DEBUG")
           (.printStackTrace e *err*))
         (write-log! 1 (quot (- (System/nanoTime) start) 1000000))
         1))))

@@ -1,9 +1,9 @@
 ---
 name: clojure-editing
-description: Whole-form Clojure edits with the bundled form CLI — use when adding, replacing, or deleting a defn or any whole form in a .clj/.cljs/.cljc/.edn file, when brackets or parens are unbalanced, when a file no longer parses, or when checking a file after a hand edit.
+description: Whole-form Clojure edits with the bundled clj-form CLI — use when adding, replacing, or deleting a defn or any whole form in a .clj/.cljs/.cljc/.edn file, when brackets or parens are unbalanced, when a file no longer parses, or when checking a file after a hand edit.
 license: Apache-2.0
-compatibility: Requires Babashka (bb) on PATH. The form CLI relies on POSIX file modes and symlinks, so Windows is not supported.
-allowed-tools: Bash(bb ${CLAUDE_SKILL_DIR}/scripts/form.clj *), Bash(clj-form *)
+compatibility: Requires Babashka (bb) on PATH. The clj-form CLI relies on POSIX file modes and symlinks, so Windows is not supported.
+allowed-tools: Bash(bb ${CLAUDE_SKILL_DIR}/scripts/clj_form.clj *), Bash(clj-form *)
 ---
 
 # Clojure editing
@@ -56,10 +56,10 @@ The skill directory is:
 - `${CLAUDE_SKILL_DIR}` in Claude Code;
 - the `Base directory for this skill:` line in OpenCode;
 - the parent of the `SKILL.md` path in Pi's `location="…"`;
-- otherwise the directory two levels above `scripts/form.clj`.
+- otherwise the directory two levels above `scripts/clj_form.clj`.
 
 Call it as `clj-form …` when the optional global command is installed, or as
-`bb "$SKILL_DIR/scripts/form.clj" …` otherwise. `$SKILL_DIR` is the resolved
+`bb "$SKILL_DIR/scripts/clj_form.clj" …` otherwise. `$SKILL_DIR` is the resolved
 absolute directory written literally into every command. No harness exports
 `$SKILL_DIR`; the name is a placeholder for the path above. A wrapper — a
 `SKILL_DIR=` prefix on the line, or the `form()` shorthand from the Examples —
@@ -98,7 +98,7 @@ shows only the intended form.
 ### 4. Edit
 
 ```bash
-bb "$SKILL_DIR/scripts/form.clj" replace src/app/core.clj \
+bb "$SKILL_DIR/scripts/clj_form.clj" replace src/app/core.clj \
   --in handler --at '(send-email (:user req) (:msg req))' \
   --with '(retry 3 %0)'
 ```

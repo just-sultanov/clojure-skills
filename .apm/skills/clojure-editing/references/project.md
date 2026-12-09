@@ -9,9 +9,9 @@ installed there. The commands live in [commands.md](commands.md); the loop in
 One short paragraph:
 
 ```text
-Structural edits go through the clojure-editing skill's form script: address
-one form, send the new text. Token edits go through Edit, then run
-`bb <skill>/scripts/form.clj check <file>`. A non-zero exit means fix the
+Structural edits go through the clojure-editing skill's `clj-form` script:
+address one form, send the new text. Token edits go through Edit, then run
+`bb <skill>/scripts/clj_form.clj check <file>`. A non-zero exit means fix the
 address or the payload, not bypass the tool.
 ```
 

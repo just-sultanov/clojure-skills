@@ -93,7 +93,7 @@ other agent that reads `SKILL.md`.
 - [`clojure-style`](.apm/skills/clojure-style/SKILL.md) — idiomatic forms,
   layout, naming, threading, and destructuring in any Clojure dialect.
 - [`clojure-editing`](.apm/skills/clojure-editing/SKILL.md) — whole-form edits
-  with the bundled `form` CLI; bracket repair and parse checks after a hand
+  with the bundled `clj-form` CLI; bracket repair and parse checks after a hand
   edit.
 
 ### Test and run
