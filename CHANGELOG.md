@@ -4,6 +4,15 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `clojure-editing`: `--in <name>` can now scope an edit to a var under a
+  top-level `#_` when `--include-uneval` is passed, matching what
+  `references/commands.md` already promised and what the `--in <form>` spelling
+  and `--at` already did. `--var` stays a no-op with the flag.
+
 ## [0.13.2] - 2026-12-09
 
 ### Fixed

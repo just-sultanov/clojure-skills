@@ -353,14 +353,29 @@
          (let [head (first (significant (n/children unwrapped)))]
            (and head (= :token (tag head)) (= "ns" (n/string head)))))))
 
-(defn var-candidates [doc]
-  (reduce (fn [acc node]
-            (cond
-              (ns-form? node) (conj acc {:node node :name "ns"})
-              (var-form node) (conj acc (var-form node))
-              :else acc))
-          []
-          (top-level-scopes doc)))
+(defn uneval-scopes
+  "Direct child forms of each top-level #_, for --include-uneval. A var under
+  #_ is not a var for --var; this only widens the top-level --in names."
+  [doc]
+  (vec (mapcat (fn [node]
+                 (when (= :uneval (tag node))
+                   (significant (child-nodes node))))
+               (n/children doc))))
+
+(defn var-candidates
+  "Top-level vars, plus those under a top-level #_ when include-uneval. --var
+  calls the arity-1 form, so it stays a no-op with the flag."
+  ([doc] (var-candidates doc false))
+  ([doc include-uneval]
+   (reduce (fn [acc node]
+             (cond
+               (ns-form? node) (conj acc {:node node :name "ns"})
+               (var-form node) (conj acc (var-form node))
+               :else acc))
+           []
+           (if include-uneval
+             (into (top-level-scopes doc) (uneval-scopes doc))
+             (top-level-scopes doc)))))
 
 ;; ---------------------------------------------------------------------------
 ;; Parsing
@@ -1260,7 +1275,7 @@
 (defn resolve-in-level [index doc include-uneval root value values levels file]
   (if (name-value? value)
     (let [found (if (nil? root)
-                  (filterv #(= value (:name %)) (var-candidates doc))
+                  (filterv #(= value (:name %)) (var-candidates doc include-uneval))
                   (->> (subtree-candidates index root include-uneval)
                        (keep (fn [entry]
                                (when-let [form (var-form (:node entry))]
