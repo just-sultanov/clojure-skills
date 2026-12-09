@@ -65,6 +65,10 @@ install it by tag. Keep these rules:
   fail.
 - `.agents/` and `.claude/` are build output. Edit `.apm/skills/`, re-run
   `mise run apm:install`, and never edit or commit the deployed copies.
+- A `.agents/` or `.claude/` tree deployed before later skill edits fails
+  `mise run apm:install` with `no trustworthy local deployment baseline` for
+  every file APM cannot reconcile. The trees are build output: remove both
+  (`rm -rf .agents .claude`) and re-run `mise run apm:install`.
 - Any change under `.apm/skills/` changes the lockfile hashes: run
   `mise run apm:check` and commit the regenerated `apm.lock.yaml` with the
   skill change.
