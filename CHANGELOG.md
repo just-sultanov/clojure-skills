@@ -9,9 +9,22 @@ All notable changes to this package are documented here. The format follows
 ### Fixed
 
 - `clojure-editing`: `--in <name>` can now scope an edit to a var under a
-  top-level `#_` when `--include-uneval` is passed, matching what
-  `references/commands.md` already promised and what the `--in <form>` spelling
-  and `--at` already did. `--var` stays a no-op with the flag.
+  `#_` in a top-level scope when `--include-uneval` is passed — a top-level
+  `#_`, a `#_` inside a top-level `#?` branch, or nested `#_`/`#?` — matching
+  what `references/commands.md` already promised and what `--at` already did.
+  `--var` stays a no-op with the flag.
+- `clojure-editing`: a `--in <name>` that matches only inside `#_` now ends
+  with the `--include-uneval` hint instead of a bare "matched nothing".
+
+### Changed
+
+- `clojure-editing`: the duplicate-`--var` hint is derived from the copies,
+  not the file extension: `--feature` only when they sit in different
+  reader-conditional branches, `--line <row>` when they start on different
+  rows, and `--at` otherwise. A plain `.cljc` duplicate no longer gets the
+  useless `--feature` advice. An ambiguous root-level `--in` name points at
+  `--at`, and a live copy paired with a `#_` copy says to drop
+  `--include-uneval`.
 
 ## [0.13.2] - 2026-12-09
 

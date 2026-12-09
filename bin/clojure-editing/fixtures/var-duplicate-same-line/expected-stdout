@@ -1,0 +1,6 @@
+matched: s.clj:1:15 (defn f [] 2)
+--- a/s.clj
++++ b/s.clj
+@@ -1,1 +1,1 @@
+-(defn f [] 1) (defn f [] 2)
++(defn f [] 1) (defn f [] 3)

@@ -184,6 +184,35 @@
     (is (= ["g"] (mapv :name candidates)))
     (is (= "(defn g [] 2)" (n/string (:node (first candidates)))))))
 
+(deftest var-candidates-include-uneval
+  (let [text "(defn live [] 1)\n\n#_(defn dead [] 2)\n"
+        doc (f/parse-all text)]
+    (is (= ["live"] (mapv :name (f/var-candidates doc))))
+    (is (= ["live" "dead"] (mapv :name (f/var-candidates doc true)))))
+  (testing "a #_ in a top-level #? branch and a nested #_ are scopes"
+    (is (= ["dead"]
+           (mapv :name (f/var-candidates
+                        (f/parse-all "#?(:clj #_(defn dead [] 1))\n") true))))
+    (is (= ["live" "g"]
+           (mapv :name (f/var-candidates
+                        (f/parse-all "(defn live [] 0)\n#_#?(:clj (defn g [] 1))\n")
+                        true))))))
+
+(deftest duplicate-var-hint
+  (let [hint (fn [text]
+               (let [{:keys [doc index]} (index-of text)]
+                 (f/duplicate-var-hint
+                  index
+                  (filterv #(= "f" (:name %)) (f/var-candidates doc)))))]
+    (is (= "pass --feature to pick a reader-conditional branch"
+           (hint "#?(:clj (defn f [] 1)\n   :cljs (defn f [] 2))\n")))
+    (is (= "pass --line 1 to pick one"
+           (hint "(defn f [] 1)\n\n(defn f [] 2)\n")))
+    (is (= "pass --at with one of these forms"
+           (hint "(defn f [] 1) (defn f [] 2)\n")))
+    (is (= "pass --line 1 to pick one"
+           (hint "(defn f [] 1)\n\n#?(:clj (defn f [] 2))\n")))))
+
 (deftest atomic-write
   (let [dir (fs/create-temp-dir)]
     (try

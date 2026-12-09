@@ -1,0 +1,20 @@
+replace
+n.cljc
+--in
+dead
+--at
+(foo 1)
+--include-uneval
+--with
+(bar 2)
+--no-format
+
+replace
+n.cljc
+--in
+dead
+--at
+(foo 1)
+--with
+(bar 2)
+--no-format

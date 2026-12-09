@@ -81,8 +81,9 @@ Anything else is a usage error (3).
   Without it, a mixed file is exit 1. `keep-majority` follows the dominant
   style; `normalize` writes LF.
 - `--feature :clj` (or another keyword) selects the matching branch of a
-  reader conditional in a `.cljc` file. Without it, the same name in two
-  branches is ambiguous. The selection scopes every address: an `--at` or
+  reader conditional; `.cljc` is the usual case, but the parser accepts one
+  in any file. Without it, the same name in two branches is ambiguous. The
+  selection scopes every address: an `--at` or
   `--line` inside an unselected branch matches nothing (exit 2), and `%0`
   still carries the whole anchor.
 

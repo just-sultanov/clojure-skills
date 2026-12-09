@@ -47,9 +47,11 @@ Matches top-level forms whose head is one of `def`, `defn`, `defn-`,
 `definterface`, `definline`, `deftest`, plus `ns`. The name is the second
 significant child, and `:meta` is unwrapped on the form and on the name. An
 `ns` form is the exception: its name is the literal `ns`, so address it with
-`--var ns`, never with the namespace symbol. Duplicate names are exit 2.
-`defmethod` is not a var and `defspec` is not in the recognised set; address
-both with `--at`.
+`--var ns`, never with the namespace symbol. Duplicate names are exit 2 with a
+hint naming the recovery: `--feature` when the copies sit in different
+reader-conditional branches, `--line <row>` when they start on different rows,
+and `--at` otherwise. `defmethod` is not a var and `defspec` is not in the
+recognised set; address both with `--at`.
 
 A `defn` inside `(do …)`, `(comment …)`, or any other form is not a var. A
 top-level `#?` branch is a top-level scope, so in `.cljc` the same name in two
@@ -66,6 +68,12 @@ The first level searches the file; each later level searches the descendants
 of the previous match, excluding it. Every level must match once: zero is
 exit 2 and says when the form exists outside the scope; several list the
 matches.
+
+With `--include-uneval` a name also matches a var inside a `#_` in a top-level
+scope: a top-level `#_`, or a `#_` inside a top-level `#?` branch. This is the
+one way a name differs from `--var`, which ignores the flag. A name that
+matches only inside `#_` is exit 2 with the flag hint, and a root-level name
+without a narrower scope is exit 2 with an `--at` hint.
 
 Start wide only when the scope is genuinely ambiguous: `--in process --at
 '[x 1]'` fails when `process` holds two identical binding vectors; add

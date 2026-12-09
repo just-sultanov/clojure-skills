@@ -1,0 +1,15 @@
+replace
+s.clj
+--var
+f
+--with
+(defn f [] 3)
+--no-format
+
+replace
+s.clj
+--at
+(defn f [] 2)
+--with
+(defn f [] 3)
+--no-format

@@ -1,0 +1,10 @@
+replace
+a.clj
+--in
+dead
+--at
+(defn dead [] 1)
+--include-uneval
+--with
+(defn dead [] 9)
+--no-format

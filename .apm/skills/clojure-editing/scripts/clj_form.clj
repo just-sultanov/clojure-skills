@@ -318,19 +318,35 @@
                   (ancestor? root entry)))
            (:entries index)))
 
+(defn branch-forms
+  "Branch forms of a reader conditional, or nil when it has no bracket list.
+  A #_ branch is kept: --include-uneval may want what it discards."
+  [node]
+  (when (conditional? node)
+    (when-let [list-node (some #(when (contains? bracket-tags (tag %)) %) (n/children node))]
+      (vec (take-nth 2
+                     (rest (remove #(contains? #{:whitespace :newline :comma :comment}
+                                               (tag %))
+                                   (n/children list-node))))))))
+
 (defn top-level-scopes
-  "Top-level forms plus the branch forms of a top-level #?."
-  [doc]
-  (letfn [(branch-forms [node]
-            (when (conditional? node)
-              (when-let [list-node (some #(when (contains? bracket-tags (tag %)) %) (n/children node))]
-                (vec (take-nth 2 (rest (significant (n/children list-node))))))))]
-    (vec (mapcat (fn [node]
-                   (cond
-                     (contains? #{:whitespace :newline :comma :comment :uneval} (tag node)) []
-                     (conditional? node) (or (branch-forms node) [node])
-                     :else [node]))
-                 (n/children doc)))))
+  "Top-level forms plus the branch forms of a top-level #?. With
+  include-uneval, a top-level #_ contributes the forms it discards, so --in
+  names reach inside it; the walk continues through nested #_ and #?."
+  ([doc] (top-level-scopes doc false))
+  ([doc include-uneval]
+   (letfn [(expand [node]
+             (cond
+               (contains? #{:whitespace :newline :comma :comment} (tag node)) []
+               (uneval? node) (if include-uneval
+                                (mapcat expand (significant (child-nodes node)))
+                                [])
+               (conditional? node) (let [branches (branch-forms node)]
+                                     (if (seq branches)
+                                       (mapcat expand branches)
+                                       [node]))
+               :else [node]))]
+     (vec (mapcat expand (n/children doc))))))
 
 (defn var-form [node]
   (let [unwrapped (if (= :meta (tag node)) (:target (meta-parts node)) node)]
@@ -353,18 +369,10 @@
          (let [head (first (significant (n/children unwrapped)))]
            (and head (= :token (tag head)) (= "ns" (n/string head)))))))
 
-(defn uneval-scopes
-  "Direct child forms of each top-level #_, for --include-uneval. A var under
-  #_ is not a var for --var; this only widens the top-level --in names."
-  [doc]
-  (vec (mapcat (fn [node]
-                 (when (= :uneval (tag node))
-                   (significant (child-nodes node))))
-               (n/children doc))))
-
 (defn var-candidates
-  "Top-level vars, plus those under a top-level #_ when include-uneval. --var
-  calls the arity-1 form, so it stays a no-op with the flag."
+  "Top-level vars, plus those inside a #_ in a top-level scope when
+  include-uneval. --var calls the arity-1 form, so it stays a no-op with the
+  flag."
   ([doc] (var-candidates doc false))
   ([doc include-uneval]
    (reduce (fn [acc node]
@@ -373,9 +381,7 @@
                (var-form node) (conj acc (var-form node))
                :else acc))
            []
-           (if include-uneval
-             (into (top-level-scopes doc) (uneval-scopes doc))
-             (top-level-scopes doc)))))
+           (top-level-scopes doc include-uneval))))
 
 ;; ---------------------------------------------------------------------------
 ;; Parsing
@@ -1247,6 +1253,54 @@
                    (str/join " and " (map #(:col (meta (:node %))) top))
                    "; pass --at instead")))))
 
+(defn branch-keyword
+  "The keyword that labels branch-node in its conditional's list."
+  [list-node branch-node]
+  (let [siblings (significant (child-nodes list-node))
+        position (first (keep-indexed (fn [i sibling]
+                                        (when (identical? sibling branch-node) i))
+                                      siblings))]
+    (when (and position (pos? position))
+      (feature-key (nth siblings (dec position))))))
+
+(defn reader-branch
+  "The [conditional branch-keyword] that holds node, or nil when node is not
+  inside a reader conditional."
+  [index node]
+  (loop [entry (entry-by-node index node)
+         path []]
+    (when-let [parent (:parent entry)]
+      (let [parent-node (:node parent)]
+        (if (or (conditional? parent-node) (conditional-splicing? parent-node))
+          (when-let [branch-node (peek path)]
+            [parent-node (branch-keyword (:node entry) branch-node)])
+          (recur parent (conj path (:node entry))))))))
+
+(defn distinct-branches?
+  "True when every node sits in a different branch of the same reader
+  conditional."
+  [index nodes]
+  (let [places (mapv #(reader-branch index %) nodes)]
+    (and (<= 2 (count places))
+         (every? some? places)
+         (apply identical? (map first places))
+         (= (count places) (count (set (map second places)))))))
+
+(defn duplicate-var-hint
+  "How to break a duplicate --var name: a reader-conditional branch when the
+  copies sit in different branches, otherwise a line when their start rows
+  differ, otherwise the form text."
+  [index found]
+  (let [nodes (mapv :node found)
+        rows (mapv #(:row (meta %)) nodes)]
+    (cond
+      (distinct-branches? index nodes)
+      "pass --feature to pick a reader-conditional branch"
+      (apply distinct? rows)
+      (str "pass --line " (first rows) " to pick one")
+      :else
+      "pass --at with one of these forms")))
+
 (defn resolve-var [index doc var-name file]
   (let [found (filterv #(= var-name (:name %)) (var-candidates doc))]
     (cond
@@ -1258,12 +1312,8 @@
                              (map (fn [{:keys [node]}]
                                     (str file ":" (:row (meta node)) ":"
                                          (:col (meta node))))
-                                  found))
-                   (if (str/ends-with? (str file) ".cljc")
-                     "; hint: pass --feature to pick a reader-conditional branch"
-                     (str "; hint: pass --line "
-                          (:row (meta (:node (first found))))
-                          " to pick one")))))))
+                                  found)))
+            (duplicate-var-hint index found)))))
 
 (defn name-value? [value]
   (and (string? value) (pos? (count value))
@@ -1272,25 +1322,53 @@
 (defn level-number [values levels]
   (inc (- (count values) (count levels))))
 
+(defn name-candidates
+  "Vars a --in name matches at the top level or inside root's subtree."
+  [index doc root value include-uneval]
+  (if (nil? root)
+    (filterv #(= value (:name %)) (var-candidates doc include-uneval))
+    (->> (subtree-candidates index root include-uneval)
+         (keep (fn [entry]
+                 (when-let [form (var-form (:node entry))]
+                   (when (= value (:name form))
+                     {:node (:node entry)})))))))
+
+(defn dead-candidate? [index candidate]
+  (:dead (entry-by-node index (:node candidate))))
+
+(defn name-missing-hint
+  "The recovery hint for a --in name nothing matched, when --include-uneval
+  would find it."
+  [index doc root value include-uneval]
+  (when (and (not include-uneval)
+             (seq (name-candidates index doc root value true)))
+    "use --include-uneval to address a var inside #_"))
+
+(defn name-ambiguous-hint
+  [index root found include-uneval]
+  (let [dead (filterv #(dead-candidate? index %) found)]
+    (cond
+      (and include-uneval (seq dead) (< (count dead) (count found)))
+      "drop --include-uneval for the live var, or pass --at"
+      (nil? root)
+      "pass --at with one of these forms"
+      :else
+      "pass a narrower scope")))
+
 (defn resolve-in-level [index doc include-uneval root value values levels file]
   (if (name-value? value)
-    (let [found (if (nil? root)
-                  (filterv #(= value (:name %)) (var-candidates doc include-uneval))
-                  (->> (subtree-candidates index root include-uneval)
-                       (keep (fn [entry]
-                               (when-let [form (var-form (:node entry))]
-                                 (when (= value (:name form))
-                                   {:node (:node entry)}))))))]
+    (let [found (name-candidates index doc root value include-uneval)]
       (cond
         (empty? found)
         (fail 2 (str "--in level " (level-number values levels)
-                     " matched nothing: no var named " value))
+                     " matched nothing: no var named " value)
+              (name-missing-hint index doc root value include-uneval))
         (= 1 (count found)) (node->entry index (:node (first found)))
         :else
         (fail 2 (str "--in level " (level-number values levels)
                      " is ambiguous: " (count found) " vars named " value
-                     ": " (match-list file found)
-                     "; pass a narrower scope"))))
+                     ": " (match-list file found))
+              (name-ambiguous-hint index root found include-uneval))))
     (let [address (address-form value)
           scope (if (nil? root)
                   (candidates index include-uneval)

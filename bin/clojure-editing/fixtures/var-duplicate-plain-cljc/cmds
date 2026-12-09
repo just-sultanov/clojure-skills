@@ -1,0 +1,15 @@
+replace
+d.cljc
+--var
+f
+--with
+(defn f [] 3)
+--no-format
+
+replace
+d.cljc
+--line
+1
+--with
+(defn f [] 3)
+--no-format

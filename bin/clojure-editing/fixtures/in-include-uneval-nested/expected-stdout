@@ -1,0 +1,7 @@
+matched: n.cljc:2:10 (foo 1)
+--- a/n.cljc
++++ b/n.cljc
+@@ -1,2 +1,2 @@
+ #?(:clj #_(defn dead []
+-         (foo 1)))
++         (bar 2)))

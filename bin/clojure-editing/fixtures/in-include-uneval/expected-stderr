@@ -1,1 +1,1 @@
-clj-form: --in level 1 matched nothing: no var named dead
+clj-form: --in level 1 matched nothing: no var named dead; hint: use --include-uneval to address a var inside #_

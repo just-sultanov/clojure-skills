@@ -1,0 +1,1 @@
+clj-form: --in level 1 is ambiguous: 2 vars named dead: a.clj:1:1 (defn dead [] 0), a.clj:3:3 (defn dead [] 1); hint: drop --include-uneval for the live var, or pass --at
