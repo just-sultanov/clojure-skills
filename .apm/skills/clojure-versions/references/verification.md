@@ -56,7 +56,8 @@ substring in class java.lang.String
 
 Order of authority:
 
-1. `changes.md` at the pinned revision, for 1.11.0 through 1.12.8.
+1. The upstream `changes.md` at the revision pinned in
+   [NOTICE.md](../NOTICE.md), for 1.11.0 through 1.12.8.
 2. The release post for a patch or an alpha, which `changes.md` may not cover
    yet.
 3. The reference page on the Clojure site, which can lag: the destructuring

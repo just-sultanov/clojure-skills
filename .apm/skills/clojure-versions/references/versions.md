@@ -4,6 +4,11 @@ The record of which release first has a form, its status, and where the claim
 comes from. Gate every form against this file; re-read the source before
 disputing a row.
 
+`Source` names either the upstream Clojure change log, `changes.md` in
+[clojure/clojure](https://github.com/clojure/clojure) at the revision pinned in
+[NOTICE.md](../NOTICE.md), or a release post. Read the pinned revision, not
+`main`.
+
 ## How to read a row
 
 - `Since` is the first release that has the form, not the release you use.

@@ -1,6 +1,8 @@
 ---
 name: clojure-editing
 description: Whole-form Clojure edits with the bundled form CLI — use when adding, replacing, or deleting a defn or any whole form in a .clj/.cljs/.cljc/.edn file, when brackets or parens are unbalanced, when a file no longer parses, or when checking a file after a hand edit.
+license: Apache-2.0
+compatibility: Requires Babashka (bb) on PATH. The form CLI relies on POSIX file modes and symlinks, so Windows is not supported.
 allowed-tools: Bash(bb ${CLAUDE_SKILL_DIR}/scripts/form.clj *)
 ---
 
@@ -15,8 +17,9 @@ clojure-lsp, and the project's own tools.
 
 - **Babashka on `PATH`.** The script has no `:deps`; it uses the Babashka
   built-ins and was tested with 1.13.230.
-- **A POSIX filesystem.** File modes, symlinks, and `ATOMIC_MOVE` are part of
-  the safety contract; Windows is not supported.
+- **A POSIX filesystem.** Babashka runs on Windows, but the `form` CLI's
+  safety contract — file modes, symlinks, and `ATOMIC_MOVE` — is POSIX-only;
+  Windows is not supported.
 - **`cljfmt` is optional.** When it is on `PATH`, the edit is formatted; when
   it is missing, formatting is skipped with a warning. `--no-format` skips it
   explicitly.

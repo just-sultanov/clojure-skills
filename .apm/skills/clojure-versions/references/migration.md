@@ -31,9 +31,10 @@ Commit nothing here; this is the baseline to compare against.
 
 ## 2. Choose the target and read its notes
 
-- Patch within the line: read the patch entry in `changes.md`. 1.12.7 disabled
-  function serialization; 1.12.8 replaced that with deserialization control,
-  so read [serialization.md](serialization.md) before taking either.
+- Patch within the line: read the patch entry in the upstream `changes.md`
+  (revision in [NOTICE.md](../NOTICE.md)). 1.12.7 disabled function
+  serialization; 1.12.8 replaced that with deserialization control, so read
+  [serialization.md](serialization.md) before taking either.
 - 1.11 to 1.12: read the 1.12.0 features and the fixes that change behavior
   (`empty?`, var interning).
 - 1.12 to 1.13: read every alpha post from the one the project follows to the

@@ -42,8 +42,9 @@ current version only on purpose.
 ### 2A. Gate a form while writing or reviewing
 
 Find the row in [versions.md](references/versions.md). Record the first
-release, the status, and the source. When the row is missing, search
-`changes.md` and the release posts before answering, and add the row.
+release, the status, and the source. When the row is missing, search the
+upstream `changes.md` at the revision pinned in [NOTICE.md](NOTICE.md) and the
+release posts before answering, and add the row.
 
 A review reports the gate and the fix; it leaves the reviewed file untouched
 unless the user asks for the edit.
