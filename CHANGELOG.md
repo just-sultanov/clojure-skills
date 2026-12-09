@@ -15,6 +15,10 @@ All notable changes to this package are documented here. The format follows
   the file basename is `clj_form`. The `FORM_LOG`, `FORM_DEBUG`, and
   fixture-hook variables are now `CLJ_FORM_*`.
 
+Install: `apm install just-sultanov/clojure-skills#v0.13.1 --target agent-skills`
+
+**Full Changelog**: [v0.13.0...v0.13.1](https://github.com/just-sultanov/clojure-skills/compare/v0.13.0...v0.13.1)
+
 ## [0.13.0] - 2026-12-09
 
 ### Added
