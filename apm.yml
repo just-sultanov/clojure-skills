@@ -1,7 +1,7 @@
 # APM package manifest.
 # Schema: https://microsoft.github.io/apm/reference/manifest-schema/
 name: clojure-skills
-version: 0.12.2
+version: 0.12.3
 description: Clojure style, testing, versions, deps, REPL, tooling, Babashka, and structural editing for coding agents
 author: Ilshat Sultanov
 license: Apache-2.0 AND CC-BY-3.0 AND CC-BY-SA-4.0 AND EPL-1.0 AND EPL-2.0 AND MIT
